@@ -231,6 +231,20 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   final faces within 0.8 mm (1.6 mm colored filler behind the fan); the 12 tip balls (icosahedra, faces of ~20 mm2) and
   10 band gems in red/blue/green (Allen: "I want the crown top the circular stuff at the tips to be colored"). Built
   with one-off scripts in the session scratchpad and the three.js renderer there (not in git).
+- **Astoria Column souvenir (2026-11-29, Allen's family visited; "Make the outside picture as accurate as you can"):**
+  `python -I tools/astoria_column.py photos/astoria-column/pusterla-sketch.jpg [--height 220]` writes
+  `output/astoria-column/`. The mural is Attilio Pusterla's own drawing of the whole frieze, unrolled (Friends of the
+  Astoria Column, astoriacolumn.org "Artwork of the Column", the map image `wp-content/uploads/2019/08/artwork.jpg`, kept in
+  `photos/`, never in git): a trapezoid (the shaft narrows ~16%), its slanted cut edges meet on the east side, its middle
+  faces west (Lewis/Clark/Jefferson medallion over the door, checked against Commons photos from the west). The drawn band
+  lines are traced and straightened onto one helix (pitch 129 px, 12.8 turns) and get a dark ribbon like the real
+  lettered bands; dark = cut 0.55 mm in (sgraffito), a thinned brown acrylic wash wiped off shows the picture. Shape from
+  photos and published numbers (125 ft, deck ~110 ft): two-step base with the west door, wreath torus, tapered shaft,
+  zigzag band, bead, egg-and-dart capital, square deck, railing, lantern, ribbed dome, finial; our plinth says ASTORIA
+  COLUMN / ASTORIA, OREGON 1926. Two plates, no supports: `-1-column` (190 mm, cream base then tan) and `-2-top` (deck,
+  lantern, dome standing on the deck's flat underside: a 45-degree chamfer under the deck hid the capital), glued over a
+  3 mm peg (0.2 mm gap). 0.12 mm, Arachne, Seam position Back (east, where the drawing's ends meet). About 2 h 40 min +
+  25 min, 47 g (my guess). Not printed yet.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:

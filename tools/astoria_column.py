@@ -1,0 +1,560 @@
+"""The Astoria Column (Astoria, Oregon, 1926) as a souvenir to print standing (Allen, 2026-11-29: "make a 3d file of the
+column so we can print it out as a souvenir ... Make the outside picture as accurate as you can").
+
+The mural is Attilio Pusterla's own full sketch of the frieze (the Friends of the Astoria Column publish it on their
+"Artwork of the Column" page: one picture of the whole spiral, unrolled, 1926), wrapped round the shaft the way the
+painting is: the drawing's middle faces west (the Lewis, Clark and Jefferson medallion over the door), its cut edges
+meet on the east side, the bands climb the same way. The real mural is sgraffito (a light coat scratched through to a
+dark one), so the dark parts of the picture are cut into the shaft; a dark brown wash wiped off the surface brings the
+picture out the way the column shows it.
+
+The shape comes from photos and the published numbers: 125 ft tall, the deck about 110 ft up, a 7 ft frieze about
+525 ft long in 12 to 13 turns. Two-step square base with the door on the west face, a wreath ring (torus), a shaft that
+narrows towards the top, a bead and an egg-and-dart capital, the square deck with its railing, the round lantern and
+the ribbed dome. A small display plinth with ASTORIA COLUMN on the front is ours (--no-plinth leaves it off).
+
+Two pieces, no supports: the column printed standing, and the deck with its lantern and dome printed standing on the
+deck's flat underside (so the deck overhangs the capital as on the real one), glued on over a round peg.
+
+    python -I tools/astoria_column.py <sketch.jpg> [--height 220] [--out output/astoria-column]
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+import sys
+from pathlib import Path
+
+import cv2
+import manifold3d as m3d
+import numpy as np
+from scipy.ndimage import gaussian_filter, map_coordinates
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
+
+M, CS = m3d.Manifold, m3d.CrossSection
+
+# Real sizes in feet (from photos, scaled to the published 125 ft; the deck lands at ~108 ft, "about 110 ft up").
+FT = dict(
+    base_low=(22.5, 9.5), base_up=(19.5, 4.0), door=(3.8, 7.6),
+    torus_h=3.5, torus_r=9.1,
+    shaft_rb=7.0, shaft_rt=5.9,          # 14 ft across at the foot, about 16 % less at the top (the sketch is a trapezoid)
+    plain=0.5, frieze=84.0, zigzag=1.2, bead=0.6,
+    echinus_h=3.0, echinus_r=7.7,
+    slab=(17.6, 2.3), rail_h=3.8,
+    lantern_r=4.6, lantern_h=7.8, cornice=(5.15, 0.7),
+    dome_r=4.75, dome_h=4.8, finial=2.7,
+)
+GRID = 0.2           # mm between points of the carved surfaces (finer than the 0.4 mm nozzle can follow)
+PEG = (3.0, 2.0, 0.2)  # radius, height, gap: the peg on the capital and the hole under the deck (glued, so loose is fine)
+
+
+def total_ft(f=FT) -> float:
+    return (f["base_low"][1] + f["base_up"][1] + f["torus_h"] + f["plain"] + f["frieze"] + f["zigzag"] + f["bead"]
+            + f["echinus_h"] + f["slab"][1] + f["lantern_h"] + f["cornice"][1] + f["dome_h"] + f["finial"])
+
+
+# ---------------------------------------------------------------- the mural
+
+def mural_depth(sketch: Path, n_theta: int, n_z: int, depth: float, px_mm: float) -> tuple[np.ndarray, dict]:
+    """How deep to cut at each point of the frieze, on an n_theta x n_z grid (theta from east, counter-clockwise seen
+    from above; z from the bottom of the frieze up). Also returns what was found in the sketch."""
+    g = cv2.imread(str(sketch), cv2.IMREAD_GRAYSCALE)
+    assert g is not None, f"cannot read {sketch}"
+    g = g.astype(np.float32)
+    H, W = g.shape
+    # Ink: how much darker than the paper around it (the photo of the sketch is lit unevenly).
+    paper = cv2.GaussianBlur(cv2.dilate(g, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (21, 21))), (0, 0), 12)
+    ink = np.clip(1.0 - g / np.maximum(paper, 1.0), 0.0, 1.0)
+
+    # The drawing is a trapezoid (the shaft narrows): find its slanted left and right cut edges, where the dark
+    # background of the photo starts. Below about row 760 the edges are outside the photo; the lines are carried on.
+    lx, rx, ys = [], [], []
+    for y in range(40, H - 40, 8):
+        row = g[y]
+        left = 0
+        while left < 120 and row[left] < 95 and row[min(left + 3, W - 1)] < 95:
+            left += 1
+        right = W - 1
+        while right > W - 120 and row[right] < 95 and row[max(right - 3, 0)] < 95:
+            right -= 1
+        if 2 < left < 100 and W - 100 < right < W - 3:
+            lx.append(left); rx.append(right); ys.append(y)
+    ys = np.array(ys, float)
+    pl = np.polyfit(ys, lx, 1) if len(ys) > 10 else np.array([0.0, 0.0])
+    pr = np.polyfit(ys, rx, 1) if len(ys) > 10 else np.array([0.0, W - 1.0])
+
+    # Unroll onto a theta x y grid at the sketch's own resolution.
+    wv = 1000
+    th = (np.arange(wv) + 0.5) / wv
+    yy = np.arange(H, dtype=float)
+    xl, xr = np.polyval(pl, yy), np.polyval(pr, yy)
+    X = (xl + 4)[:, None] + th[None, :] * (xr - xl - 8)[:, None]          # 4 px in from the cut edges (dark board)
+    Y = np.repeat(yy[:, None], wv, 1)
+    # the drawing's middle faces west: theta = 180 degrees is the middle of each row
+    flat = map_coordinates(ink, [Y, X], order=1, mode="constant", cval=-1.0)
+    missing = (X < 0) | (X > W - 1) | (flat < 0)
+    flat[missing] = 0.0
+
+    # The band edges: a helix of constant pitch, rising as theta grows (the drawing's lines rise to the right).
+    sub = flat[:, ::8]                                   # every 8th column is plenty to find the lines
+    ths = th[::8]
+    best = None
+    for p in np.arange(118.0, 146.0, 0.5):
+        k = np.arange(-2, int(H / p) + 3)
+        for c in np.arange(0.0, p, 1.0):
+            ysamp = c + k[:, None] * p - (p * ths)[None, :]
+            ok = (ysamp >= 0) & (ysamp <= H - 1)
+            v = map_coordinates(sub, [ysamp[ok], np.broadcast_to(np.arange(len(ths)), ysamp.shape)[ok]], order=1).mean()
+            if best is None or v > best[0]:
+                best = (v, p, c)
+    _, pitch, phase = best
+
+    # The drawn band edges wander a little from that helix (it is a hand drawing). Follow each drawn line round
+    # (best dark path, no jumps), then straighten the drawing so every line lies on the helix: the edges then meet
+    # where the drawing's two ends join, and the ribbon below sits on the drawn line instead of beside it.
+    flat, moved = _straighten(flat, th, pitch, phase)
+
+    # A dark ribbon along every band edge, the whole way round (the real column has one: lettered bands).
+    yg = yy[:, None] + pitch * th[None, :] - phase
+    dist = np.abs(((yg + pitch / 2) % pitch) - pitch / 2)
+    ribbon = np.clip((0.06 * pitch - dist) / 2.0 + 0.5, 0.0, 1.0)
+    flat = np.maximum(flat, ribbon)
+
+    # Ink to depth: paper stays at the surface, lines and dark shading are cut, the darkest to full depth.
+    d = np.clip((flat - 0.18) / 0.42, 0.0, 1.0) ** 0.9
+    # resample to the model grid (theta across, z up: the sketch's top row is the frieze's top)
+    ti = (np.arange(n_theta) + 0.5) / n_theta * wv - 0.5
+    zi = (1.0 - (np.arange(n_z) + 0.5) / n_z) * (H - 1)
+    TI, ZI = np.meshgrid(ti, zi, indexing="ij")
+    out = map_coordinates(d, [ZI, TI], order=1, mode="wrap")
+    out = gaussian_filter(out, sigma=0.12 / px_mm, mode=("wrap", "nearest"))
+    info = dict(pitch=float(pitch), phase=float(phase), turns=float(H / pitch), left=pl.tolist(), right=pr.tolist(),
+                straightened_px=float(moved),
+                missing=float(missing.mean()), width_top=float(np.polyval(pr, 0) - np.polyval(pl, 0)),
+                width_bottom=float(np.polyval(pr, H - 1) - np.polyval(pl, H - 1)))
+    return depth * out, info
+
+
+def _straighten(flat: np.ndarray, th: np.ndarray, p: float, c: float, reach: int = 26, step: int = 4):
+    """Move each column up or down (smoothly) so the drawn band lines land on y = c + k*p - p*theta."""
+    H, wv = flat.shape
+    cols = np.arange(0, wv, step)
+    sm = gaussian_filter(flat, sigma=(1.0, 10.0), mode=("nearest", "wrap"))      # long lines stand out
+    offs = np.arange(-reach, reach + 1)
+    ks = np.arange(-1, int(H / p) + 2)
+    lines = []
+    for k in ks:
+        yk = c + k * p - p * th[cols]                                            # predicted line, per column
+        Y = yk[:, None] + offs[None, :]
+        ok = (Y >= 0) & (Y <= H - 1)
+        score = map_coordinates(sm, [np.clip(Y, 0, H - 1), np.repeat(cols[:, None], len(offs), 1)], order=1)
+        score[~ok] = -1.0
+        # best path: dark, and it may only drift 1 px per step
+        acc = score[0].copy(); back = np.zeros(score.shape, int)
+        for i in range(1, len(cols)):
+            prev = np.stack([np.roll(acc, 1), acc, np.roll(acc, -1)])
+            prev[0, 0] = prev[2, -1] = -1e9
+            j = prev.argmax(0)
+            acc = prev.max(0) + score[i] - 0.004 * np.abs(offs)
+            back[i] = j - 1
+        path = np.zeros(len(cols), int); path[-1] = acc.argmax()
+        for i in range(len(cols) - 1, 0, -1):
+            path[i - 1] = path[i] + back[i, path[i]]
+        strength = score[np.arange(len(cols)), path].mean()
+        o = offs[path].astype(float)
+        if strength < 0.25 or ok.mean() < 0.6:               # a line that is not really there: leave it alone
+            o[:] = 0.0
+        o = gaussian_filter(np.interp(np.arange(wv), cols, o), 6, mode="nearest")
+        lines.append((k, o))
+    out = np.empty_like(flat)
+    yy = np.arange(H, dtype=float)
+    for i in range(wv):
+        dst = np.array([c + k * p - p * th[i] for k, _ in lines])
+        src = dst + np.array([o[i] for _, o in lines])
+        out[:, i] = np.interp(np.interp(yy, dst, src), yy, flat[:, i])
+    moved = float(np.mean([np.abs(o).mean() for _, o in lines]))
+    return out, moved
+
+
+# ---------------------------------------------------------------- solids from surfaces
+
+def field_solid(z: np.ndarray, radii: np.ndarray) -> M:
+    """A closed solid round the z axis: radii[i, j] at angle 2*pi*i/n and height z[j] (flat ends)."""
+    n, nz = radii.shape
+    th = 2 * np.pi * np.arange(n) / n
+    x = radii * np.cos(th)[:, None]
+    y = radii * np.sin(th)[:, None]
+    zz = np.broadcast_to(z[None, :], radii.shape)
+    v = np.stack([x.T.ravel(), y.T.ravel(), zz.T.ravel()], 1)          # index j*n + i
+    v = np.vstack([v, [[0, 0, z[0]], [0, 0, z[-1]]]])
+    B, T = len(v) - 2, len(v) - 1
+    i = np.arange(n)
+    tris = []
+    for j in range(nz - 1):
+        a, b = j * n + i, j * n + (i + 1) % n
+        c, d = (j + 1) * n + (i + 1) % n, (j + 1) * n + i
+        tris.append(np.stack([a, b, c], 1)); tris.append(np.stack([a, c, d], 1))
+    tris.append(np.stack([np.full(n, B), (i + 1) % n, i], 1))
+    top = (nz - 1) * n
+    tris.append(np.stack([np.full(n, T), top + i, top + (i + 1) % n], 1))
+    mesh = m3d.Mesh(vert_properties=v.astype(np.float32), tri_verts=np.vstack(tris).astype(np.uint32))
+    s = M(mesh)
+    assert s.status() == m3d.Error.NoError, s.status()
+    return s
+
+
+def revolve_profile(pts: list[tuple[float, float]], seg: int = 160) -> M:
+    """Solid of revolution from (r, z) points listed bottom to top (closed down the axis)."""
+    poly = [(0.0, pts[0][1])] + list(pts) + [(0.0, pts[-1][1])]
+    return M.revolve(CS([poly], m3d.FillRule.NonZero), seg)
+
+
+def box(x0, y0, z0, x1, y1, z1) -> M:
+    return M.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, z0])
+
+
+def union(xs: list[M]) -> M:
+    xs = [x for x in xs if x is not None and not x.is_empty()]
+    return M.batch_boolean(xs, m3d.OpType.Add) if xs else M()
+
+
+# ---------------------------------------------------------------- the column
+
+def build(sketch: Path, height: float = 220.0, plinth: bool = True, depth: float = 0.55):
+    """Returns ({part: solid} in plate coordinates (door at the front, -y), mural info, painted shaft for pictures)."""
+    f = FT
+    pl_h = 4.5 if plinth else 0.0
+    s = (height - pl_h) / total_ft()                 # mm per foot
+    mm = lambda feet: feet * s
+    z = pl_h
+    parts: dict[str, list[M]] = {"base": [], "column": [], "deck": [], "dome": []}
+
+    # Display plinth (ours) with the name on the front.
+    hl = mm(f["base_low"][0]) / 2
+    if plinth:
+        ph = hl + 4.0
+        parts["base"].append(M.batch_hull([box(-ph, -ph, 0, ph, ph, pl_h - 0.8), box(-ph + 0.8, -ph + 0.8, 0, ph - 0.8, ph - 0.8, pl_h)]))
+        parts["base"] += plinth_text("ASTORIA COLUMN", ph, pl_h, front=True)
+        parts["base"] += plinth_text("ASTORIA, OREGON 1926", ph, pl_h, front=False)
+
+    # Square base in two steps; the door on the west face.
+    h1 = mm(f["base_low"][1])
+    low = box(-hl, -hl, z, hl, hl, z + h1)
+    dw, dh = mm(f["door"][0]), mm(f["door"][1])
+    dd = max(0.8, mm(0.3))
+    low = low - box(-hl - 1, -dw / 2, z, -hl + dd, dw / 2, z + dh)                 # west = -x (compass: x east)
+    lintel = box(-hl - 0.5, -dw / 2 - 0.6, z + dh, -hl + 0.01, dw / 2 + 0.6, z + dh + 0.6)
+    parts["base"] += [low, M.batch_hull([lintel, box(-hl, -dw / 2 - 1.2, z + dh - 0.1, -hl + 0.01, dw / 2 + 1.2, z + dh + 1.2)])]
+    z += h1
+    hu = mm(f["base_up"][0]) / 2
+    parts["base"].append(box(-hu, -hu, z - 0.01, hu, hu, z + mm(f["base_up"][1])))
+    z += mm(f["base_up"][1])
+    z_torus = z
+
+    # Wreath ring (a torus wrapped in bound leaves), its underside no flatter than 45 degrees.
+    th_ = mm(f["torus_h"]); rT = mm(f["torus_r"]); rb = mm(f["shaft_rb"])
+    zs = np.linspace(0, th_, 60)
+    prof = np.empty_like(zs)
+    for k, t in enumerate(zs / th_):
+        if t < 0.22:
+            prof[k] = rT - mm(0.75) + (rT - (rT - mm(0.75))) * t / 0.22          # 45-degree-ish foot
+        else:
+            u = (t - 0.22) / 0.78
+            prof[k] = rb + (rT - rb) * math.cos(u * math.pi / 2) ** 0.8
+    n = int(2 * math.pi * rT / GRID * 0.7)
+    TH = 2 * np.pi * np.arange(n) / n
+    leaves = 0.22 * (0.5 + 0.5 * np.cos(72 * TH[:, None] + 9.0 * (zs[None, :] / th_) * 2 * np.pi))
+    bulge = np.sin(np.clip(zs / th_, 0, 1) * np.pi)[None, :]
+    prof[-1] -= 0.02
+    torus = field_solid(np.concatenate([[z - 0.3], zs[1:] + z]), prof[None, :] + leaves * bulge)   # sunk into the base
+    parts["column"].append(torus)
+    z += th_
+
+    # Shaft: plain foot, the frieze, a zigzag band, then the bead.
+    z_shaft0 = z - mm(0.8)
+    z_fr0 = z + mm(f["plain"])
+    z_fr1 = z_fr0 + mm(f["frieze"])
+    z_zz1 = z_fr1 + mm(f["zigzag"])
+    z_bead1 = z_zz1 + mm(f["bead"])
+    rt = mm(f["shaft_rt"])
+    r_at = lambda zz: rb + (rt - rb) * (zz - z) / (z_bead1 - z)
+    n = int(round(2 * math.pi * rb / GRID / 2)) * 2
+    nz = int(round((z_fr1 - z_fr0) / GRID))
+    cut, info = mural_depth(sketch, n, nz, depth, GRID)
+    zf = z_fr0 + (np.arange(nz) + 0.5) * (z_fr1 - z_fr0) / nz
+    nzz = max(6, int(round((z_zz1 - z_fr1) / GRID)))
+    zz_ = np.linspace(z_fr1, z_zz1, nzz + 1)[1:]
+    TH = 2 * np.pi * np.arange(n) / n
+    teeth = 48
+    phase = (TH[:, None] * teeth / (2 * np.pi)) % 1.0
+    tz = (zz_[None, :] - z_fr1) / (z_zz1 - z_fr1)
+    tri = (np.abs(phase - 0.5) * 2 > tz * 0.85 + 0.12) & (tz > 0.12) & (tz < 0.88)           # dark triangles pointing down
+    zz_cut = np.where(tri, depth * 0.7, 0.0)
+    zfoot = np.array([z_shaft0, z_fr0 - 0.05])
+    ztop = np.array([z_zz1 + 0.05, z_bead1 + 0.5])
+    zall = np.concatenate([zfoot, zf, zz_, ztop])
+    cutall = np.concatenate([np.zeros((n, 2)), cut, zz_cut, np.zeros((n, 2))], 1)
+    radii = r_at(zall)[None, :] - cutall
+    shaft = field_solid(zall, radii)
+    parts["column"].append(shaft)
+    painted = (zall, radii, cutall / depth)
+
+    # Bead (astragal) and the egg-and-dart capital.
+    rb2 = r_at(z_bead1)
+    bh = z_bead1 - z_zz1
+    e = 0.013                       # keep the bead's edges off the shaft's own rings (they would make sliver triangles)
+    parts["column"].append(revolve_profile([(rb2 - 0.3, z_zz1 + e), (rb2 + bh * 0.45, z_zz1 + bh * 0.45), (rb2 + bh * 0.5, z_zz1 + bh * 0.6),
+                                            (rb2 - e, z_bead1 - e), (rb2 - 0.3, z_bead1 - e)], seg=157).rotate([0, 0, 0.37]))
+    z = z_bead1
+    eh = mm(f["echinus_h"]); re_ = mm(f["echinus_r"])
+    zs = np.linspace(0, eh, 70)
+    prof = rb2 + (re_ - rb2) * np.sin(zs / eh * math.pi / 2)
+    n_e = int(2 * math.pi * re_ / GRID * 0.7)
+    TH = 2 * np.pi * np.arange(n_e) / n_e
+    eggs = 26
+    u = (TH[:, None] * eggs / (2 * np.pi)) % 1.0
+    w = (zs[None, :] / eh)
+    egg = np.clip(1 - ((u - 0.5) / 0.36) ** 2 - ((w - 0.5) / 0.38) ** 2, 0, None) ** 0.5
+    rim = np.clip(1 - np.abs(np.abs(u - 0.5) - 0.43) / 0.04, 0, 1) * (w > 0.15) * (w < 0.9)        # dart grooves
+    prof[0] -= 0.02
+    capital = field_solid(zs + z - 0.011, prof[None, :] + 0.45 * egg - 0.25 * rim)
+    parts["column"].append(capital)
+    z += eh
+
+    # Deck slab: square and flat underneath, overhanging the capital as on the real column. The deck, lantern and
+    # dome print as a second piece standing on that flat underside (no supports) and are glued on; a round peg on
+    # top of the capital goes into a hole under the slab, so it sits centred and square.
+    hs = mm(f["slab"][0]) / 2
+    z_slab = z
+    zt = z + mm(f["slab"][1])
+    parts["column"].append(M.cylinder(PEG[1] + 0.5, PEG[0], PEG[0], 64).translate([0, 0, z - 0.5]))
+    hole = M.cylinder(PEG[1] + 0.3, PEG[0] + PEG[2], PEG[0] + PEG[2], 64).translate([0, 0, z - 0.01])
+    parts["deck"].append(box(-hs, -hs, z, hs, hs, zt) - hole)
+    z = zt
+
+    # Railing round the deck edge: posts every ~2 mm, a top rail and a bottom rail.
+    rh = mm(f["rail_h"]); t = 0.85; ins = mm(0.25)
+    a = hs - ins
+    rail = []
+    for side in range(4):
+        L = 2 * a
+        npost = max(2, int(round(L / 2.1)))
+        for k in range(npost + 1):
+            xk = -a + L * k / npost
+            rail.append(box(xk - t / 2, a - t, z - 0.01, xk + t / 2, a, z + rh).rotate([0, 0, 90 * side]))
+        rail.append(box(-a, a - t, z + rh - 0.9, a, a, z + rh).rotate([0, 0, 90 * side]))
+        rail.append(box(-a, a - t, z - 0.01, a, a, z + 0.7).rotate([0, 0, 90 * side]))
+    parts["deck"].append(union(rail))
+
+    # Lantern with eight tall windows, a cornice, the ribbed dome and its finial.
+    rl = mm(f["lantern_r"]); lh = mm(f["lantern_h"])
+    lantern = M.cylinder(lh, rl, rl, 160).translate([0, 0, z - 0.01])
+    win = []
+    for k in range(8):
+        win.append(box(rl - 0.5, -mm(0.6), z + mm(1.2), rl + 1, mm(0.6), z + mm(5.4)).rotate([0, 0, 22.5 + 45 * k]))
+    band = M.cylinder(mm(0.9), rl + 0.25, rl + 0.25, 160).translate([0, 0, z + lh - mm(1.4)])
+    parts["deck"].append(union([lantern - union(win), band]))
+    z += lh
+    rc, ch = mm(f["cornice"][0]), mm(f["cornice"][1])
+    parts["deck"].append(revolve_profile([(rl - 0.5, z - 0.02), (rl, z - 0.02), (rc, z + (rc - rl)), (rc, z + ch), (rl - 0.5, z + ch)]))
+    z += ch
+    z_dome = z - 0.02                                 # the dome's color starts here
+    rd, dh_ = mm(f["dome_r"]), mm(f["dome_h"])
+    zs = np.linspace(0, dh_, 80)
+    prof = np.maximum(rd * np.sqrt(np.clip(1 - (zs / dh_) ** 2, 0, 1)), 0.6)
+    n_d = int(2 * math.pi * rd / GRID * 0.6)
+    TH = 2 * np.pi * np.arange(n_d) / n_d
+    ribs = 0.3 * np.clip(1 - np.abs(((TH[:, None] * 16 / (2 * np.pi)) % 1.0) - 0.5) / 0.08, 0, 1) * (zs[None, :] < dh_ * 0.9)
+    parts["dome"].append(field_solid(zs + z - 0.02, prof[None, :] + ribs))
+    z += dh_
+    fh = mm(f["finial"])
+    parts["dome"].append(M.sphere(mm(0.55), 48).translate([0, 0, z + mm(0.35)]))
+    parts["dome"].append(M.cylinder(fh, 0.75, 0.4, 32).translate([0, 0, z + mm(0.3)]))      # thicker than real: prints
+
+    # Two printed pieces, each cut into its color parts by height (so they never overlap), door turned to the
+    # front (-y). Assembled here; write_outputs lays them out for printing.
+    column = union([union(parts["base"]), union(parts["column"])])
+    top = union([union(parts["deck"]), union(parts["dome"])])
+    slab_ = lambda a0, a1: box(-500, -500, a0, 500, 500, a1)
+    out = {"base": column ^ slab_(-1, z_torus), "column": column ^ slab_(z_torus, 1e4),
+           "deck": top ^ slab_(-1, z_dome), "dome": top ^ slab_(z_dome, 1e4)}
+    out = {k: v.rotate([0, 0, 90]) for k, v in out.items()}
+    info.update(scale=s, height=top.bounding_box()[5], deck=zt, z_slab=z_slab, z_torus=z_torus, frieze=(z_fr0, z_fr1),
+                shaft_r=(rb, rt))
+    return out, info, painted
+
+
+def plinth_text(text: str, ph: float, pl_h: float, front: bool) -> list[M]:
+    from star_topper import text_outline
+    cs = text_outline(text, 2.3)
+    b = cs.bounds()
+    w = b[2] - b[0]
+    if w > 2 * ph - 8:
+        cs = text_outline(text, 2.3 * (2 * ph - 8) / w)
+        b = cs.bounds()
+    cs = cs.translate([-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2])
+    t = cs.extrude(0.55)                                   # x along the text, y up, z out of the face
+    # west face (front after turning; compass x = west is -x): reading direction -y, up +z, out -x
+    if front:
+        m = np.array([[0, 0, -1, -ph + 0.02], [-1, 0, 0, 0], [0, 1, 0, (pl_h - 0.8) / 2]], float)
+    else:
+        m = np.array([[0, 0, 1, ph - 0.02], [1, 0, 0, 0], [0, 1, 0, (pl_h - 0.8) / 2]], float)
+    return [t.transform(m)]
+
+
+# ---------------------------------------------------------------- outputs
+
+def painted_mesh(painted, rot_deg: float = 90.0):
+    """The shaft surface (not printed) colored like the real mural, for the picture: tan, dark brown where cut."""
+    import trimesh
+    zall, radii, dark = painted
+    n, nz = radii.shape
+    th = 2 * np.pi * np.arange(n) / n + math.radians(rot_deg)
+    r = radii + 0.02
+    v = np.stack([(r * np.cos(th)[:, None]).T.ravel(), (r * np.sin(th)[:, None]).T.ravel(),
+                  np.broadcast_to(zall[None, :], radii.shape).T.ravel()], 1)
+    i = np.arange(n)
+    tris = []
+    for j in range(nz - 1):
+        a, b = j * n + i, j * n + (i + 1) % n
+        c, d = (j + 1) * n + (i + 1) % n, (j + 1) * n + i
+        tris.append(np.stack([a, b, c], 1)); tris.append(np.stack([a, c, d], 1))
+    t = np.clip(dark.T.ravel(), 0, 1)[:, None]
+    light, darkc = np.array([222, 190, 140]), np.array([92, 58, 36])
+    col = (light * (1 - t) + darkc * t) / 255.0
+    col = np.round(255 * col ** 2.2).astype(np.uint8)                 # glTF vertex colors are linear
+    m = trimesh.Trimesh(v, np.vstack(tris), process=False)
+    m.visual.vertex_colors = np.hstack([col, np.full((len(col), 1), 255, np.uint8)])
+    return m
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Astoria Column souvenir")
+    ap.add_argument("sketch", type=Path, help="Pusterla's unrolled sketch of the frieze (astoriacolumn.org, artwork.jpg)")
+    ap.add_argument("--height", type=float, default=220.0, help="total height in mm, plinth included")
+    ap.add_argument("--no-plinth", action="store_true")
+    ap.add_argument("--depth", type=float, default=0.55, help="how deep the mural is cut, mm")
+    ap.add_argument("--out", type=Path, default=ROOT / "output" / "astoria-column")
+    args = ap.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    parts, info, painted = build(args.sketch, args.height, not args.no_plinth, args.depth)
+    for k, p in parts.items():
+        assert p.status() == m3d.Error.NoError and not p.is_empty(), k
+    print({k: (round(v, 2) if isinstance(v, float) else v) for k, v in info.items() if k not in ("left", "right")})
+    write_outputs(parts, painted, info, args.out)
+
+
+COLORS = {"base": ("cream", (238, 230, 210), 1), "column": ("tan", (205, 168, 118), 2),
+          "deck": ("cream", (238, 230, 210), 1), "dome": ("gray", (150, 160, 165), 3)}
+
+
+def write_outputs(parts: dict[str, M], painted, info: dict, out: Path, bed: float = 256.0) -> None:
+    import trimesh
+    import turkey_scepter as TS
+    from charm_maker.bambu3mf import write_bambu_3mf
+    # Two plates, so each changes color only once, by height: the column standing (cream base, tan column), and the
+    # deck piece standing on the slab's flat underside (cream deck and lantern, gray dome).
+    pieces = {"astoria-column-1-column": {k: parts[k] for k in ("base", "column")},
+              "astoria-column-2-top": {k: parts[k].translate([0, 0, -info["z_slab"]]) for k in ("deck", "dome")}}
+    placed: dict[str, dict[str, M]] = {}
+    for n, p in pieces.items():
+        b = union(list(p.values())).bounding_box()
+        placed[n] = {k: v.translate([bed / 2 - (b[0] + b[3]) / 2, bed / 2 - (b[1] + b[4]) / 2, 0]) for k, v in p.items()}
+        write_bambu_3mf([(n, [(k, v, COLORS[k][2], COLORS[k][1]) for k, v in placed[n].items()])],
+                        out / f"{n}.3mf", plate_name=n)
+
+    # Pictures, assembled: as printed (one color, the mural only in the cuts) and after a brown wash.
+    up = lambda s: s.rotate([-90, 0, 0])
+    TS.COLORS.update({"cream": ("#EEE6D2", False), "tan": ("#CDA876", False), "gray": ("#8E9AA0", True)})
+    TS.to_glb({k: (up(v), COLORS[k][0]) for k, v in parts.items()}, out / "mockup-as-printed.glb")
+    sc = trimesh.load(out / "mockup-as-printed.glb")
+    pm = painted_mesh(painted)
+    pm.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
+    sc.add_geometry(pm, node_name="vc__mural", geom_name="vc__mural")
+    sc.export(str(out / "mockup-painted.glb"))
+
+    # Checks: closed parts, nothing over air, sizes, rough time.
+    bad_edges, total_g, total_h, sizes, times = {}, 0.0, 0.0, {}, {}
+    for n, p in placed.items():
+        for k, v in p.items():
+            m = v.to_mesh()
+            t = trimesh.Trimesh(np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts), process=False)
+            _, c = np.unique(np.sort(t.edges, axis=1), axis=0, return_counts=True)
+            bad_edges[k] = int((c != 2).sum())
+        whole = union(list(p.values()))
+        over = TS.unsupported(whole, step=0.2)
+        grams, hours = TS.estimate(whole, layer=0.12, infill=0.15)
+        total_g += grams; total_h += hours
+        wb = whole.bounding_box()
+        sizes[n] = f"{wb[3] - wb[0]:.0f} x {wb[4] - wb[1]:.0f} mm, {wb[5] - wb[2]:.0f} mm tall"
+        times[n] = hours
+        print(f"{n}: {wb[3] - wb[0]:.1f} x {wb[4] - wb[1]:.1f} x {wb[5] - wb[2]:.1f} mm at x {wb[0]:.0f}..{wb[3]:.0f}; "
+              f"spots over air {len(over)} {over[:6]}; about {grams:.0f} g, {hours:.1f} h at 0.12 mm (my guess)")
+    print(f"odd edges {bad_edges}; together about {total_g:.0f} g, {total_h:.1f} h")
+    write_notes(out, info, sizes, times)
+    print("wrote", out)
+
+
+def _hm(h: float) -> str:
+    m = int(round(h * 60 / 5) * 5)
+    return f"{m // 60} h {m % 60} min" if m >= 60 else f"{m} min"
+
+
+def write_notes(out: Path, info: dict, sizes: dict, times: dict) -> None:
+    c, t = "astoria-column-1-column", "astoria-column-2-top"
+    (out / "PRINT_NOTES.md").write_text(f"""# Astoria Column: print notes
+
+A {info['height']:.0f} mm souvenir of the Astoria Column (1:{304.8 / info['scale']:.0f}), the mural cut into the shaft from
+Attilio Pusterla's own drawing of the whole frieze. Picture: `astoria-column-picture.png`.
+
+## Plate 1: `{c}.3mf` (the column, {sizes[c]})
+
+- Slot 1: cream or white (the square base). Slot 2: tan or beige (wreath ring, shaft with the mural, capital).
+  One color change, about {info['z_torus']:.0f} mm up. For one color, set both parts to the same filament.
+- About {_hm(times[c])} (my guess; Bambu Studio shows the real time after **Slice plate**).
+
+## Plate 2: `{t}.3mf` (the deck, lantern and dome, {sizes[t]})
+
+- Prints standing on the deck's flat underside. Slot 1: cream (deck, railing, lantern). Slot 3: gray or silver
+  (the dome). One color change.
+- About {_hm(times[t])} (my guess).
+
+## Settings for both
+
+- 0.12 mm layers (the mural is fine detail). **Quality > Wall generator: Arachne**.
+- **Quality > Seam position: Back**: the seam line then runs down the east side, at the back, where the two ends of
+  the drawing meet. The door faces the front of the plate.
+- No supports, no brim, 15% infill.
+
+## Putting it together
+
+Glue the top piece on: the round peg on top of the column goes into the hole under the deck. Turn the deck so its
+sides line up with the sides of the base, and hold it a minute (super glue, a few drops on top of the capital).
+
+## Making the mural show (like the real one)
+
+The real mural is sgraffito: a light coat scratched through to a dark coat. Here the dark parts are cut 0.55 mm into
+the shaft. Brush brown acrylic paint, thinned with about the same amount of water, over a section of the shaft, then
+right away wipe the surface with a damp paper towel: the paint stays in the cuts and the picture comes out (the
+second view in `astoria-column-picture.png`). Kids can do this. Optional: railing black, lantern pale yellow, dome gray-green, wreath brown.
+
+## What is and is not exact
+
+- The mural is Pusterla's 1926 drawing of the whole frieze (Friends of the Astoria Column, "Artwork of the Column"),
+  wrapped the way the column is painted: the Lewis, Clark and Jefferson medallion is over the door (west), Robert
+  Gray's medallion and ship under it, Fort Clatsop above. The finished mural follows the drawing closely, but the
+  lettering on the band ribbons and the smallest faces are too small to print at this size (a person is about 10 mm
+  tall).
+- A thin strip on the east side of the lower half (about 2% of the mural) is not in the photo of the drawing; it is
+  left plain there.
+- Sizes are from photos and published numbers (125 ft tall, deck about 110 ft up): close, not measured.
+- The small display plinth with ASTORIA COLUMN on the front and ASTORIA, OREGON 1926 on the back is ours.
+""")
+
+
+if __name__ == "__main__":
+    main()
