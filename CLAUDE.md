@@ -241,10 +241,13 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   lettered bands; dark = cut 0.55 mm in (sgraffito), a thinned brown acrylic wash wiped off shows the picture. Shape from
   photos and published numbers (125 ft, deck ~110 ft): two-step base with the west door, wreath torus, tapered shaft,
   zigzag band, bead, egg-and-dart capital, square deck, railing, lantern, ribbed dome, finial; our plinth says ASTORIA
-  COLUMN / ASTORIA, OREGON 1926. Two plates, no supports: `-1-column` (190 mm, cream base then tan) and `-2-top` (deck,
-  lantern, dome standing on the deck's flat underside: a 45-degree chamfer under the deck hid the capital), glued over a
-  3 mm peg (0.2 mm gap). 0.12 mm, Arachne, Seam position Back (east, where the drawing's ends meet). About 2 h 40 min +
-  25 min, 47 g (my guess). Not printed yet.
+  COLUMN / ASTORIA, OREGON 1926. Two pieces, no supports: the column (190 mm) and the deck, lantern and dome standing on
+  the deck's flat underside (a 45-degree chamfer under the deck hid the capital), glued over a 3 mm peg (0.2 mm gap).
+  Allen prints both in white: default `astoria-column.3mf`, both on one plate, one filament; `--colors` gives two plates
+  (cream base then tan; cream deck then gray dome). Allen worried it could fall over: an 8 mm outer brim is set on the
+  column object in the 3MF (`brim_type`/`brim_width` metadata; not confirmed in Bambu Studio, the notes say how to check
+  and set it by hand). 0.12 mm, Arachne, Seam position Back (east, where the drawing's ends meet). About 3 h, 47 g (my
+  guess). Not printed yet.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:

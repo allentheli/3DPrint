@@ -438,6 +438,7 @@ def main() -> None:
     ap.add_argument("--height", type=float, default=220.0, help="total height in mm, plinth included")
     ap.add_argument("--no-plinth", action="store_true")
     ap.add_argument("--depth", type=float, default=0.55, help="how deep the mural is cut, mm")
+    ap.add_argument("--colors", action="store_true", help="two plates in cream, tan and gray (default: one plate, one filament)")
     ap.add_argument("--out", type=Path, default=ROOT / "output" / "astoria-column")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -445,29 +446,47 @@ def main() -> None:
     for k, p in parts.items():
         assert p.status() == m3d.Error.NoError and not p.is_empty(), k
     print({k: (round(v, 2) if isinstance(v, float) else v) for k, v in info.items() if k not in ("left", "right")})
-    write_outputs(parts, painted, info, args.out)
+    write_outputs(parts, painted, info, args.out, args.colors)
 
 
+WHITE = (245, 244, 240)
 COLORS = {"base": ("cream", (238, 230, 210), 1), "column": ("tan", (205, 168, 118), 2),
           "deck": ("cream", (238, 230, 210), 1), "dome": ("gray", (150, 160, 165), 3)}
 
 
-def write_outputs(parts: dict[str, M], painted, info: dict, out: Path, bed: float = 256.0) -> None:
+def write_outputs(parts: dict[str, M], painted, info: dict, out: Path, colors: bool = False, bed: float = 256.0) -> None:
     import trimesh
     import turkey_scepter as TS
     from charm_maker.bambu3mf import write_bambu_3mf
-    # Two plates, so each changes color only once, by height: the column standing (cream base, tan column), and the
-    # deck piece standing on the slab's flat underside (cream deck and lantern, gray dome).
     pieces = {"astoria-column-1-column": {k: parts[k] for k in ("base", "column")},
               "astoria-column-2-top": {k: parts[k].translate([0, 0, -info["z_slab"]]) for k in ("deck", "dome")}}
     placed: dict[str, dict[str, M]] = {}
-    for n, p in pieces.items():
-        b = union(list(p.values())).bounding_box()
-        placed[n] = {k: v.translate([bed / 2 - (b[0] + b[3]) / 2, bed / 2 - (b[1] + b[4]) / 2, 0]) for k, v in p.items()}
-        write_bambu_3mf([(n, [(k, v, COLORS[k][2], COLORS[k][1]) for k, v in placed[n].items()])],
-                        out / f"{n}.3mf", plate_name=n)
-    # The column is 190 mm tall on a 47 mm foot (Allen: "concern it falling over"): a brim set on the object itself.
-    object_settings(out / "astoria-column-1-column.3mf", BRIM)
+    for f in out.glob("astoria-column*.3mf"):
+        f.unlink()                                   # no stale plate files from the other mode
+    if colors:
+        # Two plates, so each changes color only once, by height: the column standing (cream base, tan column), and
+        # the deck piece standing on the slab's flat underside (cream deck and lantern, gray dome).
+        for n, p in pieces.items():
+            b = union(list(p.values())).bounding_box()
+            placed[n] = {k: v.translate([bed / 2 - (b[0] + b[3]) / 2, bed / 2 - (b[1] + b[4]) / 2, 0]) for k, v in p.items()}
+            write_bambu_3mf([(n, [(k, v, COLORS[k][2], COLORS[k][1]) for k, v in placed[n].items()])],
+                            out / f"{n}.3mf", plate_name=n)
+        column_file = out / "astoria-column-1-column.3mf"
+    else:
+        # One filament (Allen, 2026-11-29: white for both): both pieces on one plate, side by side, room for the brim.
+        boxes = {n: union(list(p.values())).bounding_box() for n, p in pieces.items()}
+        gap = 18.0
+        widths = {n: b[3] - b[0] for n, b in boxes.items()}
+        x = bed / 2 - (sum(widths.values()) + gap) / 2
+        for n, p in pieces.items():
+            b = boxes[n]
+            placed[n] = {k: v.translate([x - b[0], bed / 2 - (b[1] + b[4]) / 2, 0]) for k, v in p.items()}
+            x += widths[n] + gap
+        write_bambu_3mf([(n, [(k, v, 1, WHITE) for k, v in p.items()]) for n, p in placed.items()],
+                        out / "astoria-column.3mf", plate_name="astoria-column")
+        column_file = out / "astoria-column.3mf"
+    # The column is 190 mm tall on a 47 mm foot (Allen: "concern it falling over"): a brim set on that object.
+    object_settings(column_file, "astoria-column-1-column", BRIM)
 
     # Pictures, assembled: as printed (one color, the mural only in the cuts) and after a brown wash.
     up = lambda s: s.rotate([-90, 0, 0])
@@ -497,14 +516,14 @@ def write_outputs(parts: dict[str, M], painted, info: dict, out: Path, bed: floa
         print(f"{n}: {wb[3] - wb[0]:.1f} x {wb[4] - wb[1]:.1f} x {wb[5] - wb[2]:.1f} mm at x {wb[0]:.0f}..{wb[3]:.0f}; "
               f"spots over air {len(over)} {over[:6]}; about {grams:.0f} g, {hours:.1f} h at 0.12 mm (my guess)")
     print(f"odd edges {bad_edges}; together about {total_g:.0f} g, {total_h:.1f} h")
-    write_notes(out, info, sizes, times)
+    write_notes(out, info, sizes, times, colors)
     print("wrote", out)
 
 
 BRIM = {"brim_type": "outer_only", "brim_width": "8"}
 
 
-def object_settings(path: Path, settings: dict[str, str]) -> None:
+def object_settings(path: Path, obj_name: str, settings: dict[str, str]) -> None:
     """Per-object print settings stored in the 3MF (Bambu Studio keeps object overrides as metadata on the object)."""
     import zipfile
     files = {}
@@ -513,7 +532,8 @@ def object_settings(path: Path, settings: dict[str, str]) -> None:
             files[n] = z.read(n)
     cfg = files["Metadata/model_settings.config"].decode()
     extra = "".join(f'<metadata key="{k}" value="{v}"/>' for k, v in settings.items())
-    i = cfg.index("<part ")
+    i = cfg.index(f'<metadata key="name" value="{obj_name}"/>')
+    i = cfg.index("<part ", i)
     files["Metadata/model_settings.config"] = (cfg[:i] + extra + cfg[i:]).encode()
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         for n, data in files.items():
@@ -525,14 +545,10 @@ def _hm(h: float) -> str:
     return f"{m // 60} h {m % 60} min" if m >= 60 else f"{m} min"
 
 
-def write_notes(out: Path, info: dict, sizes: dict, times: dict) -> None:
+def write_notes(out: Path, info: dict, sizes: dict, times: dict, colors: bool = False) -> None:
     c, t = "astoria-column-1-column", "astoria-column-2-top"
-    (out / "PRINT_NOTES.md").write_text(f"""# Astoria Column: print notes
-
-A {info['height']:.0f} mm souvenir of the Astoria Column (1:{304.8 / info['scale']:.0f}), the mural cut into the shaft from
-Attilio Pusterla's own drawing of the whole frieze. Picture: `astoria-column-picture.png`.
-
-## Plate 1: `{c}.3mf` (the column, {sizes[c]})
+    if colors:
+        plates = f"""## Plate 1: `{c}.3mf` (the column, {sizes[c]})
 
 - Slot 1: cream or white (the square base). Slot 2: tan or beige (wreath ring, shaft with the mural, capital).
   One color change, about {info['z_torus']:.0f} mm up. For one color, set both parts to the same filament.
@@ -543,8 +559,21 @@ Attilio Pusterla's own drawing of the whole frieze. Picture: `astoria-column-pic
 - Prints standing on the deck's flat underside. Slot 1: cream (deck, railing, lantern). Slot 3: gray or silver
   (the dome). One color change.
 - About {_hm(times[t])} (my guess).
+"""
+    else:
+        plates = f"""## One plate: `astoria-column.3mf`
 
-## Settings for both
+- Both pieces, one filament (slot 1, white): on the left the column ({sizes[c]}), on the right the deck, lantern
+  and dome ({sizes[t]}), standing on the deck's flat underside.
+- About {_hm(times[c] + times[t])} (my guess; Bambu Studio shows the real time after **Slice plate**).
+"""
+    (out / "PRINT_NOTES.md").write_text(f"""# Astoria Column: print notes
+
+A {info['height']:.0f} mm souvenir of the Astoria Column (1:{304.8 / info['scale']:.0f}), the mural cut into the shaft from
+Attilio Pusterla's own drawing of the whole frieze. Picture: `astoria-column-picture.png`.
+
+{plates}
+## Settings
 
 - 0.12 mm layers (the mural is fine detail). **Quality > Wall generator: Arachne**.
 - **Quality > Seam position: Back**: the seam line then runs down the east side, at the back, where the two ends of
