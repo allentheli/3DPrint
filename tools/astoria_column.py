@@ -466,6 +466,8 @@ def write_outputs(parts: dict[str, M], painted, info: dict, out: Path, bed: floa
         placed[n] = {k: v.translate([bed / 2 - (b[0] + b[3]) / 2, bed / 2 - (b[1] + b[4]) / 2, 0]) for k, v in p.items()}
         write_bambu_3mf([(n, [(k, v, COLORS[k][2], COLORS[k][1]) for k, v in placed[n].items()])],
                         out / f"{n}.3mf", plate_name=n)
+    # The column is 190 mm tall on a 47 mm foot (Allen: "concern it falling over"): a brim set on the object itself.
+    object_settings(out / "astoria-column-1-column.3mf", BRIM)
 
     # Pictures, assembled: as printed (one color, the mural only in the cuts) and after a brown wash.
     up = lambda s: s.rotate([-90, 0, 0])
@@ -499,6 +501,25 @@ def write_outputs(parts: dict[str, M], painted, info: dict, out: Path, bed: floa
     print("wrote", out)
 
 
+BRIM = {"brim_type": "outer_only", "brim_width": "8"}
+
+
+def object_settings(path: Path, settings: dict[str, str]) -> None:
+    """Per-object print settings stored in the 3MF (Bambu Studio keeps object overrides as metadata on the object)."""
+    import zipfile
+    files = {}
+    with zipfile.ZipFile(path) as z:
+        for n in z.namelist():
+            files[n] = z.read(n)
+    cfg = files["Metadata/model_settings.config"].decode()
+    extra = "".join(f'<metadata key="{k}" value="{v}"/>' for k, v in settings.items())
+    i = cfg.index("<part ")
+    files["Metadata/model_settings.config"] = (cfg[:i] + extra + cfg[i:]).encode()
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for n, data in files.items():
+            z.writestr(n, data)
+
+
 def _hm(h: float) -> str:
     m = int(round(h * 60 / 5) * 5)
     return f"{m // 60} h {m % 60} min" if m >= 60 else f"{m} min"
@@ -528,7 +549,12 @@ Attilio Pusterla's own drawing of the whole frieze. Picture: `astoria-column-pic
 - 0.12 mm layers (the mural is fine detail). **Quality > Wall generator: Arachne**.
 - **Quality > Seam position: Back**: the seam line then runs down the east side, at the back, where the two ends of
   the drawing meet. The door faces the front of the plate.
-- No supports, no brim, 15% infill.
+- No supports, 15% infill.
+- Brim on the column (it is 190 mm tall on a 47 mm foot): the file already asks for **Outer brim only**, 8 mm wide.
+  Check it after **Slice plate**: the preview shows a flat ring round the foot. If there is none, click the column in
+  the object list on the left, then on the right **Others** tab: **Brim type** = **Outer brim only**, **Brim width**
+  = 8 mm. Peel the brim off after printing. Wipe the plate with dish soap and warm water first, and keep the
+  printer's door and lid closed (no drafts). The top piece needs no brim.
 
 ## Putting it together
 
