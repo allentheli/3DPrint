@@ -38,6 +38,8 @@ TS.COLORS.update({
     "water": ("#5E7F8E", False),
     "piling": ("#33291F", False),
     "hills": ("#3F5A45", False),
+    "hills2": ("#6F8B73", False),
+    "text": ("#EEE6D2", False),
 })
 
 # The three-span unit (metres): x along the bridge (Astoria to the left), y across (the hotel side is -y), z up.
@@ -168,7 +170,7 @@ SECTIONS = {
 }
 
 
-def build(scale: float = 3000.0, seed: int = 7, section: str = "whole") -> dict[str, M]:
+def build(scale: float = 3000.0, seed: int = 7, section: str = "whole", extras: bool = False) -> dict[str, M]:
     s = 1000.0 / scale                                                  # mm per metre
     chord, web = 1.0 / s, 0.8 / s                                       # 1.0 / 0.8 mm printed (thicker than real)
     parts: dict[str, list[M]] = {k: [] for k in ("bridge", "concrete", "timber", "water", "piling")}
@@ -245,19 +247,60 @@ def build(scale: float = 3000.0, seed: int = 7, section: str = "whole") -> dict[
 
     out = {k: union(v).scale([s, s, s]) for k, v in parts.items() if v}
     zmin = out["water"].bounding_box()[2]
-    return {k: v.translate([0, 0, -zmin]) for k, v in out.items()}
+    out = {k: v.translate([0, 0, -zmin]) for k, v in out.items()}
+    if extras:
+        out.update(extras_for(out["water"].bounding_box()))
+    return out
+
+
+# The Washington hills across the river, as a two-ridge backdrop (heights in mm over the water, along the base from
+# the Astoria end): far shore low and flat at the river mouth, then wooded hills rising toward Washington, as in
+# Allen's photo. Kept below the road so the bridge stands out against the sky.
+HILLS_FRONT = [(0.0, 1.6), (0.30, 2.2), (0.42, 3.0), (0.52, 7.5), (0.62, 11.0), (0.70, 12.5), (0.78, 9.5), (0.86, 12.0),
+               (0.94, 15.0), (1.0, 13.5)]
+HILLS_BACK = [(0.0, 2.8), (0.36, 3.6), (0.48, 8.0), (0.58, 14.0), (0.66, 16.5), (0.74, 14.0), (0.82, 15.5), (0.90, 19.0),
+              (1.0, 17.5)]
+NAME = "ASTORIA-MEGLER BRIDGE  ·  2026"
+
+
+def extras_for(base_box) -> dict[str, M]:
+    """The name raised on the front edge of the base, and the hills standing along its back edge."""
+    from star_topper import text_outline
+    x0, y0, z0, x1, y1, z1 = base_box
+    out = {}
+    cs = text_outline(NAME, 4.6)
+    b = cs.bounds()
+    if b[2] - b[0] > (x1 - x0) - 16:
+        cs = text_outline(NAME, 4.6 * ((x1 - x0) - 16) / (b[2] - b[0]))
+        b = cs.bounds()
+    cs = cs.translate([-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2])
+    t = cs.extrude(0.6)                                   # x along the text, y up, z out of the face
+    m = np.array([[1, 0, 0, (x0 + x1) / 2], [0, 0, -1, y0 + 0.01], [0, 1, 0, (z0 + z1) / 2]], float)
+    out["text"] = t.transform(m)
+    L = x1 - x0
+    for key, prof, yb, th in (("hills", HILLS_FRONT, y1 - 6.0, 2.4), ("hills2", HILLS_BACK, y1 - 2.6, 2.4)):
+        us = np.linspace(0, 1, 120)
+        hs = np.interp(us, [u for u, _ in prof], [h for _, h in prof])
+        hs = hs + 0.5 * np.sin(us * 47.0) * (hs > 4) * 0.4                 # a little tree-line wobble
+        poly = [(x0 + 1.0 + u * (L - 2.0), z1 - 0.3 + h) for u, h in zip(us, hs)]
+        poly = [(x0 + 1.0 + (L - 2.0), z1 - 0.3), (x0 + 1.0, z1 - 0.3)] + poly
+        cs2 = m3d.CrossSection([poly], m3d.FillRule.NonZero)
+        ridge = cs2.extrude(th)                            # in x (along), y (up), z (thickness)
+        out[key] = ridge.transform(np.array([[1, 0, 0, 0], [0, 0, 1, yb], [0, 1, 0, 0]], float))
+    return out
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Astoria-Megler Bridge mock-up")
     ap.add_argument("--scale", type=float, default=None, help="1:scale (whole: 3000, tower: 2000)")
     ap.add_argument("--section", choices=list(SECTIONS), default="tower")
+    ap.add_argument("--plain", action="store_true", help="no name on the base and no hills behind")
     ap.add_argument("--out", type=Path, default=ROOT / "output" / "astoria-bridge")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     if args.scale is None:
         args.scale = 2000.0 if args.section == "tower" else 3000.0
-    parts = build(args.scale, section=args.section)
+    parts = build(args.scale, section=args.section, extras=not args.plain)
     for k, v in parts.items():
         assert v.status() == m3d.Error.NoError and not v.is_empty(), k
     b = union(list(parts.values())).bounding_box()

@@ -270,6 +270,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   `bridge-tower-mockup.png`): from a stub of the curving Astoria approach and the anchor pier, over the near tower, to the
   middle of the main span (cut at the panel point there), like his photo's framing; 22.5 x 6 x 6.3 cm, one plate. Members
   1.0 / 0.8 mm (2.0 / 1.6 m real). Mock-up only; print plan not settled (upright with supports under the deck is likely).
+  Allen: "do both options": the name ASTORIA-MEGLER BRIDGE · 2026 raised on the base's front edge (cream) and the
+  Washington hills as two ridges along the back (`HILLS_FRONT`/`HILLS_BACK`, kept below the road); `--plain` leaves them
+  off; `bridge-tower-extras-mockup.png`.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
