@@ -252,6 +252,12 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   (always written): the straightened mural in sepia on paper, cut to the shaft's exact cone development (76 mm round at
   the bottom, 65 at the top, 146 mm tall, 4.6-degree arc, 6 mm glue tab, a 50 mm check line), Letter, two copies; it
   goes over the print he has. `--plain-shaft` builds a smooth shaft for a reprint under the paper. Wrap not tried yet.
+  Then Allen: "try" a simplified mural with deeper cuts: `--style landmarks` (depth 1.0 mm) cuts only medallion rings
+  (clean discs inside), dark figures' silhouettes in boxes, traced hulls and rigging (0.7 mm lines) and the ribbons;
+  data in `RINGS`/`SHAPES`/`HULLS`/`LINES` (unrolled-drawing columns/rows), so far only the bottom 50 mm (rows
+  1086-1656: trefoil, Gray medallion and ship, Corps' boat, Broughton ship, Gray and Broughton, canoes, Fort Clatsop
+  people). `--test-section 50 --out output/astoria-column-test` writes that piece alone (24 x 50 mm, ~38 min). Waiting on
+  his test print; if it reads, trace the other ~8 turns (Astor medallion, signs, Tonquin, Fort Astoria, seal, railroad).
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:

@@ -59,7 +59,8 @@ def total_ft(f=FT) -> float:
 
 # ---------------------------------------------------------------- the mural
 
-def mural_depth(sketch: Path, n_theta: int, n_z: int, depth: float, px_mm: float) -> tuple[np.ndarray, dict]:
+def mural_depth(sketch: Path, n_theta: int, n_z: int, depth: float, px_mm: float, style: str = "tone",
+                size: tuple[float, float] = (70.4, 145.3)) -> tuple[np.ndarray, dict]:
     """How deep to cut at each point of the frieze, on an n_theta x n_z grid (theta from east, counter-clockwise seen
     from above; z from the bottom of the frieze up). Also returns what was found in the sketch."""
     g = cv2.imread(str(sketch), cv2.IMREAD_GRAYSCALE)
@@ -126,6 +127,11 @@ def mural_depth(sketch: Path, n_theta: int, n_z: int, depth: float, px_mm: float
 
     # Ink to depth: paper stays at the surface, lines and dark shading are cut, the darkest to full depth.
     d = np.clip((flat - 0.18) / 0.42, 0.0, 1.0) ** 0.9
+    if style == "landmarks":
+        # Only the big, clear things, cut to full depth (Allen's first print: the whole drawing read as speckles).
+        mx, my = size[0] / wv, size[1] / H
+        cut = landmark_cut(flat, pitch, phase, mx, my)
+        d = gaussian_filter(cut.astype(float), (0.06 / my, 0.06 / mx), mode=("nearest", "wrap"))
     # resample to the model grid (theta across, z up: the sketch's top row is the frieze's top)
     ti = (np.arange(n_theta) + 0.5) / n_theta * wv - 0.5
     zi = (1.0 - (np.arange(n_z) + 0.5) / n_z) * (H - 1)
@@ -181,6 +187,121 @@ def _straighten(flat: np.ndarray, th: np.ndarray, p: float, c: float, reach: int
     return out, moved
 
 
+# The landmarks style: what of Pusterla's drawing stays big and clear at 1:176. Positions are in the unrolled,
+# straightened drawing (1000 columns round from the east, 1656 rows from the top of the frieze). So far only the bottom
+# 50 mm of the frieze (Allen's test piece, 2026-11-30): rows 1086-1656.
+RINGS = [(497, 1249, 2.1), (445, 1288, 2.4), (552, 1286, 2.3), (502, 1405, 2.8)]
+# dark figures cut as their own silhouettes (boxes in the unrolled drawing: col0, col1, row0, row1)
+SHAPES = [(475, 525, 1268, 1322), (720, 875, 1455, 1560), (124, 172, 1157, 1210), (95, 120, 1198, 1222),
+          (362, 405, 1148, 1192), (428, 458, 1160, 1196), (795, 965, 1190, 1255), (722, 800, 1235, 1290),
+          (25, 90, 1435, 1505), (115, 160, 1450, 1505), (185, 255, 1440, 1500)]
+# traced from the drawing: hulls filled, masts and sail edges as 0.7 mm lines
+HULLS = [
+    [(406, 1537), (421, 1539), (455, 1537), (495, 1536), (535, 1534), (567, 1530), (569, 1536), (563, 1548), (551, 1554),
+     (515, 1556), (455, 1555), (425, 1552), (413, 1544)],                                         # Gray's ship
+    [(749, 1383), (780, 1386), (820, 1388), (860, 1386), (880, 1384), (876, 1392), (860, 1398), (830, 1403), (800, 1404),
+     (780, 1400), (764, 1390)],                                                                    # ship, Mt Hood band
+    [(45, 1225), (110, 1220), (150, 1200), (180, 1185), (180, 1203), (155, 1220), (110, 1237), (60, 1232)],   # canoe
+    [(355, 1188), (400, 1192), (460, 1194), (525, 1184), (525, 1194), (460, 1203), (400, 1202), (358, 1197)],
+    [(800, 1255), (850, 1262), (900, 1262), (950, 1250), (975, 1230), (972, 1246), (940, 1270), (880, 1282), (830, 1280),
+     (800, 1268)],                                                                                 # the Corps' boat
+    [(562, 1557), (632, 1555), (630, 1566), (566, 1567)],
+]
+LINES = [
+    [(436, 1496), (436, 1538)], [(479, 1488), (479, 1536)], [(525, 1494), (525, 1534)],
+    [(424, 1503), (448, 1503)], [(420, 1518), (452, 1518)], [(465, 1497), (493, 1497)], [(462, 1514), (496, 1514)],
+    [(525, 1499), (556, 1507)], [(525, 1527), (560, 1527)], [(406, 1536), (390, 1527)],
+    [(820, 1336), (820, 1386)], [(852, 1340), (852, 1386)],
+    [(798, 1352), (818, 1350), (819, 1370), (800, 1371), (798, 1352)],
+    [(830, 1350), (852, 1348), (852, 1367), (831, 1369), (830, 1350)],
+    [(786, 1374), (820, 1373), (820, 1386)], [(830, 1373), (862, 1372), (862, 1385)],
+    [(352, 1545), (382, 1547)], [(365, 1538), (392, 1540)], [(598, 1535), (628, 1536)],
+]
+LINE_W = 0.7
+
+
+def landmark_cut(flat: np.ndarray, pitch: float, phase: float, mx: float, my: float) -> np.ndarray:
+    """Where to cut, for the landmarks style: medallion rings (clean discs inside), the dark figures' silhouettes in
+    their boxes, the traced hulls and rigging, and the band ribbons."""
+    from scipy.ndimage import binary_closing, binary_dilation, label
+    H, W = flat.shape
+
+    def disk(r_mm):
+        rx, ry = max(1, int(round(r_mm / mx))), max(1, int(round(r_mm / my)))
+        yy_, xx_ = np.mgrid[-ry:ry + 1, -rx:rx + 1]
+        return (xx_ / rx) ** 2 + (yy_ / ry) ** 2 <= 1.0
+
+    cut = np.zeros_like(flat, bool)
+    rr, cc = np.mgrid[0:H, 0:W]
+    plain = np.zeros_like(flat, bool)
+    for c, r, rad in RINGS:
+        d = np.hypot((cc - c) * mx, (rr - r) * my)
+        cut |= (d > rad - 0.45) & (d < rad + 0.35)
+        plain |= d <= rad - 0.45
+    ink = gaussian_filter(flat, (0.08 / my, 0.08 / mx), mode=("nearest", "wrap"))
+    for c0, c1, r0, r1 in SHAPES:
+        box = binary_closing(ink[r0:r1, c0:c1] > 0.30, disk(0.15))
+        lab, _ = label(box)
+        area = np.bincount(lab.ravel()) * mx * my
+        box = np.isin(lab, np.where(area >= 0.4)[0]) & (lab > 0)
+        cut[r0:r1, c0:c1] |= binary_dilation(box, disk(0.12))
+    k = 20.0                                         # drawn in millimetres, 20 px per mm, then onto the drawing's grid
+    canvas = np.zeros((int(H * my * k), int(W * mx * k)), np.uint8)
+    to = lambda pts: np.array([[c * mx * k, r * my * k] for c, r in pts], np.int32)
+    for poly in HULLS:
+        cv2.fillPoly(canvas, [to(poly)], 255, cv2.LINE_AA)
+    for line in LINES:
+        cv2.polylines(canvas, [to(line)], False, 255, int(LINE_W * k), cv2.LINE_AA)
+    cut |= cv2.resize(canvas, (W, H), interpolation=cv2.INTER_AREA) > 110
+    cut &= ~plain
+    th = (np.arange(W)[None, :] + 0.5) / W
+    yg = np.arange(H)[:, None] + pitch * th - phase
+    cut |= np.abs(((yg + pitch / 2) % pitch) - pitch / 2) < 0.06 * pitch          # the band ribbons
+    return cut
+
+
+def write_test_section(info: dict, painted, length: float, out: Path, bed: float = 256.0) -> None:
+    """A short piece of the shaft from just under the mural up `length` mm, standing, door side to the front."""
+    import trimesh
+    import turkey_scepter as TS
+    from charm_maker.bambu3mf import write_bambu_3mf
+    zall, radii, d = painted
+    z0 = info["frieze"][0] - 1.0
+    sel = (zall >= z0) & (zall <= info["frieze"][0] + length)
+    seg = field_solid(zall[sel] - zall[sel][0], radii[:, sel]).rotate([0, 0, 90])
+    assert seg.status() == m3d.Error.NoError
+    write_bambu_3mf([("astoria-column-test", [("test", seg.translate([bed / 2, bed / 2, 0]), 1, WHITE)])],
+                    out / "astoria-column-test.3mf", plate_name="astoria-column-test")
+    up = lambda s: s.rotate([-90, 0, 0])
+    TS.COLORS.update({"cream": ("#EEE6D2", False)})
+    TS.to_glb({"test": (up(seg), "cream")}, out / "test-as-printed.glb")
+    sc = trimesh.load(out / "test-as-printed.glb")
+    pm = painted_mesh((zall[sel] - zall[sel][0], radii[:, sel], d[:, sel]))
+    pm.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
+    sc.add_geometry(pm, node_name="vc__mural", geom_name="vc__mural")
+    sc.export(str(out / "test-painted.glb"))
+    over = TS.unsupported(seg, step=0.2)
+    grams, hours = TS.estimate(seg, layer=0.12, infill=0.15)
+    b = seg.bounding_box()
+    print(f"test section {b[3] - b[0]:.1f} x {b[4] - b[1]:.1f} x {b[5] - b[2]:.1f} mm, spots over air {len(over)}, "
+          f"about {grams:.0f} g, {hours * 60:.0f} min (my guess)")
+    (out / "PRINT_NOTES.md").write_text(f"""# Astoria Column: mural test piece
+
+The bottom {length:.0f} mm of the shaft ({b[3] - b[0]:.0f} mm across), the mural in the simplified style: only the
+medallions, ships, boats and the biggest figures, cut {info.get('depth', 1.0):.1f} mm deep, plus the band ribbons.
+Picture: `test-picture.png` (as printed, then after the brown wash, from four sides).
+
+- `astoria-column-test.3mf`: one piece, standing. Slot 1: white.
+- 0.12 mm layers. **Quality > Wall generator: Arachne**. **Quality > Seam position: Back**. No supports, no brim.
+- About {hours * 60:.0f} min (my guess; Bambu Studio shows the real time after **Slice plate**).
+- Then the brown wash: paint on a band, wipe the surface right away with a damp paper towel.
+
+What to look at, at arm's length: the Lewis, Clark and Jefferson trefoil and Robert Gray's ring (door side), Gray's
+three-masted ship under them, the Corps' boat, a second ship and the two standing men (south side). The back has
+fewer pictures in this test.
+""")
+
+
 # ---------------------------------------------------------------- solids from surfaces
 
 def field_solid(z: np.ndarray, radii: np.ndarray) -> M:
@@ -225,7 +346,8 @@ def union(xs: list[M]) -> M:
 
 # ---------------------------------------------------------------- the column
 
-def build(sketch: Path, height: float = 220.0, plinth: bool = True, depth: float = 0.55, plain: bool = False):
+def build(sketch: Path, height: float = 220.0, plinth: bool = True, depth: float = 0.55, plain: bool = False,
+          style: str = "tone"):
     """Returns ({part: solid} in plate coordinates (door at the front, -y), mural info, painted shaft for pictures)."""
     f = FT
     pl_h = 4.5 if plinth else 0.0
@@ -286,7 +408,7 @@ def build(sketch: Path, height: float = 220.0, plinth: bool = True, depth: float
     r_at = lambda zz: rb + (rt - rb) * (zz - z) / (z_bead1 - z)
     n = int(round(2 * math.pi * rb / GRID / 2)) * 2
     nz = int(round((z_fr1 - z_fr0) / GRID))
-    cut, info = mural_depth(sketch, n, nz, depth, GRID)
+    cut, info = mural_depth(sketch, n, nz, depth, GRID, style, (math.pi * (rb + rt), z_fr1 - z_fr0))
     if plain:
         cut[:] = 0.0                                   # smooth shaft for the paper wrap (the printed picture goes on it)
     zf = z_fr0 + (np.arange(nz) + 0.5) * (z_fr1 - z_fr0) / nz
@@ -460,13 +582,23 @@ def main() -> None:
     ap.add_argument("sketch", type=Path, help="Pusterla's unrolled sketch of the frieze (astoriacolumn.org, artwork.jpg)")
     ap.add_argument("--height", type=float, default=220.0, help="total height in mm, plinth included")
     ap.add_argument("--no-plinth", action="store_true")
-    ap.add_argument("--depth", type=float, default=0.55, help="how deep the mural is cut, mm")
+    ap.add_argument("--depth", type=float, default=None, help="how deep the mural is cut, mm (0.55; landmarks 1.0)")
+    ap.add_argument("--style", choices=["tone", "landmarks"], default="tone",
+                    help="tone: the whole drawing; landmarks: medallions, ships, boats and big figures only, bold")
+    ap.add_argument("--test-section", type=float, default=0.0, metavar="MM",
+                    help="only a short piece of the shaft, from the bottom of the mural up (a test print)")
     ap.add_argument("--plain-shaft", action="store_true", help="smooth shaft, no cut mural (for the paper wrap)")
     ap.add_argument("--colors", action="store_true", help="two plates in cream, tan and gray (default: one plate, one filament)")
     ap.add_argument("--out", type=Path, default=ROOT / "output" / "astoria-column")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    parts, info, painted = build(args.sketch, args.height, not args.no_plinth, args.depth, args.plain_shaft)
+    if args.depth is None:
+        args.depth = 1.0 if args.style == "landmarks" else 0.55
+    parts, info, painted = build(args.sketch, args.height, not args.no_plinth, args.depth, args.plain_shaft, args.style)
+    info["depth"] = args.depth
+    if args.test_section:
+        write_test_section(info, painted, args.test_section, args.out)
+        return
     for k, p in parts.items():
         assert p.status() == m3d.Error.NoError and not p.is_empty(), k
     print({k: (round(v, 2) if isinstance(v, float) else v) for k, v in info.items() if k not in ("left", "right", "_flat")})
