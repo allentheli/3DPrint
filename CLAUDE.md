@@ -258,6 +258,14 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   1086-1656: trefoil, Gray medallion and ship, Corps' boat, Broughton ship, Gray and Broughton, canoes, Fort Clatsop
   people). `--test-section 50 --out output/astoria-column-test` writes that piece alone (24 x 50 mm, ~38 min). Waiting on
   his test print; if it reads, trace the other ~8 turns (Astor medallion, signs, Tonquin, Fort Astoria, seal, railroad).
+- **Astoria-Megler Bridge (2026-11-30, Allen's photo from the Holiday Inn; he picked a 3D desk model):** `python
+  tools/astoria_bridge.py [--scale 3000]` writes `output/astoria-bridge/mockup.glb` and `bridge-mockup.png`. Our own
+  design from photos and published sizes: the three-span continuous truss 188 + 376 + 188 m, 60 m clear at mid-channel
+  (deck crest, ~5% beyond), depth 12 m at the anchors, 46 m peaks over the towers, 14 m across the middle 188 m; Warren
+  with verticals, 23.5 m panels, mid struts in deep panels, top bracing, deck; steel towers (battered legs, crossed
+  bracing) on round-ended concrete piers with timber fenders; anchor piers; the Astoria approach curving toward the shore
+  (hotel side, -y); two 110 m through trusses and a girder span toward Washington; river base with rows of old pilings
+  (members at least 0.8 mm, pilings 1.2 m+ radius: bigger than real). 39 x 5 x 4.5 cm at 1:3000: two prints. Mock-up only.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
