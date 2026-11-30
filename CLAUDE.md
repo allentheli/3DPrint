@@ -265,7 +265,11 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   with verticals, 23.5 m panels, mid struts in deep panels, top bracing, deck; steel towers (battered legs, crossed
   bracing) on round-ended concrete piers with timber fenders; anchor piers; the Astoria approach curving toward the shore
   (hotel side, -y); two 110 m through trusses and a girder span toward Washington; river base with rows of old pilings
-  (members at least 0.8 mm, pilings 1.2 m+ radius: bigger than real). 39 x 5 x 4.5 cm at 1:3000: two prints. Mock-up only.
+  (members at least 0.8 mm, pilings 1.2 m+ radius: bigger than real). 39 x 5 x 4.5 cm at 1:3000: two prints. Allen: "too
+  big/long, maybe we take a small section": `--section tower` (now the default, 1:2000, `mockup-tower.glb`,
+  `bridge-tower-mockup.png`): from a stub of the curving Astoria approach and the anchor pier, over the near tower, to the
+  middle of the main span (cut at the panel point there), like his photo's framing; 22.5 x 6 x 6.3 cm, one plate. Members
+  1.0 / 0.8 mm (2.0 / 1.6 m real). Mock-up only; print plan not settled (upright with supports under the deck is likely).
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:

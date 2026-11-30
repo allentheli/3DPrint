@@ -11,7 +11,7 @@ of this bridge was found online).
 Sizes in metres, then scaled (1:3000 by default). Members are drawn at least 0.8 mm thick so they print (about 2.4 m
 real: thicker than the real ones).
 
-    python tools/astoria_bridge.py [--scale 3000] [--out output/astoria-bridge]
+    python tools/astoria_bridge.py [--section tower|whole] [--scale 2000] [--out output/astoria-bridge]
 """
 
 from __future__ import annotations
@@ -160,9 +160,17 @@ def tower(x: float, z0: float, z1: float, leg: float, web: float) -> list[M]:
     return out
 
 
-def build(scale: float = 3000.0, seed: int = 7) -> dict[str, M]:
+SECTIONS = {
+    "whole": None,
+    # Allen, 2026-11-30: the whole thing was "too big/long". One tower, the way his photo frames it: from the Astoria
+    # anchor pier (with a stub of the curving approach) over the tower to the middle of the main span.
+    "tower": (-X_END - 38.0, 1.6),
+}
+
+
+def build(scale: float = 3000.0, seed: int = 7, section: str = "whole") -> dict[str, M]:
     s = 1000.0 / scale                                                  # mm per metre
-    chord, web = max(1.0 / s, 3.0), max(0.8 / s, 2.4)                   # at least 1.0 / 0.8 mm printed
+    chord, web = 1.0 / s, 0.8 / s                                       # 1.0 / 0.8 mm printed (thicker than real)
     parts: dict[str, list[M]] = {k: [] for k in ("bridge", "concrete", "timber", "water", "piling")}
 
     # The three-span continuous truss.
@@ -214,7 +222,14 @@ def build(scale: float = 3000.0, seed: int = 7) -> dict[str, M]:
 
     # The river, and rows of old cannery pilings on the hotel side (a little bigger than real, to print).
     x_lo, x_hi = -X_END - 105.0, g1 + 25.0
-    parts["water"].append(box(x_lo, -95, -3 - 9.0 / s, x_hi, 60, -3))
+    y_lo, y_hi = -95.0, 60.0
+    rng_x = SECTIONS[section]
+    if rng_x:
+        cut = box(rng_x[0], -500, -100, rng_x[1], 500, 500)
+        for k in ("bridge", "concrete", "timber"):
+            parts[k] = [union(parts[k]) ^ cut]
+        x_lo, x_hi, y_lo, y_hi = rng_x[0] - 12.0, rng_x[1] + 22.0, -80.0, 40.0
+    parts["water"].append(box(x_lo, y_lo, -3 - 9.0 / s, x_hi, y_hi, -3))
     rng = np.random.default_rng(seed)
     pr = max(0.45 / s, 1.2)
     for row_y, x0, x1, gap in ((-62, -470, 150, 16), (-75, -470, 60, 20), (-86, -430, -60, 26), (-50, 230, 420, 22)):
@@ -224,6 +239,8 @@ def build(scale: float = 3000.0, seed: int = 7) -> dict[str, M]:
             xx = x + rng.uniform(-4, 4)
             yy = row_y + rng.uniform(-3, 3)
             h = rng.uniform(1.2, 2.2) / s
+            if not (x_lo + 4 < xx < x_hi - 4 and y_lo + 4 < yy < y_hi - 4):
+                continue
             parts["piling"].append(M.cylinder(h + 3, pr, pr * 0.9, 12).translate([xx, yy, -3]))
 
     out = {k: union(v).scale([s, s, s]) for k, v in parts.items() if v}
@@ -233,18 +250,22 @@ def build(scale: float = 3000.0, seed: int = 7) -> dict[str, M]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Astoria-Megler Bridge mock-up")
-    ap.add_argument("--scale", type=float, default=3000.0, help="1:scale")
+    ap.add_argument("--scale", type=float, default=None, help="1:scale (whole: 3000, tower: 2000)")
+    ap.add_argument("--section", choices=list(SECTIONS), default="tower")
     ap.add_argument("--out", type=Path, default=ROOT / "output" / "astoria-bridge")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    parts = build(args.scale)
+    if args.scale is None:
+        args.scale = 2000.0 if args.section == "tower" else 3000.0
+    parts = build(args.scale, section=args.section)
     for k, v in parts.items():
         assert v.status() == m3d.Error.NoError and not v.is_empty(), k
     b = union(list(parts.values())).bounding_box()
     print(f"model {b[3] - b[0]:.0f} x {b[4] - b[1]:.0f} x {b[5] - b[2]:.0f} mm at 1:{args.scale:.0f}")
     up = lambda m: m.rotate([-90, 0, 0])
-    TS.to_glb({k: (up(v), k) for k, v in parts.items()}, args.out / "mockup.glb")
-    print("wrote", args.out / "mockup.glb")
+    name = "mockup.glb" if args.section == "whole" else f"mockup-{args.section}.glb"
+    TS.to_glb({k: (up(v), k) for k, v in parts.items()}, args.out / name)
+    print("wrote", args.out / name)
 
 
 if __name__ == "__main__":
