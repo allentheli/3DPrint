@@ -136,6 +136,7 @@ def mural_depth(sketch: Path, n_theta: int, n_z: int, depth: float, px_mm: float
                 straightened_px=float(moved),
                 missing=float(missing.mean()), width_top=float(np.polyval(pr, 0) - np.polyval(pl, 0)),
                 width_bottom=float(np.polyval(pr, H - 1) - np.polyval(pl, H - 1)))
+    info["_flat"] = flat                               # the unrolled, straightened mural with its ribbons (for the paper wrap)
     return depth * out, info
 
 
@@ -224,7 +225,7 @@ def union(xs: list[M]) -> M:
 
 # ---------------------------------------------------------------- the column
 
-def build(sketch: Path, height: float = 220.0, plinth: bool = True, depth: float = 0.55):
+def build(sketch: Path, height: float = 220.0, plinth: bool = True, depth: float = 0.55, plain: bool = False):
     """Returns ({part: solid} in plate coordinates (door at the front, -y), mural info, painted shaft for pictures)."""
     f = FT
     pl_h = 4.5 if plinth else 0.0
@@ -281,10 +282,13 @@ def build(sketch: Path, height: float = 220.0, plinth: bool = True, depth: float
     z_zz1 = z_fr1 + mm(f["zigzag"])
     z_bead1 = z_zz1 + mm(f["bead"])
     rt = mm(f["shaft_rt"])
+    z_shaft_foot = z
     r_at = lambda zz: rb + (rt - rb) * (zz - z) / (z_bead1 - z)
     n = int(round(2 * math.pi * rb / GRID / 2)) * 2
     nz = int(round((z_fr1 - z_fr0) / GRID))
     cut, info = mural_depth(sketch, n, nz, depth, GRID)
+    if plain:
+        cut[:] = 0.0                                   # smooth shaft for the paper wrap (the printed picture goes on it)
     zf = z_fr0 + (np.arange(nz) + 0.5) * (z_fr1 - z_fr0) / nz
     nzz = max(6, int(round((z_zz1 - z_fr1) / GRID)))
     zz_ = np.linspace(z_fr1, z_zz1, nzz + 1)[1:]
@@ -384,7 +388,7 @@ def build(sketch: Path, height: float = 220.0, plinth: bool = True, depth: float
            "deck": top ^ slab_(-1, z_dome), "dome": top ^ slab_(z_dome, 1e4)}
     out = {k: v.rotate([0, 0, 90]) for k, v in out.items()}
     info.update(scale=s, height=top.bounding_box()[5], deck=zt, z_slab=z_slab, z_torus=z_torus, frieze=(z_fr0, z_fr1),
-                shaft_r=(rb, rt))
+                shaft_r=(rb, rt), shaft_z=(z_shaft_foot, z_bead1))
     return out, info, painted
 
 
@@ -407,6 +411,25 @@ def plinth_text(text: str, ph: float, pl_h: float, front: bool) -> list[M]:
 
 
 # ---------------------------------------------------------------- outputs
+
+def wrapped_mesh(painted, info: dict, rot_deg: float = 90.0):
+    """The shaft with the paper wrap on it (for the picture): the mural's own colors."""
+    m = painted_mesh(painted, rot_deg)
+    zall, radii, _ = painted
+    n, nz = radii.shape
+    flat = info["_flat"]
+    H, wv = flat.shape
+    zf0, zf1 = info["frieze"]
+    Z = np.broadcast_to(zall[None, :], radii.shape)
+    U = np.broadcast_to((np.arange(n) / n * wv)[:, None], radii.shape)
+    row = (zf1 - Z) / (zf1 - zf0) * (H - 1)
+    ink = map_coordinates(flat, [np.clip(row, 0, H - 1), U], order=1, mode="wrap")
+    ink[(Z < zf0 - 0.4) | (Z > zf1)] = 0.0
+    col = sepia(ink.T.ravel()) / 255.0
+    col = np.round(255 * col ** 2.2).astype(np.uint8)                 # glTF vertex colors are linear
+    m.visual.vertex_colors = np.hstack([col, np.full((len(col), 1), 255, np.uint8)])
+    return m
+
 
 def painted_mesh(painted, rot_deg: float = 90.0):
     """The shaft surface (not printed) colored like the real mural, for the picture: tan, dark brown where cut."""
@@ -438,14 +461,15 @@ def main() -> None:
     ap.add_argument("--height", type=float, default=220.0, help="total height in mm, plinth included")
     ap.add_argument("--no-plinth", action="store_true")
     ap.add_argument("--depth", type=float, default=0.55, help="how deep the mural is cut, mm")
+    ap.add_argument("--plain-shaft", action="store_true", help="smooth shaft, no cut mural (for the paper wrap)")
     ap.add_argument("--colors", action="store_true", help="two plates in cream, tan and gray (default: one plate, one filament)")
     ap.add_argument("--out", type=Path, default=ROOT / "output" / "astoria-column")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    parts, info, painted = build(args.sketch, args.height, not args.no_plinth, args.depth)
+    parts, info, painted = build(args.sketch, args.height, not args.no_plinth, args.depth, args.plain_shaft)
     for k, p in parts.items():
         assert p.status() == m3d.Error.NoError and not p.is_empty(), k
-    print({k: (round(v, 2) if isinstance(v, float) else v) for k, v in info.items() if k not in ("left", "right")})
+    print({k: (round(v, 2) if isinstance(v, float) else v) for k, v in info.items() if k not in ("left", "right", "_flat")})
     write_outputs(parts, painted, info, args.out, args.colors)
 
 
@@ -497,6 +521,12 @@ def write_outputs(parts: dict[str, M], painted, info: dict, out: Path, colors: b
     pm.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
     sc.add_geometry(pm, node_name="vc__mural", geom_name="vc__mural")
     sc.export(str(out / "mockup-painted.glb"))
+    sc = trimesh.load(out / "mockup-as-printed.glb")
+    wm = wrapped_mesh(painted, info)
+    wm.apply_transform(trimesh.transformations.rotation_matrix(-math.pi / 2, [1, 0, 0]))
+    sc.add_geometry(wm, node_name="vc__wrap", geom_name="vc__wrap")
+    sc.export(str(out / "mockup-wrapped.glb"))
+    write_wrap(info, out)
 
     # Checks: closed parts, nothing over air, sizes, rough time.
     bad_edges, total_g, total_h, sizes, times = {}, 0.0, 0.0, {}, {}
@@ -538,6 +568,100 @@ def object_settings(path: Path, obj_name: str, settings: dict[str, str]) -> None
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         for n, data in files.items():
             z.writestr(n, data)
+
+
+SEPIA_LIGHT, SEPIA_DARK = np.array([233, 214, 176]), np.array([66, 40, 22])
+
+
+def sepia(ink: np.ndarray) -> np.ndarray:
+    """The mural's colors on the column: tan plaster, brown drawing (ink 0..1 -> RGB)."""
+    t = np.clip((ink - 0.08) / 0.75, 0.0, 1.0) ** 0.9
+    return SEPIA_LIGHT * (1 - t[..., None]) + SEPIA_DARK * t[..., None]
+
+
+def write_wrap(info: dict, out: Path, dpi: int = 300, paper: float = 0.1) -> Path:
+    """The mural printed on paper, cut to the shaft's exact development (a cone: a very slightly curved strip), to glue
+    round the column (Allen, 2026-11-30: the cut mural "doesn't show up well": people are 5-8 mm tall, too small to cut).
+    Letter page, two copies, a 50 mm line to check the print scale."""
+    from PIL import Image, ImageDraw, ImageFont
+    flat = info["_flat"]
+    H, wv = flat.shape
+    (rb, rt), (zs0, zs1), (zf0, zf1) = info["shaft_r"], info["shaft_z"], info["frieze"]
+    r_at = lambda z: rb + (rt - rb) * (z - zs0) / (zs1 - zs0) + paper / 2
+    z0, z1 = zf0 - 0.4, zf1                              # from the wreath ring to the zigzag band
+    r0, r1 = r_at(z0), r_at(z1)
+    h = z1 - z0
+    sl = math.hypot(h, r0 - r1)
+    L0 = r0 * sl / (r0 - r1)                             # apex to the bottom edge
+    L1 = L0 - sl
+    phi = 2 * math.pi * r0 / L0
+    tab = 6.0 / ((L0 + L1) / 2)                          # a 6 mm glue tab past the right end
+    px = dpi / 25.4
+    xs = np.array([L0 * math.sin(-phi / 2), L0 * math.sin(phi / 2 + tab), L1 * math.sin(-phi / 2), L1 * math.sin(phi / 2 + tab)])
+    ys = np.array([L1 * math.cos(phi / 2 + tab), L0])
+    w_mm, h_mm = xs.max() - xs.min() + 2, ys.max() - ys.min() + 2
+    Wp, Hp = int(w_mm * px), int(h_mm * px)
+    X, Y = np.meshgrid(xs.min() - 1 + (np.arange(Wp) + 0.5) / px, ys.min() - 1 + (np.arange(Hp) + 0.5) / px)
+    rho, alpha = np.hypot(X, Y), np.arctan2(X, Y)
+    u = alpha / phi + 0.5
+    z = z0 + (L0 - rho) / sl * h
+    inside = (rho >= L1) & (rho <= L0) & (u >= 0) & (u <= 1 + tab / phi)
+    row = (zf1 - z) / (zf1 - zf0) * (H - 1)
+    col = np.clip(u, 0, 1) * wv - 0.5
+    ink = map_coordinates(flat, [np.clip(row, 0, H - 1), col], order=1, mode="wrap")
+    ink[(z < zf0) | (u > 1)] = 0.0
+    rgb = np.where(inside[..., None], sepia(ink), 255).astype(np.uint8)
+    strip = Image.fromarray(rgb)
+    d = ImageDraw.Draw(strip)
+    # cut line (gray) round the strip, the tab marked, and ticks at the middle (it faces the door)
+    edge = inside & ~(np.roll(inside, 1, 0) & np.roll(inside, -1, 0) & np.roll(inside, 1, 1) & np.roll(inside, -1, 1))
+    arr = np.asarray(strip).copy(); arr[edge] = (120, 120, 120); strip = Image.fromarray(arr); d = ImageDraw.Draw(strip)
+    try:
+        f_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", int(2.2 * px))
+        f_text = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", int(3.4 * px))
+        f_title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", int(5.0 * px))
+    except OSError:
+        f_small = f_text = f_title = ImageFont.load_default()
+    xt = (L0 + L1) / 2 * math.sin(phi / 2 + tab / 2) - (xs.min() - 1)
+    yt = (L0 + L1) / 2 * math.cos(phi / 2) - (ys.min() - 1)
+    tab_img = Image.new("RGBA", (int(40 * px), int(3 * px)), (0, 0, 0, 0))
+    ImageDraw.Draw(tab_img).text((0, 0), "GLUE UNDER", fill=(150, 150, 150), font=f_small)
+    tab_img = tab_img.rotate(90, expand=True)
+    strip.paste(tab_img, (int(xt * px - tab_img.width / 2), int(yt * px - tab_img.height / 2)), tab_img)
+    for yy_ in (L0, L1):
+        x = -(xs.min() - 1) * px; y = (yy_ - (ys.min() - 1)) * px
+        d.line([(x, y - (2.5 * px if yy_ == L1 else -0.0)), (x, y + (2.5 * px if yy_ == L0 else 0.0))], fill=(200, 30, 30), width=3)
+
+    # The page: Letter, two strips (one spare), the scale line and the steps.
+    page = Image.new("RGB", (int(8.5 * dpi), int(11 * dpi)), "white")
+    pd = ImageDraw.Draw(page)
+    m = int(14 * px)
+    pd.text((m, m), "Astoria Column: mural wrap", fill=(40, 30, 20), font=f_title)
+    steps = [
+        "1. Print at Actual size (100%), not Fit to page. The line below must measure 50 mm.",
+        "2. Cut out one strip along the gray line (the other is a spare).",
+        "3. Glue stick all over the back. Red marks: the middle, it faces the door. Bottom edge on the wreath ring.",
+        "4. Wrap round to the back. The right end's tab goes under; the left end laps over it.",
+        "5. Optional: a thin coat of Mod Podge or clear matte spray on top, once dry.",
+    ]
+    y = m + int(9 * px)
+    for st in steps:
+        pd.text((m, y), st, fill=(40, 30, 20), font=f_text); y += int(5.2 * px)
+    y += int(2 * px)
+    pd.line([(m, y), (m + int(50 * px), y)], fill=(0, 0, 0), width=4)
+    for x in (m, m + int(50 * px)):
+        pd.line([(x, y - int(2 * px)), (x, y + int(2 * px))], fill=(0, 0, 0), width=4)
+    pd.text((m + int(52 * px), y - int(2 * px)), "50 mm", fill=(0, 0, 0), font=f_text)
+    top = y + int(8 * px)
+    gap = int(12 * px)
+    x0 = (page.width - 2 * strip.width - gap) // 2
+    for k in range(2):
+        page.paste(strip, (x0 + k * (strip.width + gap), top))
+    path = out / "astoria-column-mural-wrap.pdf"
+    page.save(path, resolution=dpi)
+    page.resize((page.width // 3, page.height // 3)).save(out / "astoria-column-mural-wrap.png")
+    info["wrap"] = dict(width_bottom=2 * math.pi * r0, width_top=2 * math.pi * r1, height=h, arc_deg=math.degrees(phi))
+    return path
 
 
 def _hm(h: float) -> str:
@@ -596,6 +720,15 @@ The real mural is sgraffito: a light coat scratched through to a dark coat. Here
 the shaft. Brush brown acrylic paint, thinned with about the same amount of water, over a section of the shaft, then
 right away wipe the surface with a damp paper towel: the paint stays in the cuts and the picture comes out (the
 second view in `astoria-column-picture.png`). Kids can do this. Optional: railing black, lantern pale yellow, dome gray-green, wreath brown.
+
+## The mural on paper (sharper than the cuts)
+
+At this size a person in the mural is 5-8 mm tall: the printer cannot cut their outlines, so after a wash the cut
+mural reads as speckles (Allen's first print, 2026-11-30). `astoria-column-mural-wrap.pdf` is Pusterla's drawing in the
+column's brown tones, cut to the shaft's exact shape (a strip slightly wider at the bottom). Print it at **Actual size**
+on plain paper (check the 50 mm line), cut one strip out, glue stick on the back, middle (red marks) toward the door,
+bottom edge on the wreath ring, tab under, left end over it. It goes over the cut column as is; for a smooth shaft
+under the paper, build with `--plain-shaft`. Picture: `astoria-column-wrapped-picture.png`.
 
 ## What is and is not exact
 

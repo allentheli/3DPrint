@@ -247,7 +247,11 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   (cream base then tan; cream deck then gray dome). Allen worried it could fall over: an 8 mm outer brim is set on the
   column object in the 3MF (`brim_type`/`brim_width` metadata; not confirmed in Bambu Studio, the notes say how to check
   and set it by hand). 0.12 mm, Arachne, Seam position Back (east, where the drawing's ends meet). About 3 h, 47 g (my
-  guess). Not printed yet.
+  guess). **Printed 2026-11-30 (white, brown wash): shape good, but "the mural pictures don't show up well"**: people are
+  5-8 mm tall, the cuts read as speckles; bolder thresholds/morphology only made blobs. Fix: `astoria-column-mural-wrap.pdf`
+  (always written): the straightened mural in sepia on paper, cut to the shaft's exact cone development (76 mm round at
+  the bottom, 65 at the top, 146 mm tall, 4.6-degree arc, 6 mm glue tab, a 50 mm check line), Letter, two copies; it
+  goes over the print he has. `--plain-shaft` builds a smooth shaft for a reprint under the paper. Wrap not tried yet.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
