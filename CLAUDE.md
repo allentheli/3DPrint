@@ -273,6 +273,15 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   Allen: "do both options": the name ASTORIA-MEGLER BRIDGE · 2026 raised on the base's front edge (cream) and the
   Washington hills as two ridges along the back (`HILLS_FRONT`/`HILLS_BACK`, kept below the road); `--plain` leaves them
   off; `bridge-tower-extras-mockup.png`.
+- **Mount Hood night light (2026-12-01, Allen: "Can we make a mount hood night light?"):** `python -I
+  tools/mount_hood_light.py` writes `output/mount-hood-light/` (`view.png`, `lit-preview.png`, `mockup.glb`,
+  `mockup-lit.glb`, `mount-hood-light-mockup.png`). The picture is ours: real elevation (AWS Terrain Tiles z13, from
+  USGS 3DEP etc., cached in `photos/mount-hood/tiles`, not in git; summit reads 3,426 m vs 3,429 m) ray-marched from the
+  south end of Trillium Lake (45.26776, -121.74139, 34-degree view), the lake found as the flat low patch and mirrored,
+  conifer cones added below 1,650 m (the data is bare ground), snow above ~1,750 m, haze 13 km. Lantern 114 x 120 mm:
+  front 150 degrees a lithophane (0.8-3.0 mm, darks lifted g**0.75, relief inside, 3 mm rim), back wall, cap, base with a
+  60 x 9 mm pocket for the LED Lamp Kit 001 disc facing up and a cable notch (Allen bought a 12-pack of 3DZWMAN RGB
+  ones, $50; their size to be measured when they arrive). Mock-up only.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
