@@ -282,6 +282,15 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   front 150 degrees a lithophane (0.8-3.0 mm, darks lifted g**0.75, relief inside, 3 mm rim), back wall, cap, base with a
   60 x 9 mm pocket for the LED Lamp Kit 001 disc facing up and a cable notch (Allen bought a 12-pack of 3DZWMAN RGB
   ones, $50; their size to be measured when they arrive). Mock-up only.
+- **Taipei 101 lamp (2026-12-01, Allen: "Taipei 101 3d model lamp. Do a mock up"):** `python -I tools/taipei101_lamp.py
+  [--height 220]` writes `output/taipei101-lamp/` (`mockup.glb`, `mockup-lit.glb`, `taipei101-lamp-mockup.png`). From the
+  published design: 508 m tip (roof 449), 25-floor base leaning in ~5 degrees (half-widths 36 -> 27.5 m), a band with a
+  coin disc (square hole) on each face, eight 8-floor sections flaring out 7 degrees (25 -> 29.1 m), stepped top floors
+  from the top of section 8 (386.8 m), a 60 m spire with a ball at its foot; "double stair-step" notched corners; floor
+  grooves 0.2 mm. Hollow shell (1.2 mm walls) for translucent filament, the hollow shrinking at most 45 degrees going up
+  (shelves inside every section joint, a pointed roof under the solid top), so nothing prints over air (checked: 0
+  spots). Plinth 76 mm square x 20 mm with a 60 x 9 mm pocket for the LED disc under the open bottom, a cable notch,
+  TAIPEI 101 raised on the front. 1:2309, 240 mm tall in all: check Allen's printer height. Mock-up only.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
