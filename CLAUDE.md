@@ -275,22 +275,36 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   off; `bridge-tower-extras-mockup.png`.
 - **Mount Hood night light (2026-12-01, Allen: "Can we make a mount hood night light?"):** `python -I
   tools/mount_hood_light.py` writes `output/mount-hood-light/` (`view.png`, `lit-preview.png`, `mockup.glb`,
-  `mockup-lit.glb`, `mount-hood-light-mockup.png`). The picture is ours: real elevation (AWS Terrain Tiles z13, from
+  `mockup-lit.glb`, `mount-hood-light-mockup.png`, print files). The picture is ours: real elevation (AWS Terrain Tiles z13, from
   USGS 3DEP etc., cached in `photos/mount-hood/tiles`, not in git; summit reads 3,426 m vs 3,429 m) ray-marched from the
   south end of Trillium Lake (45.26776, -121.74139, 34-degree view), the lake found as the flat low patch and mirrored,
   conifer cones added below 1,650 m (the data is bare ground), snow above ~1,750 m, haze 13 km. Lantern 114 x 120 mm:
-  front 150 degrees a lithophane (0.8-3.0 mm, darks lifted g**0.75, relief inside, 3 mm rim), back wall, cap, base with a
-  60 x 9 mm pocket for the LED Lamp Kit 001 disc facing up and a cable notch (Allen bought a 12-pack of 3DZWMAN RGB
-  ones, $50; their size to be measured when they arrive). Mock-up only.
+  front 150 degrees a lithophane (0.8-3.0 mm, darks lifted g**0.75, relief inside, 3 mm rim) and the back wall printed as
+  one shade with 1.5 mm rims top and bottom in grooves (0.3 mm gap) in the base and cap (the cap's groove has a 45-degree
+  roof); the light lies face up in a pocket on top of the base, its cable down a slot to the back. **Print files
+  (2026-12-03):** `mount-hood-1-shade.3mf` (standing, 0.12 mm; 100% infill, Arachne and seam Back set on the object in the
+  3MF, not confirmed in Bambu Studio) and `mount-hood-2-base-cap.3mf` (0.20 mm), all white, `PRINT_NOTES.md`,
+  `how-it-goes-together.png`. Not printed yet.
+- **LED lights (Allen measured them, 2026-12-03):** the LED Lamp Kit 001 light (3DZWMAN 12-pack, RGB, $50) is 59.0 mm
+  across and 7.9 mm thick, aluminum back with two small holes and a dark spot in the middle; the cable leaves the back
+  at the edge through a notch, with a switch box on the cord. Pockets are 0.4 mm bigger all round and 0.6 mm deeper
+  (untested). His LED tea lights are 35.7 mm across and 33.3 mm tall to the flame tip, the switch underneath (body
+  height without the flame not measured: ask only for a piece the candle sits down into).
 - **Taipei 101 lamp (2026-12-01, Allen: "Taipei 101 3d model lamp. Do a mock up"):** `python -I tools/taipei101_lamp.py
-  [--height 220]` writes `output/taipei101-lamp/` (`mockup.glb`, `mockup-lit.glb`, `taipei101-lamp-mockup.png`). From the
+  [--height 220]` writes `output/taipei101-lamp/` (`mockup.glb`, `mockup-lit.glb`, `taipei101-lamp-mockup.png`, print
+  files). From the
   published design: 508 m tip (roof 449), 25-floor base leaning in ~5 degrees (half-widths 36 -> 27.5 m), a band with a
   coin disc (square hole) on each face, eight 8-floor sections flaring out 7 degrees (25 -> 29.1 m), stepped top floors
   from the top of section 8 (386.8 m), a 60 m spire with a ball at its foot; "double stair-step" notched corners; floor
   grooves 0.2 mm. Hollow shell (1.2 mm walls) for translucent filament, the hollow shrinking at most 45 degrees going up
   (shelves inside every section joint, a pointed roof under the solid top), so nothing prints over air (checked: 0
-  spots). Plinth 76 mm square x 20 mm with a 60 x 9 mm pocket for the LED disc under the open bottom, a cable notch,
-  TAIPEI 101 raised on the front. 1:2309, 240 mm tall in all: check Allen's printer height. Mock-up only.
+  spots); a 0.6 mm floor (light passes; it gives the 31 mm wide, 220 mm tall tower a whole footprint) and a spire tip no
+  thinner than 1.2 mm. Plinth 76 mm square x 20 mm: the light goes in from below, face up, under a square opening into
+  the tower, its cable out the back in a 5 mm slot along the bottom; the tower stands in a 1.5 mm recess (0.25 mm gap,
+  untested); TAIPEI 101 raised on the front (own part, same filament by default). 1:2309, 238 mm tall assembled; fits
+  Allen's X2D (256 x 256 x 256-260 mm). **Print files (2026-12-03):** `taipei101-1-tower.3mf` (standing, 0.12 mm,
+  Arachne, 8 mm outer brim set on the object), `taipei101-2-plinth.3mf` (upside down, 0.20 mm), `PRINT_NOTES.md`,
+  `how-it-goes-together.png`. Not printed yet.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
