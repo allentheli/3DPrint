@@ -299,7 +299,11 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   grooves 0.2 mm. Hollow shell (1.2 mm walls) for translucent filament, the hollow shrinking at most 45 degrees going up
   (shelves inside every section joint, a pointed roof under the solid top), so nothing prints over air (checked: 0
   spots); a 0.6 mm floor (light passes; it gives the 31 mm wide, 220 mm tall tower a whole footprint) and a spire tip no
-  thinner than 1.2 mm. Plinth 76 mm square x 20 mm: the light goes in from below, face up, under a square opening into
+  thinner than 1.2 mm. Allen (2026-12-03): Bambu Studio said the tower needs support: each coin is taller than the band,
+  so its bottom hung clear of the base wall and started in mid-air at 45.7 mm (my 1.5 mm-wide check missed it). Now a
+  45-degree chin behind and under each coin, a 45-degree bevel under the band's lip and sloped undersides on the spire
+  rings; a stricter check (0.12 mm layers, islands and anything past 60 degrees, slivers under ~0.4 mm ignored) finds
+  no islands, only the coins' 1.7 mm square-hole ceilings (0.1 mm2 each); `coin-closeup.png`. Plinth 76 mm square x 20 mm: the light goes in from below, face up, under a square opening into
   the tower, its cable out the back in a 5 mm slot along the bottom; the tower stands in a 1.5 mm recess (0.25 mm gap,
   untested); TAIPEI 101 raised on the front (own part, the body's filament by default). Allen (2026-12-03): the stand
   "covers a lot of the light, it is only a little square that shows": the tower's foot is only 31 mm, so the rest of

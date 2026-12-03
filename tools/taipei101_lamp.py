@@ -94,7 +94,11 @@ def build(height_mm: float = 220.0) -> tuple[dict[str, M], dict]:
         z += SECTION["h"]
     assert abs(z - TOP[0][0]) < 1e-6, (z, TOP[0][0])                      # the top floors start where section 8 ends
     pieces += TOP
-    outer = M.batch_boolean([frustum(*p) for p in pieces], m3d.OpType.Add)
+    # The band sticks out past the top of the base: a 45-degree bevel under it instead of a flat ledge.
+    lip = BAND["w"] - BASE["w1"]
+    a_lip = BASE["w1"] + (BASE["w0"] - BASE["w1"]) * lip / (BASE["z1"] - BASE["z0"])
+    bevel = frustum(BAND["z0"] - lip, BAND["z0"] + 0.01, a_lip, BAND["w"])
+    outer = M.batch_boolean([frustum(*p) for p in pieces] + [bevel], m3d.OpType.Add)
 
     # The hollow, worked from the top down: inside each piece by the wall, and never shrinking faster than 45 degrees
     # going up (so every ceiling inside slopes at 45 degrees or steeper). Open at the bottom for the light.
@@ -141,8 +145,14 @@ def build(height_mm: float = 220.0) -> tuple[dict[str, M], dict]:
         disc = disc + M.cylinder(0.5 / s, 8.3, 8.3, 64).rotate([0, 90, 0]).translate([BAND["w"] - 0.2, 0, zc]) - M.cylinder(2 / s, 6.6, 6.6, 64).rotate([0, 90, 0]).translate([BAND["w"] + 0.5 / s, 0, zc])
         disc = disc + M.cylinder(0.8 / s, 6.6, 6.6, 64).rotate([0, 90, 0]).translate([BAND["w"] - 0.2, 0, zc])
         hole = M.cube([2 / s, 4.0, 4.0], center=True).translate([BAND["w"] + 0.6 / s, 0, zc])
-        coins.append((disc - hole).rotate([0, 0, 90 * k]))
-    coin = M.batch_boolean(coins, m3d.OpType.Add)
+        # Each coin is taller than the band, so its bottom hangs below it, clear of the base wall: Bambu Studio saw
+        # it start in mid-air and asked for supports (Allen, 2026-12-03). A 45-degree chin behind and under the coin
+        # runs it back into the wall (swept 4 m in and down), keeping the coin's own face as it is.
+        env = M.cylinder(0.8 / s, 8.3, 8.3, 64).rotate([0, 90, 0]).translate([BAND["w"] - 0.2, 0, zc])
+        chin = M.batch_hull([env, env.translate([-4.0, 0, -4.0])])
+        chin = chin - M.cylinder(10.0, 8.3, 8.3, 64).rotate([0, 90, 0]).translate([BAND["w"] - 0.2, 0, zc])
+        coins.append((chin + (disc - hole)).rotate([0, 0, 90 * k]))
+    coin = M.batch_boolean(coins, m3d.OpType.Add) - inner        # never into the hollow
 
     # Spire with a few rings; its tip no thinner than 1.2 mm (the real one would be 0.7 mm here: too thin to print).
     spire = M.cylinder(SPIRE["z1"] - SPIRE["z0"], SPIRE["r0"], max(SPIRE["r1"], 0.6 / s), 32).translate([0, 0, SPIRE["z0"]])
@@ -150,7 +160,8 @@ def build(height_mm: float = 220.0) -> tuple[dict[str, M], dict]:
     for f in (0.15, 0.35, 0.55):
         zr = SPIRE["z0"] + f * (SPIRE["z1"] - SPIRE["z0"])
         rr = SPIRE["r0"] + (SPIRE["r1"] - SPIRE["r0"]) * f
-        spire = spire + M.cylinder(1.2, rr + 1.2, rr + 1.2, 32).translate([0, 0, zr])
+        spire = spire + M.cylinder(1.2, rr + 1.2, rr + 1.2, 32).translate([0, 0, zr]) \
+            + M.cylinder(1.2, rr, rr + 1.2, 32).translate([0, 0, zr - 1.2])                 # 45 degrees underneath
     top = M.batch_boolean([frustum(*TOP[-1]), spire], m3d.OpType.Add)
 
     tower = (tower + coin + spire).scale([s, s, s])
