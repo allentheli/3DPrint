@@ -301,7 +301,12 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   spots); a 0.6 mm floor (light passes; it gives the 31 mm wide, 220 mm tall tower a whole footprint) and a spire tip no
   thinner than 1.2 mm. Plinth 76 mm square x 20 mm: the light goes in from below, face up, under a square opening into
   the tower, its cable out the back in a 5 mm slot along the bottom; the tower stands in a 1.5 mm recess (0.25 mm gap,
-  untested); TAIPEI 101 raised on the front (own part, same filament by default). 1:2309, 238 mm tall assembled; fits
+  untested); TAIPEI 101 raised on the front (own part, the body's filament by default). Allen (2026-12-03): the stand
+  "covers a lot of the light, it is only a little square that shows": the tower's foot is only 31 mm, so the rest of
+  the light now shines through a 1 mm white top skin in a 52 mm circle round it (a hollow over the light, round a
+  square tube that holds the tower's ledge); the top 1 mm is the part `glow-top` (slot 1, white, printed first since
+  the stand is upside down), the body and name slot 2: one color change; `light-before-after.png`. Glowing area about
+  1,000 mm2 more than the 800 mm2 square. 1:2309, 238 mm tall assembled; fits
   Allen's X2D (256 x 256 x 256-260 mm). **Print files (2026-12-03):** `taipei101-1-tower.3mf` (standing, 0.12 mm,
   Arachne, 8 mm outer brim set on the object), `taipei101-2-plinth.3mf` (upside down, 0.20 mm), `PRINT_NOTES.md`,
   `how-it-goes-together.png`. Not printed yet.

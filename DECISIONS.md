@@ -340,3 +340,4 @@ Allen asked whether to run each drawing through an AI "redraw as a clean sticker
 - LED lamp pockets (2026-12-03): 0.4 mm clearance round Allen's 59.0 mm light and 0.6 mm deeper than its 7.9 mm (untested); shade rims sit in grooves with 0.3 mm each side.
 - Taipei 101 lamp: the light goes in the plinth from below (the plinth prints upside down, so the pocket needs no bridge) and the tower gets a 0.6 mm floor instead of an open bottom, for a whole footprint on the plate; brim set in the 3MF.
 - Mount Hood light: the lithophane and back wall print as one shade (one standing print) instead of separate pieces; 100% infill set on the object in the 3MF.
+- Taipei 101 stand (2026-12-03): the light the tower cannot take (its foot is 31 mm, the light 59 mm) glows through a 1 mm white top skin round it, the white as a separate first-printed part (one color change) rather than an all-white stand.

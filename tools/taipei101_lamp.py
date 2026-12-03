@@ -11,7 +11,9 @@ shining up into the tower. Inside, where each section starts narrower than the o
 degrees so nothing prints over air; those shelves glow darker, like the real tower's bands at every eighth floor.
 
 The light goes into the plinth from below, face up, under a square opening into the tower; its cable runs out the back
-in a slot along the bottom. The tower has a thin 0.6 mm floor (light passes through; it gives the tall, thin tower a
+in a slot along the bottom. The tower is only 31 mm wide at its foot, so the rest of the 59 mm light shines up through
+a thin top skin round it (Allen, 2026-12-03: the stand "covers a lot of the light"): a glowing circle round the tower,
+printed in white as the first 1 mm of the upside-down plinth (one color change to the body's color). The tower has a thin 0.6 mm floor (light passes through; it gives the tall, thin tower a
 whole footprint on the plate) and stands in a 1.5 mm recess on the plinth top.
 
     python -I tools/taipei101_lamp.py [--height 220] [--out output/taipei101-lamp]
@@ -45,6 +47,7 @@ FLOOR = 0.6                                                # mm, the tower's flo
 PUCK = dict(d=59.0, h=7.9)                                 # Allen's LED light, measured 2026-12-03
 POCKET_GAP = 0.4                                           # mm round the light (untested)
 SEAT = dict(depth=1.5, gap=0.25)                           # the recess the tower stands in (gap untested)
+GLOW = dict(r=26.0, skin=1.0)   # the round window over the light's glowing face (about 50 mm) and the top skin over it
 
 
 def plan(a: float, s: float | None = None) -> CS:
@@ -63,6 +66,11 @@ def frustum(z0: float, z1: float, a0: float, a1: float) -> M:
     """Between plan(a0) at z0 and plan(a1) at z1 (scaled copies, so the corner notches scale too)."""
     base = plan(a0)
     return base.extrude(z1 - z0, scale_top=[a1 / a0, a1 / a0]).translate([0, 0, z0])
+
+
+def window_cs(a_foot: float) -> CS:
+    """The glowing window in plan: the circle over the light's face, less a 1 mm square tube round the tower's recess."""
+    return CS.circle(GLOW["r"], 160) - plan(a_foot + SEAT["gap"] + 1.0)
 
 
 def build(height_mm: float = 220.0) -> tuple[dict[str, M], dict]:
@@ -149,13 +157,19 @@ def build(height_mm: float = 220.0) -> tuple[dict[str, M], dict]:
     a_foot = BASE["w0"] * s
     plinth = plinth - plan(a_foot - WALL - 0.3).extrude(ph + 2).translate([0, 0, -1])        # opening into the tower
     plinth = plinth - plan(a_foot + SEAT["gap"]).extrude(SEAT["depth"] + 1).translate([0, 0, ph - SEAT["depth"]])
+    # The rest of the light (Allen: the stand "covers a lot of the light"): a round hollow over the light's face up to a
+    # thin top skin, round a square tube that holds the tower's ledge; the skin glows round the tower's foot.
+    zw0, zw1 = pdepth - 0.01, ph - GLOW["skin"]
+    plinth = plinth - window_cs(a_foot).extrude(zw1 - zw0).translate([0, 0, zw0])
+    skin = M.cube([pw + 2, pw + 2, GLOW["skin"] + 1], center=True).translate([0, 0, zw1 + (GLOW["skin"] + 1) / 2])
+    glow_top, plinth = plinth ^ skin, plinth - skin
     from star_topper import text_outline
     cs = text_outline("TAIPEI 101", 7.0)
     bb = cs.bounds()
     cs = cs.translate([-(bb[0] + bb[2]) / 2, -(bb[1] + bb[3]) / 2])
     m = np.array([[1, 0, 0, 0], [0, 0, -1, -pw / 2 + 0.02], [0, 1, 0, (ph - 2) / 2]], float)
     name = cs.extrude(0.7).transform(m)
-    out = {"tower": tower.translate([0, 0, ph - SEAT["depth"]]), "plinth": plinth, "name": name}
+    out = {"tower": tower.translate([0, 0, ph - SEAT["depth"]]), "plinth": plinth, "glow_top": glow_top, "name": name}
     info = dict(scale=1000.0 / s, height=out["tower"].bounding_box()[5], base_mm=2 * BASE["w0"] * s, plinth_h=ph,
                 section_mm=(2 * SECTION["w0"] * s, 2 * a_top * s))
     return out, info
@@ -166,7 +180,8 @@ WHITE, GRAY = (240, 238, 232), (60, 64, 68)
 
 def write_print_files(parts: dict[str, M], info: dict, out: Path, bed: float = 256.0) -> None:
     """Two plates: the tower standing (brim set on it), and the plinth upside down (its top on the plate, so the
-    light's pocket opens upward with nothing to bridge). The name is its own part, the plinth's filament by default."""
+    light's pocket opens upward with nothing to bridge): the glowing top skin in white (slot 1) first, then the body
+    and the name (slot 2): one color change."""
     import trimesh
     import turkey_scepter as TS
     from astoria_column import object_settings
@@ -178,19 +193,20 @@ def write_print_files(parts: dict[str, M], info: dict, out: Path, bed: float = 2
 
     tower = centred(parts["tower"])
     flip = lambda m: m.rotate([180, 0, 0])
-    both = flip(M.batch_boolean([parts["plinth"], parts["name"]], m3d.OpType.Add))
+    both = flip(M.batch_boolean([parts["plinth"], parts["glow_top"], parts["name"]], m3d.OpType.Add))
     b = both.bounding_box()
     shift = [bed / 2 - (b[0] + b[3]) / 2, bed / 2 - (b[1] + b[4]) / 2, -b[2]]
-    plinth, name = flip(parts["plinth"]).translate(shift), flip(parts["name"]).translate(shift)
+    plinth, glow_top, name = (flip(parts[k]).translate(shift) for k in ("plinth", "glow_top", "name"))
     write_bambu_3mf([("taipei101-tower", [("tower", tower, 1, WHITE)])], out / "taipei101-1-tower.3mf",
                     plate_name="taipei101-tower")
     object_settings(out / "taipei101-1-tower.3mf", "taipei101-tower", {"brim_type": "outer_only", "brim_width": "8"})
-    write_bambu_3mf([("taipei101-plinth", [("plinth", plinth, 1, GRAY), ("name", name, 1, GRAY)])],
+    write_bambu_3mf([("taipei101-plinth", [("glow-top", glow_top, 1, WHITE), ("plinth", plinth, 2, GRAY),
+                                           ("name", name, 2, GRAY)])],
                     out / "taipei101-2-plinth.3mf", plate_name="taipei101-plinth")
 
     report = {}
     for label, pieces, layer, infill in (("tower", {"tower": tower}, 0.12, 0.15),
-                                         ("plinth", {"plinth": plinth, "name": name}, 0.20, 0.15)):
+                                         ("plinth", {"plinth": plinth, "glow-top": glow_top, "name": name}, 0.20, 0.15)):
         whole = M.batch_boolean(list(pieces.values()), m3d.OpType.Add)
         odd = 0
         for v in pieces.values():
@@ -236,8 +252,10 @@ Open each file in Bambu Studio: **File > Import > Import 3MF/STL/STEP/SVG/OBJ/AM
 
 - {p['size'][0]:.0f} x {p['size'][1]:.0f} mm, {p['size'][2]:.0f} mm tall, printed **upside down** (top on the plate) so the
   light's pocket opens upward.
-- Filament: any color (dark gray or black looks like the mock-up). Slot 1.
-- The name TAIPEI 101 is its own part on the front. It is set to the same filament; for gold letters, set the part
+- Two filaments, one color change: **slot 1 white** (the same as the tower) for the top 1 mm, which glows round the
+  tower's foot, then **slot 2** any color for the rest (dark gray or black looks like the mock-up). The top prints
+  first because the stand is upside down. All white works too: set the part "plinth" and "name" to slot 1.
+- The name TAIPEI 101 is its own part on the front, set to the body's filament; for gold letters, set the part
   "name" to another filament (adds a color change every layer for about 7 mm of height).
 - Layer height **0.20 mm**, no supports.
 - About {p['grams']:.0f} g, {fmt(p['hours'])}.
@@ -246,7 +264,7 @@ Open each file in Bambu Studio: **File > Import > Import 3MF/STL/STEP/SVG/OBJ/AM
 
 1. Pull the brim off the tower.
 2. Turn the plinth over. Lay the light in the round pocket underneath, **glowing side up** (toward the square
-   opening), turned so its cable lines up with the slot at the back.
+   opening and the thin round window), turned so its cable lines up with the slot at the back.
 3. Press the cable into the slot so the plinth sits flat on the table.
 4. Stand the tower in the square recess on top, the coins facing the sides. It sits loose; a drop of glue holds it
    for good.
@@ -267,10 +285,13 @@ def main() -> None:
         assert v.status() == m3d.Error.NoError and not v.is_empty(), k
     import turkey_scepter as TS
     TS.COLORS.update({"tower": ("#5E9C93", False), "plinth": ("#2E3437", False), "glow": ("#FFE2A8", False),
-                      "name": ("#C9A24A", True), "light": ("#C9CCCF", True), "lightface": ("#FFF6DD", False)})
+                      "name": ("#C9A24A", True), "light": ("#C9CCCF", True), "lightface": ("#FFF6DD", False),
+                      "glow_top": ("#ECEAE4", False)})
     up = lambda m: m.rotate([-90, 0, 0])
     TS.to_glb({k: (up(v), k) for k, v in parts.items()}, args.out / "mockup.glb")
+    lit_ring = parts["glow_top"] ^ window_cs(info["base_mm"] / 2).extrude(info["plinth_h"] + 1)
     TS.to_glb({"tower": (up(parts["tower"]), "glow"), "plinth": (up(parts["plinth"]), "plinth"),
+               "glow_top": (up(parts["glow_top"] - lit_ring), "glow_top"), "ring": (up(lit_ring), "glow"),
                "name": (up(parts["name"]), "name")}, args.out / "mockup-lit.glb")
     # How it goes together: tower lifted, the light below the plinth with its cable heading for the slot.
     lift = 45.0
@@ -278,6 +299,7 @@ def main() -> None:
     face = M.cylinder(1.0, PUCK["d"] / 2 - 4, PUCK["d"] / 2 - 4, 120).translate([0, 0, -35.0 + PUCK["h"] - 1.0])
     cable = M.cylinder(60, 1.5, 1.5, 24).rotate([-90, 0, 0]).translate([0, PUCK["d"] / 2 - 3, -35.0 + 1.5])
     TS.to_glb({"tower": (up(parts["tower"].translate([0, 0, lift])), "tower"), "plinth": (up(parts["plinth"]), "plinth"),
+               "glow_top": (up(parts["glow_top"]), "glow_top"),
                "name": (up(parts["name"]), "name"), "light": (up(puck + cable), "light"), "face": (up(face), "lightface")},
               args.out / "how-it-goes-together.glb")
     print({k: round(v, 1) if isinstance(v, float) else tuple(round(x, 1) for x in v) for k, v in info.items()})
