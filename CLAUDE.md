@@ -318,7 +318,8 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   against his part to 0.00001 mm; the paint on the letters untouched). 1:2309, 238 mm tall assembled; fits
   Allen's X2D (256 x 256 x 256-260 mm). **Print files (2026-12-03):** `taipei101-1-tower.3mf` (standing, 0.12 mm,
   Arachne, 8 mm outer brim set on the object), `taipei101-2-plinth.3mf` (upside down, 0.20 mm), `PRINT_NOTES.md`,
-  `how-it-goes-together.png`. Not printed yet.
+  `how-it-goes-together.png`. Not printed yet. Allen will publish it on MakerWorld as his original model:
+  `makerworld-description.txt` (title, category Architecture, tags, building facts, light, settings, assembly; 2026-12-03).
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
