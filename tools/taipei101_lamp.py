@@ -13,7 +13,8 @@ degrees so nothing prints over air; those shelves glow darker, like the real tow
 The light goes into the plinth from below, face up, under a square opening into the tower; its cable runs out the back
 in a slot along the bottom. The tower is only 31 mm wide at its foot, so the rest of the 59 mm light shines up through
 a thin top skin round it (Allen, 2026-12-03: the stand "covers a lot of the light"): a glowing circle round the tower,
-printed in white as the first 1 mm of the upside-down plinth (one color change to the body's color). The tower has a thin 0.6 mm floor (light passes through; it gives the tall, thin tower a
+printed in white as the first 1 mm of the upside-down plinth (one color change to the body's color). Four short
+diagonal ribs under it join the square that holds the tower to the rest of the stand. The tower has a thin 0.6 mm floor (light passes through; it gives the tall, thin tower a
 whole footprint on the plate) and stands in a 1.5 mm recess on the plinth top.
 
     python -I tools/taipei101_lamp.py [--height 220] [--out output/taipei101-lamp]
@@ -48,6 +49,7 @@ PUCK = dict(d=59.0, h=7.9)                                 # Allen's LED light, 
 POCKET_GAP = 0.4                                           # mm round the light (untested)
 SEAT = dict(depth=1.5, gap=0.25)                           # the recess the tower stands in (gap untested)
 GLOW = dict(r=26.0, skin=1.0)   # the round window over the light's glowing face (about 50 mm) and the top skin over it
+RIB = 2.0                       # mm: four diagonal ribs tie the square tube to the rest of the stand
 
 
 def plan(a: float, s: float | None = None) -> CS:
@@ -71,6 +73,12 @@ def frustum(z0: float, z1: float, a0: float, a1: float) -> M:
 def window_cs(a_foot: float) -> CS:
     """The glowing window in plan: the circle over the light's face, less a 1 mm square tube round the tower's recess."""
     return CS.circle(GLOW["r"], 160) - plan(a_foot + SEAT["gap"] + 1.0)
+
+
+def lit_cs(a_foot: float) -> CS:
+    """Where the top skin glows: the window less the ribs under it (for the lit pictures)."""
+    bar = lambda ang: CS.square([2 * GLOW["r"] + 6, RIB], center=True).rotate(ang)
+    return window_cs(a_foot) - bar(45) - bar(135)
 
 
 def build(height_mm: float = 220.0) -> tuple[dict[str, M], dict]:
@@ -161,6 +169,14 @@ def build(height_mm: float = 220.0) -> tuple[dict[str, M], dict]:
     # thin top skin, round a square tube that holds the tower's ledge; the skin glows round the tower's foot.
     zw0, zw1 = pdepth - 0.01, ph - GLOW["skin"]
     plinth = plinth - window_cs(a_foot).extrude(zw1 - zw0).translate([0, 0, zw0])
+    # Allen (2026-12-03): with only the 1 mm skin joining it, the square tube that holds the tower "seems unstable" (a
+    # bump to the tall tower levers on that skin). Four short ribs on the diagonals, where the gap is narrowest, join
+    # the tube to the rest of the stand all the way down the window; then the light's opening and the recess again.
+    bars = M.batch_boolean([M.cube([2 * GLOW["r"] + 6, RIB, zw1 - zw0], center=True).rotate([0, 0, ang])
+                            for ang in (45, 135)], m3d.OpType.Add).translate([0, 0, (zw0 + zw1) / 2])
+    plinth = plinth + (bars ^ window_cs(a_foot).extrude(zw1 - zw0 + 0.02).translate([0, 0, zw0 - 0.01]))
+    plinth = plinth - plan(a_foot - WALL - 0.3).extrude(ph + 2).translate([0, 0, -1])
+    plinth = plinth - plan(a_foot + SEAT["gap"]).extrude(SEAT["depth"] + 1).translate([0, 0, ph - SEAT["depth"]])
     skin = M.cube([pw + 2, pw + 2, GLOW["skin"] + 1], center=True).translate([0, 0, zw1 + (GLOW["skin"] + 1) / 2])
     glow_top, plinth = plinth ^ skin, plinth - skin
     from star_topper import text_outline
@@ -289,7 +305,7 @@ def main() -> None:
                       "glow_top": ("#ECEAE4", False)})
     up = lambda m: m.rotate([-90, 0, 0])
     TS.to_glb({k: (up(v), k) for k, v in parts.items()}, args.out / "mockup.glb")
-    lit_ring = parts["glow_top"] ^ window_cs(info["base_mm"] / 2).extrude(info["plinth_h"] + 1)
+    lit_ring = parts["glow_top"] ^ lit_cs(info["base_mm"] / 2).extrude(info["plinth_h"] + 1)
     TS.to_glb({"tower": (up(parts["tower"]), "glow"), "plinth": (up(parts["plinth"]), "plinth"),
                "glow_top": (up(parts["glow_top"] - lit_ring), "glow_top"), "ring": (up(lit_ring), "glow"),
                "name": (up(parts["name"]), "name")}, args.out / "mockup-lit.glb")

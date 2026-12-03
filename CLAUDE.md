@@ -306,7 +306,12 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   the light now shines through a 1 mm white top skin in a 52 mm circle round it (a hollow over the light, round a
   square tube that holds the tower's ledge); the top 1 mm is the part `glow-top` (slot 1, white, printed first since
   the stand is upside down), the body and name slot 2: one color change; `light-before-after.png`. Glowing area about
-  1,000 mm2 more than the 800 mm2 square. 1:2309, 238 mm tall assembled; fits
+  1,000 mm2 more than the 800 mm2 square. Then Allen: the square that holds the tower, joined to the rest only by that
+  1 mm skin, "seems unstable" (true: it was a separate piece in the body): four 2 mm ribs on the diagonals (the narrowest
+  gap) now join it all the way down the window (`RIB`), 4 thin shadow lines in the glow; `stand-ribs.png`. His own
+  colors (his file from Bambu Studio: everything white, filament 2, the letters painted gold Silk+, filament 9; 0.16 mm,
+  prime tower) are kept: `taipei101-2-plinth-allen-colors.3mf` is his file with only the body's mesh swapped (checked
+  against his part to 0.00001 mm; the paint on the letters untouched). 1:2309, 238 mm tall assembled; fits
   Allen's X2D (256 x 256 x 256-260 mm). **Print files (2026-12-03):** `taipei101-1-tower.3mf` (standing, 0.12 mm,
   Arachne, 8 mm outer brim set on the object), `taipei101-2-plinth.3mf` (upside down, 0.20 mm), `PRINT_NOTES.md`,
   `how-it-goes-together.png`. Not printed yet.
