@@ -318,10 +318,18 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   against his part to 0.00001 mm; the paint on the letters untouched). 1:2309, 238 mm tall assembled; fits
   Allen's X2D (256 x 256 x 256-260 mm). **Print files (2026-12-03):** `taipei101-1-tower.3mf` (standing, 0.12 mm,
   Arachne, 8 mm outer brim set on the object), `taipei101-2-plinth.3mf` (upside down, 0.20 mm), `PRINT_NOTES.md`,
-  `how-it-goes-together.png`. **Printed 2026-12-03** (Allen's photos: translucent white tower, his all-white stand with gold
-  letters, lit blue): the light went in, the tower stands in its recess, it glows. Seen in the photos: the infill inside
-  the inner ledge at each section's top shows through as V marks, and the white stand's infill shows as blotches when
-  lit; 100% infill would even both out (offered, not done). Allen will publish it on MakerWorld as his original model:
+  `how-it-goes-together.png`. **Printed 2026-12-03** (clear PLA tower, his all-white stand with gold letters, lit blue):
+  it glows; the light "fits the base well" (pocket 0.4 mm: tested). But the tower in the 1.5 mm recess "needs glue ... not
+  very secure at all", and the infill inside the 45-degree inner ledges (top of each section) showed through as V marks.
+  Fixed, not printed: an 8 mm hidden straight foot under the tower (the base leans in, so a deep socket round the base
+  would touch only at the bottom) in a square socket (`SOCKET`: gap 0.15 untested, chamfered mouth and foot edge, a
+  45-degree seat; tube walls 1.6 mm), tower 228 mm tall, 240 assembled; the tower object gets **wall loops 8** + Arachne
+  in the 3MF (PrusaSlicer 2.7, installed here with apt, sliced it: 3 walls leave infill in the ledges, 8 leave none but
+  the floor). `--fit-test` writes `taipei101-fit-test.3mf` (+ `fit-test-map.png`): the foot and three cut stand tops,
+  0.10 / 0.15 / 0.20 mm = 1 / 2 / 3 dots; waiting on Allen's pick, then `--gap`. `socket-before-after.png` shows the cut.
+  His colors file is respliced each time (scratchpad `t101/splice.py`, his original upload kept there; a new session
+  asks him for `taipei101-2-plinth_1.3mf` again). The white stand's blotches when lit (its infill) are left as they
+  are. Allen will publish it on MakerWorld as his original model:
   `makerworld-description.txt` (title, category Architecture, tags, building facts, light, settings, assembly; 2026-12-03).
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each

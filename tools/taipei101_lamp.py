@@ -14,10 +14,18 @@ The light goes into the plinth from below, face up, under a square opening into 
 in a slot along the bottom. The tower is only 31 mm wide at its foot, so the rest of the 59 mm light shines up through
 a thin top skin round it (Allen, 2026-12-03: the stand "covers a lot of the light"): a glowing circle round the tower,
 printed in white as the first 1 mm of the upside-down plinth (one color change to the body's color). Four short
-diagonal ribs under it join the square that holds the tower to the rest of the stand. The tower has a thin 0.6 mm floor (light passes through; it gives the tall, thin tower a
-whole footprint on the plate) and stands in a 1.5 mm recess on the plinth top.
+diagonal ribs under it join the square that holds the tower to the rest of the stand. The tower has a thin 0.6 mm floor
+(light passes through; it gives the tall, thin tower a whole footprint on the plate).
 
-    python -I tools/taipei101_lamp.py [--height 220] [--out output/taipei101-lamp]
+The tower holds in the stand by a hidden straight foot (Allen printed it on 2026-12-03: in the first 1.5 mm recess it
+"needs glue to fit the base ... and is not very secure at all"). The base leans inward, so a deep socket round the
+base itself would only touch at the bottom; instead the tower's walls go straight down 8 mm below its ground line
+into a square socket of the same shape (`--gap` all round, chamfered mouth), and its chamfered bottom edge rests on a
+45-degree seat (no flat ceiling when the stand prints upside down). The walls of the square tube round the socket are
+1.6 mm. `--fit-test` writes a small plate to pick the gap: the tower's foot and three cut stand tops (0.10, 0.15,
+0.20 mm; 1, 2, 3 dots).
+
+    python -I tools/taipei101_lamp.py [--height 220] [--gap 0.15] [--fit-test] [--out output/taipei101-lamp]
 """
 
 from __future__ import annotations
@@ -46,8 +54,14 @@ SPIRE = dict(z0=449.0, z1=508.0, r0=4.0, r1=0.8)
 WALL = 1.2                                                 # mm
 FLOOR = 0.6                                                # mm, the tower's floor (light shines through it)
 PUCK = dict(d=59.0, h=7.9)                                 # Allen's LED light, measured 2026-12-03
-POCKET_GAP = 0.4                                           # mm round the light (untested)
-SEAT = dict(depth=1.5, gap=0.25)                           # the recess the tower stands in (gap untested)
+POCKET_GAP = 0.4                                           # mm round the light (Allen, 2026-12-03: "fits the base well")
+SOCKET = dict(depth=8.0, gap=0.15, tube=1.6, chamfer=0.5)  # the tower's hidden foot and its socket (gap untested)
+TOWER_SETTINGS = {"brim_type": "outer_only", "brim_width": "8",       # tall and only 31 mm wide
+                  # Allen's print (2026-12-03): in clear filament the sparse infill inside the thick spots (the 45-degree
+                  # ledges at the top of each section, the solid top) showed through as V marks. Enough walls to fill
+                  # them with wall lines instead (PrusaSlicer 2.7, Arachne, 0.12 mm: 3 walls leave sparse and solid
+                  # infill in them, 8 walls leave none but the floor).
+                  "wall_loops": "8", "wall_generator": "arachne"}
 GLOW = dict(r=26.0, skin=1.0)   # the round window over the light's glowing face (about 50 mm) and the top skin over it
 RIB = 2.0                       # mm: four diagonal ribs tie the square tube to the rest of the stand
 
@@ -70,18 +84,56 @@ def frustum(z0: float, z1: float, a0: float, a1: float) -> M:
     return base.extrude(z1 - z0, scale_top=[a1 / a0, a1 / a0]).translate([0, 0, z0])
 
 
-def window_cs(a_foot: float) -> CS:
-    """The glowing window in plan: the circle over the light's face, less a 1 mm square tube round the tower's recess."""
-    return CS.circle(GLOW["r"], 160) - plan(a_foot + SEAT["gap"] + 1.0)
+def window_cs(a_foot: float, gap: float) -> CS:
+    """The glowing window in plan: the circle over the light's face, less the square tube round the tower's socket."""
+    return CS.circle(GLOW["r"], 160) - plan(a_foot + gap + SOCKET["tube"])
 
 
-def lit_cs(a_foot: float) -> CS:
+def lit_cs(a_foot: float, gap: float) -> CS:
     """Where the top skin glows: the window less the ribs under it (for the lit pictures)."""
     bar = lambda ang: CS.square([2 * GLOW["r"] + 6, RIB], center=True).rotate(ang)
-    return window_cs(a_foot) - bar(45) - bar(135)
+    return window_cs(a_foot, gap) - bar(45) - bar(135)
 
 
-def build(height_mm: float = 220.0) -> tuple[dict[str, M], dict]:
+PW, PH = 76.0, 20.0                                        # the stand: 76 mm square, 20 mm tall
+
+
+def stand(a_foot: float, gap: float) -> tuple[M, M]:
+    """The stand (ours), as it stands: the body and its glowing top skin. The LED light goes in from below, face up,
+    under a square opening into the tower; its cable runs out the back (+y) in a slot along the bottom. On top, the
+    square socket for the tower's foot."""
+    pw, ph = PW, PH
+    plinth = M.batch_hull([M.cube([pw, pw, ph - 2], center=True).translate([0, 0, (ph - 2) / 2]),
+                           M.cube([pw - 4, pw - 4, ph], center=True).translate([0, 0, ph / 2])])
+    pd, pdepth = PUCK["d"] + 2 * POCKET_GAP, PUCK["h"] + 0.6
+    plinth = plinth - M.cylinder(pdepth + 1, pd / 2, pd / 2, 160).translate([0, 0, -1])     # the light's pocket
+    plinth = plinth - M.cube([6, pw, 6]).translate([-3, 0, -1])                              # cable slot, 5 mm tall
+    d, c = SOCKET["depth"], SOCKET["chamfer"]
+
+    def socket(p: M) -> M:
+        p = p - plan(a_foot - WALL - 0.3).extrude(ph + 2).translate([0, 0, -1])            # opening into the tower
+        p = p - plan(a_foot).offset(gap, m3d.JoinType.Miter).extrude(d + 1).translate([0, 0, ph - d + c + gap])
+        # The seat: 45 degrees from the opening out to the socket, through the foot's chamfered bottom edge, so the
+        # tower's ground line sits level with the stand's top (and nothing is a flat ceiling upside down).
+        p = p - frustum(ph - d - (1.5 - c), ph - d + c + gap + 0.01, a_foot - 1.5, a_foot + gap + 0.01)
+        return p - frustum(ph - c, ph + 0.01, a_foot + gap, a_foot + gap + c + 0.01)           # chamfered mouth
+
+    plinth = socket(plinth)
+    # The rest of the light (Allen: the stand "covers a lot of the light"): a round hollow over the light's face up to a
+    # thin top skin, round a square tube that holds the tower's foot; the skin glows round the tower.
+    zw0, zw1 = pdepth - 0.01, ph - GLOW["skin"]
+    plinth = plinth - window_cs(a_foot, gap).extrude(zw1 - zw0).translate([0, 0, zw0])
+    # Allen (2026-12-03): with only the 1 mm skin joining it, the square tube that holds the tower "seems unstable" (a
+    # bump to the tall tower levers on that skin). Four short ribs on the diagonals, where the gap is narrowest, join
+    # the tube to the rest of the stand all the way down the window; then the light's opening and the socket again.
+    bars = M.batch_boolean([M.cube([2 * GLOW["r"] + 6, RIB, zw1 - zw0], center=True).rotate([0, 0, ang])
+                            for ang in (45, 135)], m3d.OpType.Add).translate([0, 0, (zw0 + zw1) / 2])
+    plinth = socket(plinth + (bars ^ window_cs(a_foot, gap).extrude(zw1 - zw0 + 0.02).translate([0, 0, zw0 - 0.01])))
+    skin = M.cube([pw + 2, pw + 2, GLOW["skin"] + 1], center=True).translate([0, 0, zw1 + (GLOW["skin"] + 1) / 2])
+    return plinth - skin, plinth ^ skin
+
+
+def build(height_mm: float = 220.0, gap: float = SOCKET["gap"]) -> tuple[dict[str, M], dict]:
     s = height_mm / SPIRE["z1"]                            # mm per metre
     w = WALL / s                                           # wall in metres
     pieces: list[tuple[float, float, float, float]] = []   # (z0, z1, half-width at z0, at z1)
@@ -101,7 +153,7 @@ def build(height_mm: float = 220.0) -> tuple[dict[str, M], dict]:
     outer = M.batch_boolean([frustum(*p) for p in pieces] + [bevel], m3d.OpType.Add)
 
     # The hollow, worked from the top down: inside each piece by the wall, and never shrinking faster than 45 degrees
-    # going up (so every ceiling inside slopes at 45 degrees or steeper). Open at the bottom for the light.
+    # going up (so every ceiling inside slopes at 45 degrees or steeper). Down into the foot, over a thin floor.
     hollow = []
     above = (TOP[-1][0], 0.0)                              # the hollow ends in a 45-degree point under the solid roof
     for z0, z1, a0, a1 in reversed(pieces[:-1]):           # the last top tier stays solid (the spire stands on it)
@@ -112,12 +164,15 @@ def build(height_mm: float = 220.0) -> tuple[dict[str, M], dict]:
             lim0, lim1 = aa + (za - z0), aa + (za - z1)
             i0, i1 = min(i0, lim0), min(i1, lim1)
         if i0 > 1:
-            if z0 == 0:                                    # a thin floor at the bottom
-                zf = FLOOR / s
-                hollow.append(frustum(zf, z1 + 0.02, i0 + (i1 - i0) * zf / (z1 - z0), max(i1, 0.3)))
-            else:
-                hollow.append(frustum(z0, z1 + 0.02, i0, max(i1, 0.3)))     # a point at the top: a 45-degree roof
+            hollow.append(frustum(z0 - 0.01, z1 + 0.02, i0, max(i1, 0.3)))      # a point at the top: a 45-degree roof
             above = (z0, i0)
+    # The hidden foot (Allen: the tower in a 1.5 mm recess "is not very secure at all"): the base's walls go straight
+    # down into the stand's socket, with a chamfered bottom edge (it also keeps the first layers' squash out of the
+    # fit) and the thin floor at its bottom.
+    fd, fc = SOCKET["depth"] / s, SOCKET["chamfer"] / s
+    a0 = BASE["w0"]
+    outer = outer + frustum(-fd, -fd + fc, a0 - fc, a0) + frustum(-fd + fc - 0.01, 0.01, a0, a0)
+    hollow.append(frustum(-fd + FLOOR / s, 0.0, above[1], above[1]))
     inner = M.batch_boolean(hollow, m3d.OpType.Add)
     tower = outer - inner
 
@@ -165,40 +220,18 @@ def build(height_mm: float = 220.0) -> tuple[dict[str, M], dict]:
     top = M.batch_boolean([frustum(*TOP[-1]), spire], m3d.OpType.Add)
 
     tower = (tower + coin + spire).scale([s, s, s])
-    # Plinth (ours): the LED light goes in from below, face up, under a square opening into the tower; its cable runs
-    # out the back (+y) in a slot along the bottom. The tower stands in a shallow recess on top.
-    pw, ph = 76.0, 20.0
-    plinth = M.batch_hull([M.cube([pw, pw, ph - 2], center=True).translate([0, 0, (ph - 2) / 2]),
-                           M.cube([pw - 4, pw - 4, ph], center=True).translate([0, 0, ph / 2])])
-    pd, pdepth = PUCK["d"] + 2 * POCKET_GAP, PUCK["h"] + 0.6
-    plinth = plinth - M.cylinder(pdepth + 1, pd / 2, pd / 2, 160).translate([0, 0, -1])     # the light's pocket
-    plinth = plinth - M.cube([6, pw, 6]).translate([-3, 0, -1])                              # cable slot, 5 mm tall
+    pw, ph = PW, PH
     a_foot = BASE["w0"] * s
-    plinth = plinth - plan(a_foot - WALL - 0.3).extrude(ph + 2).translate([0, 0, -1])        # opening into the tower
-    plinth = plinth - plan(a_foot + SEAT["gap"]).extrude(SEAT["depth"] + 1).translate([0, 0, ph - SEAT["depth"]])
-    # The rest of the light (Allen: the stand "covers a lot of the light"): a round hollow over the light's face up to a
-    # thin top skin, round a square tube that holds the tower's ledge; the skin glows round the tower's foot.
-    zw0, zw1 = pdepth - 0.01, ph - GLOW["skin"]
-    plinth = plinth - window_cs(a_foot).extrude(zw1 - zw0).translate([0, 0, zw0])
-    # Allen (2026-12-03): with only the 1 mm skin joining it, the square tube that holds the tower "seems unstable" (a
-    # bump to the tall tower levers on that skin). Four short ribs on the diagonals, where the gap is narrowest, join
-    # the tube to the rest of the stand all the way down the window; then the light's opening and the recess again.
-    bars = M.batch_boolean([M.cube([2 * GLOW["r"] + 6, RIB, zw1 - zw0], center=True).rotate([0, 0, ang])
-                            for ang in (45, 135)], m3d.OpType.Add).translate([0, 0, (zw0 + zw1) / 2])
-    plinth = plinth + (bars ^ window_cs(a_foot).extrude(zw1 - zw0 + 0.02).translate([0, 0, zw0 - 0.01]))
-    plinth = plinth - plan(a_foot - WALL - 0.3).extrude(ph + 2).translate([0, 0, -1])
-    plinth = plinth - plan(a_foot + SEAT["gap"]).extrude(SEAT["depth"] + 1).translate([0, 0, ph - SEAT["depth"]])
-    skin = M.cube([pw + 2, pw + 2, GLOW["skin"] + 1], center=True).translate([0, 0, zw1 + (GLOW["skin"] + 1) / 2])
-    glow_top, plinth = plinth ^ skin, plinth - skin
+    plinth, glow_top = stand(a_foot, gap)
     from star_topper import text_outline
     cs = text_outline("TAIPEI 101", 7.0)
     bb = cs.bounds()
     cs = cs.translate([-(bb[0] + bb[2]) / 2, -(bb[1] + bb[3]) / 2])
     m = np.array([[1, 0, 0, 0], [0, 0, -1, -pw / 2 + 0.02], [0, 1, 0, (ph - 2) / 2]], float)
     name = cs.extrude(0.7).transform(m)
-    out = {"tower": tower.translate([0, 0, ph - SEAT["depth"]]), "plinth": plinth, "glow_top": glow_top, "name": name}
+    out = {"tower": tower.translate([0, 0, ph]), "plinth": plinth, "glow_top": glow_top, "name": name}
     info = dict(scale=1000.0 / s, height=out["tower"].bounding_box()[5], base_mm=2 * BASE["w0"] * s, plinth_h=ph,
-                section_mm=(2 * SECTION["w0"] * s, 2 * a_top * s))
+                section_mm=(2 * SECTION["w0"] * s, 2 * a_top * s), gap=gap)
     return out, info
 
 
@@ -226,7 +259,7 @@ def write_print_files(parts: dict[str, M], info: dict, out: Path, bed: float = 2
     plinth, glow_top, name = (flip(parts[k]).translate(shift) for k in ("plinth", "glow_top", "name"))
     write_bambu_3mf([("taipei101-tower", [("tower", tower, 1, WHITE)])], out / "taipei101-1-tower.3mf",
                     plate_name="taipei101-tower")
-    object_settings(out / "taipei101-1-tower.3mf", "taipei101-tower", {"brim_type": "outer_only", "brim_width": "8"})
+    object_settings(out / "taipei101-1-tower.3mf", "taipei101-tower", TOWER_SETTINGS)
     write_bambu_3mf([("taipei101-plinth", [("glow-top", glow_top, 1, WHITE), ("plinth", plinth, 2, GRAY),
                                            ("name", name, 2, GRAY)])],
                     out / "taipei101-2-plinth.3mf", plate_name="taipei101-plinth")
@@ -253,6 +286,45 @@ def write_print_files(parts: dict[str, M], info: dict, out: Path, bed: float = 2
     write_notes(out, info, report)
 
 
+FIT_GAPS = (0.10, 0.15, 0.20)
+
+
+def write_fit_test(tower: M, info: dict, out: Path, bed: float = 256.0) -> None:
+    """A small plate to pick the socket gap: the tower's foot (its bottom 14 mm, standing, as the tower prints) and
+    three tops cut from the real stand round its socket (upside down, as the stand prints: the top skin, the square tube
+    and the ribs' first few mm) with gaps 0.10, 0.15 and 0.20 mm, marked with 1, 2 and 3 dots on the tube's end."""
+    import turkey_scepter as TS
+    from astoria_column import object_settings
+    from charm_maker.bambu3mf import write_bambu_3mf
+    ph, d = PH, SOCKET["depth"]
+    a_foot = info["base_mm"] / 2
+    foot = tower ^ M.cube([60, 60, d + 7], center=True).translate([0, 0, ph - d - 1 + (d + 7) / 2])
+    foot = foot.translate([0, 0, -foot.bounding_box()[2]])
+    pieces = [("tower-foot", foot.translate([bed / 2 - 45, bed / 2, 0]))]
+    z_cut = ph - d - 2.0                                  # just under the seat
+    tube_mid = (a_foot - WALL - 0.3 + a_foot + 1.6) / 2   # the middle of the tube's end, below the socket
+    for k, gap in enumerate(FIT_GAPS):
+        body, skin = stand(a_foot, gap)
+        top = (body + skin) ^ M.cube([40, 40, ph - z_cut], center=True).translate([0, 0, (ph + z_cut) / 2])
+        dots = [M.cylinder(0.6, 0.9, 0.9, 24).translate([tube_mid, y, z_cut - 0.6]) for y in (0, -4, 4)[:k + 1]]
+        top = M.batch_boolean([top] + dots, m3d.OpType.Add).rotate([180, 0, 0])
+        b = top.bounding_box()
+        x, y = bed / 2 + 30, bed / 2 + 50 * (k - 1)
+        pieces.append((f"stand-top-{gap:.2f}", top.translate([x - (b[0] + b[3]) / 2, y - (b[1] + b[4]) / 2, -b[2]])))
+    for name, m in pieces:
+        assert m.status() == m3d.Error.NoError and sum(q.volume() > 0 for q in m.decompose()) == 1, name
+        b = m.bounding_box()
+        assert b[0] > 2 and b[3] < bed - 2 and b[1] > 2 and b[4] < bed - 2, name
+    write_bambu_3mf([(n, [(n, m, 1, WHITE)]) for n, m in pieces], out / "taipei101-fit-test.3mf",
+                    plate_name="taipei101-fit-test")
+    object_settings(out / "taipei101-fit-test.3mf", "tower-foot", {k: v for k, v in TOWER_SETTINGS.items()
+                                                                    if not k.startswith("brim")})
+    whole = M.batch_boolean([m for _, m in pieces], m3d.OpType.Add)
+    g, h = TS.estimate(whole, layer=0.12, infill=0.15)
+    print(f"fit test: {len(pieces)} pieces, spots over air {len(TS.unsupported(whole, step=0.2))}, "
+          f"about {g:.0f} g, {h * 60:.0f} min at 0.12 mm (my guess)")
+
+
 def write_notes(out: Path, info: dict, r: dict) -> None:
     t, p = r["tower"], r["plinth"]
     fmt = lambda h: f"{int(h)} h {round((h - int(h)) * 60):02d} min" if h >= 1 else f"{round(h * 60)} min"
@@ -265,13 +337,16 @@ Open each file in Bambu Studio: **File > Import > Import 3MF/STL/STEP/SVG/OBJ/AM
 
 ## Plate 1: `taipei101-1-tower.3mf` (the tower)
 
-- {t['size'][0]:.0f} x {t['size'][1]:.0f} mm, {t['size'][2]:.0f} mm tall, standing (fits the X2D's 256 mm height).
-- Filament: **white or translucent PLA** (the light shines through it). Slot 1.
+- {t['size'][0]:.0f} x {t['size'][1]:.0f} mm, {t['size'][2]:.0f} mm tall, standing (fits the X2D's 256 mm height). The bottom
+  {SOCKET['depth']:.0f} mm is the hidden foot that goes into the stand.
+- Filament: **clear, translucent or white PLA** (the light shines through it). Slot 1.
 - Layer height: **0.12 mm** (Process > Layer height, or pick the 0.12mm Fine profile): the floor lines are 0.3 mm tall.
-- Wall generator: **Arachne** (Process > Strength > Walls). The walls are 1.2 mm.
-- Brim: set in the file (outer brim, 8 mm), because the tower is tall and only 31 mm wide. Check it: click the
-  object, Objects list on the left, the brim setting should show under it; if not, Process > Others > Brim type
-  **Outer brim only**, Brim width **8**.
+- Set in the file on the tower (click the object; the Objects list on the left shows them under it; if not, set them
+  by hand in Process):
+  - **Wall loops 8** (Strength > Walls) and wall generator **Arachne**: in clear filament the infill inside the
+    thick spots showed through as V marks at the top of each section; 8 walls fill those spots with wall lines
+    instead (checked in another slicer: no infill left but the floor).
+  - Brim: **Outer brim only**, **8** mm (Others), because the tower is tall and only 31 mm wide.
 - No supports. Smooth PEI or textured plate both fine.
 - About {t['grams']:.0f} g, {fmt(t['hours'])}.
 
@@ -286,6 +361,17 @@ Open each file in Bambu Studio: **File > Import > Import 3MF/STL/STEP/SVG/OBJ/AM
   "name" to another filament (adds a color change every layer for about 7 mm of height).
 - Layer height **0.20 mm**, no supports.
 - About {p['grams']:.0f} g, {fmt(p['hours'])}.
+- Your own colors (all white, gold letters, your 0.16 mm settings): `taipei101-2-plinth-allen-colors.3mf`, the same
+  new stand in your file.
+
+## First: the fit test, `taipei101-fit-test.3mf` (about half an hour)
+
+The tower's foot (its bottom {SOCKET['depth'] + 6:.0f} mm, standing) and three tops cut from the stand round its socket
+(upside down, like the stand). The tops differ only in the gap round the foot: **1 dot 0.10 mm, 2 dots 0.15 mm,
+3 dots 0.20 mm** (the dots are on the upward side). Same filaments as the real pieces if you can (clear for the
+foot, the stand's color for the tops); 0.12 mm, no supports. Push the foot into each and tell me the one that goes
+all the way in by hand and holds without wobbling (or "all too loose" / "all too tight"). The files use 0.15 mm
+until then.
 
 ## Putting it together
 
@@ -293,10 +379,11 @@ Open each file in Bambu Studio: **File > Import > Import 3MF/STL/STEP/SVG/OBJ/AM
 2. Turn the plinth over. Lay the light in the round pocket underneath, **glowing side up** (toward the square
    opening and the thin round window), turned so its cable lines up with the slot at the back.
 3. Press the cable into the slot so the plinth sits flat on the table.
-4. Stand the tower in the square recess on top, the coins facing the sides. It sits loose; a drop of glue holds it
-   for good.
+4. Push the tower's foot into the square socket on top, the coins facing the sides, until the tower's base sits
+   on the stand. It should hold snugly with no glue (after the fit test).
 
-Not tested yet: how snug the light's pocket is (0.4 mm round a 59.0 mm light) and the tower's recess (0.25 mm).
+Tested: the light's pocket (0.4 mm round a 59.0 mm light, Allen 2026-12-03: "fits the base well"). Not tested yet:
+the socket's gap ({info['gap']:.2f} mm) and the 8 wall loops in Bambu Studio.
 """
     (out / "PRINT_NOTES.md").write_text(text)
 
@@ -304,10 +391,14 @@ Not tested yet: how snug the light's pocket is (0.4 mm round a 59.0 mm light) an
 def main() -> None:
     ap = argparse.ArgumentParser(description="Taipei 101 lamp: mock-up and print files")
     ap.add_argument("--height", type=float, default=220.0, help="tower height in mm, spire included")
+    ap.add_argument("--gap", type=float, default=SOCKET["gap"], help="mm all round the tower's foot in its socket")
+    ap.add_argument("--fit-test", action="store_true", help="also write the socket fit-test plate")
     ap.add_argument("--out", type=Path, default=ROOT / "output" / "taipei101-lamp")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    parts, info = build(args.height)
+    parts, info = build(args.height, args.gap)
+    if args.fit_test:
+        write_fit_test(parts["tower"], info, args.out)
     for k, v in parts.items():
         assert v.status() == m3d.Error.NoError and not v.is_empty(), k
     import turkey_scepter as TS
@@ -316,7 +407,7 @@ def main() -> None:
                       "glow_top": ("#ECEAE4", False)})
     up = lambda m: m.rotate([-90, 0, 0])
     TS.to_glb({k: (up(v), k) for k, v in parts.items()}, args.out / "mockup.glb")
-    lit_ring = parts["glow_top"] ^ lit_cs(info["base_mm"] / 2).extrude(info["plinth_h"] + 1)
+    lit_ring = parts["glow_top"] ^ lit_cs(info["base_mm"] / 2, info["gap"]).extrude(info["plinth_h"] + 1)
     TS.to_glb({"tower": (up(parts["tower"]), "glow"), "plinth": (up(parts["plinth"]), "plinth"),
                "glow_top": (up(parts["glow_top"] - lit_ring), "glow_top"), "ring": (up(lit_ring), "glow"),
                "name": (up(parts["name"]), "name")}, args.out / "mockup-lit.glb")
@@ -329,7 +420,7 @@ def main() -> None:
                "glow_top": (up(parts["glow_top"]), "glow_top"),
                "name": (up(parts["name"]), "name"), "light": (up(puck + cable), "light"), "face": (up(face), "lightface")},
               args.out / "how-it-goes-together.glb")
-    print({k: round(v, 1) if isinstance(v, float) else tuple(round(x, 1) for x in v) for k, v in info.items()})
+    print({k: round(v, 2) if isinstance(v, float) else tuple(round(x, 1) for x in v) for k, v in info.items()})
     b = M.batch_boolean(list(parts.values()), m3d.OpType.Add).bounding_box()
     print(f"lamp {b[3] - b[0]:.0f} x {b[4] - b[1]:.0f} x {b[5] - b[2]:.0f} mm")
     write_print_files(parts, info, args.out)
