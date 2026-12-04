@@ -6,7 +6,9 @@ but light ("seems like a lot of filament, especially for something that people w
   with a square hole, linked ring to ring), so the two big panels are about half plastic.
 - Inside: the tower rests in shaped ribs (a notch cut to its own cross-section at each rib, so the spire is held
   too), the stand face up in a pocket at the front left (its name to the front), and an open well at the front right
-  for the light (a low ring holds it) and its cable, switch box and USB plug.
+  for the light (a low ring holds it, with a gap for its cable), the remote (Allen measured it: 84.4 x 51.3 x 6.4 mm;
+  four corner stops hold it at the back right, the cable coils on top of it) and, in a channel in front of the
+  remote, the switch box on the cord (about 50 x 17 x 12 mm from his photo, not measured) and the USB plug.
 - The lid: a solid band at the left with the tower's own silhouette and a solid panel with TAIPEI 101 and 台北101,
   both inlaid flush in gold (the lid prints face down, so the art is the first 0.6 mm on the plate). A rim under the
   lid drops inside the walls so it cannot slide.
@@ -51,6 +53,9 @@ P = dict(
     coin_r=9.0, coin_w=1.6, coin_hole=6.0, hole_w=1.2, spoke_w=1.2,
     inlay=0.6,
     puck_ring=(30.2, 1.2, 3.0),  # inner radius, wall, height: a home for the 59 mm light
+    cable_gap=(8.0, -40.0),      # gap in the ring for the light's cable: width, direction (degrees, toward the channel)
+    remote=(84.4, 51.3, 6.4),    # Allen's remote, measured 2026-12-04
+    remote_stop=(1.2, 9.0, 4.0), # its corner stops: thickness, leg, height
     notch=(12.0, 3.5),           # thumb notch in the front wall: radius, depth
 )
 RIB_AT = (12.0, 42.0, 72.0, 100.0, 128.0, 156.0, 186.0, 214.0)   # mm up the tower (its foot at 0); clear of the coins
@@ -167,16 +172,32 @@ def tray(p: dict, L: dict, lying: M) -> tuple[M, dict]:
     # The light's home in the well, and room beside it for the coiled cable.
     ri, rw, rh = p["puck_ring"]
     well_x0 = L["pocket_x"] + w
-    puck_c = (well_x0 + 4.0 + ri + rw, L["pocket_y"] / 2)
-    ring = (CS.circle(ri + rw, 96) - CS.circle(ri, 96)).translate(list(puck_c))
+    puck_c = (well_x0 + 2.0 + ri + rw, L["pocket_y"] / 2)
+    gw, ga = p["cable_gap"]
+    gap = CS.square([ri + rw + 5.0, gw]).translate([0, -gw / 2]).rotate(ga)
+    ring = (CS.circle(ri + rw, 96) - CS.circle(ri, 96) - gap).translate(list(puck_c))
     under.append((CS.circle(ri + rw + 1.2, 96) - CS.circle(ri - 1.2, 96)).translate(list(puck_c)))
+    # The remote at the back right, against the right wall and the strip wall, held by four corner stops; in front
+    # of it a channel the width of the well for the switch box and the plug.
+    rl, rwd, _ = p["remote"]
+    st, leg, sh = p["remote_stop"]
+    c = p["clear"]
+    r1 = (Li, L["pocket_y"])
+    r0 = (Li - rl - 2 * c, L["pocket_y"] - rwd - 2 * c)
+    hole = CS.square([r1[0] - r0[0], r1[1] - r0[1]]).translate(list(r0))
+    frame = CS.square([r1[0] - r0[0] + 2 * st, r1[1] - r0[1] + 2 * st]).translate([r0[0] - st, r0[1] - st]) - hole
+    corners = CS.batch_boolean([CS.square([leg, leg]).translate([x - leg / 2, y - leg / 2])
+                                for x in (r0[0], r1[0]) for y in (r0[1], r1[1])], m3d.OpType.Add)
+    stops = frame ^ corners ^ outer
+    under.append(stops.offset(1.2, ROUND))
     floor_cs = (outer - inner.offset(-p["floor_border"], ROUND)) + lattice(inner, p) + CS.batch_boolean(under, m3d.OpType.Add)
     floor_cs = floor_cs ^ outer
-    body = M.batch_boolean([walls, floor_cs.extrude(fl), strip_wall, divider, ring.extrude(fl + rh)] + ribs, m3d.OpType.Add)
+    body = M.batch_boolean([walls, floor_cs.extrude(fl), strip_wall, divider, ring.extrude(fl + rh),
+                            stops.extrude(fl + sh)] + ribs, m3d.OpType.Add)
     # A thumb notch in the front wall's top edge, so the flush lid can be lifted.
     r, depth = p["notch"]
     notch = M.cylinder(w + 2.0, r, r, 64).rotate([90, 0, 0]).translate([Li / 2, 0.5, L["H"] + r - depth])
-    return body - notch, dict(puck_c=puck_c, well_x0=well_x0)
+    return body - notch, dict(puck_c=puck_c, well_x0=well_x0, remote0=r0, remote1=r1, channel_y=r0[1] - st)
 
 
 def lid(p: dict, L: dict, tower: M) -> tuple[M, M]:
@@ -216,23 +237,70 @@ def lid(p: dict, L: dict, tower: M) -> tuple[M, M]:
     return body, inlay ^ top
 
 
-def props(L: dict, p: dict, lying: M, stand: dict, info: dict) -> dict:
-    """The lamp in the box, for the pictures: tower, stand in its pocket, light in its ring, the cable coiled."""
-    c = p["clear"]
-    st = {k: v.translate([c, c, p["floor"]]) for k, v in stand.items()}
+def rod(a, b, r: float) -> M:
+    """A round bar from point a to point b (for the cable in the pictures)."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    d = b - a
+    n = float(np.linalg.norm(d))
+    theta = math.degrees(math.acos(d[2] / n))
+    phi = math.degrees(math.atan2(d[1], d[0]))
+    return M.cylinder(n, r, r, 16).rotate([0, theta, phi]).translate(list(a)) + \
+        M.sphere(r, 16).translate(list(b))
+
+
+def stadium_loop(s: float, r: float, t: float) -> M:
+    """A loop of cable (tube radius t): two straights s long joined by half circles of radius r, centred on 0."""
+    half = CS.circle(t, 16).translate([r, 0]).revolve(48, 180.0)
+    ends = [half.rotate([0, 0, -90]).translate([s / 2, 0, 0]), half.rotate([0, 0, 90]).translate([-s / 2, 0, 0])]
+    sides = [M.cylinder(s, t, t, 16).rotate([0, 90, 0]).translate([-s / 2, y, 0]) for y in (-r, r)]
+    return M.batch_boolean(ends + sides, m3d.OpType.Add)
+
+
+def props(L: dict, p: dict, lying: M, stand: dict, info: dict, extra: dict) -> dict:
+    """The lamp in the box, for the pictures: tower, stand in its pocket, light in its ring, the remote in its stops
+    with the cable coiled on it and the plug inside the coil, the switch box in the channel."""
+    c, fl = p["clear"], p["floor"]
+    st = {k: v.translate([c, c, fl]) for k, v in stand.items()}
     ri = p["puck_ring"][0]
     pc = L["puck"]
-    puck = M.cylinder(T.PUCK["h"] - 1.0, T.PUCK["d"] / 2, T.PUCK["d"] / 2, 96).translate([pc[0], pc[1], p["floor"]])
-    face = M.cylinder(1.0, T.PUCK["d"] / 2 - 4, T.PUCK["d"] / 2 - 4, 96).translate([pc[0], pc[1], p["floor"] + T.PUCK["h"] - 1.0])
-    coil_c = (pc[0] + ri + 6 + 30.0, pc[1])
-    loops = [CS.circle(1.5, 16).translate([r, 0]).revolve(96).translate([coil_c[0], coil_c[1], p["floor"] + 1.5 + 2.6 * i])
-             for i, r in enumerate((27.0, 25.5, 28.0, 26.5))]
-    switch = M.cube([26, 12, 9]).translate([coil_c[0] - 13, coil_c[1] - 6, p["floor"]])
-    plug = M.cube([14, 8, 6]).translate([coil_c[0] - 7, coil_c[1] + 12, p["floor"]]) + \
-        M.cube([12, 4.5, 4.5]).translate([coil_c[0] - 6, coil_c[1] + 20, p["floor"] + 0.7])
-    lead = M.cylinder(L["Li"] * 0.2, 1.5, 1.5, 16).rotate([0, 90, 0]).translate([pc[0] + ri - 2, pc[1], p["floor"] + 1.5])
+    pr = T.PUCK["d"] / 2
+    puck = M.cylinder(T.PUCK["h"] - 1.0, pr, pr, 96).translate([pc[0], pc[1], fl])
+    face = M.cylinder(1.0, pr - 4, pr - 4, 96).translate([pc[0], pc[1], fl + T.PUCK["h"] - 1.0])
+    # The remote (a 24-key RGB remote: 6 rows of 4 keys, the colour columns red, green, blue, white).
+    rl, rwd, rt = p["remote"]
+    r0, r1 = extra["remote0"], extra["remote1"]
+    rc = ((r0[0] + r1[0]) / 2, (r0[1] + r1[1]) / 2)
+    remote = rounded_rect(rl, rwd, 5.0).extrude(rt).translate([rc[0], rc[1], fl])
+    keys = {k: [] for k in ("key_top", "key_r", "key_g", "key_b", "key_w")}
+    for i in range(6):
+        for j in range(4):
+            x = rc[0] + (i - 2.5) * 11.5
+            y = rc[1] + (j - 1.5) * 10.5
+            k = "key_top" if i == 5 else ("key_r", "key_g", "key_b", "key_w")[j]
+            keys[k].append(M.cylinder(0.8, 3.4, 3.4, 32).translate([x, y, fl + rt]))
+    keys = {k: M.batch_boolean(v, m3d.OpType.Add) for k, v in keys.items()}
+    # The cable: out of the light through the ring's gap, along the channel to the switch box, then up onto the
+    # remote in an oval coil, the plug lying inside the coil.
+    t = 1.5
+    ga = math.radians(p["cable_gap"][1])
+    exit_ = (pc[0] + (pr - 2) * math.cos(ga), pc[1] + (pr - 2) * math.sin(ga), fl + t)
+    ch_y = extra["channel_y"]
+    sw_l, sw_w, sw_h = 50.0, 17.0, 12.0
+    sw_y = ch_y / 2
+    sw_x0 = r0[0] + 8.0
+    switch = (rounded_rect(sw_l, sw_w, 7.0).extrude(sw_h).translate([sw_x0 + sw_l / 2, sw_y, fl]) +
+              M.cylinder(2.0, 3.0, 3.0, 32).translate([sw_x0 + sw_l / 2, sw_y, fl + sw_h]))
+    z_top = fl + rt + t
+    cable = [rod(exit_, (exit_[0] + 6, sw_y, fl + t), t), rod((exit_[0] + 6, sw_y, fl + t), (sw_x0, sw_y, fl + 5), t),
+             rod((sw_x0 + sw_l, sw_y, fl + 5), (r1[0] - 6, sw_y, fl + t), t),
+             rod((r1[0] - 6, sw_y, fl + t), (r1[0] - 6, r0[1] + 6, z_top), t)]
+    for r, s_, z in ((19.0, 32.0, z_top), (22.0, 32.0, z_top), (20.5, 30.0, z_top + 2 * t)):
+        cable.append(stadium_loop(s_, r, t).translate([rc[0], rc[1], z]))
+    plug = (M.cube([28, 15, 7.5]).translate([rc[0] - 18, rc[1] - 7.5, fl + rt]) +
+            M.cube([12, 12, 4.5]).translate([rc[0] + 10, rc[1] - 6, fl + rt + 1.5]))
+    cable.append(rod((rc[0] - 18, rc[1], fl + rt + 3.5), (rc[0] - 26, rc[1] - 17, z_top), t))
     return dict(tower=lying, plinth=st["plinth"], glow_top=st["glow_top"], name=st["name"], puck=puck, face=face,
-                cable=M.batch_boolean(loops + [lead], m3d.OpType.Add), switch=switch, plug=plug)
+                cable=M.batch_boolean(cable, m3d.OpType.Add), switch=switch, plug=plug, remote=remote, **keys)
 
 
 def main() -> None:
@@ -250,8 +318,8 @@ def main() -> None:
     for name, s in (("tray", box), ("lid", lid_body), ("gold", gold)):
         assert s.status() == m3d.Error.NoError and not s.is_empty(), name
     # Nothing in the box may touch the tower, the stand or the lid.
-    pr = props(L, p, lying, stand, info)
-    for k in ("tower", "plinth"):
+    pr = props(L, p, lying, stand, info, extra)
+    for k in ("tower", "plinth", "puck", "remote", "switch", "plug"):
         clash = (pr[k] ^ box).volume()
         print(f"{k} overlaps the tray by {clash:.3f} mm3")
     print(f"lid clear of the tower by {L['H'] - p['floor'] - L['t_w'] - p['rim_h'] * 0:.1f} mm (top), "
@@ -263,14 +331,17 @@ def main() -> None:
         print(f"{label}: {b[3] - b[0]:.1f} x {b[4] - b[1]:.1f} x {b[5] - b[2]:.1f} mm, about {g:.0f} g, {h:.1f} h (my guess)")
     TS.COLORS.update({"box": ("#1F2024", False), "tower": ("#A9CCD6", False), "plinth": ("#ECEAE4", False),
                       "glow_top": ("#ECEAE4", False), "name": ("#C9A24A", True), "light": ("#C9CCCF", True),
-                      "lightface": ("#FFF6DD", False), "cable": ("#F2F2F0", False)})
+                      "lightface": ("#FFF6DD", False), "cable": ("#F2F2F0", False), "remote": ("#D3D6D8", False),
+                      "key_top": ("#8E9296", False), "key_r": ("#D8333A", False), "key_g": ("#2FA64A", False),
+                      "key_b": ("#2F62D0", False), "key_w": ("#FAFAF8", False)})
     up = lambda m: m.rotate([-90, 0, 0])
     closed = {"box": (up(box), "box"), "lid": (up(lid_body), "box"), "art": (up(gold), "gold")}
     TS.to_glb(closed, args.out / "mockup-closed.glb")
     opened = {"box": (up(box), "box"), "tower": (up(pr["tower"]), "tower"), "plinth": (up(pr["plinth"]), "plinth"),
               "glow_top": (up(pr["glow_top"]), "glow_top"), "name": (up(pr["name"]), "name"),
               "puck": (up(pr["puck"]), "light"), "face": (up(pr["face"]), "lightface"),
-              "cable": (up(pr["cable"] + pr["switch"] + pr["plug"]), "cable")}
+              "cable": (up(pr["cable"] + pr["switch"] + pr["plug"]), "cable"), "remote": (up(pr["remote"]), "remote"),
+              **{k: (up(pr[k]), k) for k in ("key_top", "key_r", "key_g", "key_b", "key_w")}}
     TS.to_glb(opened, args.out / "mockup-open.glb")
     TS.to_glb({"box": (up(box), "box")}, args.out / "mockup-empty.glb")
     print(f"box outside {L['Lo']:.1f} x {L['Wo']:.1f} x {L['H'] + p['lid_t']:.1f} mm; wrote {args.out}")

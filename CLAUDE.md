@@ -345,7 +345,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   `output/taipei101-gift-box/` (`gift-box-mockup.png`, `box-*.png`, `mockup-*.glb`). 236 x 121 x 36 mm, flat; the floor
   and lid an open lattice of the building's coin (ring, square hole, diagonal spokes; rings linked), 1.2 mm walls; inside,
   the tower lies on 8 ribs notched to its own cross-section (spire held too), the stand face up front left (name to the
-  front), a well front right with a ring for the light and room for the cable, switch box and plug; the lid has a solid
+  front), a well front right with a ring for the light (a gap in it for the cable) and Allen's remote (84.4 x 51.3 x 6.4 mm,
+  measured; four 4 mm corner stops at the back right, 0.8 mm clearance, the cable coiled on top) with a 24 mm channel in
+  front of it for the switch box on the cord (about 50 x 17 x 12 mm from his photo, not measured) and the plug; the lid has a solid
   band with the tower's silhouette and a panel with TAIPEI 101 / 台北101 (Noto Sans CJK TC), gold inlaid 0.6 mm (prints
   face down), a 4 mm rim inside the walls (0.3 mm gap, untested), a thumb notch in the front wall. Black + gold Silk+ in
   the mock-up. About 68 g + 40 g, ~4 h (my guess). Mock-up only; print files once Allen says go.
