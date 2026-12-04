@@ -335,7 +335,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   (Allen, 2026-12-04: "put it on one file 2 plate") `taipei101-lamp-2-plates.3mf`: his file, plate 1 the tower
   (filament 1; 0.12 mm, 8 walls, Arachne, brim set on the object), plate 2 his stand moved 307.2 mm right (Bambu's
   plate spacing, 1.2 bed widths, read from his downloads); opened with File > Open Project, not yet in Bambu Studio. The white stand's blotches when lit (its infill) are left as they
-  are. Allen will publish it on MakerWorld as his original model:
+  are. Allen cut the 0.6 mm floor out of his first tower (2026-12-04, before/after photos): the bottom of
+  the base became a blown-out hot spot, the sections above looked about the same, so the floor stays (rooms lit
+  differently in the two photos; open it only if he prefers it in person). Allen will publish it on MakerWorld as his original model:
   `makerworld-description.txt` (title, category Architecture, tags, building facts, light, settings, assembly; 2026-12-03).
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
