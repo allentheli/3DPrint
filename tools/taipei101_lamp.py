@@ -358,8 +358,13 @@ def write_notes(out: Path, info: dict, r: dict) -> None:
 
 Two plates. Times and grams are my rough guesses; Bambu Studio's estimate after slicing is the real one.
 
-Open each file in Bambu Studio: **File > Import > Import 3MF/STL/STEP/SVG/OBJ/AMF...**, pick the file, choose
-**Load geometry only** if asked.
+**One file, both plates (Allen, 2026-12-04):** `taipei101-lamp-2-plates.3mf`, made from his own stand file by
+`python -I tools/taipei101_allen_file.py <his stand .3mf>`: plate 1 the tower (filament 1; 0.12 mm layers, 8 wall
+loops, Arachne and an 8 mm outer brim set on the tower object), plate 2 his stand (white, gold letters, his 0.16 mm
+settings). Open it with **File > Open Project...** (not Import: that can drop the plates and settings).
+
+The separate files below are the same pieces. Open each in Bambu Studio: **File > Import > Import
+3MF/STL/STEP/SVG/OBJ/AMF...**, pick the file, choose **Load geometry only** if asked.
 
 ## Plate 1: `taipei101-1-tower.3mf` (the tower)
 

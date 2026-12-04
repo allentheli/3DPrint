@@ -329,8 +329,11 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   per socket wall at +-7 mm, trapezoids 1.6 -> 0.4 mm wide) stand in 0.35 mm, biting 0.2 mm into the foot over the
   socket's lower ~5 mm, fading out toward the mouth; too tight = shave the ribs with a hobby knife. `socket-ribs.png`
   (top view, the bite in red), `socket-before-after.png` (side cut). `--fit-test` still exists, not sent.
-  His colors file is respliced each time (scratchpad `t101/splice.py`, his original upload kept there; a new session
-  asks him for `taipei101-2-plinth_1.3mf` again). The white stand's blotches when lit (its infill) are left as they
+  His colors file is respliced each time: `python -I tools/taipei101_allen_file.py <his stand .3mf>` (his upload is not
+  in git; a new session asks him for `taipei101-2-plinth_1.3mf` again) writes `taipei101-2-plinth-allen-colors.3mf` and
+  (Allen, 2026-12-04: "put it on one file 2 plate") `taipei101-lamp-2-plates.3mf`: his file, plate 1 the tower
+  (filament 1; 0.12 mm, 8 walls, Arachne, brim set on the object), plate 2 his stand moved 307.2 mm right (Bambu's
+  plate spacing, 1.2 bed widths, read from his downloads); opened with File > Open Project, not yet in Bambu Studio. The white stand's blotches when lit (its infill) are left as they
   are. Allen will publish it on MakerWorld as his original model:
   `makerworld-description.txt` (title, category Architecture, tags, building facts, light, settings, assembly; 2026-12-03).
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
