@@ -1,0 +1,280 @@
+"""Taipei 101 gift box (Allen, 2026-12-04): "make a nice box for the whole tower and base ... so when I gifted to
+someone it looks nice ... room for the puck light and its wire too". Of the brainstorm he picked option 2, all printed
+but light ("seems like a lot of filament, especially for something that people will just put away"):
+
+- A flat box, the tower lying down. The floor and the lid are an open lattice of the building's own coin (a ring
+  with a square hole, linked ring to ring), so the two big panels are about half plastic.
+- Inside: the tower rests in shaped ribs (a notch cut to its own cross-section at each rib, so the spire is held
+  too), the stand face up in a pocket at the front left (its name to the front), and an open well at the front right
+  for the light (a low ring holds it) and its cable, switch box and USB plug.
+- The lid: a solid band at the left with the tower's own silhouette and a solid panel with TAIPEI 101 and 台北101,
+  both inlaid flush in gold (the lid prints face down, so the art is the first 0.6 mm on the plate). A rim under the
+  lid drops inside the walls so it cannot slide.
+
+Mock-up for now (`--out output/taipei101-gift-box`): `box-closed.png`, `box-open.png`, `box-lid-top.png`,
+`gift-box-mockup.png` (all three), `mockup-closed.glb`, `mockup-open.glb`.
+
+    python -I tools/taipei101_gift_box.py [--out output/taipei101-gift-box]
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+import sys
+from pathlib import Path
+
+import cv2
+import manifold3d as m3d
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
+import taipei101_lamp as T  # noqa: E402
+
+M, CS = m3d.Manifold, m3d.CrossSection
+ROUND = m3d.JoinType.Round
+LATIN = ("/usr/share/fonts/opentype/inter/Inter-Bold.otf", 0)
+HANZI = ("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", 3)     # Noto Sans CJK TC (Traditional) Bold
+
+P = dict(
+    wall=1.2, floor=1.2, lid_t=1.4, corner=4.0,
+    clear=0.8,                  # round the tower in the rib notches and round the stand in its pocket
+    end_room=2.0,               # past the tower's foot and spire tip
+    side_room=4.0,              # each side of the tower to the walls: the rib arms there are 3.2 mm
+    rib_t=1.6, low_wall=12.0,   # the ribs, the wall between the stand and the tower, the divider
+    inner_h=33.0,               # floor to lid (the tower lying is 31.2 mm)
+    rim_h=4.0, rim_t=1.2, rim_gap=0.3,
+    lid_border=6.0, floor_border=4.0,
+    coin_r=9.0, coin_w=1.6, coin_hole=6.0, hole_w=1.2, spoke_w=1.2,
+    inlay=0.6,
+    puck_ring=(30.2, 1.2, 3.0),  # inner radius, wall, height: a home for the 59 mm light
+    notch=(12.0, 3.5),           # thumb notch in the front wall: radius, depth
+)
+RIB_AT = (12.0, 42.0, 72.0, 100.0, 128.0, 156.0, 186.0, 214.0)   # mm up the tower (its foot at 0); clear of the coins
+
+
+def rounded_rect(lx: float, ly: float, r: float) -> CS:
+    return CS.square([lx - 2 * r, ly - 2 * r], True).offset(r, ROUND, circular_segments=48)
+
+
+def text_cs(text: str, height_mm: float, font=LATIN) -> CS:
+    """Text as a shape, `height_mm` from its lowest to highest ink, centred on the origin, reading along +x."""
+    px = 480
+    f = ImageFont.truetype(font[0], px, index=font[1])
+    l, t, r_, b = f.getbbox(text)
+    pad = 20
+    img = Image.new("L", (r_ - l + 2 * pad, b - t + 2 * pad), 0)
+    ImageDraw.Draw(img).text((pad - l, pad - t), text, fill=255, font=f)
+    mask = (np.asarray(img) > 127).astype(np.uint8)
+    contours, _ = cv2.findContours(mask, cv2.RETR_TREE, cv2.CHAIN_APPROX_NONE)
+    ys, xs = np.nonzero(mask)
+    k = height_mm / (ys.max() - ys.min() + 1)
+    cx, cy = (xs.max() + xs.min()) / 2, (ys.max() + ys.min()) / 2
+    polys = [np.stack([(c[:, 0, 0] - cx) * k, -(c[:, 0, 1] - cy) * k], 1) for c in contours if len(c) >= 3]
+    return CS(polys, m3d.FillRule.EvenOdd).simplify(0.01)
+
+
+def fit_width(cs: CS, width: float) -> CS:
+    b = cs.bounds()
+    w = b[2] - b[0]
+    return cs.scale([width / w, width / w]) if w > width else cs
+
+
+def coin(p: dict) -> CS:
+    """One coin of the lattice: a ring, a square hole outlined, four spokes on the diagonals between them."""
+    R, w, s, sw = p["coin_r"], p["coin_w"], p["coin_hole"], p["hole_w"]
+    ring = CS.circle(R, 48) - CS.circle(R - w, 48)
+    sq = CS.square([s, s], True) - CS.square([s - 2 * sw, s - 2 * sw], True)
+    a = s / 2 * math.sqrt(2) - 0.4
+    spoke = CS.square([R - w / 2 - a + 0.4, p["spoke_w"]]).translate([a, -p["spoke_w"] / 2])
+    spokes = [spoke.rotate(45 + 90 * k) for k in range(4)]
+    return CS.batch_boolean([ring, sq] + spokes, m3d.OpType.Add)
+
+
+def lattice(region: CS, p: dict) -> CS:
+    """Coins linked ring to ring (centres 2R - w apart) over the region, centred on the region's middle."""
+    b = region.bounds()
+    pitch = 2 * p["coin_r"] - p["coin_w"]
+    cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+    nx = int((b[2] - b[0]) / pitch / 2) + 2
+    ny = int((b[3] - b[1]) / pitch / 2) + 2
+    one = coin(p)
+    tiles = [one.translate([cx + i * pitch, cy + j * pitch]) for i in range(-nx, nx + 1) for j in range(-ny, ny + 1)]
+    return CS.batch_boolean(tiles, m3d.OpType.Add) ^ region
+
+
+def contents():
+    """The lamp's pieces: the tower standing (foot at z 0) and the stand upright, from the lamp script."""
+    parts, info = T.build(220.0)
+    tower = parts["tower"]
+    b = tower.bounding_box()
+    tower = tower.translate([-(b[0] + b[3]) / 2, -(b[1] + b[4]) / 2, -b[2]])
+    stand = {k: parts[k] for k in ("plinth", "glow_top", "name")}
+    sb = M.batch_boolean(list(stand.values()), m3d.OpType.Add).bounding_box()
+    stand = {k: v.translate([-sb[0], -sb[1], -sb[2]]) for k, v in stand.items()}
+    return tower, stand, (sb[3] - sb[0], sb[4] - sb[1], sb[5] - sb[2]), info
+
+
+def layout(p: dict, tower: M, stand_size) -> dict:
+    tb = tower.bounding_box()
+    t_len, t_w = tb[5] - tb[2], max(tb[3] - tb[0], tb[4] - tb[1])
+    c = p["clear"]
+    L = dict(t_len=t_len, t_w=t_w)
+    L["Li"] = t_len + 2 * c + 2 * p["end_room"]
+    L["pocket_x"] = stand_size[0] + 2 * c
+    L["pocket_y"] = stand_size[1] + 2 * c
+    L["strip_y0"] = L["pocket_y"] + p["wall"]                      # the low wall between stand and tower
+    L["axis_y"] = L["strip_y0"] + p["side_room"] + t_w / 2
+    L["Wi"] = L["axis_y"] + t_w / 2 + p["side_room"]
+    L["Lo"], L["Wo"] = L["Li"] + 2 * p["wall"], L["Wi"] + 2 * p["wall"]
+    L["H"] = p["floor"] + p["inner_h"]                              # tray height; the lid sits on it
+    L["tower_x0"] = p["end_room"] + c
+    return L
+
+
+def tower_lying(tower: M, L: dict, p: dict) -> M:
+    """Lying on a face, foot toward x 0, its lowest point on the floor."""
+    t = tower.rotate([0, 90, 0])            # its height along +x
+    b = t.bounding_box()
+    return t.translate([L["tower_x0"] - b[0], L["axis_y"] - (b[1] + b[4]) / 2, p["floor"] - b[2]])
+
+
+def tray(p: dict, L: dict, lying: M) -> tuple[M, dict]:
+    Li, Wi, fl, w = L["Li"], L["Wi"], p["floor"], p["wall"]
+    outer = rounded_rect(L["Lo"], L["Wo"], p["corner"]).translate([Li / 2, Wi / 2])
+    inner = outer.offset(-w, ROUND, circular_segments=48)
+    walls = (outer - inner).extrude(L["H"])
+    # Ribs under the tower, each with a notch cut to the tower where it stands (swept straight up, so no overhang).
+    ribs, under = [], []
+    for h in RIB_AT:
+        x = L["tower_x0"] + h
+        slab = lying ^ M.cube([p["rib_t"] + 1.0, 400, 400]).translate([x - p["rib_t"] / 2 - 0.5, -100, -100])
+        sb = slab.bounding_box()
+        rib_top = fl + L["t_w"] / 2
+        rib = M.cube([p["rib_t"], Wi - L["strip_y0"], rib_top - fl]).translate([x - p["rib_t"] / 2, L["strip_y0"], fl])
+        notch = M.cube([p["rib_t"] + 2, sb[4] - sb[1] + 2 * p["clear"], 100]).translate(
+            [x - p["rib_t"] / 2 - 1, sb[1] - p["clear"], sb[2] - p["clear"]])
+        ribs.append(rib - notch)
+        under.append(CS.square([p["rib_t"] + 2.4, Wi - L["strip_y0"]]).translate([x - p["rib_t"] / 2 - 1.2, L["strip_y0"]]))
+    low = p["low_wall"] + fl
+    strip_wall = M.cube([Li, w, low]).translate([0, L["pocket_y"], 0])
+    divider = M.cube([w, L["pocket_y"], low]).translate([L["pocket_x"], 0, 0])
+    under += [CS.square([Li, w + 2.4]).translate([0, L["pocket_y"] - 1.2]),
+              CS.square([w + 2.4, L["pocket_y"]]).translate([L["pocket_x"] - 1.2, 0])]
+    # The light's home in the well, and room beside it for the coiled cable.
+    ri, rw, rh = p["puck_ring"]
+    well_x0 = L["pocket_x"] + w
+    puck_c = (well_x0 + 4.0 + ri + rw, L["pocket_y"] / 2)
+    ring = (CS.circle(ri + rw, 96) - CS.circle(ri, 96)).translate(list(puck_c))
+    under.append((CS.circle(ri + rw + 1.2, 96) - CS.circle(ri - 1.2, 96)).translate(list(puck_c)))
+    floor_cs = (outer - inner.offset(-p["floor_border"], ROUND)) + lattice(inner, p) + CS.batch_boolean(under, m3d.OpType.Add)
+    floor_cs = floor_cs ^ outer
+    body = M.batch_boolean([walls, floor_cs.extrude(fl), strip_wall, divider, ring.extrude(fl + rh)] + ribs, m3d.OpType.Add)
+    # A thumb notch in the front wall's top edge, so the flush lid can be lifted.
+    r, depth = p["notch"]
+    notch = M.cylinder(w + 2.0, r, r, 64).rotate([90, 0, 0]).translate([Li / 2, 0.5, L["H"] + r - depth])
+    return body - notch, dict(puck_c=puck_c, well_x0=well_x0)
+
+
+def lid(p: dict, L: dict, tower: M) -> tuple[M, M]:
+    """(lid body, gold inlay), in place on the tray. The art is drawn on the lid's top face as seen from the front."""
+    Li, Wi, w, t = L["Li"], L["Wi"], p["wall"], p["lid_t"]
+    outer = rounded_rect(L["Lo"], L["Wo"], p["corner"]).translate([Li / 2, Wi / 2])
+    inside = outer.offset(-p["lid_border"], ROUND)
+    # Left band: the tower's silhouette, standing (above its hidden foot), seen from the front.
+    above = tower ^ M.cube([200, 200, 300]).translate([-100, -100, T.SOCKET["depth"]])
+    sil = above.rotate([-90, 0, 0]).project()                   # (x, height)
+    sb = sil.bounds()
+    band_w, margin = 34.0, 5.0
+    ib = inside.bounds()
+    tall = (ib[3] - ib[1]) - 2 * margin
+    k = tall / (sb[3] - sb[1])
+    sil = sil.translate([-(sb[0] + sb[2]) / 2, -sb[1]]).scale([k, k])
+    band = CS.square([band_w, ib[3] - ib[1]]).translate([ib[0], ib[1]])
+    sil = sil.translate([ib[0] + band_w / 2, ib[1] + margin])
+    # Centre panel with a frame line, TAIPEI 101 and 台北101.
+    px0 = ib[0] + band_w
+    pcx, pcy = (px0 + ib[2]) / 2, (ib[1] + ib[3]) / 2
+    pw, ph = 128.0, 58.0
+    panel = rounded_rect(pw, ph, 4.0).translate([pcx, pcy])
+    frame = panel.offset(-3.0, ROUND) - panel.offset(-4.0, ROUND)
+    title = fit_width(text_cs("TAIPEI 101", 13.0), pw - 22).translate([pcx, pcy + 8.0])
+    hanzi = fit_width(text_cs("台北101", 9.0, HANZI), pw - 40).translate([pcx, pcy - 13.0])
+    rule = CS.square([40.0, 0.8], True).translate([pcx, pcy - 3.0])
+    art = CS.batch_boolean([sil, frame, title, hanzi, rule], m3d.OpType.Add)
+    solid = (outer - inside) + band + panel
+    plate = (solid + lattice(inside - band - panel, p)) ^ outer
+    z0 = L["H"]
+    top = plate.extrude(t).translate([0, 0, z0])
+    inlay = (art ^ (band + panel)).extrude(p["inlay"] + 0.01).translate([0, 0, z0 + t - p["inlay"]])
+    rim_o = outer.offset(-(w + p["rim_gap"]), ROUND)
+    rim = (rim_o - rim_o.offset(-p["rim_t"], ROUND)).extrude(p["rim_h"] + 0.01).translate([0, 0, z0 - p["rim_h"]])
+    body = (top + rim) - inlay
+    return body, inlay ^ top
+
+
+def props(L: dict, p: dict, lying: M, stand: dict, info: dict) -> dict:
+    """The lamp in the box, for the pictures: tower, stand in its pocket, light in its ring, the cable coiled."""
+    c = p["clear"]
+    st = {k: v.translate([c, c, p["floor"]]) for k, v in stand.items()}
+    ri = p["puck_ring"][0]
+    pc = L["puck"]
+    puck = M.cylinder(T.PUCK["h"] - 1.0, T.PUCK["d"] / 2, T.PUCK["d"] / 2, 96).translate([pc[0], pc[1], p["floor"]])
+    face = M.cylinder(1.0, T.PUCK["d"] / 2 - 4, T.PUCK["d"] / 2 - 4, 96).translate([pc[0], pc[1], p["floor"] + T.PUCK["h"] - 1.0])
+    coil_c = (pc[0] + ri + 6 + 30.0, pc[1])
+    loops = [CS.circle(1.5, 16).translate([r, 0]).revolve(96).translate([coil_c[0], coil_c[1], p["floor"] + 1.5 + 2.6 * i])
+             for i, r in enumerate((27.0, 25.5, 28.0, 26.5))]
+    switch = M.cube([26, 12, 9]).translate([coil_c[0] - 13, coil_c[1] - 6, p["floor"]])
+    plug = M.cube([14, 8, 6]).translate([coil_c[0] - 7, coil_c[1] + 12, p["floor"]]) + \
+        M.cube([12, 4.5, 4.5]).translate([coil_c[0] - 6, coil_c[1] + 20, p["floor"] + 0.7])
+    lead = M.cylinder(L["Li"] * 0.2, 1.5, 1.5, 16).rotate([0, 90, 0]).translate([pc[0] + ri - 2, pc[1], p["floor"] + 1.5])
+    return dict(tower=lying, plinth=st["plinth"], glow_top=st["glow_top"], name=st["name"], puck=puck, face=face,
+                cable=M.batch_boolean(loops + [lead], m3d.OpType.Add), switch=switch, plug=plug)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Taipei 101 gift box: mock-up")
+    ap.add_argument("--out", type=Path, default=ROOT / "output" / "taipei101-gift-box")
+    args = ap.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    p = P
+    tower, stand, stand_size, info = contents()
+    L = layout(p, tower, stand_size)
+    lying = tower_lying(tower, L, p)
+    box, extra = tray(p, L, lying)
+    L["puck"] = extra["puck_c"]
+    lid_body, gold = lid(p, L, tower)
+    for name, s in (("tray", box), ("lid", lid_body), ("gold", gold)):
+        assert s.status() == m3d.Error.NoError and not s.is_empty(), name
+    # Nothing in the box may touch the tower, the stand or the lid.
+    pr = props(L, p, lying, stand, info)
+    for k in ("tower", "plinth"):
+        clash = (pr[k] ^ box).volume()
+        print(f"{k} overlaps the tray by {clash:.3f} mm3")
+    print(f"lid clear of the tower by {L['H'] - p['floor'] - L['t_w'] - p['rim_h'] * 0:.1f} mm (top), "
+          f"rim {p['rim_h']} mm")
+    import turkey_scepter as TS
+    for label, s, layer in (("tray", box, 0.2), ("lid", lid_body + gold, 0.2)):
+        b = s.bounding_box()
+        g, h = TS.estimate(s, layer=layer, infill=0.15)
+        print(f"{label}: {b[3] - b[0]:.1f} x {b[4] - b[1]:.1f} x {b[5] - b[2]:.1f} mm, about {g:.0f} g, {h:.1f} h (my guess)")
+    TS.COLORS.update({"box": ("#1F2024", False), "tower": ("#A9CCD6", False), "plinth": ("#ECEAE4", False),
+                      "glow_top": ("#ECEAE4", False), "name": ("#C9A24A", True), "light": ("#C9CCCF", True),
+                      "lightface": ("#FFF6DD", False), "cable": ("#F2F2F0", False)})
+    up = lambda m: m.rotate([-90, 0, 0])
+    closed = {"box": (up(box), "box"), "lid": (up(lid_body), "box"), "art": (up(gold), "gold")}
+    TS.to_glb(closed, args.out / "mockup-closed.glb")
+    opened = {"box": (up(box), "box"), "tower": (up(pr["tower"]), "tower"), "plinth": (up(pr["plinth"]), "plinth"),
+              "glow_top": (up(pr["glow_top"]), "glow_top"), "name": (up(pr["name"]), "name"),
+              "puck": (up(pr["puck"]), "light"), "face": (up(pr["face"]), "lightface"),
+              "cable": (up(pr["cable"] + pr["switch"] + pr["plug"]), "cable")}
+    TS.to_glb(opened, args.out / "mockup-open.glb")
+    TS.to_glb({"box": (up(box), "box")}, args.out / "mockup-empty.glb")
+    print(f"box outside {L['Lo']:.1f} x {L['Wo']:.1f} x {L['H'] + p['lid_t']:.1f} mm; wrote {args.out}")
+
+
+if __name__ == "__main__":
+    main()

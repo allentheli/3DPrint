@@ -339,6 +339,16 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   the base became a blown-out hot spot, the sections above looked about the same, so the floor stays (rooms lit
   differently in the two photos; open it only if he prefers it in person). Allen will publish it on MakerWorld as his original model:
   `makerworld-description.txt` (title, category Architecture, tags, building facts, light, settings, assembly; 2026-12-03).
+- **Taipei 101 gift box (2026-12-04, Allen: "a nice box for the whole tower and base ... room for the puck light and
+  its wire"; of three brainstormed options he picked the all-printed one with less plastic: "seems like a lot of filament,
+  especially for something that people will just put away"):** `python -I tools/taipei101_gift_box.py` writes
+  `output/taipei101-gift-box/` (`gift-box-mockup.png`, `box-*.png`, `mockup-*.glb`). 236 x 121 x 36 mm, flat; the floor
+  and lid an open lattice of the building's coin (ring, square hole, diagonal spokes; rings linked), 1.2 mm walls; inside,
+  the tower lies on 8 ribs notched to its own cross-section (spire held too), the stand face up front left (name to the
+  front), a well front right with a ring for the light and room for the cable, switch box and plug; the lid has a solid
+  band with the tower's silhouette and a panel with TAIPEI 101 / 台北101 (Noto Sans CJK TC), gold inlaid 0.6 mm (prints
+  face down), a 4 mm rim inside the walls (0.3 mm gap, untested), a thumb notch in the front wall. Black + gold Silk+ in
+  the mock-up. About 68 g + 40 g, ~4 h (my guess). Mock-up only; print files once Allen says go.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
