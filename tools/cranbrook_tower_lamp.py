@@ -57,7 +57,7 @@ PUCK = dict(d=59.0, h=7.9)          # Allen's LED light (measured 2026-12-03); p
 POCKET_GAP = 0.4
 SOCKET = dict(gap=0.15, depth=5.0, chamfer=1.0)    # gap untested (Taipei 101's too)
 RIBS = dict(stand_in=0.35, base=1.6, tip=0.4)      # crush ribs, as on the Taipei 101 stand: bite 0.2 mm
-STAND = dict(w=80.0, h=20.0, edge=2.0, name_h=6.5, name_sink=1.0, name_proud=0.0)   # name inlaid flush, 1 mm deep
+STAND = dict(w=80.0, h=20.0, edge=2.0, name_h=6.5, name_sink=6.0, name_proud=0.0)   # name inlaid flush, 6 mm deep
 
 
 def g(v: float, H: float) -> float:
@@ -429,7 +429,7 @@ Open it: {open_how} One file, two plates.
   {sb[3] - sb[0]:.0f} x {sb[4] - sb[1]:.0f} x {sb[5] - sb[2]:.0f} mm.
 - Set on the object: layer height **0.16 mm**, **Arachne**. The gold letters are on the front face, so the printer
   swaps filament on the layers that have letters (like your Taipei stand).
-- The letters are inlaid 1 mm deep, flush with the front: nothing sticks out, so nothing prints over air (raised
+- The letters are inlaid 6 mm deep (gold right into the wall), flush with the front: nothing sticks out, so nothing prints over air (raised
   letters came out blobby and lost the T and A on your Taipei stands). Arachne is set on the stand for the thin
   strokes.
 - Checked here: {checks['stand_islands']} spots in mid-air, {checks['stand_over']:.1f} mm2 hanging past 60 degrees.

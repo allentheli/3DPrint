@@ -72,9 +72,12 @@ RIB = 2.0                       # mm: four diagonal ribs tie the square tube to 
 # TAIPEI 101 on the stand's front: 7 mm letters, half sunk into the wall and half standing out, the standing half
 # sloped back at 45 degrees where it prints first (see name_part).
 # The letters are inlaid flush (Allen, 2026-12-04: "a sure fix"): nothing stands out, so nothing prints over air or
-# can be caught by the nozzle. 1 mm deep, so even with Classic walls each stroke gets a whole loop of gold.
-# proud > 0 gives raised letters with 45-degree tops instead (see relief).
-NAME = dict(height=7.0, sink=1.0, proud=0.0, steps=10)
+# can be caught by the nozzle. 6 mm deep, like his first stand: there he painted the letters gold, and the slicer
+# ran painted gold into the wall on its own (about 8-10 mm in a test slice); his failed stands, same paint, show
+# white where the T and A came off, so it did not there. Built as a part, the depth no longer depends on that; 6 mm
+# leaves at least 1.6 mm of white round the gold before the hollows inside. proud > 0 gives raised letters with
+# 45-degree tops instead (see relief).
+NAME = dict(height=7.0, sink=6.0, proud=0.0, steps=10)
 STAND_SETTINGS = {"wall_generator": "arachne"}
 
 
@@ -434,7 +437,7 @@ The separate files below are the same pieces. Open each in Bambu Studio: **File 
   first because the stand is upside down. All white works too: set the part "plinth" and "name" to slot 1.
 - The name TAIPEI 101 is its own part on the front, set to the body's filament; for gold letters, set the part
   "name" to another filament (adds a color change every layer for about 7 mm of height). The letters are inlaid
-  1 mm deep, flush with the front: nothing sticks out, so nothing prints over air (the stand prints upside down, so
+  6 mm deep (gold right into the wall, like your first stand), flush with the front: nothing sticks out, so nothing prints over air (the stand prints upside down, so
   raised letters' tops print first, in mid-air: on your stands of 2026-12-04 they came out blobby and the T and A tore
   off; `letters-before-after.png`).
 - Layer height **0.20 mm**, no supports. **Arachne** walls (set on the stand in the file; check it before slicing:

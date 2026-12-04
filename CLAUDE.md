@@ -341,8 +341,12 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   new stand (socket, crush ribs): the T and A of TAIPEI 101 tore off, and every letter's top was rough on both stands.
   The stand prints upside down, so the 0.7 mm raised letters' tops started as ledges in mid-air (silk PLA curls).
   His first stand's letters (Dec 3 photo) were crisp; the two new ones (same file letters, same front wall, same
-  settings, same Silk+ Gold spool: Allen) came out blobby and hairy, so the cause is not proven. Allen: "a sure fix":
-  the letters are now **inlaid flush, 1 mm deep** (`NAME`, `relief()` in `taipei101_lamp.py`, used by the Cranbrook
+  settings, same Silk+ Gold spool: Allen) came out blobby and hairy. Allen: "a sure fix". Then his photo of the failed
+  stand: white where the T and A came off, so the gold was only in the raised letters, while his first stand's gold
+  (painted in Bambu Studio, whose code, like PrusaSlicer's, runs paint into the wall: 8-10 mm in a PrusaSlicer slice of
+  his file) likely went deep; why it didn't on the second is not known, so depth is built in, not painted: the letters
+  are now **inlaid flush, 6 mm deep** (about 1 g of gold, 260 mm of gold line per layer vs 290 in his first and 37 at
+  1 mm; at least 1.6 mm of white before the hollows; `gold-in-the-slices.png`) (`NAME`, `relief()` in `taipei101_lamp.py`, used by the Cranbrook
   stand too; `proud > 0` gives raised letters with 45-degree tops), nothing over air; **Arachne** set on the stand
   object (a PrusaSlicer 2.7 test slice of the gold and white separately: with Arachne every stroke and the white
   inside the letters fill with nothing over 0.2 mm missed; with Classic ~0.5 mm pits in the white inside 0, P, A).
@@ -372,7 +376,7 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   `cranbrook-lamp-mockup.png`). Hoey Hall's octagonal brick tower (Saarinen, 1927, built as an observatory); no
   published sizes, so the shape is measured on Allen's photo (2005, green dome) and two Commons photos from 2022 (new
   copper dome with seams, a black railing on the ledge), in `photos/cranbrook-tower/`, not in git. 190 mm tall (about
-  1:125, my estimate of ~24 m real) on an 80 mm stand with CRANBROOK in gold (inlaid flush 1 mm, like the Taipei stand's new letters); hollow 1.2 mm shell, windows
+  1:125, my estimate of ~24 m real) on an 80 mm stand with CRANBROOK in gold (inlaid flush 6 mm deep, like the Taipei stand's new letters); hollow 1.2 mm shell, windows
   recessed to 0.6 mm (glow brighter), brick courses as grooves; the light (the 59 mm puck) in a pocket under the
   stand, the tower in a Taipei-style socket with crush ribs (untested here). **Print file (2026-12-04, Allen picked one
   filament that glows, "Do A"):** `--template <his X2D project>` (his Taipei stand upload, as for the gift box) writes
