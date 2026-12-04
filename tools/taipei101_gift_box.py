@@ -13,10 +13,14 @@ but light ("seems like a lot of filament, especially for something that people w
   both inlaid flush in gold (the lid prints face down, so the art is the first 0.6 mm on the plate). A rim under the
   lid drops inside the walls so it cannot slide.
 
-Mock-up for now (`--out output/taipei101-gift-box`): `box-closed.png`, `box-open.png`, `box-lid-top.png`,
-`gift-box-mockup.png` (all three), `mockup-closed.glb`, `mockup-open.glb`.
+Writes to `output/taipei101-gift-box`: the mock-up (`gift-box-mockup.png`, `box-*.png`, `mockup-*.glb`) and the print
+file `taipei101-gift-box-2-plates.3mf` (Allen, 2026-12-04: "yes make the print file, 2 plates"): plate 1 the tray right
+side up, plate 2 the lid face down (the gold is its first three 0.2 mm layers), both 0.2 mm layers with Arachne set on
+the objects, black filament 5 and gold Silk+ filament 9 as in his X2D project. With `--template` (a project he saved
+from Bambu Studio; his stand file `taipei101-2-plinth_1.3mf` was used) the file carries his printer and filament list.
+`PRINT_NOTES.md` says what goes where.
 
-    python -I tools/taipei101_gift_box.py [--out output/taipei101-gift-box]
+    python -I tools/taipei101_gift_box.py [--template <his .3mf>] [--out output/taipei101-gift-box]
 """
 
 from __future__ import annotations
@@ -58,6 +62,8 @@ P = dict(
     remote_stop=(1.2, 9.0, 4.0), # its corner stops: thickness, leg, height
     notch=(12.0, 3.5),           # thumb notch in the front wall: radius, depth
 )
+BOX_FILAMENT, GOLD_FILAMENT = 5, 9      # Allen's X2D list (2026-12-03): 5 black PLA Basic, 9 gold PLA Silk+
+OBJECT_SETTINGS = {"layer_height": "0.2", "wall_generator": "arachne"}   # 0.6 mm inlay = 3 layers; thin lattice lines
 RIB_AT = (12.0, 42.0, 72.0, 100.0, 128.0, 156.0, 186.0, 214.0)   # mm up the tower (its foot at 0); clear of the coins
 
 
@@ -303,9 +309,95 @@ def props(L: dict, p: dict, lying: M, stand: dict, info: dict, extra: dict) -> d
                 cable=M.batch_boolean(cable, m3d.OpType.Add), switch=switch, plug=plug, remote=remote, **keys)
 
 
+def support_check(s: M, step: float = 0.2, max_from_upright: float = 60.0) -> tuple[list, float]:
+    """Islands that start in the air, and the area hanging out further than `max_from_upright` from the layer below
+    (slivers under about 0.4 mm ignored), slicing as printed."""
+    reach = step * math.tan(math.radians(max_from_upright))
+    top = s.bounding_box()[5]
+    prev, z = s.slice(step / 2), step * 1.5
+    islands, over = [], 0.0
+    while z < top:
+        cur = s.slice(z)
+        for q in cur.decompose():
+            if (q ^ prev).area() < 1e-6:
+                islands.append((round(z, 2), round(q.area(), 2)))
+        over += (cur - prev.offset(reach, ROUND)).offset(-0.2, ROUND).area()
+        prev, z = cur, z + step
+    return islands, over
+
+
+def print_parts(box: M, lid_body: M, gold: M) -> dict[str, M]:
+    """As printed, on a 256 mm bed: the tray right side up in the middle; the lid face down (turned over front to
+    back, so its front edge is at the back of the plate) toward the front of the bed, clear of the prime tower spot
+    in Allen's project (x 138, y 182, 60 mm wide)."""
+    b = box.bounding_box()
+    tray = box.translate([128 - (b[0] + b[3]) / 2, 128 - (b[1] + b[4]) / 2, -b[2]])
+    flip = lambda m: m.rotate([180, 0, 0])
+    both = flip(lid_body + gold).bounding_box()
+    shift = [128 - (both[0] + both[3]) / 2, 14.0 - both[1], -both[2]]
+    return dict(box=tray, lid=flip(lid_body).translate(shift), gold=flip(gold).translate(shift))
+
+
+def write_print_file(pp: dict[str, M], out: Path, template: Path | None) -> Path:
+    import bambu_project as BP
+    objects = [dict(name="gift-box-tray", plate=1, settings=OBJECT_SETTINGS, parts=[("box", pp["box"], BOX_FILAMENT)]),
+               dict(name="gift-box-lid", plate=2, settings=OBJECT_SETTINGS,
+                    parts=[("lid", pp["lid"], BOX_FILAMENT), ("gold", pp["gold"], GOLD_FILAMENT)])]
+    path = BP.write_project(objects, ["tray", "lid"], out / "taipei101-gift-box-2-plates.3mf", template)
+    import taipei101_allen_file as A
+    A.check(path, pp, plates={"box": 1, "lid": 2, "gold": 2})
+    return path
+
+
+def write_notes(out: Path, pp: dict, est: dict, checks: dict, template: Path | None) -> None:
+    import bambu_project as BP
+    fil = BP.filament_names(template) if template else []
+    name = lambda n: next((x.split(": ", 1)[1] for x in fil if x.startswith(f"{n}: ")), f"filament {n}")
+    lid_gold = pp["gold"].bounding_box()
+    text = f"""# Taipei 101 gift box: print notes
+
+One file, two plates: `taipei101-gift-box-2-plates.3mf`. Open it in Bambu Studio with **File > Open Project...** (it
+carries your X2D settings and filament list). Your printer: Bambu Lab X2D, Textured PEI plate.
+
+## Plate 1: the tray
+
+- Right side up, nothing to support. Filament {BOX_FILAMENT} ({name(BOX_FILAMENT)}) only.
+- 0.2 mm layers and the Arachne wall generator are set on the object (the floor lattice and the walls are 1.2-1.6 mm
+  lines). Everything else is your project's settings.
+- {est['box'][2]:.0f} x {est['box'][3]:.0f} mm, {est['box'][4]:.1f} mm tall; about {est['box'][0]:.0f} g, {est['box'][1]:.1f} h.
+  My guess: Bambu Studio's number is the real one.
+
+## Plate 2: the lid
+
+- Face down on the plate, so the gold art is the first 3 layers ({lid_gold[5]:.1f} mm) and the side you see gets the
+  plate's texture. Filament {BOX_FILAMENT} ({name(BOX_FILAMENT)}) and filament {GOLD_FILAMENT} ({name(GOLD_FILAMENT)}).
+  The gold is only in the first 3 layers; after that it is all black.
+- 0.2 mm layers and Arachne set on the object (thin gold letters and lines). Prime tower on, as in your project.
+- About {est['lid'][0]:.0f} g, {est['lid'][1]:.1f} h (my guess, without the color changes).
+
+## Checks I ran
+
+- Both pieces read back from the file closed, on their plates, inside the bed.
+- Nothing starts in the air: {checks['box'][0]} islands in the tray, {checks['lid'][0]} in the lid; overhang past 60 degrees:
+  {checks['box'][1]:.1f} mm2 (tray), {checks['lid'][1]:.1f} mm2 (lid). No supports needed.
+- In the 3D model, the tower, the stand, the light, the remote, the switch box and the plug sit in the tray without
+  touching it, and the lid clears the tower by 1.8 mm.
+
+## Not tested
+
+- The lid's fit on the tray (its rim drops inside the walls with 0.3 mm of room).
+- The switch box size (about 50 x 17 x 12 mm, guessed from your photo; its channel is 86 x 24 mm).
+- Whether Bambu Studio keeps the object settings (layer height, Arachne). If it opens with other numbers: click the
+  object, then the **Objects** list on the left shows its own settings under it; or set **Layer height** 0.2 and
+  **Wall generator** Arachne for the plate.
+"""
+    (out / "PRINT_NOTES.md").write_text(text)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Taipei 101 gift box: mock-up")
     ap.add_argument("--out", type=Path, default=ROOT / "output" / "taipei101-gift-box")
+    ap.add_argument("--template", type=Path, help="a Bambu Studio project of Allen's, for his printer and filaments")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     p = P
@@ -325,10 +417,19 @@ def main() -> None:
     print(f"lid clear of the tower by {L['H'] - p['floor'] - L['t_w'] - p['rim_h'] * 0:.1f} mm (top), "
           f"rim {p['rim_h']} mm")
     import turkey_scepter as TS
-    for label, s, layer in (("tray", box, 0.2), ("lid", lid_body + gold, 0.2)):
+    pp = print_parts(box, lid_body, gold)
+    est, checks = {}, {}
+    for label, s in (("box", pp["box"]), ("lid", pp["lid"] + pp["gold"])):
         b = s.bounding_box()
-        g, h = TS.estimate(s, layer=layer, infill=0.15)
-        print(f"{label}: {b[3] - b[0]:.1f} x {b[4] - b[1]:.1f} x {b[5] - b[2]:.1f} mm, about {g:.0f} g, {h:.1f} h (my guess)")
+        g, h = TS.estimate(s, layer=0.2, infill=0.15)
+        est[label] = (g, h, b[3] - b[0], b[4] - b[1], b[5] - b[2])
+        isl, over = support_check(s)
+        checks[label] = (len(isl), over)
+        print(f"{label}: {b[3] - b[0]:.1f} x {b[4] - b[1]:.1f} x {b[5] - b[2]:.1f} mm, about {g:.0f} g, {h:.1f} h (my guess); "
+              f"islands {isl[:5]}, overhang {over:.1f} mm2")
+    path = write_print_file(pp, args.out, args.template)
+    print("wrote", path)
+    write_notes(args.out, pp, est, checks, args.template)
     TS.COLORS.update({"box": ("#1F2024", False), "tower": ("#A9CCD6", False), "plinth": ("#ECEAE4", False),
                       "glow_top": ("#ECEAE4", False), "name": ("#C9A24A", True), "light": ("#C9CCCF", True),
                       "lightface": ("#FFF6DD", False), "cable": ("#F2F2F0", False), "remote": ("#D3D6D8", False),

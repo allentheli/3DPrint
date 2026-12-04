@@ -350,7 +350,11 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   front of it for the switch box on the cord (about 50 x 17 x 12 mm from his photo, not measured) and the plug; the lid has a solid
   band with the tower's silhouette and a panel with TAIPEI 101 / 台北101 (Noto Sans CJK TC), gold inlaid 0.6 mm (prints
   face down), a 4 mm rim inside the walls (0.3 mm gap, untested), a thumb notch in the front wall. Black + gold Silk+ in
-  the mock-up. About 68 g + 40 g, ~4 h (my guess). Mock-up only; print files once Allen says go.
+  the mock-up. About 69 g + 40 g, ~4 h (my guess). **Print file (2026-12-04, Allen: "2 plates"):** `--template <his
+  stand .3mf>` (his X2D project, same as for the lamp) writes `taipei101-gift-box-2-plates.3mf` (plate 1 the tray right
+  side up; plate 2 the lid face down, gold in its first 3 layers; filament 5 black, 9 gold Silk+; 0.2 mm and Arachne set
+  on the objects; written by `tools/bambu_project.py`, read back closed and on its plates; no islands, no overhang past
+  60 degrees) and `PRINT_NOTES.md`. Not printed; not yet opened in Bambu Studio.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
