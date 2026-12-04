@@ -355,6 +355,16 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   side up; plate 2 the lid face down, gold in its first 3 layers; filament 5 black, 9 gold Silk+; 0.2 mm and Arachne set
   on the objects; written by `tools/bambu_project.py`, read back closed and on its plates; no islands, no overhang past
   60 degrees) and `PRINT_NOTES.md`. Not printed; not yet opened in Bambu Studio.
+- **Cranbrook tower lamp (2026-12-04, Allen and friends' school, Cranbrook Kingswood; "make a model mock up, I want
+  to make a lamp of it as gifts for them"):** `python -I tools/cranbrook_tower_lamp.py` writes
+  `output/cranbrook-tower-lamp/` (`mockup-2005.glb`, `mockup-today.glb`, `mockup-night.glb`, `cutaway.glb`,
+  `cranbrook-lamp-mockup.png`). Hoey Hall's octagonal brick tower (Saarinen, 1927, built as an observatory); no
+  published sizes, so the shape is measured on Allen's photo (2005, green dome) and two Commons photos from 2022 (new
+  copper dome with seams, a black railing on the ledge), in `photos/cranbrook-tower/`, not in git. 190 mm tall (about
+  1:125, my estimate of ~24 m real) on an 80 mm stand with CRANBROOK raised in gold; hollow 1.2 mm shell, windows
+  recessed to 0.6 mm (glow brighter), brick courses as grooves; the light (the 59 mm puck) in a pocket under the
+  stand, the tower in a Taipei-style socket with crush ribs (untested here). Mock-up only; asked Allen which look
+  (2005 green dome or today's copper dome and railing). No print files yet.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
