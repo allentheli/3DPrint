@@ -22,11 +22,12 @@ The tower holds in the stand by a hidden straight foot (Allen printed it on 2026
 base itself would only touch at the bottom; instead the tower's walls go straight down 8 mm below its ground line
 into a square socket of the same shape (`--gap` all round, chamfered mouth), and its chamfered bottom edge rests on a
 45-degree seat (no flat ceiling when the stand prints upside down). The walls of the square tube round the socket are
-1.6 mm. Eight crush ribs in the socket bite 0.2 mm into the foot, so it is snug without a fit test (Allen, 2026-12-04:
-"just make sure its a snug fit"). `--fit-test` still writes a small plate (the foot and three cut stand tops, gaps
-0.10, 0.15, 0.20 mm with ribs; 1, 2, 3 dots) if a fit ever needs checking.
+1.6 mm. Eight crush ribs in the socket bite into the foot. Allen skipped the fit test (2026-12-04: "just make sure its
+a snug fit"), but his printed tower did not go into the socket at 0.15 mm ("The hole appears not big enough").
+`--fit-test` writes three cut stand tops round the socket, gaps 0.20, 0.25, 0.30 mm with ribs biting 0.10 mm (1, 2, 3
+dots), to try his printed tower in; `--template` puts them in his Bambu Studio project.
 
-    python -I tools/taipei101_lamp.py [--height 220] [--gap 0.15] [--fit-test] [--out output/taipei101-lamp]
+    python -I tools/taipei101_lamp.py [--height 220] [--gap 0.15] [--fit-test [--template <his .3mf>]] [--out ...]
 """
 
 from __future__ import annotations
@@ -60,7 +61,7 @@ SOCKET = dict(depth=8.0, gap=0.15, tube=1.6, chamfer=0.5)  # the tower's hidden 
 # Crush ribs (Allen, 2026-12-04: skip the fit test, "just make sure its a snug fit"): two small ridges on each wall of
 # the socket, standing in past the foot by `bite`, so only they touch and the foot squeezes them going in; a snug fit
 # whatever the printer's small size error. Too tight: shave a rib with a hobby knife.
-RIBS = dict(stand_in=0.35, base=1.6, tip=0.4, at=7.0, ramp=1.0)   # mm; bite = stand_in - gap = 0.2 mm
+RIBS = dict(bite=0.20, base=1.6, tip=0.4, at=7.0, ramp=1.0)   # mm: the ribs stand in gap + bite from the wall
 TOWER_SETTINGS = {"brim_type": "outer_only", "brim_width": "8",       # tall and only 31 mm wide
                   # Allen's print (2026-12-03): in clear filament the sparse infill inside the thick spots (the 45-degree
                   # ledges at the top of each section, the solid top) showed through as V marks. Enough walls to fill
@@ -113,19 +114,21 @@ def lit_cs(a_foot: float, gap: float) -> CS:
 PW, PH = 76.0, 20.0                                        # the stand: 76 mm square, 20 mm tall
 
 
-def crush_ribs(a_foot: float, gap: float, z0: float, z1: float) -> M:
+def crush_ribs(a_foot: float, gap: float, z0: float, z1: float, bite: float | None = None) -> M:
     """Two ridges on each wall of the socket, from the seat (z0) up to z1, fading back into the wall over the last
-    `ramp` mm toward the mouth so the foot finds them gently. Each stands in RIBS['stand_in'] from the wall (a
-    trapezoid: `base` wide on the wall, `tip` wide at its edge), sunk 0.1 mm into the wall."""
+    `ramp` mm toward the mouth so the foot finds them gently. Each stands in gap + bite from the wall, so it reaches
+    `bite` (RIBS['bite'] unless given) past the foot's face (a trapezoid: `base` wide on the wall, `tip` wide at its
+    edge), sunk 0.1 mm into the wall."""
     w = a_foot + gap
     r = RIBS
+    stand_in = gap + (r["bite"] if bite is None else bite)
     def profile(stand_in: float) -> CS:
         return CS([[(w + 0.1, -r["base"] / 2), (w + 0.1, r["base"] / 2), (w - stand_in, r["tip"] / 2),
                     (w - stand_in, -r["tip"] / 2)]])
     ribs = []
     for k in range(4):
         for y in (-r["at"], r["at"]):
-            full = profile(r["stand_in"]).translate([0, y])
+            full = profile(stand_in).translate([0, y])
             body = full.extrude(z1 - r["ramp"] - z0).translate([0, 0, z0])
             ramp = M.batch_hull([full.extrude(0.01).translate([0, 0, z1 - r["ramp"] - 0.01]),
                                  profile(-0.05).translate([0, y]).extrude(0.01).translate([0, 0, z1 - 0.01])])
@@ -133,7 +136,7 @@ def crush_ribs(a_foot: float, gap: float, z0: float, z1: float) -> M:
     return M.batch_boolean(ribs, m3d.OpType.Add)
 
 
-def stand(a_foot: float, gap: float) -> tuple[M, M]:
+def stand(a_foot: float, gap: float, bite: float | None = None) -> tuple[M, M]:
     """The stand (ours), as it stands: the body and its glowing top skin. The LED light goes in from below, face up,
     under a square opening into the tower; its cable runs out the back (+y) in a slot along the bottom. On top, the
     square socket for the tower's foot."""
@@ -164,7 +167,7 @@ def stand(a_foot: float, gap: float) -> tuple[M, M]:
     bars = M.batch_boolean([M.cube([2 * GLOW["r"] + 6, RIB, zw1 - zw0], center=True).rotate([0, 0, ang])
                             for ang in (45, 135)], m3d.OpType.Add).translate([0, 0, (zw0 + zw1) / 2])
     plinth = socket(plinth + (bars ^ window_cs(a_foot, gap).extrude(zw1 - zw0 + 0.02).translate([0, 0, zw0 - 0.01])))
-    plinth = plinth + crush_ribs(a_foot, gap, ph - d + c + gap, zw1 - 0.2)
+    plinth = plinth + crush_ribs(a_foot, gap, ph - d + c + gap, zw1 - 0.2, bite)
     skin = M.cube([pw + 2, pw + 2, GLOW["skin"] + 1], center=True).translate([0, 0, zw1 + (GLOW["skin"] + 1) / 2])
     return plinth - skin, plinth ^ skin
 
@@ -359,43 +362,53 @@ def write_print_files(parts: dict[str, M], info: dict, out: Path, bed: float = 2
     write_notes(out, info, report)
 
 
-FIT_GAPS = (0.10, 0.15, 0.20)
+# Allen's printed tower did not go into the stand's socket at 0.15 mm (2026-12-04): try it in these. The first stand's
+# 1.5 mm recess at 0.25 mm took the first tower loosely. Ribs bite less than the stand's first 0.20 mm.
+FIT_GAPS = (0.20, 0.25, 0.30)
+FIT_BITE = 0.10
 
 
-def write_fit_test(tower: M, info: dict, out: Path, bed: float = 256.0) -> None:
-    """A small plate to pick the socket gap: the tower's foot (its bottom 14 mm, standing, as the tower prints) and
-    three tops cut from the real stand round its socket (upside down, as the stand prints: the top skin, the square tube
-    and the ribs' first few mm) with gaps 0.10, 0.15 and 0.20 mm, marked with 1, 2 and 3 dots on the tube's end."""
+def write_fit_test(info: dict, out: Path, template: Path | None = None, bed: float = 256.0) -> Path:
+    """A small plate to pick the socket gap: three tops cut from the real stand round its socket (upside down, as the
+    stand prints: the top skin, the square tube, the socket with its seat and ribs) with gaps FIT_GAPS and ribs biting
+    FIT_BITE, marked with 1, 2 and 3 dots on the tube's end. Allen's printed tower is the other half of the test. With
+    `template` (his Bambu Studio project) the rings carry his printer and print settings, white (filament 2, the stand's
+    body), 0.16 mm like his stand, Arachne as set on the stand."""
     import turkey_scepter as TS
-    from astoria_column import object_settings
-    from charm_maker.bambu3mf import write_bambu_3mf
     ph, d = PH, SOCKET["depth"]
     a_foot = info["base_mm"] / 2
-    foot = tower ^ M.cube([60, 60, d + 7], center=True).translate([0, 0, ph - d - 1 + (d + 7) / 2])
-    foot = foot.translate([0, 0, -foot.bounding_box()[2]])
-    pieces = [("tower-foot", foot.translate([bed / 2 - 45, bed / 2, 0]))]
     z_cut = ph - d - 2.0                                  # just under the seat
     tube_mid = (a_foot - WALL - 0.3 + a_foot + 1.6) / 2   # the middle of the tube's end, below the socket
+    pieces = []
     for k, gap in enumerate(FIT_GAPS):
-        body, skin = stand(a_foot, gap)
+        body, skin = stand(a_foot, gap, FIT_BITE)
         top = (body + skin) ^ M.cube([40, 40, ph - z_cut], center=True).translate([0, 0, (ph + z_cut) / 2])
         dots = [M.cylinder(0.6, 0.9, 0.9, 24).translate([tube_mid, y, z_cut - 0.6]) for y in (0, -4, 4)[:k + 1]]
         top = M.batch_boolean([top] + dots, m3d.OpType.Add).rotate([180, 0, 0])
         b = top.bounding_box()
-        x, y = bed / 2 + 30, bed / 2 + 50 * (k - 1)
-        pieces.append((f"stand-top-{gap:.2f}", top.translate([x - (b[0] + b[3]) / 2, y - (b[1] + b[4]) / 2, -b[2]])))
+        x, y = bed / 2 + 50 * (k - 1), bed / 2
+        pieces.append((f"socket-gap-{gap:.2f}", top.translate([x - (b[0] + b[3]) / 2, y - (b[1] + b[4]) / 2, -b[2]])))
     for name, m in pieces:
         assert m.status() == m3d.Error.NoError and sum(q.volume() > 0 for q in m.decompose()) == 1, name
         b = m.bounding_box()
         assert b[0] > 2 and b[3] < bed - 2 and b[1] > 2 and b[4] < bed - 2, name
-    write_bambu_3mf([(n, [(n, m, 1, WHITE)]) for n, m in pieces], out / "taipei101-fit-test.3mf",
-                    plate_name="taipei101-fit-test")
-    object_settings(out / "taipei101-fit-test.3mf", "tower-foot", {k: v for k, v in TOWER_SETTINGS.items()
-                                                                    if not k.startswith("brim")})
+    path = out / "taipei101-socket-test.3mf"
+    if template:
+        import bambu_project as BP
+        BP.write_project([dict(name=n, plate=1, settings=STAND_SETTINGS, parts=[(n, m, 2)]) for n, m in pieces],
+                         ["socket-test"], path, template)
+    else:
+        from astoria_column import object_settings
+        from charm_maker.bambu3mf import write_bambu_3mf
+        write_bambu_3mf([(n, [(n, m, 1, WHITE)]) for n, m in pieces], path, plate_name="socket-test")
+        for n, _ in pieces:
+            object_settings(path, n, STAND_SETTINGS)
     whole = M.batch_boolean([m for _, m in pieces], m3d.OpType.Add)
-    g, h = TS.estimate(whole, layer=0.12, infill=0.15)
-    print(f"fit test: {len(pieces)} pieces, spots over air {len(TS.unsupported(whole, step=0.2))}, "
-          f"about {g:.0f} g, {h * 60:.0f} min at 0.12 mm (my guess)")
+    g, h = TS.estimate(whole, layer=0.16, infill=0.15)
+    print(f"socket test: {len(pieces)} rings (gaps {', '.join(f'{g_:.2f}' for g_ in FIT_GAPS)} mm, ribs bite "
+          f"{FIT_BITE} mm), spots over air {len(TS.unsupported(whole, step=0.2))}, about {g:.0f} g, {h * 60:.0f} min "
+          f"at 0.16 mm (my guess); wrote {path}")
+    return path
 
 
 def write_notes(out: Path, info: dict, r: dict) -> None:
@@ -459,7 +472,7 @@ The separate files below are the same pieces. Open each in Bambu Studio: **File 
    try again; no glue needed.
 
 Tested: the light's pocket (0.4 mm round a 59.0 mm light, Allen 2026-12-03: "fits the base well"). Not printed yet:
-the socket with its ribs ({info['gap']:.2f} mm gap, the ribs bite {RIBS['stand_in'] - info['gap']:.2f} mm into the foot) and
+the socket with its ribs ({info['gap']:.2f} mm gap, the ribs bite {RIBS['bite']:.2f} mm into the foot) and
 the 8 wall loops in Bambu Studio.
 """
     (out / "PRINT_NOTES.md").write_text(text)
@@ -469,13 +482,14 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Taipei 101 lamp: mock-up and print files")
     ap.add_argument("--height", type=float, default=220.0, help="tower height in mm, spire included")
     ap.add_argument("--gap", type=float, default=SOCKET["gap"], help="mm all round the tower's foot in its socket")
-    ap.add_argument("--fit-test", action="store_true", help="also write the socket fit-test plate")
+    ap.add_argument("--fit-test", action="store_true", help="also write the socket test plate (three rings)")
+    ap.add_argument("--template", type=Path, help="Allen's Bambu Studio project, for the socket test plate's settings")
     ap.add_argument("--out", type=Path, default=ROOT / "output" / "taipei101-lamp")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     parts, info = build(args.height, args.gap)
     if args.fit_test:
-        write_fit_test(parts["tower"], info, args.out)
+        write_fit_test(info, args.out, args.template)
     for k, v in parts.items():
         assert v.status() == m3d.Error.NoError and not v.is_empty(), k
     import turkey_scepter as TS

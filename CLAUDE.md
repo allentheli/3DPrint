@@ -329,7 +329,14 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   Arachne it is, Allen asked 2026-12-04). Allen (2026-12-04) skipped the fit test: "just make sure its a snug fit", so eight crush ribs (`RIBS`, two
   per socket wall at +-7 mm, trapezoids 1.6 -> 0.4 mm wide) stand in 0.35 mm, biting 0.2 mm into the foot over the
   socket's lower ~5 mm, fading out toward the mouth; too tight = shave the ribs with a hobby knife. `socket-ribs.png`
-  (top view, the bite in red), `socket-before-after.png` (side cut). `--fit-test` still exists, not sent.
+  (top view, the bite in red), `socket-before-after.png` (side cut). **2026-12-04: his printed new tower does not go
+  into the (failed) new stand's socket at all: "The hole appears not big enough".** So `--fit-test --template <his
+  .3mf>` writes `taipei101-socket-test.3mf`: three rings cut from the real stand round the socket (upside down, white
+  filament 2, 0.16 mm, Arachne), gaps 0.20 / 0.25 / 0.30 mm (1 / 2 / 3 dots) with ribs biting 0.10 mm (`FIT_GAPS`,
+  `FIT_BITE`; `RIBS['bite']` now, ribs stand in gap + bite); about 28 min, 12 g (my guess). His printed tower is the
+  other half (the first stand's 1.5 mm recess at 0.25 took his first tower loosely). Waiting on which ring fits; then
+  set `SOCKET['gap']` and `RIBS['bite']`, rebuild the stand and his colors file, and the Cranbrook socket (same 0.15
+  gap + 0.2 bite, octagonal, untested) gets the same numbers. Don't print either stand before that.
   His colors file is respliced each time: `python -I tools/taipei101_allen_file.py <his stand .3mf>` (his upload is not
   in git; a new session asks him for `taipei101-2-plinth_1.3mf` again) writes `taipei101-2-plinth-allen-colors.3mf` and
   (Allen, 2026-12-04: "put it on one file 2 plate") `taipei101-lamp-2-plates.3mf`: his file, plate 1 the tower
