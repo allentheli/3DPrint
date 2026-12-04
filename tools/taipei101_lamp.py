@@ -22,8 +22,9 @@ The tower holds in the stand by a hidden straight foot (Allen printed it on 2026
 base itself would only touch at the bottom; instead the tower's walls go straight down 8 mm below its ground line
 into a square socket of the same shape (`--gap` all round, chamfered mouth), and its chamfered bottom edge rests on a
 45-degree seat (no flat ceiling when the stand prints upside down). The walls of the square tube round the socket are
-1.6 mm. `--fit-test` writes a small plate to pick the gap: the tower's foot and three cut stand tops (0.10, 0.15,
-0.20 mm; 1, 2, 3 dots).
+1.6 mm. Eight crush ribs in the socket bite 0.2 mm into the foot, so it is snug without a fit test (Allen, 2026-12-04:
+"just make sure its a snug fit"). `--fit-test` still writes a small plate (the foot and three cut stand tops, gaps
+0.10, 0.15, 0.20 mm with ribs; 1, 2, 3 dots) if a fit ever needs checking.
 
     python -I tools/taipei101_lamp.py [--height 220] [--gap 0.15] [--fit-test] [--out output/taipei101-lamp]
 """
@@ -56,6 +57,10 @@ FLOOR = 0.6                                                # mm, the tower's flo
 PUCK = dict(d=59.0, h=7.9)                                 # Allen's LED light, measured 2026-12-03
 POCKET_GAP = 0.4                                           # mm round the light (Allen, 2026-12-03: "fits the base well")
 SOCKET = dict(depth=8.0, gap=0.15, tube=1.6, chamfer=0.5)  # the tower's hidden foot and its socket (gap untested)
+# Crush ribs (Allen, 2026-12-04: skip the fit test, "just make sure its a snug fit"): two small ridges on each wall of
+# the socket, standing in past the foot by `bite`, so only they touch and the foot squeezes them going in; a snug fit
+# whatever the printer's small size error. Too tight: shave a rib with a hobby knife.
+RIBS = dict(stand_in=0.35, base=1.6, tip=0.4, at=7.0, ramp=1.0)   # mm; bite = stand_in - gap = 0.2 mm
 TOWER_SETTINGS = {"brim_type": "outer_only", "brim_width": "8",       # tall and only 31 mm wide
                   # Allen's print (2026-12-03): in clear filament the sparse infill inside the thick spots (the 45-degree
                   # ledges at the top of each section, the solid top) showed through as V marks. Enough walls to fill
@@ -98,6 +103,26 @@ def lit_cs(a_foot: float, gap: float) -> CS:
 PW, PH = 76.0, 20.0                                        # the stand: 76 mm square, 20 mm tall
 
 
+def crush_ribs(a_foot: float, gap: float, z0: float, z1: float) -> M:
+    """Two ridges on each wall of the socket, from the seat (z0) up to z1, fading back into the wall over the last
+    `ramp` mm toward the mouth so the foot finds them gently. Each stands in RIBS['stand_in'] from the wall (a
+    trapezoid: `base` wide on the wall, `tip` wide at its edge), sunk 0.1 mm into the wall."""
+    w = a_foot + gap
+    r = RIBS
+    def profile(stand_in: float) -> CS:
+        return CS([[(w + 0.1, -r["base"] / 2), (w + 0.1, r["base"] / 2), (w - stand_in, r["tip"] / 2),
+                    (w - stand_in, -r["tip"] / 2)]])
+    ribs = []
+    for k in range(4):
+        for y in (-r["at"], r["at"]):
+            full = profile(r["stand_in"]).translate([0, y])
+            body = full.extrude(z1 - r["ramp"] - z0).translate([0, 0, z0])
+            ramp = M.batch_hull([full.extrude(0.01).translate([0, 0, z1 - r["ramp"] - 0.01]),
+                                 profile(-0.05).translate([0, y]).extrude(0.01).translate([0, 0, z1 - 0.01])])
+            ribs.append((body + ramp).rotate([0, 0, 90 * k]))
+    return M.batch_boolean(ribs, m3d.OpType.Add)
+
+
 def stand(a_foot: float, gap: float) -> tuple[M, M]:
     """The stand (ours), as it stands: the body and its glowing top skin. The LED light goes in from below, face up,
     under a square opening into the tower; its cable runs out the back (+y) in a slot along the bottom. On top, the
@@ -129,6 +154,7 @@ def stand(a_foot: float, gap: float) -> tuple[M, M]:
     bars = M.batch_boolean([M.cube([2 * GLOW["r"] + 6, RIB, zw1 - zw0], center=True).rotate([0, 0, ang])
                             for ang in (45, 135)], m3d.OpType.Add).translate([0, 0, (zw0 + zw1) / 2])
     plinth = socket(plinth + (bars ^ window_cs(a_foot, gap).extrude(zw1 - zw0 + 0.02).translate([0, 0, zw0 - 0.01])))
+    plinth = plinth + crush_ribs(a_foot, gap, ph - d + c + gap, zw1 - 0.2)
     skin = M.cube([pw + 2, pw + 2, GLOW["skin"] + 1], center=True).translate([0, 0, zw1 + (GLOW["skin"] + 1) / 2])
     return plinth - skin, plinth ^ skin
 
@@ -364,15 +390,6 @@ Open each file in Bambu Studio: **File > Import > Import 3MF/STL/STEP/SVG/OBJ/AM
 - Your own colors (all white, gold letters, your 0.16 mm settings): `taipei101-2-plinth-allen-colors.3mf`, the same
   new stand in your file.
 
-## First: the fit test, `taipei101-fit-test.3mf` (about half an hour)
-
-The tower's foot (its bottom {SOCKET['depth'] + 6:.0f} mm, standing) and three tops cut from the stand round its socket
-(upside down, like the stand). The tops differ only in the gap round the foot: **1 dot 0.10 mm, 2 dots 0.15 mm,
-3 dots 0.20 mm** (the dots are on the upward side). Same filaments as the real pieces if you can (clear for the
-foot, the stand's color for the tops); 0.12 mm, no supports. Push the foot into each and tell me the one that goes
-all the way in by hand and holds without wobbling (or "all too loose" / "all too tight"). The files use 0.15 mm
-until then.
-
 ## Putting it together
 
 1. Pull the brim off the tower.
@@ -380,10 +397,13 @@ until then.
    opening and the thin round window), turned so its cable lines up with the slot at the back.
 3. Press the cable into the slot so the plinth sits flat on the table.
 4. Push the tower's foot into the square socket on top, the coins facing the sides, until the tower's base sits
-   on the stand. It should hold snugly with no glue (after the fit test).
+   on the stand. It is a press fit: eight small ribs inside the socket grip the foot, so push firmly and straight
+   down. If it will not go all the way, shave the ribs a little with a hobby knife (two on each inside wall) and
+   try again; no glue needed.
 
-Tested: the light's pocket (0.4 mm round a 59.0 mm light, Allen 2026-12-03: "fits the base well"). Not tested yet:
-the socket's gap ({info['gap']:.2f} mm) and the 8 wall loops in Bambu Studio.
+Tested: the light's pocket (0.4 mm round a 59.0 mm light, Allen 2026-12-03: "fits the base well"). Not printed yet:
+the socket with its ribs ({info['gap']:.2f} mm gap, the ribs bite {RIBS['stand_in'] - info['gap']:.2f} mm into the foot) and
+the 8 wall loops in Bambu Studio.
 """
     (out / "PRINT_NOTES.md").write_text(text)
 

@@ -325,8 +325,10 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   would touch only at the bottom) in a square socket (`SOCKET`: gap 0.15 untested, chamfered mouth and foot edge, a
   45-degree seat; tube walls 1.6 mm), tower 228 mm tall, 240 assembled; the tower object gets **wall loops 8** + Arachne
   in the 3MF (PrusaSlicer 2.7, installed here with apt, sliced it: 3 walls leave infill in the ledges, 8 leave none but
-  the floor). `--fit-test` writes `taipei101-fit-test.3mf` (+ `fit-test-map.png`): the foot and three cut stand tops,
-  0.10 / 0.15 / 0.20 mm = 1 / 2 / 3 dots; waiting on Allen's pick, then `--gap`. `socket-before-after.png` shows the cut.
+  the floor). Allen (2026-12-04) skipped the fit test: "just make sure its a snug fit", so eight crush ribs (`RIBS`, two
+  per socket wall at +-7 mm, trapezoids 1.6 -> 0.4 mm wide) stand in 0.35 mm, biting 0.2 mm into the foot over the
+  socket's lower ~5 mm, fading out toward the mouth; too tight = shave the ribs with a hobby knife. `socket-ribs.png`
+  (top view, the bite in red), `socket-before-after.png` (side cut). `--fit-test` still exists, not sent.
   His colors file is respliced each time (scratchpad `t101/splice.py`, his original upload kept there; a new session
   asks him for `taipei101-2-plinth_1.3mf` again). The white stand's blotches when lit (its infill) are left as they
   are. Allen will publish it on MakerWorld as his original model:
