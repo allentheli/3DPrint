@@ -57,7 +57,7 @@ PUCK = dict(d=59.0, h=7.9)          # Allen's LED light (measured 2026-12-03); p
 POCKET_GAP = 0.4
 SOCKET = dict(gap=0.15, depth=5.0, chamfer=1.0)    # gap untested (Taipei 101's too)
 RIBS = dict(stand_in=0.35, base=1.6, tip=0.4)      # crush ribs, as on the Taipei 101 stand: bite 0.2 mm
-STAND = dict(w=80.0, h=20.0, edge=2.0, name_h=6.5, name_sink=0.6, name_proud=0.5)
+STAND = dict(w=80.0, h=20.0, edge=2.0, name_h=6.5, name_sink=1.0, name_proud=0.0)   # name inlaid flush, 1 mm deep
 
 
 def g(v: float, H: float) -> float:
@@ -337,8 +337,8 @@ def stand(d: dict, name: str) -> tuple[M, M]:
     letters = G.fit_width(G.text_cs(name, STAND["name_h"]), W - 16)
     nb = letters.bounds()
     letters = letters.translate([0, (h - e) / 2 - (nb[1] + nb[3]) / 2])
-    # Half sunk, half proud with 45-degree tops: the stand prints upside down, so the letters' tops print first
-    # (a plain raised name lost letters on Allen's Taipei stand, 2026-12-04).
+    # Inlaid flush: the stand prints upside down, so raised letters' tops would print first, in mid-air (raised
+    # letters came out blobby and lost the T and A on Allen's Taipei stands, 2026-12-04).
     import taipei101_lamp as TL
     txt = face_solid(TL.relief(letters, STAND["name_sink"], STAND["name_proud"]), 0, W / 2)
     body = body - txt
@@ -424,13 +424,14 @@ Open it: {open_how} One file, two plates.
 ## Plate 2: the stand
 
 - **Filament {STAND_FILAMENT}** ({fname(STAND_FILAMENT)}) for the stand, **filament {GOLD_FILAMENT}**
-  ({fname(GOLD_FILAMENT)}) for the raised name {name}.
+  ({fname(GOLD_FILAMENT)}) for the name {name}, inlaid flush.
 - Prints **upside down** (its top on the plate), so the socket, the seat and the light's pocket need no supports.
   {sb[3] - sb[0]:.0f} x {sb[4] - sb[1]:.0f} x {sb[5] - sb[2]:.0f} mm.
 - Set on the object: layer height **0.16 mm**, **Arachne**. The gold letters are on the front face, so the printer
   swaps filament on the layers that have letters (like your Taipei stand).
-- The letters are half sunk into the front and stand out 0.5 mm, their tops sloped at 45 degrees: the stand prints
-  upside down, so the tops print first (plain raised letters lost two letters on your Taipei stand).
+- The letters are inlaid 1 mm deep, flush with the front: nothing sticks out, so nothing prints over air (raised
+  letters came out blobby and lost the T and A on your Taipei stands). Arachne is set on the stand for the thin
+  strokes.
 - Checked here: {checks['stand_islands']} spots in mid-air, {checks['stand_over']:.1f} mm2 hanging past 60 degrees.
 
 ## Putting it together

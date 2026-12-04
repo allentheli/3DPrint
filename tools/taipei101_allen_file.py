@@ -37,6 +37,7 @@ M = m3d.Manifold
 BED = 256.0
 PLATE_STRIDE = 1.2 * BED          # Bambu Studio: plate width x (1 + 1/5)
 TOWER_OBJECT = {"name": "taipei101-tower", "filament": 1, "layer_height": "0.12", **T.TOWER_SETTINGS}
+STAND_XML = '\n    <metadata key="wall_generator" value="arachne"/>'
 THUMBNAIL_KEYS = ("thumbnail_file", "thumbnail_no_light_file", "top_file", "pick_file")
 
 
@@ -129,6 +130,11 @@ def splice(files: dict[str, bytes], world: dict[str, M]) -> dict[str, bytes]:
         i = cfg.index(f'<metadata key="name" value="{part}"/>')
         j = cfg.index('<mesh_stat face_count="', i) + len('<mesh_stat face_count="')
         cfg = cfg[:j] + str(nf) + cfg[cfg.index('"', j):]
+    # Arachne walls on the stand (his project uses Classic): the inlaid letters' strokes are 1.1-1.4 mm wide and the
+    # white between and inside them thinner; Arachne fills both with whole lines instead of dropping slivers.
+    head = re.search(r'(<object id="\d+">\s*<metadata key="name" value="[^"]+"/>)', cfg).group(1)
+    if 'key="wall_generator"' not in cfg.split("<part ")[0]:
+        cfg = cfg.replace(head, head + STAND_XML, 1)
     obj_cfg = re.search(r'<object id="\d+">.*?</object>', cfg, re.S).group(0)
     total = sum(int(x) for x in re.findall(r'<mesh_stat face_count="(\d+)"', obj_cfg))
     cfg = cfg.replace(obj_cfg, re.sub(r'<metadata face_count="\d+"/>', f'<metadata face_count="{total}"/>', obj_cfg, count=1))

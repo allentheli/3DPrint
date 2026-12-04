@@ -71,7 +71,11 @@ GLOW = dict(r=26.0, skin=1.0)   # the round window over the light's glowing face
 RIB = 2.0                       # mm: four diagonal ribs tie the square tube to the rest of the stand
 # TAIPEI 101 on the stand's front: 7 mm letters, half sunk into the wall and half standing out, the standing half
 # sloped back at 45 degrees where it prints first (see name_part).
-NAME = dict(height=7.0, sink=0.6, proud=0.5, steps=10)
+# The letters are inlaid flush (Allen, 2026-12-04: "a sure fix"): nothing stands out, so nothing prints over air or
+# can be caught by the nozzle. 1 mm deep, so even with Classic walls each stroke gets a whole loop of gold.
+# proud > 0 gives raised letters with 45-degree tops instead (see relief).
+NAME = dict(height=7.0, sink=1.0, proud=0.0, steps=10)
+STAND_SETTINGS = {"wall_generator": "arachne"}
 
 
 def plan(a: float, s: float | None = None) -> CS:
@@ -169,15 +173,16 @@ def name_outline() -> CS:
     return cs.translate([-(bb[0] + bb[2]) / 2, -(bb[1] + bb[3]) / 2])
 
 
-def name_frame(pw: float = PW, ph: float = PH) -> np.ndarray:
-    """Text (x, y) and depth out from the front face (z) to the stand: y up the front, z toward the viewer."""
-    return np.array([[1, 0, 0, 0], [0, 0, -1, -pw / 2 + 0.02], [0, 1, 0, (ph - 2) / 2]], float)
+def name_frame(pw: float = PW, ph: float = PH, inset: float = 0.0) -> np.ndarray:
+    """Text (x, y) and depth out from the front face (z, 0 on the face, or `inset` inside it) to the stand: y up the
+    front, z toward the viewer."""
+    return np.array([[1, 0, 0, 0], [0, 0, -1, -pw / 2 + inset], [0, 1, 0, (ph - 2) / 2]], float)
 
 
 def name_part_v1() -> M:
     """The first name (printed 2026-12-03 and 12-04): 0.7 mm proud of the front face. Kept to find the stand's place
     in Allen's own file, which still has it."""
-    return name_outline().extrude(0.7).transform(name_frame())
+    return name_outline().extrude(0.7).transform(name_frame(inset=0.02))
 
 
 def relief(cs: CS, sink: float, proud: float, steps: int = 10) -> M:
@@ -186,16 +191,16 @@ def relief(cs: CS, sink: float, proud: float, steps: int = 10) -> M:
     to `proud` the part that stands out, stepped back to the wall at 45 degrees under every edge that prints first
     (the letters' tops): at t = d only the points with letter d mm above them are kept. A plain relief started each
     letter's top as a ledge in mid-air beside the wall, and in silk PLA those curled and tore off (Allen's second
-    Taipei stand, 2026-12-04: T and A gone, every letter's top rough on both stands)."""
-    slabs = [cs.extrude(sink + 0.02).translate([0, 0, -sink])]
-    for k in range(steps):
+    and third Taipei stands, 2026-12-04: blobby tops, T and A gone). proud = 0: flush with the face, an inlay."""
+    slabs = [cs.extrude(sink).translate([0, 0, -sink])]
+    for k in range(steps if proud > 0 else 0):
         d0, d1 = proud * k / steps, proud * (k + 1) / steps
         slabs.append((cs ^ cs.translate([0, -d1])).extrude(d1 - d0 + 0.01).translate([0, 0, d0]))
     return M.batch_boolean(slabs, m3d.OpType.Add)
 
 
 def name_part() -> M:
-    """TAIPEI 101 on the front: half sunk into the wall, half standing out with 45-degree tops (see relief)."""
+    """TAIPEI 101 on the front, inlaid flush (see NAME and relief)."""
     return relief(name_outline(), NAME["sink"], NAME["proud"], NAME["steps"]).transform(name_frame())
 
 
@@ -325,6 +330,9 @@ def write_print_files(parts: dict[str, M], info: dict, out: Path, bed: float = 2
     write_bambu_3mf([("taipei101-plinth", [("glow-top", glow_top, 1, WHITE), ("plinth", plinth, 2, GRAY),
                                            ("name", name, 2, GRAY)])],
                     out / "taipei101-2-plinth.3mf", plate_name="taipei101-plinth")
+    # Arachne for the inlaid name: with Classic walls a test slice (PrusaSlicer 2.7) left ~0.5 mm pits in the white
+    # inside the letters (the 0, P, A); with Arachne none.
+    object_settings(out / "taipei101-2-plinth.3mf", "taipei101-plinth", STAND_SETTINGS)
 
     report = {}
     for label, pieces, layer, infill in (("tower", {"tower": tower}, 0.12, 0.15),
@@ -425,11 +433,13 @@ The separate files below are the same pieces. Open each in Bambu Studio: **File 
   tower's foot, then **slot 2** any color for the rest (dark gray or black looks like the mock-up). The top prints
   first because the stand is upside down. All white works too: set the part "plinth" and "name" to slot 1.
 - The name TAIPEI 101 is its own part on the front, set to the body's filament; for gold letters, set the part
-  "name" to another filament (adds a color change every layer for about 7 mm of height). The letters are half sunk
-  into the front and stand out 0.5 mm, their tops sloped at 45 degrees: the stand prints upside down, so the tops
-  print first. (The first stands' letters stood out 0.7 mm with flat tops: they started in mid-air, and on your second
-  stand, 2026-12-04, the T and A tore off; `letters-before-after.png`.)
-- Layer height **0.20 mm**, no supports.
+  "name" to another filament (adds a color change every layer for about 7 mm of height). The letters are inlaid
+  1 mm deep, flush with the front: nothing sticks out, so nothing prints over air (the stand prints upside down, so
+  raised letters' tops print first, in mid-air: on your stands of 2026-12-04 they came out blobby and the T and A tore
+  off; `letters-before-after.png`).
+- Layer height **0.20 mm**, no supports. **Arachne** walls (set on the stand in the file; check it before slicing:
+  in the **Process** panel, **Quality** tab, **Wall generator** shows **Arachne** when the stand is selected; if it
+  says Classic, pick Arachne). With Classic, tiny pits can show in the white inside the letters.
 - About {p['grams']:.0f} g, {fmt(p['hours'])}.
 - Your own colors (all white, gold letters, your 0.16 mm settings): `taipei101-2-plinth-allen-colors.3mf`, the same
   new stand in your file.

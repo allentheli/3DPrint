@@ -340,9 +340,14 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   differently in the two photos; open it only if he prefers it in person). **Letters (2026-12-04):** Allen printed the
   new stand (socket, crush ribs): the T and A of TAIPEI 101 tore off, and every letter's top was rough on both stands.
   The stand prints upside down, so the 0.7 mm raised letters' tops started as ledges in mid-air (silk PLA curls).
-  Now the letters are sunk 0.6 mm into the front and stand out 0.5 mm, sloped back at 45 degrees where they print
-  first (`relief()` in `taipei101_lamp.py`, used by the Cranbrook stand too); his colors file gets the new name part
-  with filament 9 set on it (his paint's filament) instead of paint; `letters-before-after.png`. Not printed.
+  His first stand's letters (Dec 3 photo) were crisp; the two new ones (same file letters, same front wall, same
+  settings, same Silk+ Gold spool: Allen) came out blobby and hairy, so the cause is not proven. Allen: "a sure fix":
+  the letters are now **inlaid flush, 1 mm deep** (`NAME`, `relief()` in `taipei101_lamp.py`, used by the Cranbrook
+  stand too; `proud > 0` gives raised letters with 45-degree tops), nothing over air; **Arachne** set on the stand
+  object (a PrusaSlicer 2.7 test slice of the gold and white separately: with Arachne every stroke and the white
+  inside the letters fill with nothing over 0.2 mm missed; with Classic ~0.5 mm pits in the white inside 0, P, A).
+  His colors file gets the new name part with filament 9 set on it (his paint's filament) instead of paint;
+  `letters-before-after.png`, `letters-first-vs-new.png`. Not printed.
   Allen will publish it on MakerWorld as his original model:
   `makerworld-description.txt` (title, category Architecture, tags, building facts, light, settings, assembly; 2026-12-03).
 - **Taipei 101 gift box (2026-12-04, Allen: "a nice box for the whole tower and base ... room for the puck light and
@@ -367,7 +372,7 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   `cranbrook-lamp-mockup.png`). Hoey Hall's octagonal brick tower (Saarinen, 1927, built as an observatory); no
   published sizes, so the shape is measured on Allen's photo (2005, green dome) and two Commons photos from 2022 (new
   copper dome with seams, a black railing on the ledge), in `photos/cranbrook-tower/`, not in git. 190 mm tall (about
-  1:125, my estimate of ~24 m real) on an 80 mm stand with CRANBROOK in gold (half sunk, 45-degree tops, like the Taipei stand's new letters); hollow 1.2 mm shell, windows
+  1:125, my estimate of ~24 m real) on an 80 mm stand with CRANBROOK in gold (inlaid flush 1 mm, like the Taipei stand's new letters); hollow 1.2 mm shell, windows
   recessed to 0.6 mm (glow brighter), brick courses as grooves; the light (the 59 mm puck) in a pocket under the
   stand, the tower in a Taipei-style socket with crush ribs (untested here). **Print file (2026-12-04, Allen picked one
   filament that glows, "Do A"):** `--template <his X2D project>` (his Taipei stand upload, as for the gift box) writes
