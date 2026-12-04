@@ -57,7 +57,7 @@ PUCK = dict(d=59.0, h=7.9)          # Allen's LED light (measured 2026-12-03); p
 POCKET_GAP = 0.4
 SOCKET = dict(gap=0.15, depth=5.0, chamfer=1.0)    # gap untested (Taipei 101's too)
 RIBS = dict(stand_in=0.35, base=1.6, tip=0.4)      # crush ribs, as on the Taipei 101 stand: bite 0.2 mm
-STAND = dict(w=80.0, h=20.0, edge=2.0, name_h=6.5, name_proud=0.8)
+STAND = dict(w=80.0, h=20.0, edge=2.0, name_h=6.5, name_sink=0.6, name_proud=0.5)
 
 
 def g(v: float, H: float) -> float:
@@ -83,13 +83,17 @@ def on_face(cs: CS, k: int, a: float, t0: float, t1: float, bevel_z: float | Non
     """A shape drawn on face k as (u across the face, seen from outside left to right; z up), made solid from t0 to
     t1 along the face's outward normal (t = 0 on the face, apothem a). bevel_z: cut its underside at 45 degrees from
     that height, so a raised piece prints without hanging over air."""
-    m = cs.extrude(t1 - t0)                                        # (u, z, t - t0)
+    m = cs.extrude(t1 - t0).translate([0, 0, t0])                 # (u, z, t)
     if bevel_z is not None:
         s = 1 / math.sqrt(2)
-        m = m.trim_by_plane([0.0, s, -s], (bevel_z + t0) * s)      # keep z - t >= bevel_z
+        m = m.trim_by_plane([0.0, s, -s], bevel_z * s)             # keep z - t >= bevel_z
+    return face_solid(m, k, a)
+
+
+def face_solid(m: M, k: int, a: float) -> M:
+    """A solid given in (u across face k, z up, t out from the face) put on face k (apothem a)."""
     N, T = face_frame(k)
-    o = (a + t0) * N
-    mat = np.array([[T[0], 0.0, N[0], o[0]], [T[1], 0.0, N[1], o[1]], [0.0, 1.0, 0.0, 0.0]])
+    mat = np.array([[T[0], 0.0, N[0], a * N[0]], [T[1], 0.0, N[1], a * N[1]], [0.0, 1.0, 0.0, 0.0]])
     return m.transform(mat)
 
 
@@ -333,7 +337,10 @@ def stand(d: dict, name: str) -> tuple[M, M]:
     letters = G.fit_width(G.text_cs(name, STAND["name_h"]), W - 16)
     nb = letters.bounds()
     letters = letters.translate([0, (h - e) / 2 - (nb[1] + nb[3]) / 2])
-    txt = on_face(letters, 0, W / 2, -0.2, STAND["name_proud"])
+    # Half sunk, half proud with 45-degree tops: the stand prints upside down, so the letters' tops print first
+    # (a plain raised name lost letters on Allen's Taipei stand, 2026-12-04).
+    import taipei101_lamp as TL
+    txt = face_solid(TL.relief(letters, STAND["name_sink"], STAND["name_proud"]), 0, W / 2)
     body = body - txt
     return body, txt
 
@@ -422,8 +429,9 @@ Open it: {open_how} One file, two plates.
   {sb[3] - sb[0]:.0f} x {sb[4] - sb[1]:.0f} x {sb[5] - sb[2]:.0f} mm.
 - Set on the object: layer height **0.16 mm**, **Arachne**. The gold letters are on the front face, so the printer
   swaps filament on the layers that have letters (like your Taipei stand).
-- Checked here: {checks['stand_islands']} spots in mid-air, {checks['stand_over']:.1f} mm2 hanging past 60 degrees (the
-  undersides of the letters, upside down; fine).
+- The letters are half sunk into the front and stand out 0.5 mm, their tops sloped at 45 degrees: the stand prints
+  upside down, so the tops print first (plain raised letters lost two letters on your Taipei stand).
+- Checked here: {checks['stand_islands']} spots in mid-air, {checks['stand_over']:.1f} mm2 hanging past 60 degrees.
 
 ## Putting it together
 

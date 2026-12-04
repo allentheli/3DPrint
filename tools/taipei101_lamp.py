@@ -69,6 +69,9 @@ TOWER_SETTINGS = {"brim_type": "outer_only", "brim_width": "8",       # tall and
                   "wall_loops": "8", "wall_generator": "arachne"}
 GLOW = dict(r=26.0, skin=1.0)   # the round window over the light's glowing face (about 50 mm) and the top skin over it
 RIB = 2.0                       # mm: four diagonal ribs tie the square tube to the rest of the stand
+# TAIPEI 101 on the stand's front: 7 mm letters, half sunk into the wall and half standing out, the standing half
+# sloped back at 45 degrees where it prints first (see name_part).
+NAME = dict(height=7.0, sink=0.6, proud=0.5, steps=10)
 
 
 def plan(a: float, s: float | None = None) -> CS:
@@ -157,6 +160,43 @@ def stand(a_foot: float, gap: float) -> tuple[M, M]:
     plinth = plinth + crush_ribs(a_foot, gap, ph - d + c + gap, zw1 - 0.2)
     skin = M.cube([pw + 2, pw + 2, GLOW["skin"] + 1], center=True).translate([0, 0, zw1 + (GLOW["skin"] + 1) / 2])
     return plinth - skin, plinth ^ skin
+
+
+def name_outline() -> CS:
+    from star_topper import text_outline
+    cs = text_outline("TAIPEI 101", NAME["height"])
+    bb = cs.bounds()
+    return cs.translate([-(bb[0] + bb[2]) / 2, -(bb[1] + bb[3]) / 2])
+
+
+def name_frame(pw: float = PW, ph: float = PH) -> np.ndarray:
+    """Text (x, y) and depth out from the front face (z) to the stand: y up the front, z toward the viewer."""
+    return np.array([[1, 0, 0, 0], [0, 0, -1, -pw / 2 + 0.02], [0, 1, 0, (ph - 2) / 2]], float)
+
+
+def name_part_v1() -> M:
+    """The first name (printed 2026-12-03 and 12-04): 0.7 mm proud of the front face. Kept to find the stand's place
+    in Allen's own file, which still has it."""
+    return name_outline().extrude(0.7).transform(name_frame())
+
+
+def relief(cs: CS, sink: float, proud: float, steps: int = 10) -> M:
+    """Letters for a face that prints upside down, as a solid in (x, y, t): y is up the face as the piece stands, t
+    out from the face (0 on it). From t = -sink to 0 the whole letter, sunk into the wall and held all round; from 0
+    to `proud` the part that stands out, stepped back to the wall at 45 degrees under every edge that prints first
+    (the letters' tops): at t = d only the points with letter d mm above them are kept. A plain relief started each
+    letter's top as a ledge in mid-air beside the wall, and in silk PLA those curled and tore off (Allen's second
+    Taipei stand, 2026-12-04: T and A gone, every letter's top rough on both stands)."""
+    slabs = [cs.extrude(sink + 0.02).translate([0, 0, -sink])]
+    for k in range(steps):
+        d0, d1 = proud * k / steps, proud * (k + 1) / steps
+        slabs.append((cs ^ cs.translate([0, -d1])).extrude(d1 - d0 + 0.01).translate([0, 0, d0]))
+    return M.batch_boolean(slabs, m3d.OpType.Add)
+
+
+def name_part() -> M:
+    """TAIPEI 101 on the front: half sunk into the wall, half standing out with 45-degree tops (see relief)."""
+    return relief(name_outline(), NAME["sink"], NAME["proud"], NAME["steps"]).transform(name_frame())
 
 
 def build(height_mm: float = 220.0, gap: float = SOCKET["gap"]) -> tuple[dict[str, M], dict]:
@@ -249,12 +289,8 @@ def build(height_mm: float = 220.0, gap: float = SOCKET["gap"]) -> tuple[dict[st
     pw, ph = PW, PH
     a_foot = BASE["w0"] * s
     plinth, glow_top = stand(a_foot, gap)
-    from star_topper import text_outline
-    cs = text_outline("TAIPEI 101", 7.0)
-    bb = cs.bounds()
-    cs = cs.translate([-(bb[0] + bb[2]) / 2, -(bb[1] + bb[3]) / 2])
-    m = np.array([[1, 0, 0, 0], [0, 0, -1, -pw / 2 + 0.02], [0, 1, 0, (ph - 2) / 2]], float)
-    name = cs.extrude(0.7).transform(m)
+    name = name_part()
+    plinth = plinth - name                                 # the sunk half of the letters sits in a pocket of its own
     out = {"tower": tower.translate([0, 0, ph]), "plinth": plinth, "glow_top": glow_top, "name": name}
     info = dict(scale=1000.0 / s, height=out["tower"].bounding_box()[5], base_mm=2 * BASE["w0"] * s, plinth_h=ph,
                 section_mm=(2 * SECTION["w0"] * s, 2 * a_top * s), gap=gap)
@@ -389,7 +425,10 @@ The separate files below are the same pieces. Open each in Bambu Studio: **File 
   tower's foot, then **slot 2** any color for the rest (dark gray or black looks like the mock-up). The top prints
   first because the stand is upside down. All white works too: set the part "plinth" and "name" to slot 1.
 - The name TAIPEI 101 is its own part on the front, set to the body's filament; for gold letters, set the part
-  "name" to another filament (adds a color change every layer for about 7 mm of height).
+  "name" to another filament (adds a color change every layer for about 7 mm of height). The letters are half sunk
+  into the front and stand out 0.5 mm, their tops sloped at 45 degrees: the stand prints upside down, so the tops
+  print first. (The first stands' letters stood out 0.7 mm with flat tops: they started in mid-air, and on your second
+  stand, 2026-12-04, the T and A tore off; `letters-before-after.png`.)
 - Layer height **0.20 mm**, no supports.
 - About {p['grams']:.0f} g, {fmt(p['hours'])}.
 - Your own colors (all white, gold letters, your 0.16 mm settings): `taipei101-2-plinth-allen-colors.3mf`, the same

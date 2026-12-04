@@ -2,8 +2,9 @@
 
 Allen exported his stand from Bambu Studio on 2026-12-03 (`taipei101-2-plinth_1.3mf`: everything white, filament 2,
 the letters painted gold Silk+, filament 9; his X2D settings, 0.16 mm, prime tower). It is not in git: a new session
-asks him to upload it again. This swaps the current stand body and glow top into it (his painted name part is left
-alone, and its mesh is checked against ours first, so the frame is right) and writes:
+asks him to upload it again. This swaps the current stand body, glow top and name into it (his name part's mesh is
+checked against the first name first, so the frame is right; the new name gets his paint's filament as its own) and
+writes:
 
 - `taipei101-2-plinth-allen-colors.3mf`: his file, the stand only.
 - `taipei101-lamp-2-plates.3mf` (Allen, 2026-12-04: "put it on one file 2 plate"): his file with the tower added on
@@ -57,10 +58,13 @@ def world_parts(height_mm: float = 220.0) -> tuple[M, dict[str, M]]:
     b = parts["tower"].bounding_box()
     tower = parts["tower"].translate([BED / 2 - (b[0] + b[3]) / 2, BED / 2 - (b[1] + b[4]) / 2, -b[2]])
     flip = lambda m: m.rotate([180, 0, 0])
-    both = flip(M.batch_boolean([parts["plinth"], parts["glow_top"], parts["name"]], m3d.OpType.Add))
+    # Placed as when Allen's file was made (with the first, 0.7 mm name), so his file's frame still fits.
+    both = flip(M.batch_boolean([parts["plinth"], parts["glow_top"], T.name_part_v1()], m3d.OpType.Add))
     b = both.bounding_box()
     shift = [BED / 2 - (b[0] + b[3]) / 2, BED / 2 - (b[1] + b[4]) / 2, -b[2]]
-    return tower, {k: flip(parts[k]).translate(shift) for k in ("plinth", "glow_top", "name")}
+    world = {k: flip(parts[k]).translate(shift) for k in ("plinth", "glow_top", "name")}
+    world["name_v1"] = flip(T.name_part_v1()).translate(shift)
+    return tower, world
 
 
 def verts(obj_text: str) -> np.ndarray:
@@ -77,6 +81,11 @@ def mesh_xml(m: M, off: np.ndarray, indent: str = "    ") -> tuple[str, int]:
             f"{indent[:-1]}</mesh>"), len(t)
 
 
+def paint_filament(code: str) -> int:
+    """Bambu Studio's paint code for one filament: "4" is filament 1, "8" filament 2, then "0C", "1C", ... for 3 on."""
+    return {"4": 1, "8": 2}.get(code) or int(code[:-1], 16) + 3
+
+
 def stand_layout(files: dict[str, bytes]) -> dict:
     """Where Allen's file keeps the stand: the part ids by name, their offsets and the sub-model file."""
     top = files["3D/3dmodel.model"].decode()
@@ -91,20 +100,30 @@ def stand_layout(files: dict[str, bytes]) -> dict:
 
 
 def splice(files: dict[str, bytes], world: dict[str, M]) -> dict[str, bytes]:
-    """Allen's file with the current plinth and glow top; his name part (painted gold) untouched."""
+    """Allen's file with the current plinth, glow top and name (in the filament his name was painted with)."""
     files = dict(files)
     lay = stand_layout(files)
     model = files[lay["sub"]].decode()
     objs = {int(m.group(1)): m.group(0) for m in re.finditer(r'<object id="(\d+)".*?</object>', model, re.S)}
     nid = lay["ids"]["name"]
-    mine = np.asarray(world["name"].to_mesh().vert_properties)[:, :3]
+    mine = np.asarray(world["name_v1"].to_mesh().vert_properties)[:, :3]
     from scipy.spatial import cKDTree
     d, _ = cKDTree(mine).query(verts(objs[nid]) + lay["offs"][nid])
     assert d.max() < 1e-3, f"his name part is {d.max():.3f} mm off ours: the stand has moved in his file"
     cfg = files["Metadata/model_settings.config"].decode()
-    for part, key in (("glow-top", "glow_top"), ("plinth", "plinth")):
+    # His name is painted (all its painted faces one filament, his gold); the new name gets that filament as the
+    # part's own filament instead, so the whole part, the half sunk into the wall included, prints in it.
+    paints = set(re.findall(r'paint_color="([^"]+)"', objs[nid]))
+    assert len(paints) == 1, paints
+    gold = paint_filament(paints.pop())
+    i = cfg.index('<metadata key="name" value="name"/>')
+    j = cfg.index('<metadata key="matrix"', i)
+    j = cfg.index("/>", j) + 2
+    assert '<metadata key="extruder"' not in cfg[i:cfg.index("</part>", i)]
+    cfg = cfg[:j] + f'\n      <metadata key="extruder" value="{gold}"/>' + cfg[j:]
+    for part, key in (("glow-top", "glow_top"), ("plinth", "plinth"), ("name", "name")):
         pid = lay["ids"][part]
-        assert "paint_color" not in objs[pid], part
+        assert part == "name" or "paint_color" not in objs[pid], part
         new_mesh, nf = mesh_xml(world[key], lay["offs"][pid])
         model = model.replace(objs[pid], re.sub(r"<mesh>.*?</mesh>", lambda _: new_mesh, objs[pid], flags=re.S))
         i = cfg.index(f'<metadata key="name" value="{part}"/>')
@@ -200,7 +219,7 @@ def two_plates(files: dict[str, bytes], tower: M) -> dict[str, bytes]:
 
 
 def check(path: Path, expect: dict[str, M], plates: dict[str, int] | None = None) -> None:
-    """Read the file back: every part closed and the same volume as ours, the paint kept, each object on its plate."""
+    """Read the file back: every part closed and the same volume as ours, each object on its plate."""
     import trimesh
     files = read_zip(path)
     top = files["3D/3dmodel.model"].decode()
@@ -226,6 +245,8 @@ def check(path: Path, expect: dict[str, M], plates: dict[str, int] | None = None
             print(f"  {names[int(i)]}: closed {bool((c == 2).all())}, {tm.volume:.0f} mm3 (ours {expect[key].volume():.0f}), "
                   f"on plate {plate} {'inside the bed' if inside else 'OFF THE BED'}, painted {o.count('paint_color')}")
             assert ok and inside, names[int(i)]
+    ext = re.search(r'<metadata key="name" value="name"/>.*?<metadata key="extruder" value="(\d+)"/>.*?</part>', cfg, re.S)
+    print(f"  name part filament: {ext.group(1) if ext else 'the object default'}")
     if plates:
         cfg_plates = {int(n): [int(x) for x in re.findall(r'"object_id" value="(\d+)"', body)]
                       for n, body in re.findall(r'<plate>\s*<metadata key="plater_id" value="(\d+)"/>(.*?)</plate>', cfg, re.S)}
