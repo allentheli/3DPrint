@@ -363,8 +363,12 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   copper dome with seams, a black railing on the ledge), in `photos/cranbrook-tower/`, not in git. 190 mm tall (about
   1:125, my estimate of ~24 m real) on an 80 mm stand with CRANBROOK raised in gold; hollow 1.2 mm shell, windows
   recessed to 0.6 mm (glow brighter), brick courses as grooves; the light (the 59 mm puck) in a pocket under the
-  stand, the tower in a Taipei-style socket with crush ribs (untested here). Mock-up only; asked Allen which look
-  (2005 green dome or today's copper dome and railing). No print files yet.
+  stand, the tower in a Taipei-style socket with crush ribs (untested here). **Print file (2026-12-04, Allen picked one
+  filament that glows, "Do A"):** `--template <his X2D project>` (his Taipei stand upload, as for the gift box) writes
+  `cranbrook-lamp-2-plates.3mf`: plate 1 the tower as one solid, standing, filament 1 (white or clear), 0.12 mm, 8 walls,
+  Arachne, seam Back, 8 mm outer brim (set on the object); plate 2 the stand upside down, filament 2 white with
+  CRANBROOK in gold Silk+ (9), 0.16 mm. 2005 dome (stepped rings), no railing (too thin to print). Read back closed and
+  on its plates; no islands; `PRINT_NOTES.md`, `how-it-goes-together.png`. Not printed; not yet opened in Bambu Studio.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:

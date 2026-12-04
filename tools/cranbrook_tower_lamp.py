@@ -24,9 +24,11 @@ degrees and the dome has a pointed roof inside, so it prints standing with no su
 socket in the stand (0.15 mm gap and eight crush ribs, like the Taipei 101 stand; untested) and rests on a 45-degree
 seat; the light lies face up under it in a pocket from below, its cable out the back.
 
-    python -I tools/cranbrook_tower_lamp.py [--height 190] [--name CRANBROOK]
+    python -I tools/cranbrook_tower_lamp.py [--height 190] [--name CRANBROOK] [--template <his .3mf>]
 
-writes output/cranbrook-tower-lamp/: mockup-2005.glb, mockup-today.glb, mockup-night.glb (lit). Mock-up only so far.
+writes output/cranbrook-tower-lamp/: mockup-2005.glb, mockup-today.glb, mockup-night.glb (lit), and the print file
+(Allen, 2026-12-04: one filament that glows): cranbrook-lamp-2-plates.3mf (plate 1 the tower standing, plate 2 the
+stand upside down with the name in gold) and PRINT_NOTES.md. `--template <his X2D project .3mf>` carries his settings.
 """
 
 from __future__ import annotations
@@ -228,8 +230,8 @@ def tower(H: float, look: str, courses: bool = True) -> tuple[dict[str, M], dict
     window(-1, g(1.2, H), g(38.0, H), g(47.0, H), 1, 1)
     window(-2, g(3.9, H), g(92.0, H), g(109.0, H), cols=2, rows=3)
     # Sills under the tall windows (brick, a little proud).
-    sills = [on_face(CS.square([g(6.4, H), g(0.8, H)]).translate([-g(3.2, H), tall[0] - g(0.9, H)]), k, a, -0.2,
-                     g(0.35, H), bevel_z=tall[0] - g(0.9, H)) for k in (0, 1)]
+    sills = [on_face(CS.square([g(6.4, H), g(0.8, H)]).translate([-g(3.2, H), tall[0] - g(0.9, H)]), k, a, -0.3,
+                     g(0.35, H), bevel_z=tall[0] - g(0.9, H) + 0.1) for k in (0, 1)]
     # A row of small blind arches under the ledge on every face.
     for k in range(8):
         n = 5
@@ -352,12 +354,99 @@ def place(parts: dict, d: dict) -> dict:
     return {k: v.translate([0, 0, STAND["h"]]) for k, v in parts.items()}
 
 
+# ----------------------------------------------------------------------------------------------------- print file
+
+# Allen picked one filament that glows, white or clear (2026-12-04, "Do A"): the tower is one solid.
+TOWER_FILAMENT, STAND_FILAMENT, GOLD_FILAMENT = 1, 2, 9     # his project: 1 and 2 white, 9 gold Silk+
+TOWER_SETTINGS = {"layer_height": "0.12", "brim_type": "outer_only", "brim_width": "8",   # 196 mm tall on 47 mm
+                  # The Taipei tower's lesson: in clear filament infill in the thick spots shows through; 8 walls
+                  # fill them (the ledge's inside step, the dome) with wall lines instead.
+                  "wall_loops": "8", "wall_generator": "arachne", "seam_position": "back"}   # the plain back faces
+STAND_SETTINGS = {"layer_height": "0.16", "wall_generator": "arachne"}
+
+
+def print_parts(parts: dict, st: M, txt: M) -> dict[str, M]:
+    """As printed on a 256 mm bed: the tower standing (its hidden foot on the plate, front toward the front of the bed);
+    the stand upside down (top on the plate: the socket, the seat and the light's pocket then all print without
+    supports), name still toward the front, clear of the prime tower spot in Allen's project (x 138, y 182)."""
+    tower = M.batch_boolean(list(parts.values()), m3d.OpType.Add)
+    b = tower.bounding_box()
+    tower = tower.translate([128 - (b[0] + b[3]) / 2, 120 - (b[1] + b[4]) / 2, -b[2]])
+    flip = lambda m: m.rotate([0, 180, 0])
+    sb = flip(st + txt).bounding_box()
+    shift = [128 - (sb[0] + sb[3]) / 2, 100 - (sb[1] + sb[4]) / 2, -sb[2]]
+    return dict(tower=tower, stand=flip(st).translate(shift), name=flip(txt).translate(shift))
+
+
+def write_print_file(pp: dict[str, M], out: Path, template: Path | None) -> Path:
+    import bambu_project as BP
+    objects = [dict(name="cranbrook-tower", plate=1, settings=TOWER_SETTINGS, parts=[("tower", pp["tower"], TOWER_FILAMENT)]),
+               dict(name="cranbrook-stand", plate=2, settings=STAND_SETTINGS,
+                    parts=[("stand", pp["stand"], STAND_FILAMENT), ("name", pp["name"], GOLD_FILAMENT)])]
+    path = BP.write_project(objects, ["tower", "stand"], out / "cranbrook-lamp-2-plates.3mf", template)
+    import taipei101_allen_file as A
+    A.check(path, pp, plates={"tower": 1, "stand": 2, "name": 2})
+    return path
+
+
+def write_notes(out: Path, pp: dict, checks: dict, template: Path | None, name: str) -> None:
+    import bambu_project as BP
+    fil = BP.filament_names(template) if template else []
+    fname = lambda n: next((x.split(": ", 1)[1] for x in fil if x.startswith(f"{n}: ")), f"filament {n}")
+    tb, sb = pp["tower"].bounding_box(), pp["stand"].bounding_box()
+    tg = pp["tower"].volume() / 1000 * 1.24
+    open_how = ("**File > Open Project**, pick `cranbrook-lamp-2-plates.3mf` (it carries your X2D settings and filament "
+                "list from the Taipei 101 stand file)." if template else
+                "**File > Import > Import 3MF/STL/STEP/SVG/OBJ/AMF...**, pick `cranbrook-lamp-2-plates.3mf`.")
+    text = f"""# Cranbrook tower lamp: print notes
+
+Open it: {open_how} One file, two plates.
+
+## Plate 1: the tower
+
+- **Filament {TOWER_FILAMENT}**: white or clear PLA, whichever glows the way you like (your Taipei tower was clear).
+  One filament, no color changes.
+- Standing up, {tb[5] - tb[2]:.0f} mm tall, {tb[3] - tb[0]:.0f} x {tb[4] - tb[1]:.0f} mm. **No supports.**
+- Set on the object already (check under **Objects**, right-click the tower, or its settings icon):
+  layer height **0.12 mm**, **Wall loops 8**, wall generator **Arachne**, **Seam position Back**,
+  **Brim type Outer brim only**, **Brim width 8 mm** (tall and narrow). If any of these show different, set them by hand.
+- About {tg:.0f} g of plastic at most (solid); roughly 3 to 4 hours (my guess; Bambu Studio's time is the real one).
+- Checked here: one solid, closed; nothing starts in mid-air; {checks['tower_over']:.1f} mm2 hangs out past 60 degrees
+  (not counting ledges under 0.4 mm: the undersides of the window bars, the plaque's text lines and the brick grooves).
+
+## Plate 2: the stand
+
+- **Filament {STAND_FILAMENT}** ({fname(STAND_FILAMENT)}) for the stand, **filament {GOLD_FILAMENT}**
+  ({fname(GOLD_FILAMENT)}) for the raised name {name}.
+- Prints **upside down** (its top on the plate), so the socket, the seat and the light's pocket need no supports.
+  {sb[3] - sb[0]:.0f} x {sb[4] - sb[1]:.0f} x {sb[5] - sb[2]:.0f} mm.
+- Set on the object: layer height **0.16 mm**, **Arachne**. The gold letters are on the front face, so the printer
+  swaps filament on the layers that have letters (like your Taipei stand).
+- Checked here: {checks['stand_islands']} spots in mid-air, {checks['stand_over']:.1f} mm2 hanging past 60 degrees (the
+  undersides of the letters, upside down; fine).
+
+## Putting it together
+
+1. Push the light into the pocket under the stand, **face up**, its cable along the slot to the back.
+2. Turn the tower so the **plaque faces the front** (the side with the name) and push it into the socket on top.
+   Eight small ridges inside the socket grip its foot. If it is too tight, shave the ridges with a hobby knife;
+   if loose, a drop of glue. The fit is untested.
+3. Switch on. The windows are thinner (0.6 mm) than the walls (1.2 mm), so they glow brighter.
+
+Not tested: the socket fit, and how bright it looks (depends on the filament).
+"""
+    (out / "PRINT_NOTES.md").write_text(text)
+
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Cranbrook tower lamp: mock-up")
     ap.add_argument("--height", type=float, default=H_REF, help="tower height above the stand, mm")
     ap.add_argument("--name", default="CRANBROOK")
     ap.add_argument("--no-courses", action="store_true")
     ap.add_argument("--out", type=Path, default=ROOT / "output" / "cranbrook-tower-lamp")
+    ap.add_argument("--template", type=Path, help="a project Allen saved in Bambu Studio (his X2D settings and filaments)")
+    ap.add_argument("--no-print-file", action="store_true", help="pictures only")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     import turkey_scepter as TS
@@ -393,6 +482,23 @@ def main() -> None:
                 print(f"  {k}: {v.volume():.0f} mm3, genus {v.genus()}")
             clash = (M.batch_boolean(list(tw.values()), m3d.OpType.Add) ^ st).volume()
             print(f"tower and stand overlap: {clash:.3f} mm3 (the crush ribs bite in by design)")
+    if not args.no_print_file:
+        import taipei101_gift_box as G
+        parts, extra = tower(args.height, "2005", not args.no_courses)
+        st, txt = stand(extra["dims"], args.name)
+        pp = print_parts(parts, st, txt)
+        # One solid (the closed hollow inside comes back as a second, inside-out shell).
+        tw = [p for p in pp["tower"].decompose() if p.volume() > 0]
+        assert len(tw) == 1, f"the tower is {len(tw)} pieces"
+        isl, over = G.support_check(pp["tower"], step=0.12)
+        sisl, sover = G.support_check(pp["stand"] + pp["name"], step=0.16)
+        print(f"tower: genus {pp['tower'].genus()}, islands {isl}, past 60 degrees {over:.1f} mm2; "
+              f"stand: islands {sisl}, past 60 degrees {sover:.1f} mm2")
+        assert not isl and not sisl
+        checks = dict(tower_over=over, stand_islands=len(sisl), stand_over=sover)
+        path = write_print_file(pp, args.out, args.template)
+        write_notes(args.out, pp, checks, args.template, args.name)
+        print("wrote", path)
     print("wrote", args.out)
 
 
