@@ -22,12 +22,13 @@ The tower holds in the stand by a hidden straight foot (Allen printed it on 2026
 base itself would only touch at the bottom; instead the tower's walls go straight down 8 mm below its ground line
 into a square socket of the same shape (`--gap` all round, chamfered mouth), and its chamfered bottom edge rests on a
 45-degree seat (no flat ceiling when the stand prints upside down). The walls of the square tube round the socket are
-1.6 mm. Eight crush ribs in the socket bite into the foot. Allen skipped the fit test (2026-12-04: "just make sure its
-a snug fit"), but his printed tower did not go into the socket at 0.15 mm ("The hole appears not big enough").
-`--fit-test` writes three cut stand tops round the socket, gaps 0.20, 0.25, 0.30 mm with ribs biting 0.10 mm (1, 2, 3
-dots), to try his printed tower in; `--template` puts them in his Bambu Studio project.
+1.6 mm. Eight crush ribs in the socket bite into the foot. Allen skipped the fit test at first (2026-12-04: "just make
+sure its a snug fit"), but his printed tower did not go into the socket at 0.15 mm with ribs biting 0.20 mm ("The hole
+appears not big enough"). `--fit-test` writes three cut stand tops round the socket, gaps 0.20, 0.25, 0.30 mm with ribs
+biting 0.10 mm (1, 2, 3 dots); his printed tower went into all three (2026-12-05), and he picked the middle, 0.25 mm
+with 0.10 mm ribs ("do the middle so its not too snug"; tested). `--template` puts the test rings in his Bambu Studio project.
 
-    python -I tools/taipei101_lamp.py [--height 220] [--gap 0.15] [--fit-test [--template <his .3mf>]] [--out ...]
+    python -I tools/taipei101_lamp.py [--height 220] [--gap 0.25] [--fit-test [--template <his .3mf>]] [--out ...]
 """
 
 from __future__ import annotations
@@ -57,11 +58,13 @@ WALL = 1.2                                                 # mm
 FLOOR = 0.6                                                # mm, the tower's floor (light shines through it)
 PUCK = dict(d=59.0, h=7.9)                                 # Allen's LED light, measured 2026-12-03
 POCKET_GAP = 0.4                                           # mm round the light (Allen, 2026-12-03: "fits the base well")
-SOCKET = dict(depth=8.0, gap=0.15, tube=1.6, chamfer=0.5)  # the tower's hidden foot and its socket (gap untested)
-# Crush ribs (Allen, 2026-12-04: skip the fit test, "just make sure its a snug fit"): two small ridges on each wall of
-# the socket, standing in past the foot by `bite`, so only they touch and the foot squeezes them going in; a snug fit
-# whatever the printer's small size error. Too tight: shave a rib with a hobby knife.
-RIBS = dict(bite=0.20, base=1.6, tip=0.4, at=7.0, ramp=1.0)   # mm: the ribs stand in gap + bite from the wall
+# The tower's hidden foot and its socket. Gap and ribs tested (Allen, 2026-12-05): his printed tower went into the test
+# rings at 0.20, 0.25 and 0.30 mm with ribs biting 0.10 mm; he picked the middle, "so its not too snug". (0.15 mm with
+# ribs biting 0.20 mm did not go in at all, 2026-12-04.)
+SOCKET = dict(depth=8.0, gap=0.25, tube=1.6, chamfer=0.5)
+# Crush ribs: two small ridges on each wall of the socket, standing in past the foot by `bite`, so only they touch and
+# the foot squeezes them going in. Too tight: shave a rib with a hobby knife.
+RIBS = dict(bite=0.10, base=1.6, tip=0.4, at=7.0, ramp=1.0)   # mm: the ribs stand in gap + bite from the wall
 TOWER_SETTINGS = {"brim_type": "outer_only", "brim_width": "8",       # tall and only 31 mm wide
                   # Allen's print (2026-12-03): in clear filament the sparse infill inside the thick spots (the 45-degree
                   # ledges at the top of each section, the solid top) showed through as V marks. Enough walls to fill
@@ -362,8 +365,8 @@ def write_print_files(parts: dict[str, M], info: dict, out: Path, bed: float = 2
     write_notes(out, info, report)
 
 
-# Allen's printed tower did not go into the stand's socket at 0.15 mm (2026-12-04): try it in these. The first stand's
-# 1.5 mm recess at 0.25 mm took the first tower loosely. Ribs bite less than the stand's first 0.20 mm.
+# Allen's printed tower did not go into the stand's socket at 0.15 mm (2026-12-04), so he tried it in these: it went
+# into all three (2026-12-05), and the stand now uses the middle one (SOCKET, RIBS).
 FIT_GAPS = (0.20, 0.25, 0.30)
 FIT_BITE = 0.10
 
@@ -471,9 +474,9 @@ The separate files below are the same pieces. Open each in Bambu Studio: **File 
    down. If it will not go all the way, shave the ribs a little with a hobby knife (two on each inside wall) and
    try again; no glue needed.
 
-Tested: the light's pocket (0.4 mm round a 59.0 mm light, Allen 2026-12-03: "fits the base well"). Not printed yet:
-the socket with its ribs ({info['gap']:.2f} mm gap, the ribs bite {RIBS['bite']:.2f} mm into the foot) and
-the 8 wall loops in Bambu Studio.
+Tested: the light's pocket (0.4 mm round a 59.0 mm light, Allen 2026-12-03: "fits the base well") and the socket
+({info['gap']:.2f} mm gap, the ribs bite {RIBS['bite']:.2f} mm into the foot: your tower went into the test ring with
+these numbers, 2026-12-05). Not printed yet: this stand, and the 8 wall loops in Bambu Studio.
 """
     (out / "PRINT_NOTES.md").write_text(text)
 
