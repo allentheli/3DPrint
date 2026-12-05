@@ -454,6 +454,27 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   `stand-words.png`. The stand is three parts so Allen can change colors per part ("I may change it into the school
   color"): base (filament 2), glow-top (its top 1 mm, filament 2, keep white) and words (9); PRINT_NOTES.md has the
   steps. Tower 199 mm with its 9.2 mm foot. Not printed.
+- **Cranbrook keepsake box (2026-12-05, Allen: a box "to ship it safely to them across the country"; for the lid "the
+  archer on one side and the kingswood crowned tree on the other and the letter C overlap with K in the middle", to be
+  "displayed nicely"):** `python -I tools/cranbrook_gift_box.py [--template <his X2D .3mf>] [--top ...] [--bottom ...]`
+  writes `output/cranbrook-gift-box/` (`cranbrook-box-mockup.png`, `lid.png`, `mockup-*.glb`,
+  `cranbrook-gift-box-2-plates.3mf`, `PRINT_NOTES.md`). 206 x 149 x 52 mm. Tray: the tower on its side (face -2 down,
+  the back shaft toward the back) on five floor ribs notched to its outline 0.6 mm clear at heights -5, 26, 80, 124 and
+  147.5 mm (no windows; the last, just over the stone ledge, stops it sliding toward the dome; the lid's rim at the left
+  wall stops the foot), five matching ribs under the lid; the stand right way up front left with the light in its
+  pocket, turned so its cable slot faces the well (name toward the left wall), four lid posts 0.6 mm over its corners;
+  the well front right (remote in corner stops, switch box and plug in front, cable coiled on the remote, tissue on
+  top); a full-height wall between the rows; brick-bond lattice floor, 10 mm solid border, corner braces, 8 mm brim.
+  Lid solid, face down, inlaid 0.6 mm: CRANBROOK KINGSWOOD, the archer medallion, CK, the tree medallion, KEEP AIMING
+  HIGH, a gold frame line (the two lines of words are mine; `--top ''`/`--bottom ''` drop them); every element its own
+  part (archer, C, title 8 Silk blue; K, tree 6 Matte green; crown, rings, frame, motto 9 gold; lid and tray 2 white).
+  The emblems (`tools/cranbrook_emblems.py`) are traced, not drawn: CK from Allen's image by its three colors; the
+  archer by GrabCut from the school's bronze plaque photo (`photos/cranbrook-logo/zoom-508017_415160.jpg`), its bow,
+  strings, arrow and ground line laid on the plaque's own lines; the tree by GrabCut from the school's crowned-tree
+  sculpture photo (`zoom-522580_432082.jpg`), cut where the trunk meets the base, the crown its lit half mirrored plus
+  its back points and fleur-de-lis tip (photos not in git; a new session asks Allen for the CK image again). About
+  121 g + 67 g, 4.2 h + 2.3 h (my guess). Behind the lamp the tower hides the CK, so it displays beside it. School
+  logos: fine for gifts, not for MakerWorld. Not printed.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
