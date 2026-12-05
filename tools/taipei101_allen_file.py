@@ -251,8 +251,11 @@ def check(path: Path, expect: dict[str, M], plates: dict[str, int] | None = None
             print(f"  {names[int(i)]}: closed {bool((c == 2).all())}, {tm.volume:.0f} mm3 (ours {expect[key].volume():.0f}), "
                   f"on plate {plate} {'inside the bed' if inside else 'OFF THE BED'}, painted {o.count('paint_color')}")
             assert ok and inside, names[int(i)]
-    ext = re.search(r'<metadata key="name" value="name"/>.*?<metadata key="extruder" value="(\d+)"/>.*?</part>', cfg, re.S)
-    print(f"  name part filament: {ext.group(1) if ext else 'the object default'}")
+    fil = []
+    for n, body in re.findall(r'<part id="\d+"[^>]*>\s*<metadata key="name" value="([^"]+)"/>(.*?)</part>', cfg, re.S):
+        ext = re.search(r'<metadata key="extruder" value="(\d+)"/>', body)
+        fil.append(f"{n} {ext.group(1) if ext else 'object default'}")
+    print(f"  part filaments: {', '.join(fil)}")
     if plates:
         cfg_plates = {int(n): [int(x) for x in re.findall(r'"object_id" value="(\d+)"', body)]
                       for n, body in re.findall(r'<plate>\s*<metadata key="plater_id" value="(\d+)"/>(.*?)</plate>', cfg, re.S)}

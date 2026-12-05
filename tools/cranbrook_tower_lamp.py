@@ -29,13 +29,14 @@ The lamp: the tower is a hollow shell (1.2 mm walls, 0.6 mm floor) for light fil
 they glow brighter, brick courses as shallow grooves (they glow a little too); inside, every step in narrows at 45
 degrees and the dome has a pointed roof inside, so it prints standing with no supports. It stands in an octagonal
 socket in the stand (0.20 mm gap and eight crush ribs biting 0.10 mm, the test ring Allen picked for his Taipei 101
-tower; this octagonal socket itself is untested) and rests on a 45-degree
+tower; this octagonal socket itself is untested), 8 mm deep like the Taipei's, and rests on a 45-degree
 seat; the light lies face up under it in a pocket from below, its cable out the back. Allen (2026-12-05): the Taipei 101
 stand "allows more light to shine through, this one doesnt", so as there a round hollow over the light reaches up to a
 1 mm top skin that glows in a 68 mm ring round the tower; the socket is a 2 mm tube in it, tied to the rest of the stand
 by eight 3 mm ribs (Allen: "Needs to be strong too"). `light-before-after.png`.
 
-    python -I tools/cranbrook_tower_lamp.py [--height 190] [--name CRANBROOK] [--template <his .3mf>]
+    python -I tools/cranbrook_tower_lamp.py [--height 190] [--name "CRANBROOK 2006"] [--back "KEEP AIMING HIGH"]
+        [--template <his .3mf>]
 
 writes output/cranbrook-tower-lamp/: mockup-2005.glb, mockup-today.glb, mockup-night.glb (lit), and the print file
 (Allen, 2026-12-04: one filament that glows): cranbrook-lamp-2-plates.3mf (plate 1 the tower standing, plate 2 the
@@ -66,8 +67,9 @@ WALL, FLOOR = 1.2, 0.6
 WIN_DEPTH = 0.6                     # windows recessed to a 0.6 mm skin: they glow brighter
 PUCK = dict(d=59.0, h=7.9)          # Allen's LED light (measured 2026-12-03); pocket 0.4 mm bigger all round (tested)
 POCKET_GAP = 0.4
-SOCKET = dict(gap=0.20, depth=5.0, chamfer=1.0)    # as the Taipei 101 socket (tested there 2026-12-05, square)
-RIBS = dict(bite=0.10, base=1.6, tip=0.4)          # crush ribs, as on the Taipei 101 stand: stand in gap + bite
+SOCKET = dict(gap=0.20, depth=8.0, chamfer=1.0)    # gap as the Taipei 101 socket (tested there 2026-12-05, square);
+# 8 mm deep like that one (was 5; Allen asked for the bottom "the same as taipei 101", 2026-12-05)
+RIBS = dict(bite=0.10, base=1.6, tip=0.4, ramp=1.0)   # crush ribs, as on the Taipei 101 stand: stand in gap + bite
 STAND = dict(w=80.0, h=20.0, edge=2.0, name_h=6.5, name_sink=6.0, name_proud=0.0)   # name inlaid flush, 6 mm deep
 # The glowing ring round the tower (Allen, 2026-12-05: the Taipei 101 stand "allows more light to shine through, this one
 # doesnt"): as on that stand, a round hollow over the light up to a 1 mm top skin, round a tube that holds the socket.
@@ -115,10 +117,11 @@ def face_solid(m: M, k: int, a: float) -> M:
 
 
 def arched(w: float, z0: float, z1: float, u: float = 0.0, segs: int = 32) -> CS:
-    """A round-arched opening w wide from z0 to z1 (the arch's top)."""
+    """A round-arched opening w wide from z0 to z1 (the arch's top), nothing below z0 (a half-round one, z1 - z0 = w / 2,
+    used to be a whole circle: the grille at the foot of face +1 cut 3 mm down into the hidden foot)."""
     r = w / 2
     body = CS.square([w, max(z1 - z0 - r, 0.01)]).translate([u - r, z0])
-    return body + CS.circle(r, segs).translate([u, z1 - r])
+    return (body + CS.circle(r, segs).translate([u, z1 - r])) ^ CS.square([w + 2, z1 - z0]).translate([u - r - 1, z0])
 
 
 def segmental(w: float, z0: float, z1: float, rise: float, u: float = 0.0) -> CS:
@@ -477,8 +480,9 @@ def glow_lit(d: dict) -> M:
     return ring.extrude(GLOW["skin"] + 0.02).translate([0, 0, h - GLOW["skin"] - 0.01])
 
 
-def stand(d: dict, name: str) -> tuple[M, M]:
-    """(stand, name letters), the stand's bottom at z 0, top at STAND['h']; the tower's ground is the stand's top."""
+def stand(d: dict, name: str, back: str = "") -> tuple[M, M]:
+    """(stand, letters), the stand's bottom at z 0, top at STAND['h']; the tower's ground is the stand's top. `name` on
+    the front face, `back` (if any) on the back face, both inlaid gold (one part)."""
     import taipei101_gift_box as G
     W, h, e = STAND["w"], STAND["h"], STAND["edge"]
     a, gap, ch = d["a"], SOCKET["gap"], SOCKET["chamfer"]
@@ -490,13 +494,19 @@ def stand(d: dict, name: str) -> tuple[M, M]:
     ai = a - WALL
     socket = oct_prism(a + gap, z_seat, h + 1) + oct_prism(ai, z_seat - (a + gap - ai), z_seat, a + gap)
     opening = oct_prism(ai, 0, z_seat)
-    # Crush ribs, one on each socket wall, full in the lower part, fading out toward the mouth.
+    # Crush ribs, one on each socket wall, shaped as on the Taipei 101 stand (whose test ring Allen fitted): full height
+    # from the seat, fading back into the wall over the last RIBS['ramp'] mm under the mouth, sunk 0.1 mm into the wall.
+    # (They used to fade all the way from the seat, so only their lowest 1.4 mm bit; Allen, 2026-12-05: "the same as
+    # taipei 101".)
     ribs = []
+    si = SOCKET["gap"] + RIBS["bite"]
+    prof = lambda s: CS([[(-RIBS["base"] / 2, -0.1), (RIBS["base"] / 2, -0.1), (RIBS["tip"] / 2, s), (-RIBS["tip"] / 2, s)]])
+    z1, ramp = h - 0.7, RIBS["ramp"]
     for k in range(8):
-        si = SOCKET["gap"] + RIBS["bite"]
-        rib = CS([[(-RIBS["base"] / 2, 0), (RIBS["base"] / 2, 0), (RIBS["tip"] / 2, si), (-RIBS["tip"] / 2, si)]])
         # (u, depth into the socket) extruded up the wall
-        r = rib.extrude(SOCKET["depth"] - 1.0, scale_top=(1.0, 0.05)).translate([0, 0, z_seat])
+        r = prof(si).extrude(z1 - ramp - z_seat).translate([0, 0, z_seat]) + \
+            M.batch_hull([prof(si).extrude(0.01).translate([0, 0, z1 - ramp - 0.01]),
+                          prof(-0.05).extrude(0.01).translate([0, 0, z1 - 0.01])])
         N, T = face_frame(k)
         mat = np.array([[T[0], -N[0], 0.0, (a + gap) * N[0]], [T[1], -N[1], 0.0, (a + gap) * N[1]], [0.0, 0.0, 1.0, 0.0]])
         ribs.append(r.transform(mat))
@@ -506,14 +516,20 @@ def stand(d: dict, name: str) -> tuple[M, M]:
     slot = M.cube([5.0, W, 4.0]).translate([-2.5, 0, 0])
     body = block - glow_hollow(d) - socket - opening - pocket - slot
     body = body + M.batch_boolean(ribs, m3d.OpType.Add) - pocket
-    # The name raised on the front face.
-    letters = G.fit_width(G.text_cs(name, STAND["name_h"]), W - 16)
-    nb = letters.bounds()
-    letters = letters.translate([0, (h - e) / 2 - (nb[1] + nb[3]) / 2])
+    # The name on the front face, the motto on the back (Allen, 2026-12-05: "one side front says Cranbrook 2006, the
+    # back says Keep Aiming High"); both at the same letter height, shrunk only if a line is too long.
     # Inlaid flush: the stand prints upside down, so raised letters' tops would print first, in mid-air (raised
     # letters came out blobby and lost the T and A on Allen's Taipei stands, 2026-12-04).
     import taipei101_lamp as TL
-    txt = face_solid(TL.relief(letters, STAND["name_sink"], STAND["name_proud"]), 0, W / 2)
+    txt = []
+    for words, k in ((name, 0), (back, 4)):
+        if not words:
+            continue
+        letters = G.fit_width(G.text_cs(words, STAND["name_h"]), W - 16)
+        nb = letters.bounds()
+        letters = letters.translate([-(nb[0] + nb[2]) / 2, (h - e) / 2 - (nb[1] + nb[3]) / 2])
+        txt.append(face_solid(TL.relief(letters, STAND["name_sink"], STAND["name_proud"]), k, W / 2))
+    txt = M.batch_boolean(txt, m3d.OpType.Add)
     body = body - txt
     return body, txt
 
@@ -538,6 +554,7 @@ def place(parts: dict, d: dict) -> dict:
 
 # Allen picked one filament that glows, white or clear (2026-12-04, "Do A"): the tower is one solid.
 TOWER_FILAMENT, STAND_FILAMENT, GOLD_FILAMENT = 1, 2, 9     # his project: 1 and 2 white, 9 gold Silk+
+GLOW_TOP_FILAMENT = 2    # the stand's top 1 mm: white like the base by default; it stays white if the base changes
 TOWER_SETTINGS = {"layer_height": "0.12", "brim_type": "outer_only", "brim_width": "8",   # 196 mm tall on 47 mm
                   # The Taipei tower's lesson: in clear filament infill in the thick spots shows through; 8 walls
                   # fill them (the ledge's inside step, the dome) with wall lines instead.
@@ -555,25 +572,32 @@ def print_parts(parts: dict, st: M, txt: M) -> dict[str, M]:
     flip = lambda m: m.rotate([0, 180, 0])
     sb = flip(st + txt).bounding_box()
     shift = [128 - (sb[0] + sb[3]) / 2, 100 - (sb[1] + sb[4]) / 2, -sb[2]]
-    return dict(tower=tower, stand=flip(st).translate(shift), name=flip(txt).translate(shift))
+    # The stand as three parts, so each can take its own color (Allen, 2026-12-05: "make it easy so I can change the
+    # color of the text and the base separately ... I may change it into the school color"): the base, its top 1 mm
+    # (the skin the light glows through: keep it white), and the words. As on the Taipei 101 stand's glow-top.
+    W, h, skin = STAND["w"], STAND["h"], GLOW["skin"]
+    slab = M.cube([W + 2, W + 2, skin + 1], True).translate([0, 0, h - skin + (skin + 1) / 2])
+    return dict(tower=tower, base=flip(st - slab).translate(shift), glow_top=flip(st ^ slab).translate(shift),
+                words=flip(txt).translate(shift))
 
 
 def write_print_file(pp: dict[str, M], out: Path, template: Path | None) -> Path:
     import bambu_project as BP
     objects = [dict(name="cranbrook-tower", plate=1, settings=TOWER_SETTINGS, parts=[("tower", pp["tower"], TOWER_FILAMENT)]),
                dict(name="cranbrook-stand", plate=2, settings=STAND_SETTINGS,
-                    parts=[("stand", pp["stand"], STAND_FILAMENT), ("name", pp["name"], GOLD_FILAMENT)])]
+                    parts=[("glow-top", pp["glow_top"], GLOW_TOP_FILAMENT), ("base", pp["base"], STAND_FILAMENT),
+                           ("words", pp["words"], GOLD_FILAMENT)])]
     path = BP.write_project(objects, ["tower", "stand"], out / "cranbrook-lamp-2-plates.3mf", template)
     import taipei101_allen_file as A
-    A.check(path, pp, plates={"tower": 1, "stand": 2, "name": 2})
+    A.check(path, pp, plates={"tower": 1, "base": 2, "glow_top": 2, "words": 2})
     return path
 
 
-def write_notes(out: Path, pp: dict, checks: dict, template: Path | None, name: str) -> None:
+def write_notes(out: Path, pp: dict, checks: dict, template: Path | None, name: str, back: str) -> None:
     import bambu_project as BP
     fil = BP.filament_names(template) if template else []
     fname = lambda n: next((x.split(": ", 1)[1] for x in fil if x.startswith(f"{n}: ")), f"filament {n}")
-    tb, sb = pp["tower"].bounding_box(), pp["stand"].bounding_box()
+    tb, sb = pp["tower"].bounding_box(), (pp["base"] + pp["glow_top"]).bounding_box()
     tg = pp["tower"].volume() / 1000 * 1.24
     open_how = ("**File > Open Project**, pick `cranbrook-lamp-2-plates.3mf` (it carries your X2D settings and filament "
                 "list from the Taipei 101 stand file)." if template else
@@ -596,25 +620,41 @@ Open it: {open_how} One file, two plates.
 
 ## Plate 2: the stand
 
-- **Filament {STAND_FILAMENT}** ({fname(STAND_FILAMENT)}) for the stand, **filament {GOLD_FILAMENT}**
-  ({fname(GOLD_FILAMENT)}) for the name {name}, inlaid flush.
+- Three parts, each its own color: **base** and **glow-top** (its top 1 mm) on **filament {STAND_FILAMENT}**
+  ({fname(STAND_FILAMENT)}), **words** on **filament {GOLD_FILAMENT}** ({fname(GOLD_FILAMENT)}), inlaid flush:
+  {name} on the front{f', {back} on the back' if back else ''}. To change a color, see below.
 - Prints **upside down** (its top on the plate), so the socket, the seat, the light's pocket and the round hollow over
   the light need no supports.
 - The top is a 1 mm skin over that hollow, so a ring glows round the tower (like your Taipei 101 stand). The socket
   is a 2 mm wall held by eight 3 mm ribs (the thin dark lines in the glow), one behind every face.
   {sb[3] - sb[0]:.0f} x {sb[4] - sb[1]:.0f} x {sb[5] - sb[2]:.0f} mm.
-- Set on the object: layer height **0.16 mm**, **Arachne**. The gold letters are on the front face, so the printer
-  swaps filament on the layers that have letters (like your Taipei stand).
-- The letters are inlaid 6 mm deep (gold right into the wall), flush with the front: nothing sticks out, so nothing prints over air (raised
+- Set on the object: layer height **0.16 mm**, **Arachne**. The gold letters are on the front{' and back' if back else ''}, so the
+  printer swaps filament on the layers that have letters (like your Taipei stand).
+- The letters are inlaid 6 mm deep (gold right into the wall), flush with the sides: nothing sticks out, so nothing prints over air (raised
   letters came out blobby and lost the T and A on your Taipei stands). Arachne is set on the stand for the thin
   strokes.
 - Checked here: {checks['stand_islands']} spots in mid-air, {checks['stand_over']:.1f} mm2 hanging past 60 degrees.
+
+## Changing the colors (a school color, for example)
+
+Each part of the stand takes its own filament, so the base and the words can change separately:
+
+1. In the **Objects** list on the left, click the little arrow beside **cranbrook-stand**: it opens into
+   **glow-top**, **base** and **words**.
+2. Each row has a small numbered filament box at its right. Click it on **base** and pick the spool you want
+   (say, the school color). Do the same on **words** for the letters.
+3. Leave **glow-top** white: it is the 1 mm top that the light shines through, so it makes the glowing ring round
+   the tower. With a dark base only that ring glows; with a white base the whole stand glows softly.
+
+Change the part, not the filament's own color in the list on the left: base and glow-top share filament
+{STAND_FILAMENT}, so changing that would change both.
 
 ## Putting it together
 
 1. Push the light into the pocket under the stand, **face up**, its cable along the slot to the back.
 2. Turn the tower so the **plaque faces the front** (the side with the name) and push it into the socket on top.
-   Eight small ridges inside the socket grip its foot. If it is too tight, shave the ridges with a hobby knife;
+   Its hidden foot goes 8 mm in, as deep as the Taipei 101's.
+   Eight small ridges inside the socket grip it. If it is too tight, shave the ridges with a hobby knife;
    if loose, a drop of glue. The gap and ribs are the ones your Taipei 101 tower fitted (its test rings); this
    octagonal socket itself is untested.
 3. Switch on. The windows are thinner (0.6 mm) than the walls (1.2 mm), so they glow brighter, and the ring round
@@ -629,7 +669,8 @@ Not tested: the socket fit, how bright it looks (depends on the filament), and h
 def main() -> None:
     ap = argparse.ArgumentParser(description="Cranbrook tower lamp: mock-up")
     ap.add_argument("--height", type=float, default=H_REF, help="tower height above the stand, mm")
-    ap.add_argument("--name", default="CRANBROOK")
+    ap.add_argument("--name", default="CRANBROOK 2006", help="the words on the stand's front")
+    ap.add_argument("--back", default="KEEP AIMING HIGH", help="the words on the stand's back ('' for none)")
     ap.add_argument("--no-courses", action="store_true")
     ap.add_argument("--out", type=Path, default=ROOT / "output" / "cranbrook-tower-lamp")
     ap.add_argument("--template", type=Path, help="a project Allen saved in Bambu Studio (his X2D settings and filaments)")
@@ -644,7 +685,7 @@ def main() -> None:
         d = extra["dims"]
         for k, v in parts.items():
             assert v.status() == m3d.Error.NoError and not v.is_empty(), k
-        st, txt = stand(d, args.name)
+        st, txt = stand(d, args.name, args.back)
         tw = place(parts, d)
         panes = extra["panes"].translate([0, 0, STAND["h"]])
         dome_col = "patina" if look == "2005" else "newcopper"
@@ -679,19 +720,19 @@ def main() -> None:
     if not args.no_print_file:
         import taipei101_gift_box as G
         parts, extra = tower(args.height, "2005", not args.no_courses)
-        st, txt = stand(extra["dims"], args.name)
+        st, txt = stand(extra["dims"], args.name, args.back)
         pp = print_parts(parts, st, txt)
         # One solid (the closed hollow inside comes back as a second, inside-out shell).
         tw = [p for p in pp["tower"].decompose() if p.volume() > 0]
         assert len(tw) == 1, f"the tower is {len(tw)} pieces"
         isl, over = G.support_check(pp["tower"], step=0.12)
-        sisl, sover = G.support_check(pp["stand"] + pp["name"], step=0.16)
+        sisl, sover = G.support_check(pp["base"] + pp["glow_top"] + pp["words"], step=0.16)
         print(f"tower: genus {pp['tower'].genus()}, islands {isl}, past 60 degrees {over:.1f} mm2; "
               f"stand: islands {sisl}, past 60 degrees {sover:.1f} mm2")
         assert not isl and not sisl
         checks = dict(tower_over=over, stand_islands=len(sisl), stand_over=sover)
         path = write_print_file(pp, args.out, args.template)
-        write_notes(args.out, pp, checks, args.template, args.name)
+        write_notes(args.out, pp, checks, args.template, args.name, args.back)
         print("wrote", path)
     print("wrote", args.out)
 

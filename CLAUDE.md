@@ -445,6 +445,15 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   supports upside down); the light rests on a 1.5 mm ledge. The socket is a 2 mm tube tied to the stand by eight 3 mm
   ribs, one behind every face (`GLOW`; Taipei's: 1.6 mm, four 2 mm). Fit re-checked on the written 3MF: only the crush
   ribs touch, the back shaft clears the stand by 1 mm. `light-before-after.png`. Not printed.
+  **Words, socket, colors (2026-12-05):** Allen asked for a square bottom like the Taipei's ("no reason why the bottom
+  needs to be 8 sided"); kept octagonal (the hidden foot is the tower's own outline carried down: a square one would
+  hang over air or leave holes round the tower), but now 8 mm deep with the Taipei's rib shape (full height, 1 mm ramp
+  under the mouth; before, they faded from the seat and bit only 1.4 mm), same gap and bite. The half-round grille at
+  the foot of face +1 was a whole circle cutting 3 mm into the hidden foot (one rib bit less): clipped (`arched`).
+  Stand words: CRANBROOK 2006 on the front, KEEP AIMING HIGH on the back (`--name`, `--back`), same height, gold inlaid;
+  `stand-words.png`. The stand is three parts so Allen can change colors per part ("I may change it into the school
+  color"): base (filament 2), glow-top (its top 1 mm, filament 2, keep white) and words (9); PRINT_NOTES.md has the
+  steps. Tower 199 mm with its 9.2 mm foot. Not printed.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
