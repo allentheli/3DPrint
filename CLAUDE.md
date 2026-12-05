@@ -338,7 +338,8 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   fit; Allen first said "do the middle so its not too snug", then after trying again "the one with one dot is
   better"**, so `SOCKET['gap']` 0.20 and `RIBS['bite']` 0.10 (tested: the stand matches the 1-dot ring exactly round the
   socket), stand and his colors file rebuilt; the Cranbrook socket got the
-  same numbers (octagonal, 5 mm deep: not itself tested). Not printed yet.
+  same numbers (octagonal, 5 mm deep: not itself tested). **Printed 2026-12-05** (his colors file, the 0.20 one: checked
+  against a fresh build; he first called it the 2-dot size, then "it was the one dot one I think"): "worked well".
   His colors file is respliced each time: `python -I tools/taipei101_allen_file.py <his stand .3mf>` (his upload is not
   in git; a new session asks him for `taipei101-2-plinth_1.3mf` again) writes `taipei101-2-plinth-allen-colors.3mf` and
   (Allen, 2026-12-04: "put it on one file 2 plate") `taipei101-lamp-2-plates.3mf`: his file, plate 1 the tower
@@ -360,13 +361,13 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   object (a PrusaSlicer 2.7 test slice of the gold and white separately: with Arachne every stroke and the white
   inside the letters fill with nothing over 0.2 mm missed; with Classic ~0.5 mm pits in the white inside 0, P, A).
   His colors file gets the new name part with filament 9 set on it (his paint's filament) instead of paint;
-  `letters-before-after.png`, `letters-first-vs-new.png`. Not printed.
+  `letters-before-after.png`, `letters-first-vs-new.png`. Printed 2026-12-05 with the 0.20 socket: "flushed text worked well".
   Allen will publish it on MakerWorld as his original model. The page text is in git, `docs/makerworld/taipei101-lamp.txt`
   (title, category, tags, building facts, light, gift box, displaying the lid on any stand, the card, settings, assembly,
   and a name and description per print profile). 2026-12-05, Allen: the gift box goes on the same page as a second print
   profile, "can say they can use any stand for the lid". `python -I tools/makerworld_pack.py` copies both profile files
   (Title, ProfileTitle, ProfileDescription filled in; nothing else changed), the instruction card and the text to
-  `output/makerworld-taipei101/`. Not uploaded yet; the fixed tray and the newest stand are not printed.
+  `output/makerworld-taipei101/`. Not uploaded yet; the fixed tray and the newest stand printed 2026-12-05.
 - **Taipei 101 gift box (2026-12-04, Allen: "a nice box for the whole tower and base ... room for the puck light and
   its wire"; of three brainstormed options he picked the all-printed one with less plastic: "seems like a lot of filament,
   especially for something that people will just put away"):** `python -I tools/taipei101_gift_box.py` writes
@@ -385,7 +386,8 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   60 degrees) and `PRINT_NOTES.md`.
   **Printed 2026-12-05: the tray warped** (black, Textured PEI: its ends curled up, it rocks on the counter; photos).
   Now an 8 mm outer brim set on the tray object, the floor's solid border 10 mm (was 4) and solid corner braces (legs
-  30 mm); first layer 17,300 mm2 (was 15,100), about 72 g (was 68). `floor-before-after.png`. Not reprinted.
+  30 mm); first layer 17,300 mm2 (was 15,100), about 72 g (was 68). `floor-before-after.png`. Allen printed the fixed
+  tray 2026-12-05 (no problem reported).
   Allen (2026-12-05): the lid "turned out very pretty"; he is printing a folding phone stand from MakerWorld (Anycall's
   "Pocket Phone Stand (Print-in-Place)", Exclusive) to go in the box so the lid can stand behind the lamp and throw its
   lattice shadow on the wall. Its folded size is not known yet (is there room over the stand in the tray, about 13 mm?).
