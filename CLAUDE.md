@@ -402,6 +402,13 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   foot sloped at 45 degrees), brick arches over the windows and the door, the dome's observatory shutter, today's
   dome in courses. Low on the back is hidden by roofs in every photo (plain). `windows-check.png` (photos beside the
   model). Still one closed solid, no islands, nothing past 60 degrees. Not printed.
+  **More light, strong socket (2026-12-05, Allen: the Taipei stand "allows more light to shine through, this one
+  doesnt"; then "Is the connection thick enough? Needs to be strong too"):** as on the Taipei stand, a round hollow over
+  the light up to a 1 mm top skin that glows in a 68 mm ring round the tower (about 1,240 mm2; before, only the tower
+  lit); the hollow rises straight to 10 mm (2.4 mm of white behind the gold letters), then widens at 45 degrees (no
+  supports upside down); the light rests on a 1.5 mm ledge. The socket is a 2 mm tube tied to the stand by eight 3 mm
+  ribs, one behind every face (`GLOW`; Taipei's: 1.6 mm, four 2 mm). Fit re-checked on the written 3MF: only the crush
+  ribs touch, the back shaft clears the stand by 1 mm. `light-before-after.png`. Not printed.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:

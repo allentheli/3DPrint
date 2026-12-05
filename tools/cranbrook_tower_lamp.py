@@ -30,7 +30,10 @@ they glow brighter, brick courses as shallow grooves (they glow a little too); i
 degrees and the dome has a pointed roof inside, so it prints standing with no supports. It stands in an octagonal
 socket in the stand (0.20 mm gap and eight crush ribs biting 0.10 mm, the test ring Allen picked for his Taipei 101
 tower; this octagonal socket itself is untested) and rests on a 45-degree
-seat; the light lies face up under it in a pocket from below, its cable out the back.
+seat; the light lies face up under it in a pocket from below, its cable out the back. Allen (2026-12-05): the Taipei 101
+stand "allows more light to shine through, this one doesnt", so as there a round hollow over the light reaches up to a
+1 mm top skin that glows in a 68 mm ring round the tower; the socket is a 2 mm tube in it, tied to the rest of the stand
+by eight 3 mm ribs (Allen: "Needs to be strong too"). `light-before-after.png`.
 
     python -I tools/cranbrook_tower_lamp.py [--height 190] [--name CRANBROOK] [--template <his .3mf>]
 
@@ -66,6 +69,12 @@ POCKET_GAP = 0.4
 SOCKET = dict(gap=0.20, depth=5.0, chamfer=1.0)    # as the Taipei 101 socket (tested there 2026-12-05, square)
 RIBS = dict(bite=0.10, base=1.6, tip=0.4)          # crush ribs, as on the Taipei 101 stand: stand in gap + bite
 STAND = dict(w=80.0, h=20.0, edge=2.0, name_h=6.5, name_sink=6.0, name_proud=0.0)   # name inlaid flush, 6 mm deep
+# The glowing ring round the tower (Allen, 2026-12-05: the Taipei 101 stand "allows more light to shine through, this one
+# doesnt"): as on that stand, a round hollow over the light up to a 1 mm top skin, round a tube that holds the socket.
+# Allen (same day): "Is the connection thick enough? Needs to be strong too": the tube 2.0 mm (Taipei's 1.6) and eight
+# 3 mm ribs, one behind every face of the socket (Taipei's four 2 mm): three times the ribs' cross-section, every face
+# backed, for about 14% less glow (1,240 mm2 instead of 1,440).
+GLOW = dict(r=34.0, skin=1.0, ledge=1.5, flare_from=10.0, tube=2.0, rib=3.0, rib_angles=(0, 45, 90, 135))
 
 
 def g(v: float, H: float) -> float:
@@ -433,6 +442,41 @@ def railing(d: dict, H: float) -> M:
 
 # ----------------------------------------------------------------------------------------------------- the stand
 
+def glow_window(d: dict) -> M:
+    """The round hollow over the light, up to the top skin (before the tube and ribs are left standing in it). It
+    starts just inside the light's pocket (the light rests on a GLOW['ledge'] ring), rises straight past the name's
+    height (the gold letters keep at least 1.6 mm of white behind them), then widens at 45 degrees to the full circle:
+    upside down, as it prints, that is a roof narrowing at 45 degrees, so no supports."""
+    h, R = STAND["h"], GLOW["r"]
+    z0, z1 = PUCK["h"] + 0.6, h - GLOW["skin"]
+    r0 = PUCK["d"] / 2 + POCKET_GAP - GLOW["ledge"]
+    zf = GLOW["flare_from"]
+    straight = M.cylinder(zf - z0 + 0.01, r0, r0, 160).translate([0, 0, z0])
+    cone = M.cylinder(z1 - zf, r0, r0 + (z1 - zf), 160).translate([0, 0, zf]) ^ \
+        M.cylinder(z1 - zf, R, R, 160).translate([0, 0, zf])
+    return straight + cone
+
+
+def glow_hollow(d: dict) -> M:
+    """The hollow less the octagonal tube round the socket and the ribs (one behind each face of the socket) that tie
+    the tube to the rest of the stand all the way up (Allen found the Taipei tube held by the skin alone "unstable",
+    and asked for this one to be strong)."""
+    win = glow_window(d)
+    b = win.bounding_box()
+    tube = oct_prism(d["a"] + SOCKET["gap"] + GLOW["tube"], b[2] - 1, b[5] + 1)
+    L = 2 * GLOW["r"] + 6
+    bars = M.batch_boolean([M.cube([L, GLOW["rib"], b[5] - b[2] + 2], True).rotate([0, 0, ang])
+                            for ang in GLOW["rib_angles"]], m3d.OpType.Add).translate([0, 0, (b[2] + b[5]) / 2])
+    return win - tube - bars
+
+
+def glow_lit(d: dict) -> M:
+    """The part of the top skin that glows (over the hollow, between the ribs), for the lit pictures."""
+    h = STAND["h"]
+    ring = glow_hollow(d).slice(h - GLOW["skin"] - 0.05)
+    return ring.extrude(GLOW["skin"] + 0.02).translate([0, 0, h - GLOW["skin"] - 0.01])
+
+
 def stand(d: dict, name: str) -> tuple[M, M]:
     """(stand, name letters), the stand's bottom at z 0, top at STAND['h']; the tower's ground is the stand's top."""
     import taipei101_gift_box as G
@@ -460,7 +504,7 @@ def stand(d: dict, name: str) -> tuple[M, M]:
     pd, pdepth = PUCK["d"] + 2 * POCKET_GAP, PUCK["h"] + 0.6
     pocket = M.cylinder(pdepth, pd / 2, pd / 2, 128)
     slot = M.cube([5.0, W, 4.0]).translate([-2.5, 0, 0])
-    body = block - socket - opening - pocket - slot
+    body = block - glow_hollow(d) - socket - opening - pocket - slot
     body = body + M.batch_boolean(ribs, m3d.OpType.Add) - pocket
     # The name raised on the front face.
     letters = G.fit_width(G.text_cs(name, STAND["name_h"]), W - 16)
@@ -554,7 +598,10 @@ Open it: {open_how} One file, two plates.
 
 - **Filament {STAND_FILAMENT}** ({fname(STAND_FILAMENT)}) for the stand, **filament {GOLD_FILAMENT}**
   ({fname(GOLD_FILAMENT)}) for the name {name}, inlaid flush.
-- Prints **upside down** (its top on the plate), so the socket, the seat and the light's pocket need no supports.
+- Prints **upside down** (its top on the plate), so the socket, the seat, the light's pocket and the round hollow over
+  the light need no supports.
+- The top is a 1 mm skin over that hollow, so a ring glows round the tower (like your Taipei 101 stand). The socket
+  is a 2 mm wall held by eight 3 mm ribs (the thin dark lines in the glow), one behind every face.
   {sb[3] - sb[0]:.0f} x {sb[4] - sb[1]:.0f} x {sb[5] - sb[2]:.0f} mm.
 - Set on the object: layer height **0.16 mm**, **Arachne**. The gold letters are on the front face, so the printer
   swaps filament on the layers that have letters (like your Taipei stand).
@@ -570,9 +617,10 @@ Open it: {open_how} One file, two plates.
    Eight small ridges inside the socket grip its foot. If it is too tight, shave the ridges with a hobby knife;
    if loose, a drop of glue. The gap and ribs are the ones your Taipei 101 tower fitted (its test rings); this
    octagonal socket itself is untested.
-3. Switch on. The windows are thinner (0.6 mm) than the walls (1.2 mm), so they glow brighter.
+3. Switch on. The windows are thinner (0.6 mm) than the walls (1.2 mm), so they glow brighter, and the ring round
+   the tower glows through the stand's 1 mm top.
 
-Not tested: the socket fit, and how bright it looks (depends on the filament).
+Not tested: the socket fit, how bright it looks (depends on the filament), and how stiff the ribbed socket feels.
 """
     (out / "PRINT_NOTES.md").write_text(text)
 
@@ -607,7 +655,9 @@ def main() -> None:
             scene["railing"] = (up(tw["railing"]), "railing")
         TS.to_glb(scene, args.out / f"mockup-{look}.glb")
         if look == "2005":
-            night = {"stand": (up(st), "darkstand"), "name": (up(txt), "letters"), "body": (up(tw["body"]), "glowbrick"),
+            lit = glow_lit(d)
+            night = {"stand": (up(st - lit), "darkstand"), "ring": (up(st ^ lit), "glowwin"),
+                     "name": (up(txt), "letters"), "body": (up(tw["body"]), "glowbrick"),
                      "stone": (up(tw["stone"]), "darkstone"), "dome": (up(tw["dome"]), "darkdome"),
                      "plaque": (up(tw["plaque"]), "plaque"), "panes": (up(panes), "glowwin")}
             TS.to_glb(night, args.out / "mockup-night.glb")
@@ -621,6 +671,11 @@ def main() -> None:
                 print(f"  {k}: {v.volume():.0f} mm3, genus {v.genus()}")
             clash = (M.batch_boolean(list(tw.values()), m3d.OpType.Add) ^ st).volume()
             print(f"tower and stand overlap: {clash:.3f} mm3 (the crush ribs bite in by design)")
+            ring = glow_lit(d).slice(STAND["h"] - 0.5).area()
+            gap_txt = txt.min_gap(glow_window(d), 5.0)
+            print(f"glowing ring round the tower: {ring:.0f} mm2 (between the ribs); gold letters to the hollow: "
+                  f"{gap_txt:.2f} mm of white")
+            assert gap_txt >= 1.6, gap_txt
     if not args.no_print_file:
         import taipei101_gift_box as G
         parts, extra = tower(args.height, "2005", not args.no_courses)
