@@ -378,7 +378,10 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   stand .3mf>` (his X2D project, same as for the lamp) writes `taipei101-gift-box-2-plates.3mf` (plate 1 the tray right
   side up; plate 2 the lid face down, gold in its first 3 layers; filament 5 black, 9 gold Silk+; 0.2 mm and Arachne set
   on the objects; written by `tools/bambu_project.py`, read back closed and on its plates; no islands, no overhang past
-  60 degrees) and `PRINT_NOTES.md`. Not printed; not yet opened in Bambu Studio.
+  60 degrees) and `PRINT_NOTES.md`.
+  **Printed 2026-12-05: the tray warped** (black, Textured PEI: its ends curled up, it rocks on the counter; photos).
+  Now an 8 mm outer brim set on the tray object, the floor's solid border 10 mm (was 4) and solid corner braces (legs
+  30 mm); first layer 17,300 mm2 (was 15,100), about 72 g (was 68). `floor-before-after.png`. Not reprinted.
 - **Cranbrook tower lamp (2026-12-04, Allen and friends' school, Cranbrook Kingswood; "make a model mock up, I want
   to make a lamp of it as gifts for them"):** `python -I tools/cranbrook_tower_lamp.py` writes
   `output/cranbrook-tower-lamp/` (`mockup-2005.glb`, `mockup-today.glb`, `mockup-night.glb`, `cutaway.glb`,

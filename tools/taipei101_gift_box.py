@@ -53,7 +53,11 @@ P = dict(
     rib_t=1.6, low_wall=12.0,   # the ribs, the wall between the stand and the tower, the divider
     inner_h=33.0,               # floor to lid (the tower lying is 31.2 mm)
     rim_h=4.0, rim_t=1.2, rim_gap=0.3,
-    lid_border=6.0, floor_border=4.0,
+    lid_border=6.0,
+    # Allen's first tray (2026-12-05) came off the plate warped, its ends curled up: the tall walls shrink as they cool
+    # and the open floor held the plate only by thin lattice lines. Now a 10 mm solid border round the floor (was 4),
+    # solid corner braces (legs 30 mm, where the lifting starts) and a brim set on the object.
+    floor_border=10.0, corner_brace=30.0,
     coin_r=9.0, coin_w=1.6, coin_hole=6.0, hole_w=1.2, spoke_w=1.2,
     inlay=0.6,
     puck_ring=(30.2, 1.2, 3.0),  # inner radius, wall, height: a home for the 59 mm light
@@ -64,6 +68,7 @@ P = dict(
 )
 BOX_FILAMENT, GOLD_FILAMENT = 5, 9      # Allen's X2D list (2026-12-03): 5 black PLA Basic, 9 gold PLA Silk+
 OBJECT_SETTINGS = {"layer_height": "0.2", "wall_generator": "arachne"}   # 0.6 mm inlay = 3 layers; thin lattice lines
+TRAY_SETTINGS = {**OBJECT_SETTINGS, "brim_type": "outer_only", "brim_width": "8"}   # the first tray warped (2026-12-05)
 RIB_AT = (12.0, 42.0, 72.0, 100.0, 128.0, 156.0, 186.0, 214.0)   # mm up the tower (its foot at 0); clear of the coins
 
 
@@ -196,6 +201,10 @@ def tray(p: dict, L: dict, lying: M) -> tuple[M, dict]:
                                 for x in (r0[0], r1[0]) for y in (r0[1], r1[1])], m3d.OpType.Add)
     stops = frame ^ corners ^ outer
     under.append(stops.offset(1.2, ROUND))
+    ob, a = outer.bounds(), p["corner_brace"]
+    braces = CS.batch_boolean([CS.hull_points([(x, y), (x + sx * a, y), (x, y + sy * a)])
+                               for x, sx in ((ob[0], 1), (ob[2], -1)) for y, sy in ((ob[1], 1), (ob[3], -1))], m3d.OpType.Add)
+    under.append(braces)
     floor_cs = (outer - inner.offset(-p["floor_border"], ROUND)) + lattice(inner, p) + CS.batch_boolean(under, m3d.OpType.Add)
     floor_cs = floor_cs ^ outer
     body = M.batch_boolean([walls, floor_cs.extrude(fl), strip_wall, divider, ring.extrude(fl + rh),
@@ -340,7 +349,7 @@ def print_parts(box: M, lid_body: M, gold: M) -> dict[str, M]:
 
 def write_print_file(pp: dict[str, M], out: Path, template: Path | None) -> Path:
     import bambu_project as BP
-    objects = [dict(name="gift-box-tray", plate=1, settings=OBJECT_SETTINGS, parts=[("box", pp["box"], BOX_FILAMENT)]),
+    objects = [dict(name="gift-box-tray", plate=1, settings=TRAY_SETTINGS, parts=[("box", pp["box"], BOX_FILAMENT)]),
                dict(name="gift-box-lid", plate=2, settings=OBJECT_SETTINGS,
                     parts=[("lid", pp["lid"], BOX_FILAMENT), ("gold", pp["gold"], GOLD_FILAMENT)])]
     path = BP.write_project(objects, ["tray", "lid"], out / "taipei101-gift-box-2-plates.3mf", template)
@@ -364,6 +373,11 @@ carries your X2D settings and filament list). Your printer: Bambu Lab X2D, Textu
 - Right side up, nothing to support. Filament {BOX_FILAMENT} ({name(BOX_FILAMENT)}) only.
 - 0.2 mm layers and the Arachne wall generator are set on the object (the floor lattice and the walls are 1.2-1.6 mm
   lines). Everything else is your project's settings.
+- Against warping (your first tray's ends curled up): an **8 mm outer brim** is set on the object (check: click the
+  tray, then in the process settings **Others** tab, **Brim type** Outer brim only, **Brim width** 8 mm; set it by hand
+  if it shows something else), and the floor has a 10 mm solid border and solid corners that hold the plate better.
+  Before printing, wash the plate with dish soap and warm water (fingerprints are the usual reason corners let go),
+  dry it, and don't touch the middle. Peel the brim off after; it comes away from the bottom edge.
 - {est['box'][2]:.0f} x {est['box'][3]:.0f} mm, {est['box'][4]:.1f} mm tall; about {est['box'][0]:.0f} g, {est['box'][1]:.1f} h.
   My guess: Bambu Studio's number is the real one.
 
@@ -373,6 +387,8 @@ carries your X2D settings and filament list). Your printer: Bambu Lab X2D, Textu
   plate's texture. Filament {BOX_FILAMENT} ({name(BOX_FILAMENT)}) and filament {GOLD_FILAMENT} ({name(GOLD_FILAMENT)}).
   The gold is only in the first 3 layers; after that it is all black.
 - 0.2 mm layers and Arachne set on the object (thin gold letters and lines). Prime tower on, as in your project.
+- If its corners lift while printing (the tray's did), add a brim: **Others** tab, **Brim type** Outer brim only,
+  **Brim width** 8 mm. Trim what is left of it off the lid's top edge with a hobby knife.
 - About {est['lid'][0]:.0f} g, {est['lid'][1]:.1f} h (my guess, without the color changes).
 
 ## Checks I ran
@@ -384,6 +400,8 @@ carries your X2D settings and filament list). Your printer: Bambu Lab X2D, Textu
   touching it, and the lid clears the tower by 1.8 mm.
 
 ## Not tested
+
+- Whether the brim and the wider floor border stop the warping (the first tray, printed without them, warped).
 
 - The lid's fit on the tray (its rim drops inside the walls with 0.3 mm of room).
 - The switch box size (about 50 x 17 x 12 mm, guessed from your photo; its channel is 86 x 24 mm).
