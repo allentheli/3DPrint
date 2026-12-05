@@ -12,11 +12,18 @@ hemisphere whose foot flares out to the cornice's edge (a first try with a wide 
 to the photos). From the doors beside it the real tower is about 24 m tall (my estimate), so 190 mm is about 1:125.
 
 Faces (k, seen from the quad): 0 the bronze plaque at the foot, a tall arched window above it and the door to the
-ledge up top (rectangular); +1 (to its left) a tall arched window; -1 a small arched slit; -2 a higher arched window.
-The back faces are built into the school, so they are plain here. Every face of the upper stage has a shallow arched
-panel and a stone block; a row of small blind arches runs under the ledge. The 2005 dome is green copper in stepped
-rings; today's (`mockup-today.glb`) is new copper with standing seams, and a black railing runs round
-the ledge.
+ledge up top (rectangular); +1 (to its left) a tall arched window and a little half-round grille at its foot; -1 a
+small arched slit; +2 and -2 a higher arched window each, small arched windows low down on both, and on +2 a slit and a
+little round window (+2's openings sit toward the back corner). Allen asked (2026-12-05) whether the windows were right
+and for more detail: checked against seven photos, Commons 2005 to 2022 (the 2006 one from the +1 side, a 2008
+close-up of the dome, and one from the playing field behind, which shows the back), all kept in `photos/cranbrook-tower/`.
+Up the back (face 4) runs a square brick shaft, likely a chimney, 6 mm proud, past the ledge to about 161 mm, with
+three slits, a stone band at the ledge and a small hipped cap; the railing stops at it. Lower down the back is hidden
+by the school's roofs in every photo, so it is plain here. Every face of the upper stage has a shallow arched panel and
+a stone block; a row of small blind arches runs under the ledge; brick arches ring the arched windows' heads and the
+door. The dome has the observatory's shutter (a raised band over the crown; the dome turns, so it is shown facing
++1). The 2005 dome is green copper in stepped rings; today's (`mockup-today.glb`) is new copper in courses with standing
+seams, and a black railing runs round the ledge. `windows-check.png` sets photos beside the model, side by side.
 
 The lamp: the tower is a hollow shell (1.2 mm walls, 0.6 mm floor) for light filament, windows recessed to 0.6 mm so
 they glow brighter, brick courses as shallow grooves (they glow a little too); inside, every step in narrows at 45
@@ -169,7 +176,9 @@ def tower(H: float, look: str, courses: bool = True) -> tuple[dict[str, M], dict
     skirt = CS([prof + [(0.0, zd)]]).revolve(128) ^ oct_prism(au + ov, ze - 0.02, zd + 0.01)
     hd = H - zd
     prof = [(0.0, zd - 0.01)]
-    n_course, step = (5, g(0.25, H)) if look == "2005" else (1, 0.0)
+    # Copper laid in horizontal courses, each stepping out over the one above: green in 2005 (5 visible), today's
+    # new copper (2008 close-up: about 7, with staggered seams).
+    n_course, step = (5, g(0.25, H)) if look == "2005" else (7, g(0.15, H))
     for c in range(n_course):
         p0, p1 = math.pi / 2 * c / n_course, math.pi / 2 * (c + 1) / n_course
         for i in range(0, 13):
@@ -183,14 +192,20 @@ def tower(H: float, look: str, courses: bool = True) -> tuple[dict[str, M], dict
             clean.append(pt)
     cap = CS([clean]).revolve(128)
     pieces = [cornice, skirt, cap]
+    shell = lambda off: CS([[(max(x + off, 0.0) if x > 0 else 0.0, z) for x, z in clean]]).revolve(128)
     if look != "2005":
-        # Standing seams: 24 thin ribs over the new dome, and a ring a third of the way up.
-        outer = CS([[(max(x + g(0.25, H), 0.0) if x > 0 else 0.0, z) for x, z in clean]]).revolve(128)
+        # Standing seams: 24 thin ribs over the new dome.
+        outer = shell(g(0.2, H))
         for i in range(24):
-            wedge = M.cube([g(0.3, H), 60, H]).translate([-g(0.3, H) / 2, 0, zd]).rotate([0, 0, 360.0 * i / 24])
+            wedge = M.cube([g(0.25, H), 60, H]).translate([-g(0.25, H) / 2, 0, zd]).rotate([0, 0, 360.0 * i / 24])
             pieces.append(outer ^ wedge)
-        zr = zd + hd * math.sin(math.radians(30))
-        pieces.append(outer ^ M.cube([80, 80, g(0.5, H)], True).translate([0, 0, zr]))
+    # The observatory's shutter: a raised band from the dome's foot up over the crown, rails along its edges (2006 and
+    # 2008 photos). The dome turns, so where it points changes; here it faces front left, toward face +1.
+    ws, rail = g(8.5, H), g(0.6, H)
+    band = shell(g(0.35, H)) ^ M.cube([ws, 60, H], True).translate([0, -30 + g(2.0, H), zd + H / 2])
+    rails = shell(g(0.6, H)) ^ (M.cube([ws, 60, H], True) - M.cube([ws - 2 * rail, 61, H + 1], True)).translate(
+        [0, -30 + g(2.0, H), zd + H / 2])
+    pieces.append((band + rails).rotate([0, 0, -45.0]))
     dome = M.batch_boolean(pieces, m3d.OpType.Add)
 
     # The hollow: walls 1.2 mm, a 0.6 mm floor, 45-degree steps in, a pointed roof under the dome.
@@ -223,17 +238,36 @@ def tower(H: float, look: str, courses: bool = True) -> tuple[dict[str, M], dict
     s, su = 2 * a * T8, 2 * au * T8
     cut, keep, panes = [], [], []
 
-    def window(k, w, z0, z1, cols, rows, depth=WIN_DEPTH, wall_a=a):
-        hole = arched(w, z0, z1)
-        bars = window_bars(w, z0, z1, cols, rows) if (cols > 1 or rows > 1) else CS()
+    def window(k, w, z0, z1, cols, rows, depth=WIN_DEPTH, wall_a=a, u=0.0, ring=False):
+        hole = arched(w, z0, z1, u)
+        bars = window_bars(w, z0, z1, cols, rows).translate([u, 0]) if (cols > 1 or rows > 1) else CS()
         cut.append(on_face(hole - bars, k, wall_a, -depth, 1.0))
         panes.append(on_face(hole - bars, k, wall_a, -depth, -depth + 0.05))
+        if ring:   # the brick arch round the window's head, a little proud (2022 close-up)
+            r, spring = g(0.8, H), z1 - w / 2
+            band = (arched(w + 2 * r, z0, z1 + r, u) - arched(w, z0 - 1, z1, u)) ^ \
+                CS.square([w + 2 * r + 2, z1 + r - spring + 1]).translate([u - w / 2 - r - 1, spring])
+            rings.append(on_face(band, k, wall_a, -0.3, g(0.25, H), bevel_z=spring))
 
+    # Face by face, checked against seven photos (Allen's 2005, Commons 2005, 2006, 2008, two from 2022, and one from
+    # the playing field behind): 0 the plaque and a tall window; +1 a tall window and a half-round grille at its foot;
+    # -1 a small slit; +2 and -2 a higher window each, +2's (and its small openings) toward the back corner, as the
+    # stair inside climbs; small arched windows low on +-2, a slit and a little round window on +2.
+    rings = []
     tall = (g(37.0, H), g(68.4, H))
-    window(0, g(5.2, H), *tall, cols=3, rows=5)
-    window(1, g(5.2, H), *tall, cols=3, rows=5)
+    window(0, g(5.2, H), *tall, cols=3, rows=5, ring=True)
+    window(1, g(5.2, H), *tall, cols=3, rows=5, ring=True)
     window(-1, g(1.2, H), g(38.0, H), g(47.0, H), 1, 1)
-    window(-2, g(3.9, H), g(92.0, H), g(109.0, H), cols=2, rows=3)
+    window(-2, g(3.9, H), g(92.0, H), g(109.0, H), cols=2, rows=3, ring=True)
+    u2 = -0.2 * s
+    window(2, g(3.9, H), g(94.0, H), g(111.0, H), cols=2, rows=3, u=u2, ring=True)
+    window(2, g(1.2, H), g(32.0, H), g(39.5, H), 1, 1, u=u2)
+    window(2, g(2.0, H), g(12.5, H), g(19.5, H), 1, 1, u=u2)
+    window(-2, g(2.0, H), g(11.0, H), g(18.5, H), 1, 1, u=0.2 * s)
+    oc = CS.circle(g(1.1, H), 32).translate([u2, g(67.0, H)])
+    cut.append(on_face(oc, 2, a, -WIN_DEPTH, 1.0))
+    panes.append(on_face(oc, 2, a, -WIN_DEPTH, -WIN_DEPTH + 0.05))
+    window(1, g(7.0, H), g(0.4, H), g(3.9, H), cols=4, rows=1)          # the half-round grille at the foot
     # Sills under the tall windows (brick, a little proud).
     sills = [on_face(CS.square([g(6.4, H), g(0.8, H)]).translate([-g(3.2, H), tall[0] - g(0.9, H)]), k, a, -0.3,
                      g(0.35, H), bevel_z=tall[0] - g(0.9, H) + 0.1) for k in (0, 1)]
@@ -257,6 +291,11 @@ def tower(H: float, look: str, courses: bool = True) -> tuple[dict[str, M], dict
     door = CS.square([g(5.0, H), 0.44 * (d["z_eave"] - d["z_up"]) - g(0.3, H)]).translate([-g(2.5, H), d["z_up"] + g(0.3, H)])
     cut.append(on_face(door, 0, au, -WIN_DEPTH, 1.0))
     panes.append(on_face(door, 0, au, -WIN_DEPTH, -WIN_DEPTH + 0.05))
+    # A shallow brick arch over the door (2022 close-up).
+    zdt, r = d["z_up"] + 0.44 * (d["z_eave"] - d["z_up"]), g(0.8, H)
+    band = (segmental(g(5.0, H) + 2 * r, zdt - 0.5, zdt, g(0.9, H) + r) - segmental(g(5.0, H), zdt - 1.0, zdt, g(0.9, H))) ^ \
+        CS.square([20, 10]).translate([-10, zdt])
+    rings.append(on_face(band, 0, au, -0.3, g(0.25, H), bevel_z=zdt))
     for k in (2, -2):
         hole = arched(g(1.0, H), d["z_up"] + g(8.0, H), d["z_up"] + g(14.0, H))
         cut.append(on_face(hole, k, au, -WIN_DEPTH, 1.0))
@@ -270,8 +309,17 @@ def tower(H: float, look: str, courses: bool = True) -> tuple[dict[str, M], dict
     plaque = plaque + on_face(CS.batch_boolean(lines, m3d.OpType.Add), 0, a, g(0.5, H), g(0.75, H),
                               bevel_z=pz0 + g(1.0, H))
 
-    holes = M.batch_boolean(cut, m3d.OpType.Add)
-    body = (body - holes) + M.batch_boolean(sills, m3d.OpType.Add)
+    # The square brick shaft on the back (likely a chimney; seen from the playing field and from the court on the +2
+    # side, hidden from the quad): about 15 mm wide, 6 mm proud of the shaft, up past the ledge to about 161 mm, with
+    # a stone band at the ledge, a small hipped cap, three slits up its back and little blind arches under the cap.
+    bp = back_pier(d, H, courses)
+    body = body + bp["solid"] - bp["cut"]
+    hollow = hollow + bp["hollow"]
+    stone = stone - bp["solid"] + bp["stone"]
+    panes.append(bp["panes"])
+    pier_keepout = bp["keepout"]
+    holes = M.batch_boolean(cut, m3d.OpType.Add) - bp["solid"]   # the back face's panel and arches stop at the pier
+    body = (body - holes) + M.batch_boolean(sills + rings, m3d.OpType.Add)
     stone = stone + M.batch_boolean(blocks, m3d.OpType.Add)
     # Each piece its own part (no overlaps), the hollow cut from all.
     dome = dome - hollow
@@ -280,9 +328,89 @@ def tower(H: float, look: str, courses: bool = True) -> tuple[dict[str, M], dict
     body = body - stone - dome - plaque - hollow
     parts = dict(body=body, stone=stone, dome=dome, plaque=plaque)
     if look == "today":
-        parts["railing"] = railing(d, H)
+        parts["railing"] = railing(d, H) - pier_keepout
     extra = dict(panes=M.batch_boolean(panes, m3d.OpType.Add), dims=d)
     return parts, extra
+
+
+PIER = dict(k=4, u=2.0, w=15.0, out=6.0, z_cap=158.6, slits=(102.5, 116.6, 132.3))   # mm at 190 (the field photo)
+
+
+def back_pier(d: dict, H: float, courses: bool) -> dict[str, M]:
+    """The square brick shaft up the back (face 4), hollow like the tower (its slits glow). Its foot slopes in at 45
+    degrees to the tower's ground, so it prints without supports."""
+    a, au, k = d["a"], d["au"], PIER["k"]
+    u0, w2, out = g(PIER["u"], H), g(PIER["w"], H) / 2, g(PIER["out"], H)
+    t_in = au - a - 0.5                                     # just inside the upper stage's wall
+    z_c0 = g(PIER["z_cap"], H)
+    N, T = face_frame(k)
+    P = lambda u, t, z: [u * T[0] + (a + t) * N[0], u * T[1] + (a + t) * N[1], z]
+    rect = lambda du, t0, t1, z0, z1: on_face(CS.square([2 * du, z1 - z0]).translate([u0 - du, z0]), k, a, t0, t1)
+
+    # Keep z - t >= 0 (t measured out from the shaft's face): the 45-degree foot.
+    s2 = 1 / math.sqrt(2)
+    solid = rect(w2, t_in, out, 0.0, z_c0 + 0.01)
+    solid = solid.trim_by_plane([-N[0] * s2, -N[1] * s2, s2], -a * s2)
+    # The cap: flares out 0.5 mm at 45 degrees, a 0.4 mm edge, then a low hipped top up against the upper stage.
+    o, e, rise = g(0.5, H), g(0.4, H), g(1.5, H)
+    pts = []
+    for su in (-1, 1):
+        for t in (t_in, out):
+            pts.append(P(u0 + su * w2, t, z_c0))
+        for t in (t_in, out + o):
+            pts += [P(u0 + su * (w2 + o), t, z_c0 + o), P(u0 + su * (w2 + o), t, z_c0 + o + e)]
+        pts.append(P(u0 + su * (w2 + o - rise), t_in, z_c0 + o + e + rise))
+    cap = M.hull_points(pts)
+    # The stone band at the ledge, round the three outer sides (45-degree chamfer under it).
+    zl, zf = d["z_ledge"], d["z_fascia"]
+    b = g(0.4, H)
+    bpts = []
+    for su in (-1, 1):
+        bpts += [P(u0 + su * w2, t_in, zl - b), P(u0 + su * w2, out, zl - b)]
+        bpts += [P(u0 + su * (w2 + b), t_in, zl), P(u0 + su * (w2 + b), out + b, zl)]
+        bpts += [P(u0 + su * (w2 + b), t_in, zf), P(u0 + su * (w2 + b), out + b, zf)]
+    band = M.hull_points(bpts)
+
+    # Hollow inside, walls as thick as the tower's; a 45-degree floor at the foot and a pointed roof.
+    wi = w2 - WALL
+    z_roof = z_c0 - WALL - wi
+    hol = rect(wi, au - a, out - WALL, d["foot"] * -1 + FLOOR, z_roof + 0.01)
+    hol = hol.trim_by_plane([-N[0] * s2, -N[1] * s2, s2], -a * s2 + WALL)     # z - t >= WALL * sqrt(2)
+    roof = M.hull_points([P(u0 + su * wi, t, z_roof) for su in (-1, 1) for t in (au - a, out - WALL)] +
+                         [P(u0, t, z_roof + wi) for t in (au - a, out - WALL)])
+    hollow = hol + roof
+
+    # Cut into it: brick courses on its outer faces (outside the tower only), three slits up the back (to a 0.6 mm
+    # skin, so they glow), and little blind arches under the cap on the back and both sides.
+    cuts, panes = [], []
+    if courses:
+        pitch, gh, gd = 1.2, 0.24, 0.25
+        rings, z = [], 0.6
+        while z < z_c0 - g(1.0, H):
+            rings.append(rect(w2 + 1, t_in - 1, out + 1, z, z + gh) - rect(w2 - gd, t_in - 2, out - gd, z - 1, z + gh + 1))
+            z += pitch
+        grooves = M.batch_boolean(rings, m3d.OpType.Add)
+        grooves = grooves - oct_prism(a + 0.05, -10, d["z_up"]) - oct_prism(au + 0.1, -10, H)
+        cuts.append(grooves)
+    for zc in PIER["slits"]:
+        sl = arched(g(1.2, H), g(zc - 1.75, H), g(zc + 1.75, H), u0)
+        cuts.append(on_face(sl, k, a + out, -WIN_DEPTH, 1.0))
+        panes.append(on_face(sl, k, a + out, -WIN_DEPTH, -WIN_DEPTH + 0.05))
+    zn0, zn1 = z_c0 - g(3.4, H), z_c0 - g(0.9, H)
+    for du in (-0.22, 0.22):
+        cuts.append(on_face(arched(g(1.6, H), zn0, zn1, u0 + du * 2 * w2), k, a + out, -0.3, 1.0))
+    # Side faces: x = const planes, seen as faces -2 (normal +x) and 2 (normal -x) at their distance from the axis.
+    for side in (-1, 1):
+        xs = P(u0 + side * w2, 0, 0)[0]
+        ks = -2 if xs > 0 else 2
+        Ns, Ts = face_frame(ks)
+        for f in (0.3, 0.72):
+            y = a + au - a + f * (out - (au - a))
+            us = y * Ts[1]
+            cuts.append(on_face(arched(g(1.6, H), zn0, zn1, us), ks, abs(xs), -0.3, 1.0))
+    keepout = rect(w2 + 0.3, t_in, out + 0.3, 0.0, z_c0 + 1)
+    return dict(solid=solid + cap, hollow=hollow, cut=M.batch_boolean(cuts, m3d.OpType.Add),
+                stone=band + cap, panes=M.batch_boolean(panes, m3d.OpType.Add), keepout=keepout)
 
 
 def railing(d: dict, H: float) -> M:

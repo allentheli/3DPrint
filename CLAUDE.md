@@ -393,6 +393,15 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   Arachne, seam Back, 8 mm outer brim (set on the object); plate 2 the stand upside down, filament 2 white with
   CRANBROOK in gold Silk+ (9), 0.16 mm. 2005 dome (stepped rings), no railing (too thin to print). Read back closed and
   on its plates; no islands; `PRINT_NOTES.md`, `how-it-goes-together.png`. Not printed; not yet opened in Bambu Studio.
+  **Windows and detail (2026-12-05, Allen: "should be some more detail ... r the number and placement of the windows
+  correct?"; "look for more photos"):** five more Commons photos (2006 from the left side, a 2008 dome close-up, two
+  older quad views, one from the playing field behind showing the back), in `photos/cranbrook-tower/`. The front three
+  faces were right. Added: face +2's high window (it was blank), plus a little round window, a slit and a small low
+  window on +2 (toward the back corner), a small low window on -2, a half-round grille at the foot of +1; the square
+  brick shaft up the back (likely a chimney: 6 mm proud, to ~161 mm, three slits, stone band, hipped cap; hollow, its
+  foot sloped at 45 degrees), brick arches over the windows and the door, the dome's observatory shutter, today's
+  dome in courses. Low on the back is hidden by roofs in every photo (plain). `windows-check.png` (photos beside the
+  model). Still one closed solid, no islands, nothing past 60 degrees. Not printed.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
