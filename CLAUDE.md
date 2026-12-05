@@ -372,6 +372,10 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   box's 2-plate files: plates tower, stand, gift box tray, gift box lid, in Bambu Studio's 2 x 2 plate grid, read from its
   PartPlate source; Title, ProfileTitle, ProfileDescription filled in), the card and the text. Allen found where the PDF
   goes himself. Not uploaded yet; not yet opened in Bambu Studio; the fixed tray and the newest stand printed 2026-12-05.
+  Cover (Allen: "make this 4:3 and nice"; MakerWorld covers are 4:3, its app crops a square from the middle): `python -I
+  tools/cover_4x3.py photos/taipei101-photos/lit-blue-2026-12-04.jpg output/makerworld-taipei101/cover-4x3.jpg --rows
+  30 1290 --cols 112 932 --center 522 700`: his photo sharp in the middle (the outlet left out), the sides continued
+  from its own edge colours and blurred, a vignette; nothing generated; no EXIF.
 - **Taipei 101 gift box (2026-12-04, Allen: "a nice box for the whole tower and base ... room for the puck light and
   its wire"; of three brainstormed options he picked the all-printed one with less plastic: "seems like a lot of filament,
   especially for something that people will just put away"):** `python -I tools/taipei101_gift_box.py` writes
