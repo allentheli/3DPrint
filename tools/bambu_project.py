@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 import re
 import uuid
 import zipfile
@@ -158,3 +159,123 @@ def filament_names(template: Path) -> list[str]:
         ps = json.loads(z.read("Metadata/project_settings.config"))
     return [f"{i}: {s.split(' @')[0]} {c}" for i, (s, c) in
             enumerate(zip(ps["filament_settings_id"], ps["filament_colour"]), start=1)]
+
+
+def plate_origin(index: int, count: int, width: float = BED, depth: float = BED) -> tuple[float, float]:
+    """Where Bambu Studio puts plate `index` (0-based) of `count` on its canvas: plates fill a grid with
+    ceil-ish(sqrt(count)) columns, 1.2 plate widths apart, rows going toward -y (PartPlateList::compute_colum_count
+    and compute_shape_position in Bambu Studio's PartPlate.cpp/.hpp). 2 plates: one row; 3 or 4: two columns."""
+    value = math.sqrt(count)
+    cols = int(round(value)) + (1 if value > round(value) else 0)
+    return (index % cols) * width * 1.2, -(index // cols) * depth * 1.2
+
+
+def merge_projects(sources: list[Path], path: Path, plate_names: list[str] | None = None) -> Path:
+    """Several Bambu Studio projects made from the same template (same printer, filaments and settings) in one
+    project: the plates of the first, then the plates of the next, and so on. Object ids are renumbered, each
+    project's object files renamed, and every object moved by the change in its plate's place on the canvas (one row
+    of 2 plates becomes a 2 x 2 grid for 4). The first project's metadata, settings and other files are kept; the
+    prime tower spot is listed once per plate."""
+    zips = []
+    for src in sources:
+        with zipfile.ZipFile(src) as z:
+            zips.append({n: z.read(n) for n in z.namelist()})
+    first = zips[0]
+    settings = json.loads(first["Metadata/project_settings.config"])
+    xs = [float(p.split("x")[0]) for p in settings["printable_area"]]
+    ys = [float(p.split("x")[1]) for p in settings["printable_area"]]
+    width, depth = max(xs) - min(xs), max(ys) - min(ys)
+    counts = [len(re.findall(r"<plate>", z["Metadata/model_settings.config"].decode())) for z in zips]
+    total = sum(counts)
+
+    head = re.search(r"(<\?xml.*?)\s*<resources>", first["3D/3dmodel.model"].decode(), re.S).group(1)
+    files = {n: d for n, d in first.items() if not (n.startswith("3D/") or n in (
+        "Metadata/model_settings.config", "Metadata/filament_sequence.json")) and not n.startswith("Metadata/plate_")}
+    resources, items, rels, cfg_objs, plates, assemble = [], [], [], [], [], []
+    wipe = {"wipe_tower_x": [], "wipe_tower_y": []}
+    id_base, file_no, plate_no, ident = 0, 0, 0, 100
+    for z, count in zip(zips, counts):
+        top = z["3D/3dmodel.model"].decode()
+        cfg = z["Metadata/model_settings.config"].decode()
+        ids = [int(i) for i in re.findall(r'<object id="(\d+)"', top)]
+        for name in sorted(n for n in z if n.startswith("3D/Objects/")):
+            ids += [int(i) for i in re.findall(r'<object id="(\d+)"', z[name].decode())]
+        new_id = {i: i + id_base for i in ids}
+        id_base = max(new_id.values())
+        renamed = {}
+        for name in sorted(n for n in z if n.startswith("3D/Objects/")):
+            file_no += 1
+            renamed[name] = f"3D/Objects/object_{file_no}.model"
+            body = re.sub(r'<object id="(\d+)"', lambda m: f'<object id="{new_id[int(m.group(1))]}"', z[name].decode())
+            files[renamed[name]] = body.encode()
+            rels.append(f' <Relationship Target="/{renamed[name]}" Id="rel-{file_no}" Type="{MODEL_REL}"/>\n')
+
+        # Which of this project's plates each object stands on, and how far that plate moves.
+        plate_of, shift = {}, {}
+        for k, block in enumerate(re.findall(r"<plate>(.*?)</plate>", cfg, re.S)):
+            old = plate_origin(k, count, width, depth)
+            new = plate_origin(plate_no + k, total, width, depth)
+            for oid in re.findall(r'<metadata key="object_id" value="(\d+)"/>', block):
+                plate_of[int(oid)] = k
+                shift[int(oid)] = (new[0] - old[0], new[1] - old[1])
+            block = re.sub(r'(key="plater_id" value=")\d+', lambda m: f"{m.group(1)}{plate_no + k + 1}", block)
+            if plate_names:
+                block = re.sub(r'(key="plater_name" value=")[^"]*', lambda m: f"{m.group(1)}{_q(plate_names[plate_no + k])}",
+                               block)
+            block = re.sub(r'(key="object_id" value=")(\d+)', lambda m: f"{m.group(1)}{new_id[int(m.group(2))]}", block)
+
+            def next_ident(m):
+                nonlocal ident
+                ident += 1
+                return f"{m.group(1)}{ident}"
+            block = re.sub(r'(key="identify_id" value=")\d+', next_ident, block)
+            plates.append(f"  <plate>{block}</plate>\n")
+        plate_no += count
+
+        for obj in re.findall(r"(  <object id=\"\d+\".*?</object>\n)", top, re.S):
+            obj = re.sub(r'<object id="(\d+)"', lambda m: f'<object id="{new_id[int(m.group(1))]}"', obj)
+            obj = re.sub(r'p:path="(/3D/Objects/[^"]+)" objectid="(\d+)"',
+                         lambda m: f'p:path="/{renamed[m.group(1)[1:]]}" objectid="{new_id[int(m.group(2))]}"', obj)
+            resources.append(obj)
+        for item in re.findall(r"(  <item [^>]*/>\n)", top):
+            oid = int(re.search(r'objectid="(\d+)"', item).group(1))
+            t = [float(v) for v in re.search(r'transform="([^"]+)"', item).group(1).split()]
+            t[9] += shift[oid][0]
+            t[10] += shift[oid][1]
+            item = re.sub(r'transform="[^"]+"', 'transform="' + " ".join(f"{v:.9g}" for v in t) + '"', item)
+            items.append(item.replace(f'objectid="{oid}"', f'objectid="{new_id[oid]}"'))
+        for obj in re.findall(r"(  <object id=\"\d+\">.*?</object>\n)", cfg, re.S):
+            obj = re.sub(r'<object id="(\d+)">', lambda m: f'<object id="{new_id[int(m.group(1))]}">', obj)
+            cfg_objs.append(re.sub(r'<part id="(\d+)"', lambda m: f'<part id="{new_id[int(m.group(1))]}"', obj))
+        asm = re.search(r"<assemble>\n(.*?)\s*</assemble>", cfg, re.S)
+        if asm:
+            assemble.append(re.sub(r'object_id="(\d+)"', lambda m: f'object_id="{new_id[int(m.group(1))]}"', asm.group(1)) + "\n")
+        ps = json.loads(z["Metadata/project_settings.config"])
+        for k in wipe:
+            vals = ps.get(k, [])
+            wipe[k] += (vals + [vals[-1]] * count)[:count] if vals else []
+
+    files["3D/3dmodel.model"] = (f'{head}\n <resources>\n{"".join(resources)} </resources>\n'
+                                 f' <build p:UUID="{uuid.uuid4()}">\n{"".join(items)} </build>\n</model>\n').encode()
+    files["3D/_rels/3dmodel.model.rels"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.'
+                                            f'openxmlformats.org/package/2006/relationships">\n{"".join(rels)}</Relationships>\n').encode()
+    files["Metadata/model_settings.config"] = (f'<?xml version="1.0" encoding="UTF-8"?>\n<config>\n{"".join(cfg_objs)}'
+                                               f'{"".join(plates)}  <assemble>\n{"".join(assemble)}  </assemble>\n</config>\n').encode()
+    ps_text = first["Metadata/project_settings.config"].decode()
+    for k, vals in wipe.items():
+        m = re.search(rf'("{k}": \[)(\s*)("[^"]*")(.*?)(\s*\])', ps_text, re.S)
+        if m and vals:
+            ps_text = ps_text.replace(m.group(0), m.group(1) + m.group(2) + ("," + m.group(2)).join(
+                f'"{v}"' for v in vals) + m.group(5))
+    json.loads(ps_text)
+    files["Metadata/project_settings.config"] = ps_text.encode()
+    empty = {"nozzle_sequence": [], "optimal_assignment": [], "sequence": []}
+    files["Metadata/filament_sequence.json"] = json.dumps({f"plate_{n}": empty for n in range(1, total + 1)}).encode()
+    order = ["[Content_Types].xml", "_rels/.rels", "3D/3dmodel.model", "3D/_rels/3dmodel.model.rels"]
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for n in order + sorted(n for n in files if n not in order):
+            if n in files:
+                z.writestr(n, files[n])
+    return path

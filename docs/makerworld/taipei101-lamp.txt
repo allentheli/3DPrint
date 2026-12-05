@@ -7,11 +7,11 @@ Architecture (second choice: a Lighting or Lamps choice under Household, if the 
 TAGS
 Taipei 101, Taipei, Taiwan, skyscraper, landmark, architecture, lamp, night light, LED lamp kit, puck light, desk lamp, gift box, gift, no supports, souvenir
 
-DESCRIPTION (paste everything below this line, down to PRINT PROFILES)
+DESCRIPTION (paste everything below this line, down to PRINT PROFILE)
 
 A glowing desk model of Taipei 101. A round USB LED puck light hides in the stand and lights the whole tower from inside. Two prints, no supports. Shown in clear PLA with a white stand and gold letters.
 
-Giving it as a gift? There is an optional printed gift box (its own print profile) that holds the tower, the stand, the light and its remote, and its lid has a coin lattice and gold lettering you can display behind the lamp. A picture-only instruction card (PDF) shows how to put it all together.
+Giving it as a gift? There is an optional printed gift box (plates 3 and 4; print only plates 1 and 2 for the lamp alone) that holds the tower, the stand, the light and its remote, and its lid has a coin lattice and gold lettering you can display behind the lamp. A picture-only instruction card (PDF) shows how to put it all together.
 
 ABOUT THE BUILDING
 Taipei 101 is the 508 m (1,667 ft), 101-floor skyscraper in Taipei, Taiwan, designed by architect C.Y. Lee. It opened on New Year's Eve 2004 and was the world's tallest building until Dubai's Burj Khalifa took the title.
@@ -51,24 +51,24 @@ INSTRUCTION CARD
 A picture-only card, IKEA style (PDF attached): what is in the box, putting the light in the stand, the tower on top, the remote, displaying the lid and packing it all back. Print it on Letter paper at Actual size (on A4, choose Fit), cut on the lower dashed line and fold on the middle one. Folded, it is 216 x 108 mm and sits on top of the box.
 
 PRINT SETTINGS
-Lamp profile, plate 1: the tower
+Plate 1: the tower
 • Clear, translucent or white PLA (the light shines through it).
 • 0.12 mm layers, so the floor lines show.
 • 8 wall loops, wall generator Arachne (both already set in the file). With clear filament, the extra walls keep the infill pattern from showing through.
 • Outer brim, 8 mm (already set in the file). The tower is tall and slim, so keep the brim on.
 • No supports.
 
-Lamp profile, plate 2: the stand
+Plate 2: the stand
 • Prints upside down, so the light's pocket opens upward.
 • The top 1 mm is its own part, so the stand can be two colors. All white, like the one in the photos, makes the whole stand glow softly. A dark color under the white top keeps the glow to the ring around the tower. The letters are their own part too, set 6 mm deep so they stay crisp.
 • 0.16 or 0.20 mm layers, Arachne, no supports.
 
-Gift box profile, plate 1: the tray
+Plate 3 (gift box, optional): the tray
 • Right side up, one color. 0.2 mm layers and Arachne (set in the file).
 • Outer brim, 8 mm (set in the file). The box is long and flat and its ends can lift as the walls cool, so keep the brim on and wash the plate with dish soap before printing.
 • No supports.
 
-Gift box profile, plate 2: the lid
+Plate 4 (gift box, optional): the lid
 • Face down, so the gold lettering is the first 3 layers and the top takes the plate's texture. Two colors: the gold is only in the first 0.6 mm, everything after is the box color.
 • 0.2 mm layers and Arachne (set in the file). If its corners lift, add an outer brim.
 • No supports.
@@ -81,15 +81,15 @@ ASSEMBLY
 5. Turn it on and pick a color.
 The instruction card shows the same steps in pictures, and how everything packs into the box.
 
-PRINT PROFILES (one per file; the web form asks for a name and a description for each)
+PRINT PROFILE (one file, four plates; the web form asks for a name and a description)
 
-Profile 1 file: taipei101-lamp-2-plates.3mf
-Name: Lamp: tower + stand
-Description: Plate 1 the tower (clear or white PLA, 0.12 mm, 8 walls, Arachne, 8 mm brim), plate 2 the stand upside down (white, letters in a second color, 0.16 mm). No supports. Needs a 59 mm USB LED puck light ("LED Lamp Kit 001").
+Profile 1 file: taipei101-lamp-and-gift-box.3mf
+Name: Lamp + gift box (4 plates)
+Description: Plate 1 the tower (clear or white PLA, 0.12 mm, 8 walls, Arachne, 8 mm brim), plate 2 the stand upside down (white, letters in a second color, 0.16 mm). Optional gift box: plate 3 the tray (one color, 0.2 mm, Arachne, 8 mm brim), plate 4 the lid face down (box color + gold, 0.2 mm, Arachne). No supports. Print plates 1 and 2 for the lamp alone. Needs a 59 mm USB LED puck light ("LED Lamp Kit 001").
 
-Profile 2 file: taipei101-gift-box-2-plates.3mf
-Name: Gift box: tray + lid
-Description: Optional gift box for the lamp. Plate 1 the tray (one color, 0.2 mm, Arachne, 8 mm brim), plate 2 the lid face down (box color + gold, 0.2 mm, Arachne). No supports. Holds the tower, stand, light, remote, switch box and plug.
+BILL OF MATERIALS (if you tick the option to add one; "list other parts")
+• 1 x LED Lamp Kit 001: round USB LED puck light, 59 mm across, about 8 mm thick (I used a 3DZWMAN RGB one with a remote).
+• Optional: a small stand to show the lid behind the lamp (a phone stand, plate or picture stand, or a small easel).
 
 ATTACHMENTS
 • taipei101-lamp-instructions-card.pdf: the instruction card (as an assembly guide or attachment, wherever the form offers one).

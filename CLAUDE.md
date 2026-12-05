@@ -364,10 +364,14 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   `letters-before-after.png`, `letters-first-vs-new.png`. Printed 2026-12-05 with the 0.20 socket: "flushed text worked well".
   Allen will publish it on MakerWorld as his original model. The page text is in git, `docs/makerworld/taipei101-lamp.txt`
   (title, category, tags, building facts, light, gift box, displaying the lid on any stand, the card, settings, assembly,
-  and a name and description per print profile). 2026-12-05, Allen: the gift box goes on the same page as a second print
-  profile, "can say they can use any stand for the lid". `python -I tools/makerworld_pack.py` copies both profile files
-  (Title, ProfileTitle, ProfileDescription filled in; nothing else changed), the instruction card and the text to
-  `output/makerworld-taipei101/`. Not uploaded yet; the fixed tray and the newest stand printed 2026-12-05.
+  the print profile's name and description, a bill of materials). 2026-12-05, Allen: the gift box goes on the same page,
+  "can say they can use any stand for the lid", then one file ("seems like I can only upload one 3mf file at a time";
+  MakerWorld's wiki: one Bambu Studio 3MF per print profile, more added later with Add Print Profile; it cloud-slices
+  each profile itself and wants a photo of the print). `python -I tools/makerworld_pack.py` writes
+  `output/makerworld-taipei101/taipei101-lamp-and-gift-box.3mf` (`bambu_project.merge_projects` of the lamp's and the
+  box's 2-plate files: plates tower, stand, gift box tray, gift box lid, in Bambu Studio's 2 x 2 plate grid, read from its
+  PartPlate source; Title, ProfileTitle, ProfileDescription filled in), the card and the text. Allen found where the PDF
+  goes himself. Not uploaded yet; not yet opened in Bambu Studio; the fixed tray and the newest stand printed 2026-12-05.
 - **Taipei 101 gift box (2026-12-04, Allen: "a nice box for the whole tower and base ... room for the puck light and
   its wire"; of three brainstormed options he picked the all-printed one with less plastic: "seems like a lot of filament,
   especially for something that people will just put away"):** `python -I tools/taipei101_gift_box.py` writes
