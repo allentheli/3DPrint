@@ -361,8 +361,12 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   inside the letters fill with nothing over 0.2 mm missed; with Classic ~0.5 mm pits in the white inside 0, P, A).
   His colors file gets the new name part with filament 9 set on it (his paint's filament) instead of paint;
   `letters-before-after.png`, `letters-first-vs-new.png`. Not printed.
-  Allen will publish it on MakerWorld as his original model:
-  `makerworld-description.txt` (title, category Architecture, tags, building facts, light, settings, assembly; 2026-12-03).
+  Allen will publish it on MakerWorld as his original model. The page text is in git, `docs/makerworld/taipei101-lamp.txt`
+  (title, category, tags, building facts, light, gift box, displaying the lid on any stand, the card, settings, assembly,
+  and a name and description per print profile). 2026-12-05, Allen: the gift box goes on the same page as a second print
+  profile, "can say they can use any stand for the lid". `python -I tools/makerworld_pack.py` copies both profile files
+  (Title, ProfileTitle, ProfileDescription filled in; nothing else changed), the instruction card and the text to
+  `output/makerworld-taipei101/`. Not uploaded yet; the fixed tray and the newest stand are not printed.
 - **Taipei 101 gift box (2026-12-04, Allen: "a nice box for the whole tower and base ... room for the puck light and
   its wire"; of three brainstormed options he picked the all-printed one with less plastic: "seems like a lot of filament,
   especially for something that people will just put away"):** `python -I tools/taipei101_gift_box.py` writes
