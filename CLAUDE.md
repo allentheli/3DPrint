@@ -487,9 +487,23 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   (`photos/cathedral-of-learning/commons/`, not in git): piers standing 1 m proud, each window column a continuous strip
   (recessed 0.3 mm, windows to a 0.6 mm skin so they glow), tracery windows at the top of each block, stepped shaft
   corners with clasping buttresses, the belvedere's three open arches, the portal with its gable and turrets, three rows
-  of base windows. 1:640: 160 x 131 x 267 mm, planned as two pieces: the tower (243 mm with an 8 mm foot, standing,
-  hollow 1.2 mm walls) in a Taipei-style socket in the base's roof, the base upside down with the 59 mm puck under it.
-  ZedPrints keeps only a small base; ours is the real footprint. Mock-up only (solid); hollow and print files not built.
+  of base windows. 1:640: 160 x 131 x 267 mm. ZedPrints keeps only a small base; ours is the real footprint. Windows:
+  Allen asked holes or thinner; thinner (holes would let the light's glare and dust in, and leave bridges): a 0.45 mm
+  skin, one printed line. **Print files (2026-12-05, Allen: "do the real base"):** `--template <his X2D .3mf>` (his
+  Taipei stand upload) writes `cathedral-lamp-2-plates.3mf`, `PRINT_NOTES.md`, `how-it-goes-together.png`. Plate 1 the
+  tower (243 mm with its 8 mm hidden foot, the NE bay down to the ground; filament 1, 0.12 mm, 8 walls, Arachne, seam
+  Back, 8 mm brim, about 173 g): hollow, 11 closed rooms (shaft, crown, corner rooms, two cells per lower block), every
+  ceiling at 45 degrees, 1.2 mm between rooms; where the NE bay stands in front of the base the cut follows a 45-degree
+  slope column by column (`front_zone`, `under_slope`), so neither piece hangs over air. Plate 2 upside down (filament
+  2, 0.16 mm, Arachne): the base (111 x 131 x 32 mm, about 48 g) with the socket (Taipei numbers: 0.20 mm gap, ribs
+  biting 0.10; this shape untested), a hollow over the puck (four posts centre it, a 0.6 mm floor under the tower, cable
+  slot at the back), and the two long front arms (twins, 6 g; lower than the base roof, so glued into 0.6 mm pockets in
+  the front corners, 0.15 mm gap, untested). Fixed on the way (the mock-up too): the lantern floated 1.7 mm over the
+  crown roof and the mast was cut loose by the court; crown piers stood on air (now from the crown's foot, corbelled);
+  the gable's through-hole is a niche; hidden window grooves of taller blocks filled where lower roofs meet them; cuts
+  offset 0.001 mm from model faces (coplanar cuts changed with import order). Checked: one solid per piece, rooms
+  closed, no islands, specks past 60 degrees 11.7 mm2 (tower) and 7.4 mm2 (base); only the crush ribs touch. Times my
+  guess (8-10 h + 2-3 h). Not printed; not yet opened in Bambu Studio.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:

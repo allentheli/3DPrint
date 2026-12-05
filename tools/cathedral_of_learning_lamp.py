@@ -26,14 +26,23 @@ is the front (-y), the northwest face is on the right (+x). Blocks (metres; u, v
     SW block   10.75 x 18.5 to 97.5, then 13 x 18.5 to 40
     base       the OSM outline, 80 x 102 m, to 20.5 (the long front arms to 14)
 
-As a lamp (like the ZedPrints one): white or clear filament, hollow (1.2 mm walls), windows recessed to a 0.6 mm skin so
-they glow, the piers standing 1.6 mm proud so they stay darker, as by night. Two pieces, cut at the base's roof: the
-tower (everything above it) prints standing, every ceiling inside sloped at 45 degrees; the base prints upside down on
-its roof. The light (Allen's 59 mm puck) lies under the base.
+As a lamp (like the ZedPrints one): white or clear filament, hollow (1.2 mm walls), windows recessed to a 0.45 mm skin
+(one printed line; Allen, 2026-12-05: thinner rather than holes) so they glow, the piers standing 1.6 mm proud so they
+stay darker, as by night. Pieces, cut at the base's roof:
 
-    python -I tools/cathedral_of_learning_lamp.py [--scale 640]
+- the tower (everything above the roof, plus the NE bay down to the ground and an 8 mm hidden foot), standing, 243 mm;
+  inside, 11 closed rooms whose ceilings all slope at 45 degrees, the walls between them 1.2 mm; where the NE bay
+  stands in front of the base, the cut follows a 45-degree slope per column so neither piece prints over air;
+- the base (the real ground floor, OSM outline), upside down on its roof: a socket with crush ribs (the Taipei's tested
+  0.20 mm gap and 0.10 mm bite), a hollow over the light (Allen's 59 mm puck, held by four posts), a cable slot;
+- the two long front arms (lower than the base's roof, so they can't print with it upside down), twins, glued into
+  shallow pockets in the base's front corners (0.15 mm gap, untested).
 
-writes output/cathedral-of-learning-lamp/: mockup.glb, mockup-lit.glb (pictures are rendered from these).
+    python -I tools/cathedral_of_learning_lamp.py --template <his X2D .3mf> [--no-print-file]
+
+writes output/cathedral-of-learning-lamp/: mockup.glb, mockup-lit.glb (pictures are rendered from these),
+cathedral-lamp-2-plates.3mf (his X2D settings and filament list when --template is given; plate 1 the tower, filament 1, 0.12 mm, 8 walls, Arachne, seam Back, 8 mm brim;
+plate 2 the base and arms upside down, filament 2, 0.16 mm, Arachne) and PRINT_NOTES.md.
 """
 
 from __future__ import annotations
@@ -59,7 +68,7 @@ UC, VC = 11.25, -6.75         # the tower's centre, metres (building axes)
 Z_SPLIT = 20.5                # m: the base's roof, where the two pieces meet
 
 WALL = 1.2                    # mm
-WIN = 0.6                     # windows recessed to a 0.6 mm skin
+WIN = 0.45                    # windows recessed to a 0.45 mm skin, one printed line (Allen, 2026-12-05: thinner, not holes)
 PIER = 1.0                    # m: piers stand out from the wall (LiDAR: the shaft's piers 1 m proud)
 ROOF = 1.6                    # mm: roofs over the hollow
 
@@ -269,8 +278,11 @@ def tracery(s0: float, s1: float, z0: float, z1: float, n: int) -> CS:
     return hole - stone
 
 
-def facade(plan: list, edge: tuple, z_lo: float, z_hi: float, top: float, fa: Facade, pier_from: float) -> None:
-    """Draw a face plan on a face (edge). z_lo, z_hi in metres: where its windows go; top: the block's top (m)."""
+def facade(plan: list, edge: tuple, z_lo: float, z_hi: float, top: float, fa: Facade, pier_from: float,
+           corbel: bool = False) -> None:
+    """Draw a face plan on a face (edge). z_lo, z_hi in metres: where its windows go; top: the block's top (m).
+    corbel: the piers start out of the wall at 45 degrees (where nothing is under them: the crown's piers over the
+    shaft's windows), so they print standing without supports."""
     L = edge_len(edge)
     total = sum(seg[1] for seg in plan)
     k = L / total
@@ -284,7 +296,12 @@ def facade(plan: list, edge: tuple, z_lo: float, z_hi: float, top: float, fa: Fa
             # The pier: standing out PIER from the face, from where it can stand (the base's roof or the block
             # below it) to just under the top, a small pyramid cap on it.
             zt = Z(top) - 0.6
-            body = slab(rect2(s0, s1, Z(pier_from), zt), -Pd, 0.01)
+            zb = Z(pier_from)
+            body = slab(rect2(s0, s1, zb + (Pd if corbel else 0.0), zt), -Pd, 0.01)
+            if corbel:
+                body = body + M.hull_points([[s0, 0.01, zb], [s1, 0.01, zb], [s0, 0.0, zb], [s1, 0.0, zb],
+                                             [s0, -Pd, zb + Pd + 0.01], [s1, -Pd, zb + Pd + 0.01],
+                                             [s0, 0.01, zb + Pd + 0.01], [s1, 0.01, zb + Pd + 0.01]])
             cap_pts = [[s0, -Pd, zt], [s1, -Pd, zt], [s0, 0.0, zt], [s1, 0.0, zt],
                        [(s0 + s1) / 2, -Pd / 2, zt + min(w, 2.2)]]
             cap = M.hull_points([[p[0], p[1], p[2]] for p in cap_pts])
@@ -373,7 +390,8 @@ def block_solid(name: str) -> tuple[M, M]:
         es = edges(r)
         lo = {"crown": 125.0, "ne_bay": 23.0}.get(name, Z_SPLIT)
         for face, plan in FACES[name].items():
-            facade(plan, es[face], lo, b["top"], b["top"], fa, pier_from=0.0 if name == "ne_bay" else lo)
+            pf = {"ne_bay": 0.0, "crown": BLOCKS["shaft"]["top"] - PARAPET}.get(name, lo)
+            facade(plan, es[face], lo, b["top"], b["top"], fa, pier_from=pf, corbel=name == "crown")
     if name == "ne_bay":
         portal(edges(r)["ne"], fa)
     s = s - well + M.batch_boolean(fa.add, ADD) if fa.add else s - well
@@ -402,8 +420,14 @@ def portal(edge: tuple, fa: Facade) -> None:
     frame = pointed(mid - 3.2 * K, mid + 3.2 * K, Z(g), Z(g + 12.0)) + gable
     frame = frame - pointed(mid - 2.6 * K, mid + 2.6 * K, Z(g), Z(g + 11.0))
     hole = CS([[[mid - 2.75 * K, Z(g + 11.4)], [mid + 2.75 * K, Z(g + 11.4)], [mid, Z(g + 15.9)]]])
-    fa.add.append(on_edge(slab(frame - hole, -PIER * K - 0.5, 0.01), edge))
-    fa.cut.append(on_edge(slab(hole, -PIER * K - 1.0, -PIER * K - 0.25), edge))
+    fa.add.append(on_edge(slab(frame, -PIER * K - 0.5, 0.01), edge))
+    # The gable's triangle: a niche 0.75 mm deep (through, its flat bottom would be a bridge in the base, printed
+    # upside down), its sill sloping back at 45 degrees.
+    pts = [(x, z) for x, z in np.asarray(hole.to_polygons()[0])]
+    d0, d1 = -PIER * K - 1.0, -PIER * K - 0.5 + 0.75
+    zl = min(z for _, z in pts)
+    fa.cut.append(on_edge(M.hull_points([[x, d0, z] for x, z in pts] +
+                                        [[x, d1, z + (d1 - d0) if abs(z - zl) < 1e-6 else z] for x, z in pts]), edge))
     # the doorway: an arch in steps, the doors at the back (they glow)
     fa.channel(pointed(mid - 2.6 * K, mid + 2.6 * K, Z(g), Z(g + 11.0)), edge, depth=0.25)
     fa.channel(pointed(mid - 2.1 * K, mid + 2.1 * K, Z(g), Z(g + 10.0)), edge, depth=0.5)
@@ -455,6 +479,15 @@ def exterior() -> tuple[M, M, dict]:
         s, p = block_solid(name)
         solids.append(s)
         panes.append(p)
+    # Where a lower block stands against a taller one, fill the taller one's window grooves behind it up to the lower
+    # block's roof: hidden anyway, and otherwise they would be slots from the lower block's hollow up to the open air
+    # above its roof.
+    against = {"ne_bay": (3, 0.8), "nw_wing": (0, -0.8), "se_wing": (1, 0.8), "sw_tall": (2, -0.8), "sw_low": (2, -0.8)}
+    for name, (side, grow) in against.items():
+        r = list(block_rect(name))
+        r[side] += grow
+        z0 = 0.0 if name == "ne_bay" else Z(Z_SPLIT) - 0.01
+        solids.append(box(tuple(r), z0, Z(BLOCKS[name]["top"] - PARAPET)))
     lan, lan_cut, lan_panes = lantern()
     solids.append(lan - lan_cut)
     panes.append(lan_panes)
@@ -501,23 +534,29 @@ def lantern() -> tuple[M, M, M]:
     r = block_rect("lantern")
     x0, x1, y0, y1 = r
     adds, cuts, panes = [], [], []
-    adds.append(box(r, Z(147.4), Z(b["top"])))
+    # it stands on the crown's roof (146.3 m, under the crown's parapet)
+    z_on = Z(BLOCKS["crown"]["top"] - PARAPET) - 0.01
+    adds.append(box(r, z_on, Z(b["top"])))
     # Corner towers (photos: each about a quarter of the face wide, rising over the belvedere), with a small
     # pinnacle on each of their corners (LiDAR: the highest points, 161-162 m over the 158.5 m parapet).
     t = 4.5 * K
     pin = 1.0 * K
     for cx, cy in ((x0, y0), (x1 - t, y0), (x1 - t, y1 - t), (x0, y1 - t)):
-        adds.append(M.cube([t, t, Z(161.0) - Z(147.0)]).translate([cx, cy, Z(147.0)]))
+        adds.append(M.cube([t, t, Z(161.0) - z_on]).translate([cx, cy, z_on]))
         for px, py in ((cx, cy), (cx + t - pin, cy), (cx, cy + t - pin), (cx + t - pin, cy + t - pin)):
             adds.append(M.cube([pin, pin, Z(1.2)]).translate([px, py, Z(161.0)]))
             adds.append(M.hull_points([[px, py, Z(162.2)], [px + pin, py, Z(162.2)], [px, py + pin, Z(162.2)],
                                        [px + pin, py + pin, Z(162.2)], [px + pin / 2, py + pin / 2, Z(164.5)]]))
     # the mast
     mx, my = X(MAST["v"]), Y(MAST["u"])
-    adds.append(M.cylinder(Z(MAST["z1"]) - Z(b["roof"]), 0.8, 0.55, 24).translate([mx, my, Z(b["roof"])]))
+    mast = M.cylinder(Z(MAST["z1"]) - Z(b["roof"]), 0.8, 0.55, 24).translate([mx, my, Z(b["roof"])])
+    adds.append(mast)
     # the open top: inside the parapet walls (2 mm), down to the roof at 153 m
+    # (the corner turrets stay whole: cut into, they would end in a roof over air)
     inner = (x0 + 2.0, x1 - 2.0, y0 + 2.0, y1 - 2.0)
-    cuts.append(box(inner, Z(b["roof"]), Z(b["top"]) + 1))
+    turrets = M.batch_boolean([M.cube([t, t, 30.0]).translate([cx, cy, Z(b["roof"]) - 1])
+                               for cx, cy in ((x0, y0), (x1 - t, y0), (x1 - t, y1 - t), (x0, y1 - t))], ADD)
+    cuts.append(box(inner, Z(b["roof"]), Z(b["top"]) + 1) - turrets)
     fa = Facade()
     for face, e in edges(r).items():
         L = edge_len(e)
@@ -541,12 +580,401 @@ def lantern() -> tuple[M, M, M]:
                 fa.window(pointed(c - 0.25 * K, c + 0.25 * K, Z(zz), Z(zz + 2.6)), e, front=-1.0)
     cuts += fa.cut
     panes += fa.panes
-    return M.batch_boolean(adds, ADD), M.batch_boolean(cuts, ADD), M.batch_boolean(panes, ADD)
+    # (the open top's cut must not take the mast's foot: it stands on the roof)
+    return M.batch_boolean(adds, ADD), M.batch_boolean(cuts, ADD) - mast, M.batch_boolean(panes, ADD)
+
+
+# --------------------------------------------------------------------------------------------- print pieces
+
+FOOT = 8.0                    # mm: the tower's hidden foot, as deep as the Taipei 101's
+SOCKET = dict(gap=0.20, seat=1.5, tube=1.6)        # gap as the Taipei 101 socket (Allen's 1-dot test ring, 2026-12-05)
+RIBS = dict(bite=0.10, base=1.6, tip=0.4, ramp=1.0, count=12)   # crush ribs, as on the Taipei 101 stand
+FLOOR = 0.6                   # mm: the tower's floor (light passes; it gives the tower a whole first layer)
+PUCK = dict(d=59.0, h=7.9, gap=0.4)                # Allen's LED light (measured 2026-12-03)
+ARM_FIT = dict(depth=0.6, gap=0.15)                # the front arms' ends sit in a pocket in the base's wall
+
+
+def room(x0: float, x1: float, y0: float, y1: float, z0: float, top: float, springs: dict) -> M:
+    """A hollow room (mm): the box x0..x1, y0..y1, z0..top, its ceiling 45 degrees in from each wall named in
+    `springs` (x0, x1, y0, y1) from that wall's spring height up, so nothing over it prints in mid-air. A wall not
+    named stays upright (the room runs on into a taller room there)."""
+    def rect(z):
+        g = lambda k: max(0.0, z - springs[k]) if springs.get(k) is not None else 0.0
+        return x0 + g("x0"), x1 - g("x1"), y0 + g("y0"), y1 - g("y1")
+    zs = sorted({z0, top} | {v for v in springs.values() if v is not None and z0 < v < top})
+    pts, last = [], None
+    for z in zs:
+        a, b, c, d = rect(z)
+        if a < b and c < d:
+            pts += [[a, c, z], [b, c, z], [a, d, z], [b, d, z]]
+            last = z
+            continue
+        lo, hi = last, z
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            a, b, c, d = rect(mid)
+            lo, hi = (mid, hi) if (a < b and c < d) else (lo, mid)
+        a, b, c, d = rect(lo)
+        pts += [[a, c, lo], [b, c, lo], [a, d, lo], [b, d, lo]]
+        break
+    return M.hull_points(pts)
+
+
+def inset(r: tuple, d: float) -> tuple:
+    return r[0] + d, r[1] - d, r[2] + d, r[3] - d
+
+
+def slab_under(name: str) -> float:
+    """The underside of a block's roof slab (mm)."""
+    b = BLOCKS[name]
+    return Z(b.get("roof", b["top"] - PARAPET)) - ROOF / 1.0
+
+
+def tower_rooms(z0: float) -> list[M]:
+    """The tower's hollow as rooms, every ceiling at 45 degrees (see DECISIONS.md):
+    - the core: the shaft (a plus-shaped pair of rooms, its corners stepping in near the top in two little rooms of
+      their own), running on up into the crown, whose room closes under the lantern's roof. Each shoulder's ceiling
+      reaches the room above exactly at the roof slab, so no ceiling ever hangs in mid-air;
+    - each lower block (NE bay, wings, south-west blocks) its own two rooms (split behind a pier, so the windows near
+      the top still have hollow behind them), next to the shaft behind one 1.2 mm wall."""
+    W = WALL
+    sx, cr, ln = block_rect("shaft"), block_rect("crown"), block_rect("lantern")
+    si, ci, li = inset(sx, W), inset(cr, W), inset(ln, W)
+    T_s, T_c, T_l = slab_under("shaft"), slab_under("crown"), Z(BLOCKS["lantern"]["roof"]) - ROOF
+    corner = 3.0 * K + W
+    reach = lambda d, T: (T - d) if d > 1e-9 else None
+    rooms = []
+    # Shaft: Sa runs the full length (y), Sb the full width (x); the corners (stepped in above 108.5 m) are left out.
+    a = (sx[0] + corner, sx[1] - corner, si[2], si[3])
+    rooms.append(room(*a, z0, T_s + 4, dict(x0=reach(ci[0] - a[0], T_s), x1=reach(a[1] - ci[1], T_s),
+                                           y0=reach(ci[2] - a[2], T_s), y1=reach(a[3] - ci[3], T_s))))
+    b = (si[0], si[1], sx[2] + corner, sx[3] - corner)
+    rooms.append(room(*b, z0, T_s + 4, dict(x0=reach(ci[0] - b[0], T_s), x1=reach(b[1] - ci[1], T_s),
+                                           y0=reach(ci[2] - b[2], T_s), y1=reach(b[3] - ci[3], T_s))))
+    # The corners: hollow below the steps, their outer walls closing in from 107.5 m (so they clear the 1 m step at
+    # 108.5 m by a wall), their inner sides inside the plus.
+    e = 2.0
+    zc = Z(107.5)
+    for gx in (-1, 1):
+        for gy in (-1, 1):
+            xr = (si[0], sx[0] + corner + e) if gx < 0 else (sx[1] - corner - e, si[1])
+            yr = (si[2], sx[2] + corner + e) if gy < 0 else (sx[3] - corner - e, si[3])
+            sp = {("x0" if gx < 0 else "x1"): zc, ("y0" if gy < 0 else "y1"): zc}
+            rooms.append(room(*xr, *yr, z0, zc + 20, sp))
+    # Crown: from inside the shaft's rooms up; its ends close onto the lantern's walls at the crown's roof, its long
+    # sides (flush with the lantern) close under the lantern's roof.
+    half = (ci[1] - ci[0]) / 2
+    rooms.append(room(*ci, T_s - 3, T_l, dict(y0=reach(li[2] - ci[2], T_c), y1=reach(ci[3] - li[3], T_c),
+                                              x0=T_l - half, x1=T_l - half)))
+    # Lower blocks: two rooms each, a full hip roof in each.
+    cells = {
+        "ne_bay": ("y", Y(31.625)), "nw_wing": ("x", X(13.75)), "se_wing": ("x", X(-27.25)),
+        "sw_tall": ("y", Y(-8.75)), "sw_low": ("y", Y(-20.5)),
+    }
+    for name, (axis, cut) in cells.items():
+        r = list(inset(block_rect(name), W))
+        # the side against the shaft (or, for the low SW block, against the tall one) goes to that block's face:
+        # one wall between the rooms
+        if name == "ne_bay":
+            r[3] = sx[2]
+        elif name == "nw_wing":
+            r[0] = sx[1]
+        elif name == "se_wing":
+            r[1] = sx[0]
+        elif name == "sw_tall":
+            r[2] = sx[3]
+        elif name == "sw_low":
+            r[2] = block_rect("sw_tall")[3]
+        T = slab_under(name)
+        halves = ([(r[0], cut - W / 2, r[2], r[3]), (cut + W / 2, r[1], r[2], r[3])] if axis == "x" else
+                  [(r[0], r[1], r[2], cut - W / 2), (r[0], r[1], cut + W / 2, r[3])])
+        for h in halves:
+            rise = min(h[1] - h[0], h[3] - h[2]) / 2
+            sp = T - rise
+            rooms.append(room(*h, z0, T, dict(x0=sp, x1=sp, y0=sp, y1=sp)))
+    return rooms
+
+
+def front_zone(body: M) -> CS:
+    """The NE bay stands out past the base's front, so there the two pieces meet on a slope instead of the base's roof:
+    45 degrees, rising toward the front, so the tower (standing) and the base (upside down) both print without
+    supports. The slope starts, across the width, at the front of whatever is there just under the roof (a turret, a
+    pier, the porch's gable or the bay's wall), so nothing on the base's side starts in mid-air. This returns the area
+    in front of that line, in plan (within the bay's width, in front of the base's front face)."""
+    zs = Z(Z_SPLIT)
+    lim = CS.square([40.0, 100.0]).translate([-20.0, Y(34.4) - 100.0])
+    s = body.slice(zs - 0.1) ^ lim
+    behind = s.extrude(1.0).transform(np.array([[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 60.0, 0.0],
+                                                [0.0, 0.0, 1.0, 0.0]])).project()
+    return lim - behind
+
+
+def under_slope(front: CS, lift: float = 0.0) -> M:
+    """Everything under the slope (raised by `lift`), from its start at the roof back to where it meets the foot's
+    bottom (FOOT + gap lower down)."""
+    zs = Z(Z_SPLIT)
+    prism = front.extrude(90.0).translate([0, 0, zs - 88.0])
+    sheared = prism.transform(np.array([[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, -1.0, zs], [0.0, 0.0, 1.0, 0.0]]))
+    reach = front.translate([0.0, FOOT + SOCKET["gap"] * R2]).extrude(zs + 20.0).translate([0, 0, -10.0])
+    return sheared.translate([0, 0, lift]) ^ reach
+
+
+def offset(cs: CS, d: float) -> CS:
+    return cs.offset(d, m3d.JoinType.Miter, 2.0)
+
+
+def crush_ribs(sock: CS, z0: float, z1: float, y_min: float) -> list[M]:
+    """Crush ribs (as on the Taipei 101 stand) on the socket's longest straight walls, spread round: trapezoids
+    RIBS['base'] wide on the wall and RIBS['tip'] at their edge, standing in gap + bite, so they bite RIBS['bite'] into
+    the foot; over the last RIBS['ramp'] mm under the mouth they fade back into the wall."""
+    edges_ = []
+    for loop in sock.to_polygons():
+        pts = [np.array(q, dtype=float) for q in loop]
+        for i in range(len(pts)):
+            p, q = pts[i], pts[(i + 1) % len(pts)]
+            L = float(np.linalg.norm(q - p))
+            if L >= 4.0 and (p[1] + q[1]) / 2 > y_min:
+                edges_.append((L, p, q))
+    edges_.sort(key=lambda e: -e[0])
+    chosen, ribs = [], []
+    h = SOCKET["gap"] + RIBS["bite"]
+    for L, p, q in edges_:
+        mid = (p + q) / 2
+        if any(np.linalg.norm(mid - c) < 22.0 for c in chosen):
+            continue
+        chosen.append(mid)
+        t = (q - p) / L
+        n = np.array([-t[1], t[0]])              # inward: the outline goes round anticlockwise
+
+        def prof(d, mid=mid, t=t, n=n):
+            return CS([[tuple(mid - t * RIBS["base"] / 2 - n * 0.1), tuple(mid + t * RIBS["base"] / 2 - n * 0.1),
+                        tuple(mid + t * RIBS["tip"] / 2 + n * d), tuple(mid - t * RIBS["tip"] / 2 + n * d)]])
+        zr = z1 - RIBS["ramp"]
+        ribs.append(prof(h).extrude(zr - z0).translate([0, 0, z0]) +
+                    M.batch_hull([prof(h).extrude(0.01).translate([0, 0, zr - 0.01]),
+                                  prof(-0.05).extrude(0.01).translate([0, 0, z1 - 0.01])]))
+        if len(ribs) >= RIBS["count"]:
+            break
+    return ribs
+
+
+ARMS = {"nw": [(24.4, 34.4, 28.4, 44.5), (27.5, 31.3, 44.5, 45.8)],
+        "se": [(24.7, 34.6, -54.7, -38.6), (27.7, 31.3, -56.2, -54.7)]}
+R2 = math.sqrt(2.0)
+
+
+def pieces(body: M) -> dict:
+    """The lamp in print pieces (model coordinates, mm): the tower (everything over the base's roof, plus its hidden
+    foot), the base, and the two long front arms (their roofs are lower than the base's, so upside down they would
+    start in mid-air: they print on their own and are glued on)."""
+    zs = Z(Z_SPLIT)
+    zf = zs - FOOT
+    big = 500.0
+    g, seat, tube = SOCKET["gap"], SOCKET["seat"], SOCKET["tube"]
+    # (never cut exactly in a face of the model: the base's roof is at zs, the arms' ends on the base's sides; a cut in
+    # the plane of a face can fall either way)
+    eps = 0.001
+    above = body ^ M.cube([big, big, big], True).translate([0, 0, zs + eps + big / 2])
+    below = body ^ M.cube([big, big, big], True).translate([0, 0, zs + eps - big / 2])
+    sec = above.slice(zs + 0.02)
+    front = front_zone(body)
+    zone = front.translate([0.0, FOOT + g * R2])           # where the slope is above the foot's bottom
+    y_f = zone.bounds()[3]
+    foot = sec.extrude(zs - zf + 0.02).translate([0, 0, zf])
+    bay_box = M.cube([40.0, 100.0, zs + 2.0]).translate([-20.0, Y(34.4) - eps - 100.0, -1.0])
+    # Across the width the slope steps (it starts further back where there is no turret or pier); a floor or a shell
+    # keeps its thickness across a step by following the higher (for the tower's floor) or the lower (for the base's
+    # shell) of its neighbours.
+    widen = lambda cs, w: CS.batch_boolean([cs.translate([dx * w / 4, 0.0]) for dx in range(-4, 5)], ADD)
+    narrow = lambda cs, w: CS.batch_boolean([cs.translate([dx * w / 4, 0.0]) for dx in range(-4, 5)],
+                                            m3d.OpType.Intersect)
+    rooms = M.batch_boolean(tower_rooms(zf + FLOOR), ADD) - under_slope(widen(front, FLOOR + 0.1), (g + FLOOR) * R2)
+    tower = (above + foot + (below ^ bay_box)) - under_slope(front, g * R2) - rooms
+    # The base: the socket (the foot's outline + gap), a 45-degree seat under it, the opening up into the tower.
+    sock = offset(sec, g)
+    steps = 20
+    funnel = [offset(sec, g - (g + seat) * k / steps).extrude((g + seat) / steps + 0.01)
+              .translate([0, 0, zf + g - (g + seat) * (k + 1) / steps]) for k in range(steps)]
+    z_open = zf - seat
+    pocket = sock.extrude(zs - zf + 1).translate([0, 0, zf + g]) + M.batch_boolean(funnel, ADD) + \
+        offset(sec, -seat).extrude(z_open + 1.01).translate([0, 0, -1])
+    keep_b = under_slope(front)
+    pocket = pocket - keep_b
+    over = zone.extrude(zs + 20.0).translate([0, 0, -10.0]) - keep_b
+    pocket = pocket + ((sock.extrude(zs + 2.0).translate([0, 0, -1.0]) + bay_box) ^ over)
+    # The socket's wall is a tube (1.6 mm) hanging from the roof; under the slope a 1.6 mm sloped shell; the rest of
+    # the base hollow (1.2 mm walls, 1.6 mm roof), open below.
+    rects = [(u0, u1, v0, v1) for (u0, u1, v0, v1, h) in BASE_RECTS if h >= Z_SPLIT]
+    ne = BLOCKS["ne_bay"]
+    rects.append((ne["u"][0], ne["u"][1], ne["v"][0], ne["v"][1]))
+    outline = CS.batch_boolean([CS.square([X(v1) - X(v0), Y(u0) - Y(u1)]).translate([X(v0), Y(u1)])
+                                for (u0, u1, v0, v1) in rects], ADD)
+    hollow = offset(outline, -WALL).extrude(zs - ROOF + 1).translate([0, 0, -1])
+    keep = offset(sec, g + tube).extrude(zs).translate([0, 0, z_open - 1.0]) - under_slope(narrow(front, tube + 0.1), -tube * R2)
+    hollow = hollow - keep
+    # The light lies on the table under the base, face up, under the tower; four posts keep it in place, and its
+    # cable leaves through a slot in the back wall.
+    pr = PUCK["d"] / 2 + PUCK["gap"] + 1.5
+    posts = []
+    for gx in (-1, 1):
+        for gy in (-1, 1):
+            a = math.radians(33.8)
+            posts.append(M.cube([3.0, 3.0, zs - ROOF + 0.05], True)
+                         .translate([gx * pr * math.cos(a), gy * pr * math.sin(a), (zs - ROOF + 0.05) / 2]))
+    posts = M.batch_boolean(posts, ADD)
+    slot = M.cube([5.0, 20.0, 6.0]).translate([9.5, Y(-33.3) - 10.0, -1.0])
+    # The arms come off; the base keeps a 0.6 mm pocket for each arm's end, open behind for the light.
+    h = Z(14.0)
+    d, ag = ARM_FIT["depth"], ARM_FIT["gap"]
+    arm_boxes, base_cuts, arms = {}, [], {}
+    widest = max(Y(u0) - Y(u1) for (u0, u1, v0, v1), _ in ARMS.values())     # either arm fits either pocket
+    for k, ((u0, u1, v0, v1), bump) in ARMS.items():
+        nw = k == "nw"
+        xa = X(v0) if nw else X(v1)                   # the face it is glued to
+        xs = sorted((X(v0), X(v1)))
+        lo, hi = Y(u1), Y(u0)
+        bx = sorted((X(bump[2]), X(bump[3])))
+        xs = [xs[0] + eps, xs[1]] if nw else [xs[0], xs[1] - eps]
+        box_arm = M.cube([xs[1] - xs[0], hi - lo, h + 2]).translate([xs[0], lo, -1]) + \
+            M.cube([bx[1] - bx[0], Y(bump[0]) - Y(bump[1]), h + 2]).translate([bx[0], Y(bump[1]), -1])
+        arm_boxes[k] = box_arm
+        tx = xa - d if nw else xa
+        tongue = M.cube([d + 0.01, hi - lo, h + 1]).translate([tx if nw else tx - 0.01, lo, -1])
+        piece = (body ^ box_arm) + (below ^ tongue)
+        hx0, hx1 = (xa - d - 0.5, xs[1] - WALL) if nw else (xs[0] + WALL, xa + d + 0.5)
+        piece = piece - M.cube([hx1 - hx0, hi - lo - 2 * WALL, h - ROOF + 1]).translate([hx0, lo + WALL, -1])
+        arms[k] = piece
+        pw = widest + 2 * ag
+        base_cuts.append(M.cube([d + 0.01, pw, h + ag + 1])
+                         .translate([tx - (0.0 if nw else 0.01), hi - widest - ag, -1]))
+        ox = (xa - WALL - 0.6) if nw else (xa - 0.1)
+        base_cuts.append(M.cube([WALL + 0.7, hi - lo - 2 * WALL, h - ROOF + 1]).translate([ox, lo + WALL, -1]))
+    base = below - M.batch_boolean(list(arm_boxes.values()), ADD)
+    base = (base - hollow + posts) - pocket - slot - M.batch_boolean(base_cuts, ADD)
+    ribs = M.batch_boolean(crush_ribs(sock, zf + g, zs, y_f + 2.0), ADD) ^ below
+    base = base + ribs
+    out = dict(tower=tower, base=base, arm_nw=arms["nw"], arm_se=arms["se"])
+    for k, m in out.items():
+        out[k] = drop_crumbs(m, k)
+    return dict(out, section=sec, y_f=y_f, ribs=ribs, foot=foot)
+
+
+def drop_crumbs(m: M, name: str) -> M:
+    """Leave out loose crumbs under 1 mm3 (bits of battlement cut off at a corner by the notches either side): they
+    would only print as specks in mid-air. Closed hollows inside (negative volume) stay."""
+    crumbs = [q for q in m.decompose() if 0 <= q.volume() < 1.0]
+    if not crumbs:
+        return m
+    print(f"{name}: left out {len(crumbs)} loose crumb(s), {sum(c.volume() for c in crumbs):.2f} mm3")
+    return m - M.batch_boolean(crumbs, ADD)
+
+
+# --------------------------------------------------------------------------------------------- the print file
+
+TOWER_FILAMENT, BASE_FILAMENT = 1, 2      # Allen's X2D project: 1 and 2 white (1 may be his clear)
+TOWER_SETTINGS = {"layer_height": "0.12", "brim_type": "outer_only", "brim_width": "8",      # 243 mm tall
+                  # as on the Taipei 101 and Cranbrook towers: 8 walls fill the thick spots with wall lines, so no
+                  # infill shows through when it is lit
+                  "wall_loops": "8", "wall_generator": "arachne", "seam_position": "back"}
+BASE_SETTINGS = {"layer_height": "0.16", "wall_generator": "arachne"}
+
+
+def print_parts(P: dict) -> dict[str, M]:
+    """As printed on a 256 mm bed: plate 1 the tower standing (its hidden foot on the plate, front toward the front);
+    plate 2 the base upside down (its roof on the plate, front still toward the front) and the two front arms upside
+    down beside it."""
+    t = P["tower"]
+    b = t.bounding_box()
+    tower = t.translate([128 - (b[0] + b[3]) / 2, 128 - (b[1] + b[4]) / 2, -b[2]])
+    flip = lambda m: m.rotate([0, 180, 0])
+    base = flip(P["base"])
+    bb = base.bounding_box()
+    base = base.translate([104 - (bb[0] + bb[3]) / 2, 128 - (bb[1] + bb[4]) / 2, -bb[2]])
+    out = dict(tower=tower, base=base)
+    for k, y in (("arm_nw", 150.0), ("arm_se", 100.0)):
+        a = flip(P[k])
+        ab = a.bounding_box()
+        out[k] = a.translate([212 - (ab[0] + ab[3]) / 2, y - (ab[1] + ab[4]) / 2, -ab[2]])
+    return out
+
+
+def write_print_file(pp: dict[str, M], out: Path, template: Path | None) -> Path:
+    import bambu_project as BP
+    objects = [dict(name="cathedral-tower", plate=1, settings=TOWER_SETTINGS,
+                    parts=[("tower", pp["tower"], TOWER_FILAMENT)]),
+               dict(name="cathedral-base", plate=2, settings=BASE_SETTINGS,
+                    parts=[("base", pp["base"], BASE_FILAMENT)]),
+               dict(name="cathedral-arm-right", plate=2, settings=BASE_SETTINGS,
+                    parts=[("arm-nw", pp["arm_nw"], BASE_FILAMENT)]),
+               dict(name="cathedral-arm-left", plate=2, settings=BASE_SETTINGS,
+                    parts=[("arm-se", pp["arm_se"], BASE_FILAMENT)])]
+    path = BP.write_project(objects, ["tower", "base and arms"], out / "cathedral-lamp-2-plates.3mf", template)
+    import taipei101_allen_file as A
+    A.check(path, pp, plates={"tower": 1, "base": 2, "arm_nw": 2, "arm_se": 2})
+    return path
+
+
+def write_notes(out: Path, pp: dict, checks: dict, template: Path | None) -> None:
+    import bambu_project as BP
+    fil = BP.filament_names(template) if template else []
+    fname = lambda n: next((x.split(": ", 1)[1] for x in fil if x.startswith(f"{n}: ")), f"filament {n}")
+    tb, bb = pp["tower"].bounding_box(), pp["base"].bounding_box()
+    grams = lambda m: m.volume() / 1000 * 1.24
+    arms_g = grams(pp["arm_nw"]) + grams(pp["arm_se"])
+    open_how = ("**File > Open Project**, pick `cathedral-lamp-2-plates.3mf` (it carries your X2D settings and "
+                "filament list from your Taipei 101 stand file)." if template else
+                "**File > Import > Import 3MF/STL/STEP/SVG/OBJ/AMF...**, pick `cathedral-lamp-2-plates.3mf`.")
+    text = f"""# Cathedral of Learning lamp: print notes
+
+Open it: {open_how} One file, two plates. Everything in one filament per plate, no color changes, **no supports**.
+
+## Plate 1: the tower
+
+- **Filament {TOWER_FILAMENT}** ({fname(TOWER_FILAMENT)}): white for the limestone look; clear glows brighter.
+- Standing up, {tb[5] - tb[2]:.0f} mm tall, {tb[3] - tb[0]:.0f} x {tb[4] - tb[1]:.0f} mm. Hollow inside (1.2 mm walls,
+  the windows 0.45 mm thin so they glow brighter), closed rooms, a 0.6 mm floor the light comes up through.
+- Set on the object already (check under **Objects**: right-click the tower, or its settings icon): layer height
+  **0.12 mm**, **Wall loops 8**, wall generator **Arachne**, **Seam position Back**, **Brim type Outer brim only**,
+  **Brim width 8 mm**. If any of these show different, set them by hand.
+- About {grams(pp['tower']):.0f} g. Roughly 8 to 10 hours (my guess; Bambu Studio's time is the real one; 0.16 mm
+  layers would save about a quarter).
+- Checked here: one solid, every room closed; nothing starts in mid-air; {checks['tower_over']:.1f} mm2 in all hangs
+  out past 60 degrees, in specks (window heads and the like).
+
+## Plate 2: the base and its two front arms
+
+- **Filament {BASE_FILAMENT}** ({fname(BASE_FILAMENT)}): white (not clear: the light sits under the base).
+- All three print **upside down** (roof on the plate). The base is {bb[3] - bb[0]:.0f} x {bb[4] - bb[1]:.0f} x
+  {bb[5] - bb[2]:.0f} mm, the real building's ground floor; the two long front arms are lower than the base, so they
+  print as their own pieces and are glued on.
+- Set on the objects: layer height **0.16 mm**, **Arachne**.
+- About {grams(pp['base']):.0f} g for the base and {arms_g:.0f} g for the arms; roughly 2 to 3 hours (my guess).
+- Checked here: nothing starts in mid-air; {checks['base_over']:.1f} mm2 hangs past 60 degrees, in specks.
+
+## Putting it together
+
+1. **The arms**: each arm's end has a 0.6 mm lip that slides into a shallow pocket in the side of the base, at the
+   front corners, the arm's front flush with the base's front. The two arms are twins: either fits either side. A
+   thin line of glue (super glue or plastic cement) on the lip, push it in, hold a minute.
+2. **The light**: lay it on the table, **glowing face up**, and set the base over it: four little posts inside the
+   base keep it in the middle, under the tower. Its cable goes out through the slot at the bottom of the back wall.
+3. **The tower**: the main entrance (the porch with the two little turrets) faces the front, like the base's long
+   arms. Push it into the socket in the base's roof: its hidden foot goes 8 mm in; at the front the porch rests on a
+   45-degree slope. Small ridges inside the socket grip it. Too tight: shave the ridges with a hobby knife. Loose: a
+   drop of glue.
+4. Switch on.
+
+The socket uses the gap and ridges your Taipei 101 tower fitted (the one-dot test ring); this socket's shape itself
+is untested, and so are the arms' glue fit (0.15 mm gap), how bright it looks, and the print times.
+"""
+    (out / "PRINT_NOTES.md").write_text(text)
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Cathedral of Learning lamp: mock-up")
+    ap = argparse.ArgumentParser(description="Cathedral of Learning lamp: mock-up and print file")
     ap.add_argument("--out", type=Path, default=ROOT / "output" / "cathedral-of-learning-lamp")
+    ap.add_argument("--template", type=Path, help="a project Allen saved in Bambu Studio (his X2D settings and filaments)")
+    ap.add_argument("--no-print-file", action="store_true", help="pictures only")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     import time
@@ -560,8 +988,36 @@ def main() -> None:
     up = lambda m: m.rotate([-90, 0, 0])
     TS.COLORS.update({"glowstone": ("#E2CCA4", False), "glowwin": ("#FFE3B0", False)})
     TS.to_glb({"body": (up(body), "limestone"), "panes": (up(panes), "glass")}, args.out / "mockup.glb")
-    # Lit from inside (white filament): the stone glows a little through the 1.2 mm walls, the windows (0.6 mm) bright.
+    # Lit from inside (white filament): the stone glows a little through the 1.2 mm walls, the windows (0.45 mm) bright.
     TS.to_glb({"body": (up(body), "glowstone"), "panes": (up(panes), "glowwin")}, args.out / "mockup-lit.glb")
+    if not args.no_print_file:
+        import taipei101_gift_box as G
+        P = pieces(body)
+        for k in ("tower", "base", "arm_nw", "arm_se"):
+            assert P[k].status() == m3d.Error.NoError, k
+            solid = [q for q in P[k].decompose() if q.volume() > 0]
+            assert len(solid) == 1, f"{k} is {len(solid)} pieces"
+        voids = [q for q in P["tower"].decompose() if q.volume() < 0]
+        rooms = len(tower_rooms(0.0)) - 6       # the shaft's six rooms and the crown's are one hollow
+        print(f"tower: {len(voids)} closed hollows (expected {rooms})")
+        assert len(voids) == rooms
+        clash = (P["tower"] ^ (P["base"] - P["ribs"])).volume()
+        print(f"tower and base overlap {(P['tower'] ^ P['base']).volume():.2f} mm3 (crush ribs), elsewhere {clash:.4f}")
+        assert clash < 0.01
+        for k in ("arm_nw", "arm_se"):
+            assert (P[k] ^ P["base"]).volume() < 1e-6 and (P[k] ^ P["tower"]).volume() < 1e-6, k
+        pp = print_parts(P)
+        isl, over = G.support_check(pp["tower"], step=0.12)
+        bisl, bover = G.support_check(pp["base"] + pp["arm_nw"] + pp["arm_se"], step=0.16)
+        print(f"tower: islands {isl}, past 60 degrees {over:.1f} mm2; base and arms: islands {bisl}, "
+              f"past 60 degrees {bover:.1f} mm2")
+        assert not isl and not bisl
+        for k, m in pp.items():
+            v = m.volume()
+            print(f"  {k}: {v / 1000:.1f} cm3, about {v / 1000 * 1.24:.0f} g")
+        path = write_print_file(pp, args.out, args.template)
+        write_notes(args.out, pp, dict(tower_over=over, base_over=bover), args.template)
+        print("wrote", path)
     print("wrote", args.out)
 
 

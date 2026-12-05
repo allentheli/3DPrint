@@ -1,5 +1,10 @@
 # Changelog
 
+## Cathedral of Learning lamp (2026-12-05)
+
+- A lamp of Pitt's Cathedral of Learning from the USGS LiDAR, OpenStreetMap and Commons photos, at 1:640 (267 mm tall) on the building's real base (160 x 131 mm), like the ZedPrints one but with the whole ground floor.
+- Print files: the tower standing (hollow, closed rooms, every ceiling at 45 degrees, windows 0.45 mm thin so they glow), the base upside down over the puck light with the Taipei's tested socket, and the two front arms glued on. No supports. Not printed yet.
+
 ## Party days (2026-11-14 and 15)
 
 - Plates are named after the kids and what they made (`alison-clicker-earrings_madison-necklace.3mf`), and everything from an upload goes on one plate, clicker cases included (`--separate-plates` splits flat pieces, flexis and cases).
