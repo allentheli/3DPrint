@@ -475,6 +475,21 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   its back points and fleur-de-lis tip (photos not in git; a new session asks Allen for the CK image again). About
   121 g + 67 g, 4.2 h + 2.3 h (my guess). Behind the lamp the tower hides the CK, so it displays beside it. School
   logos: fine for gifts, not for MakerWorld. Not printed.
+- **Cathedral of Learning lamp (2026-12-05, Allen: "go do research so we get the design perfect, and end up something
+  like this https://zedprints.com/products/cathedral-of-learning size can be modified to fit the x2d"):** `python -I
+  tools/cathedral_of_learning_lamp.py` writes `output/cathedral-of-learning-lamp/` (`mockup.glb`, `mockup-lit.glb`,
+  `cathedral-lamp-mockup.png`). Our own model, measured: every block's plan and height from the USGS 3DEP LiDAR
+  (PA_WesternPA_2_2019 on AWS, read with laspy; cached in `photos/cathedral-of-learning/lidar/`, not in git; the crown's
+  top comes back as class 18 "noise" and is used), turned 43.4 degrees to the building's axes, heights above the low
+  Forbes grade (276.5 m): shaft 125, crown 147.5, upper crown 158.5 with corner towers and pinnacles to 164.5 (the
+  published 163 m), mast 171; NE bay 48.5 (main entrance), NW/SE wings 63, SW block 97.5 then 40, base 20.5, its long
+  front arms 14. Base outline from OpenStreetMap (way 841117946, ODbL). Faces from 17 Commons photos of every side
+  (`photos/cathedral-of-learning/commons/`, not in git): piers standing 1 m proud, each window column a continuous strip
+  (recessed 0.3 mm, windows to a 0.6 mm skin so they glow), tracery windows at the top of each block, stepped shaft
+  corners with clasping buttresses, the belvedere's three open arches, the portal with its gable and turrets, three rows
+  of base windows. 1:640: 160 x 131 x 267 mm, planned as two pieces: the tower (243 mm with an 8 mm foot, standing,
+  hollow 1.2 mm walls) in a Taipei-style socket in the base's roof, the base upside down with the 59 mm puck under it.
+  ZedPrints keeps only a small base; ours is the real footprint. Mock-up only (solid); hollow and print files not built.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
