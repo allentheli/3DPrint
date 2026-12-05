@@ -382,6 +382,21 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   **Printed 2026-12-05: the tray warped** (black, Textured PEI: its ends curled up, it rocks on the counter; photos).
   Now an 8 mm outer brim set on the tray object, the floor's solid border 10 mm (was 4) and solid corner braces (legs
   30 mm); first layer 17,300 mm2 (was 15,100), about 72 g (was 68). `floor-before-after.png`. Not reprinted.
+  Allen (2026-12-05): the lid "turned out very pretty"; he is printing a folding phone stand from MakerWorld (Anycall's
+  "Pocket Phone Stand (Print-in-Place)", Exclusive) to go in the box so the lid can stand behind the lamp and throw its
+  lattice shadow on the wall. Its folded size is not known yet (is there room over the stand in the tray, about 13 mm?).
+- **Taipei 101 instructions (2026-12-05, Allen: "an instruction sheet like that of ikea furniture for assembling the
+  lamp and include displaying the lid"):** `python -I tools/taipei101_instructions.py` writes
+  `output/taipei101-lamp/instructions/taipei101-lamp-instructions.pdf` (4 Letter pages, 300 dpi, and `page-1..4.png`):
+  cover (the lamp, the lid on its stand behind it); parts (tower, stand, light with switch and USB plug, remote, lid,
+  folding stand; 1 person, no tools, hold the tower low not by the spire); steps 1-4 (open the box; the light into the
+  upside-down stand glowing side down, with right/wrong insets; turn it over; the tower down into the socket, close-up);
+  steps 5-7 (plug in, switch, the remote's colors; unfold the stand, lid in, set behind the lamp by a wall; top view of
+  everything back in the box, lid on). No words, like the real thing. The drawings are line art of our own 3D models:
+  `tools/line_drawing.py` (three.js renders part ids, normals and depth headless, Python draws lines where parts
+  change, the surface turns past 32 degrees or the depth jumps; outlines thicker; `tools/lineart/`, needs `npm install`
+  there once per session). The folding stand, USB plug, wall adapter and remote are generic shapes; whether the light
+  kit comes with a wall adapter is not known. About 50 s to build.
 - **Cranbrook tower lamp (2026-12-04, Allen and friends' school, Cranbrook Kingswood; "make a model mock up, I want
   to make a lamp of it as gifts for them"):** `python -I tools/cranbrook_tower_lamp.py` writes
   `output/cranbrook-tower-lamp/` (`mockup-2005.glb`, `mockup-today.glb`, `mockup-night.glb`, `cutaway.glb`,

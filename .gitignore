@@ -16,3 +16,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+
+# three.js for tools/lineart (npm install in tools/lineart)
+tools/lineart/node_modules/

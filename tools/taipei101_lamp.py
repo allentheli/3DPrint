@@ -213,7 +213,7 @@ def name_part() -> M:
     return relief(name_outline(), NAME["sink"], NAME["proud"], NAME["steps"]).transform(name_frame())
 
 
-def build(height_mm: float = 220.0, gap: float = SOCKET["gap"]) -> tuple[dict[str, M], dict]:
+def build(height_mm: float = 220.0, gap: float = SOCKET["gap"], grooves: bool = True) -> tuple[dict[str, M], dict]:
     s = height_mm / SPIRE["z1"]                            # mm per metre
     w = WALL / s                                           # wall in metres
     pieces: list[tuple[float, float, float, float]] = []   # (z0, z1, half-width at z0, at z1)
@@ -257,7 +257,7 @@ def build(height_mm: float = 220.0, gap: float = SOCKET["gap"]) -> tuple[dict[st
     tower = outer - inner
 
     # Floor lines: shallow grooves on the sections (eight to a section) and the base.
-    grooves = []
+    want_grooves, grooves = grooves, []
     gd = 0.2 / s
     for z0, z1, a0, a1 in pieces[2:10]:
         for k in range(1, 8):
@@ -270,7 +270,8 @@ def build(height_mm: float = 220.0, gap: float = SOCKET["gap"]) -> tuple[dict[st
         a = BASE["w0"] + (BASE["w1"] - BASE["w0"]) * zz / BASE["z1"]
         ring = plan(a + 1) - plan(a - gd)
         grooves.append(ring.extrude(0.3 / s).translate([0, 0, zz - 0.15 / s]))
-    tower = tower - M.batch_boolean(grooves, m3d.OpType.Add)
+    if want_grooves:                                       # (left off for line drawings: too many lines)
+        tower = tower - M.batch_boolean(grooves, m3d.OpType.Add)
 
     # Coins on the band, one on each face: a disc with a square hole.
     coins = []
