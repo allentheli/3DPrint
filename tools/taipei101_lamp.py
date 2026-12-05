@@ -25,10 +25,10 @@ into a square socket of the same shape (`--gap` all round, chamfered mouth), and
 1.6 mm. Eight crush ribs in the socket bite into the foot. Allen skipped the fit test at first (2026-12-04: "just make
 sure its a snug fit"), but his printed tower did not go into the socket at 0.15 mm with ribs biting 0.20 mm ("The hole
 appears not big enough"). `--fit-test` writes three cut stand tops round the socket, gaps 0.20, 0.25, 0.30 mm with ribs
-biting 0.10 mm (1, 2, 3 dots); his printed tower went into all three (2026-12-05), and he picked the middle, 0.25 mm
-with 0.10 mm ribs ("do the middle so its not too snug"; tested). `--template` puts the test rings in his Bambu Studio project.
+biting 0.10 mm (1, 2, 3 dots); his printed tower went into all three (2026-12-05). He first picked the middle, then,
+after trying again, the 1-dot ring ("the one with one dot is better"): 0.20 mm with 0.10 mm ribs (tested). `--template` puts the test rings in his Bambu Studio project.
 
-    python -I tools/taipei101_lamp.py [--height 220] [--gap 0.25] [--fit-test [--template <his .3mf>]] [--out ...]
+    python -I tools/taipei101_lamp.py [--height 220] [--gap 0.20] [--fit-test [--template <his .3mf>]] [--out ...]
 """
 
 from __future__ import annotations
@@ -59,9 +59,9 @@ FLOOR = 0.6                                                # mm, the tower's flo
 PUCK = dict(d=59.0, h=7.9)                                 # Allen's LED light, measured 2026-12-03
 POCKET_GAP = 0.4                                           # mm round the light (Allen, 2026-12-03: "fits the base well")
 # The tower's hidden foot and its socket. Gap and ribs tested (Allen, 2026-12-05): his printed tower went into the test
-# rings at 0.20, 0.25 and 0.30 mm with ribs biting 0.10 mm; he picked the middle, "so its not too snug". (0.15 mm with
-# ribs biting 0.20 mm did not go in at all, 2026-12-04.)
-SOCKET = dict(depth=8.0, gap=0.25, tube=1.6, chamfer=0.5)
+# rings at 0.20, 0.25 and 0.30 mm with ribs biting 0.10 mm; after trying them again he picked 0.20 ("the one with one
+# dot is better"). (0.15 mm with ribs biting 0.20 mm did not go in at all, 2026-12-04.)
+SOCKET = dict(depth=8.0, gap=0.20, tube=1.6, chamfer=0.5)
 # Crush ribs: two small ridges on each wall of the socket, standing in past the foot by `bite`, so only they touch and
 # the foot squeezes them going in. Too tight: shave a rib with a hobby knife.
 RIBS = dict(bite=0.10, base=1.6, tip=0.4, at=7.0, ramp=1.0)   # mm: the ribs stand in gap + bite from the wall
@@ -366,7 +366,7 @@ def write_print_files(parts: dict[str, M], info: dict, out: Path, bed: float = 2
 
 
 # Allen's printed tower did not go into the stand's socket at 0.15 mm (2026-12-04), so he tried it in these: it went
-# into all three (2026-12-05), and the stand now uses the middle one (SOCKET, RIBS).
+# into all three (2026-12-05), and the stand now uses the 1-dot one (SOCKET, RIBS).
 FIT_GAPS = (0.20, 0.25, 0.30)
 FIT_BITE = 0.10
 

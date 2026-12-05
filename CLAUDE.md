@@ -335,8 +335,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   filament 2, 0.16 mm, Arachne), gaps 0.20 / 0.25 / 0.30 mm (1 / 2 / 3 dots) with ribs biting 0.10 mm (`FIT_GAPS`,
   `FIT_BITE`; `RIBS['bite']` now, ribs stand in gap + bite); about 28 min, 12 g (my guess). His printed tower is the
   other half (the first stand's 1.5 mm recess at 0.25 took his first tower loosely). **2026-12-05: all three rings
-  fit; Allen: "do the middle so its not too snug"**, so `SOCKET['gap']` 0.25 and `RIBS['bite']` 0.10 (tested: the stand
-  matches the 2-dot ring exactly round the socket), stand and his colors file rebuilt; the Cranbrook socket got the
+  fit; Allen first said "do the middle so its not too snug", then after trying again "the one with one dot is
+  better"**, so `SOCKET['gap']` 0.20 and `RIBS['bite']` 0.10 (tested: the stand matches the 1-dot ring exactly round the
+  socket), stand and his colors file rebuilt; the Cranbrook socket got the
   same numbers (octagonal, 5 mm deep: not itself tested). Not printed yet.
   His colors file is respliced each time: `python -I tools/taipei101_allen_file.py <his stand .3mf>` (his upload is not
   in git; a new session asks him for `taipei101-2-plinth_1.3mf` again) writes `taipei101-2-plinth-allen-colors.3mf` and
@@ -386,7 +387,7 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   copper dome with seams, a black railing on the ledge), in `photos/cranbrook-tower/`, not in git. 190 mm tall (about
   1:125, my estimate of ~24 m real) on an 80 mm stand with CRANBROOK in gold (inlaid flush 6 mm deep, like the Taipei stand's new letters); hollow 1.2 mm shell, windows
   recessed to 0.6 mm (glow brighter), brick courses as grooves; the light (the 59 mm puck) in a pocket under the
-  stand, the tower in a Taipei-style socket with crush ribs (0.25 mm gap, ribs 0.10 mm: Taipei's tested numbers; this octagon untested). **Print file (2026-12-04, Allen picked one
+  stand, the tower in a Taipei-style socket with crush ribs (0.20 mm gap, ribs 0.10 mm: Taipei's tested numbers; this octagon untested). **Print file (2026-12-04, Allen picked one
   filament that glows, "Do A"):** `--template <his X2D project>` (his Taipei stand upload, as for the gift box) writes
   `cranbrook-lamp-2-plates.3mf`: plate 1 the tower as one solid, standing, filament 1 (white or clear), 0.12 mm, 8 walls,
   Arachne, seam Back, 8 mm outer brim (set on the object); plate 2 the stand upside down, filament 2 white with

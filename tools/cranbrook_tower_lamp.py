@@ -21,8 +21,8 @@ the ledge.
 The lamp: the tower is a hollow shell (1.2 mm walls, 0.6 mm floor) for light filament, windows recessed to 0.6 mm so
 they glow brighter, brick courses as shallow grooves (they glow a little too); inside, every step in narrows at 45
 degrees and the dome has a pointed roof inside, so it prints standing with no supports. It stands in an octagonal
-socket in the stand (0.25 mm gap and eight crush ribs biting 0.10 mm, the middle of the test rings Allen's Taipei 101
-tower fitted; this octagonal socket itself is untested) and rests on a 45-degree
+socket in the stand (0.20 mm gap and eight crush ribs biting 0.10 mm, the test ring Allen picked for his Taipei 101
+tower; this octagonal socket itself is untested) and rests on a 45-degree
 seat; the light lies face up under it in a pocket from below, its cable out the back.
 
     python -I tools/cranbrook_tower_lamp.py [--height 190] [--name CRANBROOK] [--template <his .3mf>]
@@ -56,7 +56,7 @@ WALL, FLOOR = 1.2, 0.6
 WIN_DEPTH = 0.6                     # windows recessed to a 0.6 mm skin: they glow brighter
 PUCK = dict(d=59.0, h=7.9)          # Allen's LED light (measured 2026-12-03); pocket 0.4 mm bigger all round (tested)
 POCKET_GAP = 0.4
-SOCKET = dict(gap=0.25, depth=5.0, chamfer=1.0)    # as the Taipei 101 socket (tested there 2026-12-05, square)
+SOCKET = dict(gap=0.20, depth=5.0, chamfer=1.0)    # as the Taipei 101 socket (tested there 2026-12-05, square)
 RIBS = dict(bite=0.10, base=1.6, tip=0.4)          # crush ribs, as on the Taipei 101 stand: stand in gap + bite
 STAND = dict(w=80.0, h=20.0, edge=2.0, name_h=6.5, name_sink=6.0, name_proud=0.0)   # name inlaid flush, 6 mm deep
 
