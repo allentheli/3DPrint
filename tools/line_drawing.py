@@ -11,7 +11,9 @@ Setup once per session: `cd tools/lineart && npm install` (three.js 0.160); Play
     from line_drawing import View, draw
     pic, proj = draw({"tower": (solid, dict(tone=255))}, View(az=30, el=20, w=900, h=1600, scale=6.0), work_dir)
 
-`proj(x, y, z)` gives the picture's pixel for a point of the model (z up), for arrows drawn over it.
+`proj(x, y, z)` gives the picture's pixel for a point of the model (z up), for arrows drawn over it. `fit(parts, az, el,
+w, h)` gives the View that fills a w x h box. Per part: `tone` (fill grey), `mode` ("all" lines, "outline" only, "none")
+and `thin` (its outline drawn at the inner width: for lattices that would go black at a small size).
 """
 
 from __future__ import annotations
@@ -61,6 +63,19 @@ def camera(view: View, center3):
     xc /= np.linalg.norm(xc)
     yc = np.cross(zc, xc)
     return xc, yc, np.asarray(center3, float)
+
+
+def fit(parts: dict, az: float, el: float, w: int, h: int, pad: float = 10.0, **kw) -> View:
+    """The View, w x h px, whose scale and centre just fit all the parts in, `pad` px to spare round them."""
+    v = View(az=az, el=el, w=w, h=h, **kw)
+    xc, yc, _ = camera(v, (0.0, 0.0, 0.0))
+    pts = np.vstack([np.asarray(s.to_mesh().vert_properties)[:, :3] for s, _ in parts.values()])
+    t = np.column_stack([pts[:, 0], pts[:, 2], -pts[:, 1]])
+    u, vv = t @ xc, t @ yc
+    v.scale = float(min((w - 2 * pad) / np.ptp(u), (h - 2 * pad) / np.ptp(vv)))
+    c3 = xc * (u.min() + u.max()) / 2 + yc * (vv.min() + vv.max()) / 2
+    v.center = (float(c3[0]), float(-c3[2]), float(c3[1]))
+    return v
 
 
 def write_glb(parts: dict, path: Path) -> None:
@@ -117,8 +132,10 @@ def finish(parts: dict, view: View, job: dict) -> Image.Image:
     nrm /= np.maximum(np.linalg.norm(nrm, axis=2, keepdims=True), 1e-6)
     dp = np.asarray(Image.open(out + "-depth.png").convert("RGB")).astype(np.float64) / 255
     depth = (dp[..., 0] + dp[..., 1] / 255 + dp[..., 2] / 65025) * (meta["far"] - meta["near"]) + meta["near"]
-    opts = [dict(tone=255, mode="all")] + [dict(dict(tone=255, mode="all"), **parts[n][1]) for n in names]
+    base = dict(tone=255, mode="all", thin=False)
+    opts = [base] + [dict(base, **parts[n][1]) for n in names]
     mode = np.array([o["mode"] for o in opts])
+    thin = np.array([bool(o["thin"]) for o in opts])
     tone = np.array([o["tone"] for o in opts], np.float32)
     H, W = ids.shape
     inner = np.zeros((H, W), bool)
@@ -141,8 +158,10 @@ def finish(parts: dict, view: View, job: dict) -> Image.Image:
         # outside lines: on the part's own pixel
         om_a = bg & (ia > 0) & (mode[ia] != "none")
         om_b = bg & (ib > 0) & (mode[ib] != "none")
-        outer[a] |= om_a
-        outer[b] |= om_b
+        outer[a] |= om_a & ~thin[ia]
+        outer[b] |= om_b & ~thin[ib]
+        inner[a] |= om_a & thin[ia]
+        inner[b] |= om_b & thin[ib]
         e = both | crease | jump
         inner[a] |= e & fg_a
         inner[b] |= e & ~fg_a
