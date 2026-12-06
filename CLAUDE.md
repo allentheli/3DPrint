@@ -529,11 +529,12 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
 - **Trimmer tip drying stand (2026-12-06, Allen: an oval table with four legs, holes 15.2 and 7.3 mm about 3 cm apart,
   oval about 6 cm long, about 3.2 cm tall, to dry his nose hair trimmer's tips after washing):** `python -I
   tools/trimmer_stand.py [--template <his X2D .3mf>]` writes `output/trimmer-stand/` (`trimmer-stand.3mf`, `.stl`,
-  `trimmer-stand.png` with sizes, `PRINT_NOTES.md`). Top 60 x 40 x 4 mm (the 40 is my choice), holes exactly as asked,
-  30 mm apart centre to centre on the long middle line, straight through, 0.6 mm 45-degree lead-ins; a slim apron joins
-  four tapered legs that lean out 7%; 32 mm tall. Prints upside down, one filament, 0.2 mm, no supports; about 30 min,
-  9 g (PrusaSlicer). Printed holes come out a little small: if a tip is a straight tube of that size, widen it. Not
-  printed yet.
+  `trimmer-stand.png` with sizes and a cut-through view, `PRINT_NOTES.md`). His caliper photos then showed 15.2 and
+  7.3 mm are the parts (the metal cutter head across its wide base; a small white plastic piece), so each hole is a
+  seat: 0.4 mm bigger all round (16.0 / 8.1, the Taipei light pocket's tested room), 2.5 mm deep, a 45-degree funnel
+  the part rests on (2.9 mm below the face) and a drain hole (12 / 5 mm) straight through. Top 60 x 40 x 5 mm (the 40
+  is my choice), seats 30 mm apart on the long middle line; a slim apron joins four tapered legs that lean out 7%;
+  32 mm tall. Prints upside down, one filament, 0.2 mm, no supports; about 30 min, 10 g (PrusaSlicer). Not printed.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
