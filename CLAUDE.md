@@ -495,15 +495,22 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   Back, 8 mm brim, about 173 g): hollow, 11 closed rooms (shaft, crown, corner rooms, two cells per lower block), every
   ceiling at 45 degrees, 1.2 mm between rooms; where the NE bay stands in front of the base the cut follows a 45-degree
   slope column by column (`front_zone`, `under_slope`), so neither piece hangs over air. Plate 2 upside down (filament
-  2, 0.16 mm, Arachne): the base (111 x 131 x 32 mm, about 48 g) with the socket (Taipei numbers: 0.20 mm gap, ribs
-  biting 0.10; this shape untested), a hollow over the puck (four posts centre it, a 0.6 mm floor under the tower, cable
-  slot at the back), and the two long front arms (twins, 6 g; lower than the base roof, so glued into 0.6 mm pockets in
+  2, 0.16 mm, Arachne): the base (111 x 131 x 32 mm, about 54 g) with the socket (Taipei numbers: 0.20 mm gap, ribs
+  biting 0.10; this shape untested), a hollow over the puck, a cable slot at the back, and the two long front arms (twins, 6 g; lower than the base roof, so glued into 0.6 mm pockets in
   the front corners, 0.15 mm gap, untested). Fixed on the way (the mock-up too): the lantern floated 1.7 mm over the
   crown roof and the mast was cut loose by the court; crown piers stood on air (now from the crown's foot, corbelled);
   the gable's through-hole is a niche; hidden window grooves of taller blocks filled where lower roofs meet them; cuts
   offset 0.001 mm from model faces (coplanar cuts changed with import order). Checked: one solid per piece, rooms
   closed, no islands, specks past 60 degrees 11.7 mm2 (tower) and 7.4 mm2 (base); only the crush ribs touch. Times my
-  guess (8-10 h + 2-3 h). Not printed; not yet opened in Bambu Studio.
+  guess (8-10 h + 2-3 h). **Light pocket (2026-12-05, Allen: "theres no snug pocket for it like we did before?"):** the
+  four square posts that were to centre the light had corners 0.18 mm inside its circle (it would not have fitted).
+  Now `light_ring`: a round wall 0.4 mm round the light (the Taipei stand's tested pocket), from the table up, 1.6 mm,
+  hanging from the base above it (upside down it must start on plastic): above the light is mostly the opening into
+  the tower, so the wall runs up into the socket's wall only at the four inside corners of the tower's cross (132
+  degrees, wherever there is 1 mm of solid above), and between them closes in at 45 degrees (V-shaped tops, lowest
+  6.9 mm, so the light also shines out sideways); 1.5 mm lips 0.6 mm over the light where the wall is tall (308 degrees)
+  catch it when the base is turned over to put it in; a 5 x 6 mm cable notch toward the back slot.
+  `light-pocket.png`. Same checks pass (7.4 mm2 specks on plate 2). Not printed; not yet opened in Bambu Studio.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:

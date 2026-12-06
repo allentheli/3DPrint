@@ -34,7 +34,8 @@ stay darker, as by night. Pieces, cut at the base's roof:
   inside, 11 closed rooms whose ceilings all slope at 45 degrees, the walls between them 1.2 mm; where the NE bay
   stands in front of the base, the cut follows a 45-degree slope per column so neither piece prints over air;
 - the base (the real ground floor, OSM outline), upside down on its roof: a socket with crush ribs (the Taipei's tested
-  0.20 mm gap and 0.10 mm bite), a hollow over the light (Allen's 59 mm puck, held by four posts), a cable slot;
+  0.20 mm gap and 0.10 mm bite), a hollow over the light, the light (Allen's 59 mm puck) in a round pocket 0.4 mm
+  round it (the Taipei's tested fit; its wall hangs from the base above, see light_ring), a cable slot;
 - the two long front arms (lower than the base's roof, so they can't print with it upside down), twins, glued into
   shallow pockets in the base's front corners (0.15 mm gap, untested).
 
@@ -590,7 +591,10 @@ FOOT = 8.0                    # mm: the tower's hidden foot, as deep as the Taip
 SOCKET = dict(gap=0.20, seat=1.5, tube=1.6)        # gap as the Taipei 101 socket (Allen's 1-dot test ring, 2026-12-05)
 RIBS = dict(bite=0.10, base=1.6, tip=0.4, ramp=1.0, count=12)   # crush ribs, as on the Taipei 101 stand
 FLOOR = 0.6                   # mm: the tower's floor (light passes; it gives the tower a whole first layer)
-PUCK = dict(d=59.0, h=7.9, gap=0.4)                # Allen's LED light (measured 2026-12-03)
+PUCK = dict(d=59.0, h=7.9, gap=0.4)                # Allen's LED light (measured 2026-12-03); gap as the Taipei's
+# pocket (tested 2026-12-03: "fits the base well")
+RING = dict(wall=1.6, lip=1.5, over=0.6, notch=(5.0, 6.0))   # the light's round pocket: its wall, the lips over the
+# light (as the Cranbrook stand's ledge), their height over it (as the Taipei's pocket), the cable notch (wide, tall)
 ARM_FIT = dict(depth=0.6, gap=0.15)                # the front arms' ends sit in a pocket in the base's wall
 
 
@@ -758,6 +762,76 @@ def crush_ribs(sock: CS, z0: float, z1: float, y_min: float) -> list[M]:
     return ribs
 
 
+def light_ring(solid: M, keep_out: M, cable_deg: float) -> tuple[M, dict]:
+    """The light's round pocket under the base (Allen, 2026-12-05: "theres no snug pocket for it like we did before?"):
+    a wall round the light, PUCK['gap'] clear of it like the Taipei's tested pocket, from the table up. The base prints
+    upside down, so the wall must hang from base above it. Above the light most of it is the opening into the tower;
+    only at the four inside corners of the tower's cross is the base solid above (the socket's wall, from 21.5 mm, or
+    the roof). There the wall runs up into it; between the corners it stops lower, closing in from them at 45 degrees
+    (V-shaped tops: upside down, every bit of it starts on the bit printed before), and the light also shines out
+    sideways into the base there. Lips RING['over'] over the light where the wall is tall enough (they catch it when
+    the base is turned over to put it in), and a notch for the cable at cable_deg."""
+    r0 = PUCK["d"] / 2 + PUCK["gap"]
+    r1 = r0 + RING["wall"]
+    rm = (r0 + r1) / 2
+    zl = PUCK["h"] + RING["over"]
+    n = 360
+    th = np.radians(np.arange(n))
+    radii = (r0 + 0.05, rm, r1 - 0.05)
+    # The lowest height with the base solid above, at the wall's inside, middle and outside (all three, or none),
+    # and solid for at least 1 mm up from there (the wall runs 0.5 mm into it; a sliver of the socket's seat is not
+    # enough to hang from).
+    zz = np.arange(zl + RING["lip"] + 0.5, Z(Z_SPLIT) + 0.01, 0.25)
+    filled = np.zeros((len(radii), n, len(zz)), bool)
+    dot = CS.square([0.08, 0.08], True)
+    probes = CS.batch_boolean([dot.translate([r * math.cos(t), r * math.sin(t)]) for r in radii for t in th], ADD)
+    for j, z in enumerate(zz):
+        for q in (solid.slice(float(z)) ^ probes).decompose():
+            b = q.bounds()
+            x, y = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+            i = int(np.argmin([abs(math.hypot(x, y) - r) for r in radii]))
+            k = int(round(math.degrees(math.atan2(y, x)))) % n
+            filled[i, k, j] = True
+    run = 5                                         # 1 mm of solid at 0.25 mm steps
+    solid_run = np.ones((n, len(zz) - run + 1), bool)
+    for d in range(run):
+        solid_run &= filled[:, :, d:len(zz) - run + 1 + d].all(axis=0)
+    hang = np.array([zz[np.argmax(row)] if row.any() else np.inf for row in solid_run])
+    # The wall's top at each degree: into the base where it is solid above, else closing in at 45 degrees from there
+    # (measured along the wall, at its outside, where the slope is shallowest).
+    # Spreading only from below the socket's space (over the opening the wall can't reach higher than that).
+    step = r1 * math.radians(1.0)
+    cap = keep_out.bounding_box()[2] - 0.05
+    top = np.full(n, -np.inf)
+    for k in np.nonzero(np.isfinite(hang))[0]:
+        dk = np.minimum(np.abs(np.arange(n) - k), n - np.abs(np.arange(n) - k))
+        top = np.maximum(top, min(hang[k], cap) - dk * step)
+    top = np.where(np.isfinite(hang), hang + 0.5, top)
+    wedges, lips = [], []
+    for k in range(n):
+        a, b = th[k], th[(k + 1) % n] + (2 * math.pi if k == n - 1 else 0.0)
+        ta, tb = top[k], top[(k + 1) % n]
+        if min(ta, tb) <= 0.5:
+            continue
+        pts = [(r * math.cos(t), r * math.sin(t), z) for r in (r0, r1) for t, zt in ((a, ta), (b, tb))
+               for z in (0.0, zt)]
+        wedges.append(M.hull_points(pts))
+        if min(ta, tb) >= zl + RING["lip"] + 0.5:
+            rl = r0 - RING["lip"]
+            lips.append(M.hull_points([(r * math.cos(t), r * math.sin(t), z) for t in (a, b)
+                                       for r, z in ((rl, zl), (r0 + 0.01, zl), (r0 + 0.01, zl + RING["lip"] + 0.01))]))
+    ring = M.batch_boolean(wedges + lips, ADD)
+    w, h = RING["notch"]
+    c = math.radians(cable_deg)
+    notch = M.cube([RING["wall"] + 2.0, w, h + 1.0]).translate([r0 - 1.0, -w / 2, -1.0]).rotate([0, 0, cable_deg])
+    room_ = M.cylinder(zl + 1.0, r0, r0, 256).translate([0, 0, -1.0])
+    ring = ring - notch - room_ - keep_out
+    ring = M.batch_boolean([q for q in ring.decompose() if q.volume() > 1.0], ADD)    # no zero-thickness flaps
+    info = dict(low=float(top[np.isfinite(top)].min()), hung=int(np.isfinite(hang).sum()),
+                lips=len(lips), notch=(rm * math.cos(c), rm * math.sin(c)))
+    return ring, info
+
+
 ARMS = {"nw": [(24.4, 34.4, 28.4, 44.5), (27.5, 31.3, 44.5, 45.8)],
         "se": [(24.7, 34.6, -54.7, -38.6), (27.7, 31.3, -56.2, -54.7)]}
 R2 = math.sqrt(2.0)
@@ -812,16 +886,8 @@ def pieces(body: M) -> dict:
     hollow = offset(outline, -WALL).extrude(zs - ROOF + 1).translate([0, 0, -1])
     keep = offset(sec, g + tube).extrude(zs).translate([0, 0, z_open - 1.0]) - under_slope(narrow(front, tube + 0.1), -tube * R2)
     hollow = hollow - keep
-    # The light lies on the table under the base, face up, under the tower; four posts keep it in place, and its
-    # cable leaves through a slot in the back wall.
-    pr = PUCK["d"] / 2 + PUCK["gap"] + 1.5
-    posts = []
-    for gx in (-1, 1):
-        for gy in (-1, 1):
-            a = math.radians(33.8)
-            posts.append(M.cube([3.0, 3.0, zs - ROOF + 0.05], True)
-                         .translate([gx * pr * math.cos(a), gy * pr * math.sin(a), (zs - ROOF + 0.05) / 2]))
-    posts = M.batch_boolean(posts, ADD)
+    # The light lies on the table under the base, face up, under the tower, in a round pocket (light_ring, added
+    # once the base is cut); its cable leaves through a slot in the back wall.
     slot = M.cube([5.0, 20.0, 6.0]).translate([9.5, Y(-33.3) - 10.0, -1.0])
     # The arms come off; the base keeps a 0.6 mm pocket for each arm's end, open behind for the light.
     h = Z(14.0)
@@ -850,13 +916,16 @@ def pieces(body: M) -> dict:
         ox = (xa - WALL - 0.6) if nw else (xa - 0.1)
         base_cuts.append(M.cube([WALL + 0.7, hi - lo - 2 * WALL, h - ROOF + 1]).translate([ox, lo + WALL, -1]))
     base = below - M.batch_boolean(list(arm_boxes.values()), ADD)
-    base = (base - hollow + posts) - pocket - slot - M.batch_boolean(base_cuts, ADD)
+    base = (base - hollow) - pocket - slot - M.batch_boolean(base_cuts, ADD)
+    socket_space = pocket ^ M.cube([big, big, big], True).translate([0, 0, z_open - 0.01 + big / 2])
+    ring, ring_info = light_ring(base, socket_space, math.degrees(math.atan2(Y(-33.3), 12.0)))
+    base = base + ring
     ribs = M.batch_boolean(crush_ribs(sock, zf + g, zs, y_f + 2.0), ADD) ^ below
     base = base + ribs
     out = dict(tower=tower, base=base, arm_nw=arms["nw"], arm_se=arms["se"])
     for k, m in out.items():
         out[k] = drop_crumbs(m, k)
-    return dict(out, section=sec, y_f=y_f, ribs=ribs, foot=foot)
+    return dict(out, section=sec, y_f=y_f, ribs=ribs, foot=foot, ring=ring, ring_info=ring_info)
 
 
 def drop_crumbs(m: M, name: str) -> M:
@@ -956,16 +1025,20 @@ Open it: {open_how} One file, two plates. Everything in one filament per plate, 
 1. **The arms**: each arm's end has a 0.6 mm lip that slides into a shallow pocket in the side of the base, at the
    front corners, the arm's front flush with the base's front. The two arms are twins: either fits either side. A
    thin line of glue (super glue or plastic cement) on the lip, push it in, hold a minute.
-2. **The light**: lay it on the table, **glowing face up**, and set the base over it: four little posts inside the
-   base keep it in the middle, under the tower. Its cable goes out through the slot at the bottom of the back wall.
+2. **The light**: turn the base upside down. In the middle is a round pocket, just 0.4 mm bigger than the light all
+   round (the size that fitted your Taipei 101 stand). Drop the light in **glowing side down**: it rests on small lips
+   inside. Lay its cable in the notch in the pocket's rim that points to the back, and on through the slot at the
+   bottom of the back wall. Hold the light in with your fingers and turn the base back over onto the table: the light
+   lies on the table under the tower, glowing up.
 3. **The tower**: the main entrance (the porch with the two little turrets) faces the front, like the base's long
    arms. Push it into the socket in the base's roof: its hidden foot goes 8 mm in; at the front the porch rests on a
    45-degree slope. Small ridges inside the socket grip it. Too tight: shave the ridges with a hobby knife. Loose: a
    drop of glue.
 4. Switch on.
 
-The socket uses the gap and ridges your Taipei 101 tower fitted (the one-dot test ring); this socket's shape itself
-is untested, and so are the arms' glue fit (0.15 mm gap), how bright it looks, and the print times.
+The socket uses the gap and ridges your Taipei 101 tower fitted (the one-dot test ring), and the light's pocket the
+Taipei stand's 0.4 mm; this socket's shape and this pocket (a ring wall, not a solid stand) are untested, and so are
+the arms' glue fit (0.15 mm gap), how bright it looks, and the print times.
 """
     (out / "PRINT_NOTES.md").write_text(text)
 
@@ -1006,6 +1079,11 @@ def main() -> None:
         assert clash < 0.01
         for k in ("arm_nw", "arm_se"):
             assert (P[k] ^ P["base"]).volume() < 1e-6 and (P[k] ^ P["tower"]).volume() < 1e-6, k
+        light = M.cylinder(PUCK["h"], PUCK["d"] / 2, PUCK["d"] / 2, 256)
+        assert (light ^ P["base"]).volume() < 1e-6, "the light does not fit its pocket"
+        ri = P["ring_info"]
+        print(f"light pocket: hung from the base over {ri['hung']} degrees, lowest top {ri['low']:.1f} mm, "
+              f"lips over {ri['lips']} degrees; the light fits")
         pp = print_parts(P)
         isl, over = G.support_check(pp["tower"], step=0.12)
         bisl, bover = G.support_check(pp["base"] + pp["arm_nw"] + pp["arm_se"], step=0.16)

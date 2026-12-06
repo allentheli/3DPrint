@@ -3,6 +3,7 @@
 ## Cathedral of Learning lamp (2026-12-05)
 
 - A lamp of Pitt's Cathedral of Learning from the USGS LiDAR, OpenStreetMap and Commons photos, at 1:640 (267 mm tall) on the building's real base (160 x 131 mm), like the ZedPrints one but with the whole ground floor.
+- The light sits in a round pocket under the tower, 0.4 mm round it like the Taipei 101 stand's, with lips to drop it in and a notch for its cable (the four posts before it would not have let the light in).
 - Print files: the tower standing (hollow, closed rooms, every ceiling at 45 degrees, windows 0.45 mm thin so they glow), the base upside down over the puck light with the Taipei's tested socket, and the two front arms glued on. No supports. Not printed yet.
 
 ## Party days (2026-11-14 and 15)
