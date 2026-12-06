@@ -1,5 +1,10 @@
 # Changelog
 
+## Cathedral of Learning on MakerWorld (2026-12-06)
+
+- The page text for the Cathedral of Learning lamp (`docs/makerworld/cathedral-of-learning-lamp.txt`) and `tools/makerworld_pack.py --model cathedral`: the print file with its title and print profile filled in, and the assembly pictures.
+- The Taipei 101 page's assembly step now says to lay the light in glowing side down (it said up).
+
 ## Trimmer tip drying stand (2026-12-06)
 
 - A little oval table, 60 x 40 mm and 32 mm tall, to dry the nose hair trimmer's tips (`tools/trimmer_stand.py`): each part (the 15.2 mm head and the 7.3 mm piece, 30 mm apart) stands between three thin ribs in an opening with air all round, touches only where its rim rests on the ribs' slopes, and drips straight down. One filament, no supports, about 30 minutes.

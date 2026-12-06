@@ -15,6 +15,12 @@ The 3MFs carry Allen's printer and filament list, so they are built from his pro
 lamp and gift box); this only reads them.
 
     python -I tools/makerworld_pack.py [--out output/makerworld-taipei101]
+
+The Cathedral of Learning lamp the same way (Allen, 2026-12-06: "publish the cathedral of learning like we did with
+the taipei 101"): its 2-plate project as is, with the page title and print profile filled in, the text
+(`docs/makerworld/cathedral-of-learning-lamp.txt`) and the assembly pictures, into `output/makerworld-cathedral/`:
+
+    python -I tools/makerworld_pack.py --model cathedral
 """
 
 from __future__ import annotations
@@ -31,13 +37,28 @@ from xml.sax.saxutils import escape
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import bambu_project  # noqa: E402
-TEXT = ROOT / "docs/makerworld/taipei101-lamp.txt"
-SOURCES = [ROOT / "output/taipei101-lamp/taipei101-lamp-2-plates.3mf",
-           ROOT / "output/taipei101-gift-box/taipei101-gift-box-2-plates.3mf"]
-PLATES = ["tower", "stand", "gift box tray", "gift box lid"]
-PROFILE_FILE = "taipei101-lamp-and-gift-box.3mf"
-CARD = ROOT / "output/taipei101-lamp/instructions"
-CARD_FILES = ("taipei101-lamp-instructions-card.pdf", "card-front.png", "card-back.png")
+CATHEDRAL = ROOT / "output/cathedral-of-learning-lamp"
+MODELS = {
+    "taipei101": dict(
+        text=ROOT / "docs/makerworld/taipei101-lamp.txt",
+        sources=[ROOT / "output/taipei101-lamp/taipei101-lamp-2-plates.3mf",
+                 ROOT / "output/taipei101-gift-box/taipei101-gift-box-2-plates.3mf"],
+        plates=["tower", "stand", "gift box tray", "gift box lid"],
+        profile_file="taipei101-lamp-and-gift-box.3mf",
+        extras=[ROOT / "output/taipei101-lamp/instructions" / n
+                for n in ("taipei101-lamp-instructions-card.pdf", "card-front.png", "card-back.png")],
+        out=ROOT / "output/makerworld-taipei101",
+        old=("taipei101-lamp-2-plates.3mf", "taipei101-gift-box-2-plates.3mf")),     # the earlier two-profile plan
+    "cathedral": dict(
+        text=ROOT / "docs/makerworld/cathedral-of-learning-lamp.txt",
+        sources=[CATHEDRAL / "cathedral-lamp-2-plates.3mf"],                      # already one project, 2 plates
+        plates=None,
+        profile_file="cathedral-of-learning-lamp.3mf",
+        extras=[CATHEDRAL / n for n in ("how-it-goes-together.png", "side-wings-how-they-fit.png",
+                                        "cathedral-lamp-mockup.png")],
+        out=ROOT / "output/makerworld-cathedral",
+        old=()),
+}
 
 
 def read_text(path: Path) -> tuple[str, dict[str, dict[str, str]]]:
@@ -74,25 +95,32 @@ def with_metadata(src: Path, dst: Path, values: dict[str, str]) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--out", type=Path, default=ROOT / "output/makerworld-taipei101")
+    ap.add_argument("--model", choices=sorted(MODELS), default="taipei101")
+    ap.add_argument("--out", type=Path, help="default: output/makerworld-<model>")
     args = ap.parse_args()
-    title, profiles = read_text(TEXT)
-    args.out.mkdir(parents=True, exist_ok=True)
-    for src in SOURCES:
+    m = MODELS[args.model]
+    out = args.out or m["out"]
+    title, profiles = read_text(m["text"])
+    out.mkdir(parents=True, exist_ok=True)
+    for src in m["sources"] + m["extras"]:
         if not src.exists():
             raise SystemExit(f"missing {src} (build it first; see CLAUDE.md)")
-    for old in ("taipei101-lamp-2-plates.3mf", "taipei101-gift-box-2-plates.3mf"):   # the earlier two-profile plan
-        (args.out / old).unlink(missing_ok=True)
-    p = profiles[PROFILE_FILE]
-    with tempfile.TemporaryDirectory() as tmp:
-        merged = bambu_project.merge_projects(SOURCES, Path(tmp) / PROFILE_FILE, PLATES)
-        with_metadata(merged, args.out / PROFILE_FILE, {"Title": title, "ProfileTitle": p["Name"],
-                                                        "ProfileDescription": p["Description"]})
-    print(f"{PROFILE_FILE}: plates {', '.join(PLATES)}; profile '{p['Name']}'")
-    for name in CARD_FILES:
-        shutil.copy2(CARD / name, args.out / name)
-    shutil.copy2(TEXT, args.out / "makerworld-description.txt")
-    print(f"wrote {args.out}")
+    for old in m["old"]:
+        (out / old).unlink(missing_ok=True)
+    name = m["profile_file"]
+    p = profiles[name]
+    values = {"Title": title, "ProfileTitle": p["Name"], "ProfileDescription": p["Description"]}
+    if len(m["sources"]) > 1:
+        with tempfile.TemporaryDirectory() as tmp:
+            merged = bambu_project.merge_projects(m["sources"], Path(tmp) / name, m["plates"])
+            with_metadata(merged, out / name, values)
+    else:
+        with_metadata(m["sources"][0], out / name, values)
+    print(f"{name}: profile '{p['Name']}'" + (f"; plates {', '.join(m['plates'])}" if m["plates"] else ""))
+    for src in m["extras"]:
+        shutil.copy2(src, out / src.name)
+    shutil.copy2(m["text"], out / "makerworld-description.txt")
+    print(f"wrote {out}")
 
 
 if __name__ == "__main__":

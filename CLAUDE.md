@@ -525,7 +525,16 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   are open at the bottom (it stands on its walls, 1,013 mm2, plus the brim; 170 g), the light shines straight in;
   `tower-bottom-before-after.png`. Expect the lowest floors brighter than the top. Allen: Bambu Studio says **22 h**
   for the tower (my 8-10 h guess was far off); PrusaSlicer here with Bambu-like speeds agrees (22.9 h at 0.12 mm, 8
-  walls; 21.6 h with 3 walls; 17.4 h at 0.16; 14.2 h at 0.20); the base plate about 4.5 h. Not printed.
+  walls; 21.6 h with 3 walls; 17.4 h at 0.16; 14.2 h at 0.20); the base plate about 4.5 h. Allen started printing the
+  tower 2026-12-06.
+  **MakerWorld (2026-12-06, Allen: "publish the cathedral of learning like we did with the taipei 101"):** the page
+  text is in git, `docs/makerworld/cathedral-of-learning-lamp.txt` (title, category, tags, description with building
+  facts checked on Pitt's pages, the buy-a-brick dimes, the model, light, settings, assembly, print profile, bill of
+  materials, credits: USGS lidar, OpenStreetMap's required ODbL notice, not affiliated with Pitt); `python -I
+  tools/makerworld_pack.py --model cathedral` writes `output/makerworld-cathedral/` (`cathedral-of-learning-lamp.3mf`:
+  the 2-plate file as printed, Title / ProfileTitle / ProfileDescription filled in; the text; how-it-goes-together,
+  side-wings and mock-up pictures). Publish after his print: MakerWorld wants a photo of the print, and the socket,
+  light pocket and wing fit are untested. Not uploaded.
 - **Trimmer tip drying stand (2026-12-06, Allen: an oval table with four legs, holes 15.2 and 7.3 mm about 3 cm apart,
   oval about 6 cm long, about 3.2 cm tall, to dry his nose hair trimmer's tips after washing):** `python -I
   tools/trimmer_stand.py [--template <his X2D .3mf>]` writes `output/trimmer-stand/` (`trimmer-stand.3mf`, `.stl`,
