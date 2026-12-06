@@ -526,6 +526,14 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   `tower-bottom-before-after.png`. Expect the lowest floors brighter than the top. Allen: Bambu Studio says **22 h**
   for the tower (my 8-10 h guess was far off); PrusaSlicer here with Bambu-like speeds agrees (22.9 h at 0.12 mm, 8
   walls; 21.6 h with 3 walls; 17.4 h at 0.16; 14.2 h at 0.20); the base plate about 4.5 h. Not printed.
+- **Trimmer tip drying stand (2026-12-06, Allen: an oval table with four legs, holes 15.2 and 7.3 mm about 3 cm apart,
+  oval about 6 cm long, about 3.2 cm tall, to dry his nose hair trimmer's tips after washing):** `python -I
+  tools/trimmer_stand.py [--template <his X2D .3mf>]` writes `output/trimmer-stand/` (`trimmer-stand.3mf`, `.stl`,
+  `trimmer-stand.png` with sizes, `PRINT_NOTES.md`). Top 60 x 40 x 4 mm (the 40 is my choice), holes exactly as asked,
+  30 mm apart centre to centre on the long middle line, straight through, 0.6 mm 45-degree lead-ins; a slim apron joins
+  four tapered legs that lean out 7%; 32 mm tall. Prints upside down, one filament, 0.2 mm, no supports; about 30 min,
+  9 g (PrusaSlicer). Printed holes come out a little small: if a tip is a straight tube of that size, widen it. Not
+  printed yet.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:

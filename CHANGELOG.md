@@ -1,5 +1,9 @@
 # Changelog
 
+## Trimmer tip drying stand (2026-12-06)
+
+- A little oval table, 60 x 40 mm and 32 mm tall, with a 15.2 mm and a 7.3 mm hole 30 mm apart, to dry the nose hair trimmer's tips (`tools/trimmer_stand.py`). One filament, no supports, about 30 minutes.
+
 ## Cranbrook box in black and white, Cathedral fixes (2026-12-06)
 
 - The Cranbrook keepsake box in black and white (`--colors bw`): a white box, all emblems black, a white line where the K crosses the C, the crown white with a black outline.
