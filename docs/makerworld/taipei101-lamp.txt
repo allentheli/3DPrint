@@ -1,0 +1,96 @@
+TITLE
+Taipei 101 Glowing Skyscraper Lamp with Gift Box | No Supports
+
+CATEGORY
+Architecture (second choice: a Lighting or Lamps choice under Household, if the menu has one)
+
+TAGS
+Taipei 101, Taipei, Taiwan, skyscraper, landmark, architecture, lamp, night light, LED lamp kit, puck light, desk lamp, gift box, gift, no supports, souvenir
+
+DESCRIPTION (paste everything below this line, down to PRINT PROFILE)
+
+A glowing desk model of Taipei 101. A round USB LED puck light hides in the stand and lights the whole tower from inside. Two prints, no supports. Shown in clear PLA with a white stand and gold letters.
+
+Giving it as a gift? There is an optional printed gift box (plates 3 and 4; print only plates 1 and 2 for the lamp alone) that holds the tower, the stand, the light and its remote, and its lid has a coin lattice and gold lettering you can display behind the lamp. A picture-only instruction card (PDF) shows how to put it all together.
+
+ABOUT THE BUILDING
+Taipei 101 is the 508 m (1,667 ft), 101-floor skyscraper in Taipei, Taiwan, designed by architect C.Y. Lee. It opened on New Year's Eve 2004 and was the world's tallest building until Dubai's Burj Khalifa took the title.
+• Its shape is a stalk of bamboo, a symbol of learning and growth, built as eight stacked sections of eight floors each, like a pagoda. Eight is a lucky number in Chinese culture, linked to abundance and good fortune.
+• A large coin-shaped disc sits on each face where the base meets the tower, a wish for wealth.
+• The corners are notched in a "double stair-step". Wind-tunnel tests showed the notches greatly cut the sideways sway that wind causes.
+• Near the top hangs a 660-tonne steel ball, a tuned mass damper that steadies the tower against typhoon winds and earthquakes. Visitors can see it from the observatory floors.
+• Its elevators were the world's fastest when it opened: from the 5th to the 89th floor in 37 seconds.
+• At midnight every New Year's Eve the tower is wrapped in fireworks.
+
+FUN FACT: CLIMBED WITH NO ROPES, LIVE ON NETFLIX
+On January 25, 2026 (Taipei time), rock climber Alex Honnold, star of the Oscar-winning film Free Solo, climbed the outside of Taipei 101 all the way to the top with no ropes and no safety gear, streamed live around the world in Netflix's "Skyscraper Live". Rain pushed it back a day, and Netflix ran it on a 10-second delay. He reached the top in about 1 hour 31 minutes, the first known free solo of the tower. (French climber Alain Robert, "Spiderman", climbed it in 2004 with a safety rope, in about four hours.)
+
+ABOUT THIS MODEL
+• Original design, modeled from the building's published dimensions and photos.
+• Scale about 1:2300. The tower stands 220 mm tall and 31 mm wide at its foot, 240 mm tall on its stand.
+• The details are all there: the sloping base, the coins with their square holes on all four sides, the eight flared sections, the notched corners, the floor lines, the stepped top and the spire.
+• The tower is a hollow 1.2 mm shell, so the whole building glows.
+• The stand is 76 mm square and 20 mm tall, with TAIPEI 101 set flush into its front in a second color. The light sits inside it and shines up into the tower and through a thin round window around the tower's foot, so a ring of light glows on the stand too.
+• A hidden square foot under the tower plugs 8 mm deep into the stand, where small crush ribs grip it, so the tower stands firm with no glue.
+• Both pieces print with no supports.
+
+THE LIGHT
+Made for the round USB puck lights sold as "LED Lamp Kit 001" for 3D printed lamps: 59 mm across, about 8 mm thick, with the cable leaving from the edge. I used a 3DZWMAN RGB one with a remote, so the tower can glow in any color. Any round light up to 59 mm across and 8 mm thick should fit: the pocket is 59.8 mm across and 8.5 mm deep, and the cable runs out the back through a 6 mm wide channel under the stand.
+
+THE GIFT BOX (OPTIONAL)
+A flat box for giving the lamp, 236 x 120 x 36 mm.
+• The floor and the lid are an open lattice of the tower's own coin (a ring around a square hole), so the box looks like the building and its two big panels take about half the plastic of solid ones.
+• Inside, the tower lies on ribs cut to its own outline, so the spire is held too. The stand sits face up beside it, and an open well holds the light, the remote, the switch box on the cord and the USB plug, with the cable coiled on top.
+• The lid has the tower's silhouette and TAIPEI 101 / 台北101 set flush in gold. A rim under the lid drops inside the walls so it stays put, and a thumb notch in the front helps you open it.
+• The well is sized for the 3DZWMAN kit: its remote (84.4 x 51.3 x 6.4 mm) sits between four corner stops. Another kit's light, switch and plug go in the open well too; a bigger remote may not fit between the stops.
+
+DISPLAY THE LID
+The lid is too nice to put away. Stand it upright behind the lamp and the tower's glow shines through its coin lattice. Any small stand works: a phone stand, a plate or picture stand, a small easel, or just lean it against the wall. I used Anycall's Pocket Phone Stand (Print-in-Place), here on MakerWorld; it is not included, so get it from its own page.
+
+INSTRUCTION CARD
+A picture-only card, IKEA style (PDF attached): what is in the box, putting the light in the stand, the tower on top, the remote, displaying the lid and packing it all back. Print it on Letter paper at Actual size (on A4, choose Fit), cut on the lower dashed line and fold on the middle one. Folded, it is 216 x 108 mm and sits on top of the box.
+
+PRINT SETTINGS
+Plate 1: the tower
+• Clear, translucent or white PLA (the light shines through it).
+• 0.12 mm layers, so the floor lines show.
+• 8 wall loops, wall generator Arachne (both already set in the file). With clear filament, the extra walls keep the infill pattern from showing through.
+• Outer brim, 8 mm (already set in the file). The tower is tall and slim, so keep the brim on.
+• No supports.
+
+Plate 2: the stand
+• Prints upside down, so the light's pocket opens upward.
+• The top 1 mm is its own part, so the stand can be two colors. All white, like the one in the photos, makes the whole stand glow softly. A dark color under the white top keeps the glow to the ring around the tower. The letters are their own part too, set 6 mm deep so they stay crisp.
+• 0.16 or 0.20 mm layers, Arachne, no supports.
+
+Plate 3 (gift box, optional): the tray
+• Right side up, one color. 0.2 mm layers and Arachne (set in the file).
+• Outer brim, 8 mm (set in the file). The box is long and flat and its ends can lift as the walls cool, so keep the brim on and wash the plate with dish soap before printing.
+• No supports.
+
+Plate 4 (gift box, optional): the lid
+• Face down, so the gold lettering is the first 3 layers and the top takes the plate's texture. Two colors: the gold is only in the first 0.6 mm, everything after is the box color.
+• 0.2 mm layers and Arachne (set in the file). If its corners lift, add an outer brim.
+• No supports.
+
+ASSEMBLY
+1. Pull the brim off the tower.
+2. Turn the stand over and lay the light in the round pocket, glowing side up, with its cable lined up with the channel at the back.
+3. Press the cable into the channel so the stand sits flat.
+4. Push the tower's foot into the square socket on top until the tower sits on the stand. It holds snugly, no glue needed. Hold the tower low, not by the spire.
+5. Turn it on and pick a color.
+The instruction card shows the same steps in pictures, and how everything packs into the box.
+
+PRINT PROFILE (one file, four plates; the web form asks for a name and a description)
+
+Profile 1 file: taipei101-lamp-and-gift-box.3mf
+Name: Lamp + gift box (4 plates)
+Description: Plate 1 the tower (clear or white PLA, 0.12 mm, 8 walls, Arachne, 8 mm brim), plate 2 the stand upside down (white, letters in a second color, 0.16 mm). Optional gift box: plate 3 the tray (one color, 0.2 mm, Arachne, 8 mm brim), plate 4 the lid face down (box color + gold, 0.2 mm, Arachne). No supports. Print plates 1 and 2 for the lamp alone. Needs a 59 mm USB LED puck light ("LED Lamp Kit 001").
+
+BILL OF MATERIALS (if you tick the option to add one; "list other parts")
+• 1 x LED Lamp Kit 001: round USB LED puck light, 59 mm across, about 8 mm thick (I used a 3DZWMAN RGB one with a remote).
+• Optional: a small stand to show the lid behind the lamp (a phone stand, plate or picture stand, or a small easel).
+
+ATTACHMENTS
+• taipei101-lamp-instructions-card.pdf: the instruction card (as an assembly guide or attachment, wherever the form offers one).
+• card-front.png and card-back.png: the card as pictures, for the gallery if you like.

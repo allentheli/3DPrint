@@ -1,0 +1,67 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Three passes of one scene for line drawings: part ids, view-space normals, depth. Python finds the edges.
+// Orthographic camera: az (degrees, 0 = from the front, +x to the right), el (degrees up), scale (px per mm),
+// center (three.js coordinates: x right, y up, z toward the viewer).
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+THREE.ColorManagement.enabled = false;
+const q = new URLSearchParams(location.search);
+const W = +q.get('w'), H = +q.get('h'), az = +q.get('az'), el = +q.get('el'), scale = +q.get('scale');
+const center = (q.get('center') || '').split(',').filter(Boolean).map(Number);
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const depthMat = new THREE.ShaderMaterial({
+  vertexShader: 'void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `void main(){
+    float v = gl_FragCoord.z;
+    vec3 enc = fract(v * vec3(1.0, 255.0, 65025.0));
+    enc -= enc.yzz * vec3(1.0 / 255.0, 1.0 / 255.0, 0.0);
+    gl_FragColor = vec4(enc, 1.0);
+  }`,
+  side: THREE.DoubleSide,
+});
+const normalMat = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
+new GLTFLoader().load('scene.glb', (g) => {
+  const meshes = [];
+  g.scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  const names = [];
+  meshes.forEach((o, i) => {
+    let geo = o.geometry; geo.deleteAttribute('normal');
+    o.geometry = toCreasedNormals(geo, Math.PI / 6);
+    const id = i + 1;
+    o.userData.idMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(((id & 255) + 0.25) / 255, ((id >> 8) + 0.25) / 255, 0), side: THREE.DoubleSide });
+    names.push(o.name || ('mesh' + id));
+  });
+  scene.add(g.scene);
+  let c;
+  if (center.length === 3) c = new THREE.Vector3(...center);
+  else c = new THREE.Box3().setFromObject(g.scene).getCenter(new THREE.Vector3());
+  const hw = W / 2 / scale, hh = H / 2 / scale;
+  const cam = new THREE.OrthographicCamera(-hw, hw, hh, -hh, 1, 4000);
+  const d = 2000, a = az * Math.PI / 180, e = el * Math.PI / 180;
+  cam.position.set(c.x + d * Math.sin(a) * Math.cos(e), c.y + d * Math.sin(e), c.z + d * Math.cos(a) * Math.cos(e));
+  cam.up.set(0, 1, 0);
+  cam.lookAt(c);
+  cam.updateMatrixWorld();
+  const out = { names, near: 1, far: 4000 };
+  const pass = (mode) => {
+    meshes.forEach((o) => { o.material = mode === 'id' ? o.userData.idMat : mode === 'normal' ? normalMat : depthMat; });
+    renderer.setClearColor(mode === 'depth' ? 0xffffff : 0x000000, 1);
+    renderer.render(scene, cam);
+    return renderer.domElement.toDataURL('image/png');
+  };
+  out.id = pass('id'); out.normal = pass('normal'); out.depth = pass('depth');
+  window.result = out;
+  document.title = 'done';
+}, undefined, (err) => { document.title = 'error ' + err; });
+</script></body></html>
