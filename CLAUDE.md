@@ -529,12 +529,14 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
 - **Trimmer tip drying stand (2026-12-06, Allen: an oval table with four legs, holes 15.2 and 7.3 mm about 3 cm apart,
   oval about 6 cm long, about 3.2 cm tall, to dry his nose hair trimmer's tips after washing):** `python -I
   tools/trimmer_stand.py [--template <his X2D .3mf>]` writes `output/trimmer-stand/` (`trimmer-stand.3mf`, `.stl`,
-  `trimmer-stand.png` with sizes and a cut-through view, `PRINT_NOTES.md`). His caliper photos then showed 15.2 and
-  7.3 mm are the parts (the metal cutter head across its wide base; a small white plastic piece), so each hole is a
-  seat: 0.4 mm bigger all round (16.0 / 8.1, the Taipei light pocket's tested room), 2.5 mm deep, a 45-degree funnel
-  the part rests on (2.9 mm below the face) and a drain hole (12 / 5 mm) straight through. Top 60 x 40 x 5 mm (the 40
-  is my choice), seats 30 mm apart on the long middle line; a slim apron joins four tapered legs that lean out 7%;
-  32 mm tall. Prints upside down, one filament, 0.2 mm, no supports; about 30 min, 10 g (PrusaSlicer). Not printed.
+  `trimmer-stand.png`: views from above and a cut-through, `PRINT_NOTES.md`). His caliper photos showed 15.2 and 7.3 mm
+  are the parts (the metal cutter head across its wide base; a small white plastic piece); then "the hole holds it as
+  it dries, and it should minimize the contact area": each part stands in an opening 2.4 mm clear of it (20.0 / 12.1
+  mm), held by three 1.2 mm ribs whose tips are 0.4 mm from it (the Taipei light pocket's tested room), 3 mm straight
+  then a 45-degree slope its wide end rests on, 3.4 mm below the face: it touches only at three small spots, open
+  below so it drips straight down. Top 60 x 40 x 5 mm (the 40 is my choice), openings 30 mm apart; a slim apron joins
+  four tapered legs (at 52 degrees on the apron's oval, clear of the openings) that lean out 7%; 32 mm tall. Prints
+  upside down, one filament, 0.2 mm, no supports; about 30 min, 9 g (PrusaSlicer). Not printed.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:

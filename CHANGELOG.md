@@ -2,7 +2,7 @@
 
 ## Trimmer tip drying stand (2026-12-06)
 
-- A little oval table, 60 x 40 mm and 32 mm tall, to dry the nose hair trimmer's tips (`tools/trimmer_stand.py`): a seat for each part (the 15.2 mm head and the 7.3 mm piece, 30 mm apart), 0.4 mm of room all round, a sloped floor it rests on and a drain hole under it. One filament, no supports, about 30 minutes.
+- A little oval table, 60 x 40 mm and 32 mm tall, to dry the nose hair trimmer's tips (`tools/trimmer_stand.py`): each part (the 15.2 mm head and the 7.3 mm piece, 30 mm apart) stands between three thin ribs in an opening with air all round, touches only where its rim rests on the ribs' slopes, and drips straight down. One filament, no supports, about 30 minutes.
 
 ## Cranbrook box in black and white, Cathedral fixes (2026-12-06)
 
