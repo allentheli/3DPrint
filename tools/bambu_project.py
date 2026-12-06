@@ -42,7 +42,7 @@ def _mesh(m: M, off: np.ndarray) -> tuple[str, int]:
     mm = m.to_mesh()
     v = np.asarray(mm.vert_properties)[:, :3] - off
     t = np.asarray(mm.tri_verts)
-    vs = "".join(f'     <vertex x="{x:.7g}" y="{y:.7g}" z="{z:.7g}"/>\n' for x, y, z in v)
+    vs = "".join(f'     <vertex x="{x:.9g}" y="{y:.9g}" z="{z:.9g}"/>\n' for x, y, z in v)
     ts = "".join(f'     <triangle v1="{a}" v2="{b}" v3="{c}"/>\n' for a, b, c in t)
     return f"   <mesh>\n    <vertices>\n{vs}    </vertices>\n    <triangles>\n{ts}    </triangles>\n   </mesh>\n", len(t)
 

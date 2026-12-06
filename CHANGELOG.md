@@ -1,5 +1,11 @@
 # Changelog
 
+## Cranbrook box in black and white, Cathedral fixes (2026-12-06)
+
+- The Cranbrook keepsake box in black and white (`--colors bw`): a white box, all emblems black, a white line where the K crosses the C, the crown white with a black outline.
+- Cathedral: the base's front edge under the main entrance no longer starts as a knife edge (Bambu Studio's "floating regions"); a new check finds spots over layers too thin to print.
+- Cathedral: the tower is open at the bottom so the light shines straight in (white PLA).
+
 ## Cathedral of Learning lamp (2026-12-05)
 
 - A lamp of Pitt's Cathedral of Learning from the USGS LiDAR, OpenStreetMap and Commons photos, at 1:640 (267 mm tall) on the building's real base (160 x 131 mm), like the ZedPrints one but with the whole ground floor.

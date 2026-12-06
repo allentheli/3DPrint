@@ -31,8 +31,10 @@ As a lamp (like the ZedPrints one): white or clear filament, hollow (1.2 mm wall
 stay darker, as by night. Pieces, cut at the base's roof:
 
 - the tower (everything above the roof, plus the NE bay down to the ground and an 8 mm hidden foot), standing, 243 mm;
-  inside, 11 closed rooms whose ceilings all slope at 45 degrees, the walls between them 1.2 mm; where the NE bay
-  stands in front of the base, the cut follows a 45-degree slope per column so neither piece prints over air;
+  inside, 11 rooms whose ceilings all slope at 45 degrees, the walls between them 1.2 mm, all open at the bottom so the
+  light shines straight in (Allen, 2026-12-06, printing it in white PLA); where the NE bay stands in front of the base,
+  the cut follows a 45-degree slope per column so neither piece prints over air, starting 0.6 mm behind the front
+  (SEAM_BAND) so the base's first layer there is not a knife edge;
 - the base (the real ground floor, OSM outline), upside down on its roof: a socket with crush ribs (the Taipei's tested
   0.20 mm gap and 0.10 mm bite), a hollow over the light, the light (Allen's 59 mm puck) in a round pocket 0.4 mm
   round it (the Taipei's tested fit; its wall hangs from the base above, see light_ring), a cable slot;
@@ -590,7 +592,12 @@ def lantern() -> tuple[M, M, M]:
 FOOT = 8.0                    # mm: the tower's hidden foot, as deep as the Taipei 101's
 SOCKET = dict(gap=0.20, seat=1.5, tube=1.6)        # gap as the Taipei 101 socket (Allen's 1-dot test ring, 2026-12-05)
 RIBS = dict(bite=0.10, base=1.6, tip=0.4, ramp=1.0, count=12)   # crush ribs, as on the Taipei 101 stand
-FLOOR = 0.6                   # mm: the tower's floor (light passes; it gives the tower a whole first layer)
+FLOOR = 0.6                   # mm: the tower's sloped floor over the base's front slope (the bottom is open:
+# Allen, 2026-12-06, printing it in white PLA: the light goes straight into every room instead of through a white floor;
+# the tower's foot is 10 cm across, so it needs no whole first layer to stand on, as the slim Taipei 101 did)
+SEAM_BAND = 0.6               # mm: under the entrance bay the base's slope starts this far behind the front face, so
+# its first layer upside down is a band a line wide or more, not a knife edge (Bambu Studio, 2026-12-06: "floating
+# regions" on the base plate: 0.1-0.3 mm slivers it cannot print under the third layer); the tower gets a 0.6 mm ledge
 PUCK = dict(d=59.0, h=7.9, gap=0.4)                # Allen's LED light (measured 2026-12-03); gap as the Taipei's
 # pocket (tested 2026-12-03: "fits the base well")
 RING = dict(wall=1.6, lip=1.5, over=0.6, notch=(5.0, 6.0))   # the light's round pocket: its wall, the lips over the
@@ -713,13 +720,13 @@ def front_zone(body: M) -> CS:
     return lim - behind
 
 
-def under_slope(front: CS, lift: float = 0.0) -> M:
+def under_slope(front: CS, lift: float = 0.0, back: float = 0.0) -> M:
     """Everything under the slope (raised by `lift`), from its start at the roof back to where it meets the foot's
-    bottom (FOOT + gap lower down)."""
+    bottom (FOOT + gap lower down; `back` mm further for a floor that must run on down to the plate)."""
     zs = Z(Z_SPLIT)
     prism = front.extrude(90.0).translate([0, 0, zs - 88.0])
     sheared = prism.transform(np.array([[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, -1.0, zs], [0.0, 0.0, 1.0, 0.0]]))
-    reach = front.translate([0.0, FOOT + SOCKET["gap"] * R2]).extrude(zs + 20.0).translate([0, 0, -10.0])
+    reach = front.translate([0.0, FOOT + SOCKET["gap"] * R2 + back]).extrude(zs + 20.0).translate([0, 0, -10.0])
     return sheared.translate([0, 0, lift]) ^ reach
 
 
@@ -851,7 +858,10 @@ def pieces(body: M) -> dict:
     above = body ^ M.cube([big, big, big], True).translate([0, 0, zs + eps + big / 2])
     below = body ^ M.cube([big, big, big], True).translate([0, 0, zs + eps - big / 2])
     sec = above.slice(zs + 0.02)
-    front = front_zone(body)
+    # the slope starts SEAM_BAND behind the front face: the base keeps a flat band that wide on its roof (its first
+    # layer upside down), the tower a ledge over it (below, `ledge`)
+    face = front_zone(body)
+    front = face.translate([0.0, SEAM_BAND])
     zone = front.translate([0.0, FOOT + g * R2])           # where the slope is above the foot's bottom
     y_f = zone.bounds()[3]
     foot = sec.extrude(zs - zf + 0.02).translate([0, 0, zf])
@@ -862,8 +872,13 @@ def pieces(body: M) -> dict:
     widen = lambda cs, w: CS.batch_boolean([cs.translate([dx * w / 4, 0.0]) for dx in range(-4, 5)], ADD)
     narrow = lambda cs, w: CS.batch_boolean([cs.translate([dx * w / 4, 0.0]) for dx in range(-4, 5)],
                                             m3d.OpType.Intersect)
-    rooms = M.batch_boolean(tower_rooms(zf + FLOOR), ADD) - under_slope(widen(front, FLOOR + 0.1), (g + FLOOR) * R2)
-    tower = (above + foot + (below ^ bay_box)) - under_slope(front, g * R2) - rooms
+    # The rooms are open at the bottom (the light shines straight in); over the base's slope the tower keeps a sloped
+    # floor, run on down to the plate so it does not start in mid-air where the open room behind it begins.
+    rooms = M.batch_boolean(tower_rooms(zf - 1.0), ADD) - \
+        under_slope(widen(front, FLOOR + 0.1), (g + FLOOR) * R2, back=FLOOR * R2 + SEAM_BAND + 2.0)
+    # over the base's flat band the tower's underside is flat too (a 0.6 mm ledge standing), the gap above it
+    ledge = under_slope(front, g * R2) ^ M.cube([big, big, big], True).translate([0, 0, zs + g - big / 2])
+    tower = (above + foot + (below ^ bay_box)) - ledge - rooms
     # The base: the socket (the foot's outline + gap), a 45-degree seat under it, the opening up into the tower.
     sock = offset(sec, g)
     steps = 20
@@ -990,6 +1005,7 @@ def write_notes(out: Path, pp: dict, checks: dict, template: Path | None) -> Non
     tb, bb = pp["tower"].bounding_box(), pp["base"].bounding_box()
     grams = lambda m: m.volume() / 1000 * 1.24
     arms_g = grams(pp["arm_nw"]) + grams(pp["arm_se"])
+    tf = pp["tower"].slice(0.06).area()
     open_how = ("**File > Open Project**, pick `cathedral-lamp-2-plates.3mf` (it carries your X2D settings and "
                 "filament list from your Taipei 101 stand file)." if template else
                 "**File > Import > Import 3MF/STL/STEP/SVG/OBJ/AMF...**, pick `cathedral-lamp-2-plates.3mf`.")
@@ -999,16 +1015,17 @@ Open it: {open_how} One file, two plates. Everything in one filament per plate, 
 
 ## Plate 1: the tower
 
-- **Filament {TOWER_FILAMENT}** ({fname(TOWER_FILAMENT)}): white for the limestone look; clear glows brighter.
+- **Filament {TOWER_FILAMENT}** ({fname(TOWER_FILAMENT)}): white PLA Basic, for the limestone look.
 - Standing up, {tb[5] - tb[2]:.0f} mm tall, {tb[3] - tb[0]:.0f} x {tb[4] - tb[1]:.0f} mm. Hollow inside (1.2 mm walls,
-  the windows 0.45 mm thin so they glow brighter), closed rooms, a 0.6 mm floor the light comes up through.
+  the windows 0.45 mm thin so they glow brighter), open at the bottom so the light shines straight up into every
+  room (white plastic would dim it). It stands on its walls only ({tf:.0f} mm2), so keep the brim.
 - Set on the object already (check under **Objects**: right-click the tower, or its settings icon): layer height
   **0.12 mm**, **Wall loops 8**, wall generator **Arachne**, **Seam position Back**, **Brim type Outer brim only**,
   **Brim width 8 mm**. If any of these show different, set them by hand.
 - About {grams(pp['tower']):.0f} g. Roughly 8 to 10 hours (my guess; Bambu Studio's time is the real one; 0.16 mm
   layers would save about a quarter).
-- Checked here: one solid, every room closed; nothing starts in mid-air; {checks['tower_over']:.1f} mm2 in all hangs
-  out past 60 degrees, in specks (window heads and the like).
+- Checked here: one solid; nothing starts in mid-air; {checks['tower_over']:.1f} mm2 in all hangs out past 60
+  degrees, in specks (window heads and the like, and a 0.6 mm ledge low on the entrance bay's front).
 
 ## Plate 2: the base and its two front arms
 
@@ -1018,7 +1035,9 @@ Open it: {open_how} One file, two plates. Everything in one filament per plate, 
   print as their own pieces and are glued on.
 - Set on the objects: layer height **0.16 mm**, **Arachne**.
 - About {grams(pp['base']):.0f} g for the base and {arms_g:.0f} g for the arms; roughly 2 to 3 hours (my guess).
-- Checked here: nothing starts in mid-air; {checks['base_over']:.1f} mm2 hangs past 60 degrees, in specks.
+- Checked here: nothing starts in mid-air, also counting layers too thin to print (the base's front edge under the
+  entrance porch used to start as a knife edge, which Bambu Studio showed as floating regions; it now starts 0.6 mm
+  wide); {checks['base_over']:.1f} mm2 hangs past 60 degrees, in specks.
 
 ## Putting it together
 
@@ -1038,7 +1057,8 @@ Open it: {open_how} One file, two plates. Everything in one filament per plate, 
 
 The socket uses the gap and ridges your Taipei 101 tower fitted (the one-dot test ring), and the light's pocket the
 Taipei stand's 0.4 mm; this socket's shape and this pocket (a ring wall, not a solid stand) are untested, and so are
-the arms' glue fit (0.15 mm gap), how bright it looks, and the print times.
+the arms' glue fit (0.15 mm gap), how bright it looks (with the open bottom the lowest floors will likely glow
+brighter than the top), and the print times.
 """
     (out / "PRINT_NOTES.md").write_text(text)
 
@@ -1071,9 +1091,10 @@ def main() -> None:
             solid = [q for q in P[k].decompose() if q.volume() > 0]
             assert len(solid) == 1, f"{k} is {len(solid)} pieces"
         voids = [q for q in P["tower"].decompose() if q.volume() < 0]
-        rooms = len(tower_rooms(0.0)) - 6       # the shaft's six rooms and the crown's are one hollow
-        print(f"tower: {len(voids)} closed hollows (expected {rooms})")
-        assert len(voids) == rooms
+        print(f"tower: {len(voids)} closed hollows (every room open at the bottom)")
+        assert not voids
+        tb = P["tower"].bounding_box()
+        print(f"tower's first layer: {P['tower'].slice(tb[2] + 0.06).area():.0f} mm2")
         clash = (P["tower"] ^ (P["base"] - P["ribs"])).volume()
         print(f"tower and base overlap {(P['tower'] ^ P['base']).volume():.2f} mm3 (crush ribs), elsewhere {clash:.4f}")
         assert clash < 0.01
@@ -1090,6 +1111,10 @@ def main() -> None:
         print(f"tower: islands {isl}, past 60 degrees {over:.1f} mm2; base and arms: islands {bisl}, "
               f"past 60 degrees {bover:.1f} mm2")
         assert not isl and not bisl
+        thin_t = G.thin_starts(pp["tower"], 0.2, 0.12)
+        thin_b = G.thin_starts(pp["base"] + pp["arm_nw"] + pp["arm_se"], 0.2, 0.16)
+        print(f"spots over layers too thin to print (Bambu Studio's floating regions): tower {thin_t}, base {thin_b}")
+        assert not thin_t and not thin_b
         for k, m in pp.items():
             v = m.volume()
             print(f"  {k}: {v / 1000:.1f} cm3, about {v / 1000 * 1.24:.0f} g")

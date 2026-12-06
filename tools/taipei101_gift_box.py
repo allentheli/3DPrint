@@ -335,6 +335,22 @@ def support_check(s: M, step: float = 0.2, max_from_upright: float = 60.0) -> tu
     return islands, over
 
 
+def thin_starts(s: M, first: float = 0.2, step: float = 0.16, line: float = 0.42) -> list:
+    """Spots Bambu Studio calls "floating regions" although they touch the layer below: a printable spot (a line wide or
+    more) whose layer below is there only thinner than a line, so the slicer leaves it out and the spot starts in the
+    air (the Cathedral base's knife edge, 2026-12-06). Sliced at the real layer heights; returns (z, area) of each."""
+    printable = lambda cs: cs.offset(-line / 2 * 0.99, ROUND).offset(line / 2 * 0.99, ROUND)
+    top = s.bounding_box()[5]
+    prev, z, out = printable(s.slice(first / 2)), first + step / 2, []
+    while z < top:
+        cur = printable(s.slice(z))
+        for q in cur.decompose():
+            if (q.offset(0.1 * line, ROUND) ^ prev).area() < 1e-6:
+                out.append((round(z, 2), round(q.area(), 2)))
+        prev, z = cur, z + step
+    return out
+
+
 def print_parts(box: M, lid_body: M, gold: M) -> dict[str, M]:
     """As printed, on a 256 mm bed: the tray right side up in the middle; the lid face down (turned over front to
     back, so its front edge is at the back of the plate) toward the front of the bed, clear of the prime tower spot

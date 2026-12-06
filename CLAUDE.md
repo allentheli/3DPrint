@@ -473,7 +473,12 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   strings, arrow and ground line laid on the plaque's own lines; the tree by GrabCut from the school's crowned-tree
   sculpture photo (`zoom-522580_432082.jpg`), cut where the trunk meets the base, the crown its lit half mirrored plus
   its back points and fleur-de-lis tip (photos not in git; a new session asks Allen for the CK image again). About
-  121 g + 67 g, 4.2 h + 2.3 h (my guess). Behind the lamp the tower hides the CK, so it displays beside it. School
+  121 g + 67 g, 4.2 h + 2.3 h (my guess). Behind the lamp the tower hides the CK, so it displays beside it.
+  **Black and white (2026-12-06, Allen: "an alternative single black and white version"):** `--colors bw` writes
+  `output/cranbrook-gift-box-bw/` (`cranbrook-gift-box-bw-2-plates.3mf`, `cranbrook-box-bw-mockup.png`, `lid.png`):
+  box and lid white (2), every emblem black (5, PLA Basic black, inlaid 0.6 mm); a 0.8 mm white keyline round the K
+  where it crosses the C; the crown left white with a 0.8 mm black outline (black on the black tree it read as a
+  jumble). Black on white rather than white on black: 0.6 mm of white over black looks gray. School
   logos: fine for gifts, not for MakerWorld. Not printed.
 - **Cathedral of Learning lamp (2026-12-05, Allen: "go do research so we get the design perfect, and end up something
   like this https://zedprints.com/products/cathedral-of-learning size can be modified to fit the x2d"):** `python -I
@@ -510,7 +515,15 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   degrees, wherever there is 1 mm of solid above), and between them closes in at 45 degrees (V-shaped tops, lowest
   6.9 mm, so the light also shines out sideways); 1.5 mm lips 0.6 mm over the light where the wall is tall (308 degrees)
   catch it when the base is turned over to put it in; a 5 x 6 mm cable notch toward the back slot.
-  `light-pocket.png`. Same checks pass (7.4 mm2 specks on plate 2). Not printed; not yet opened in Bambu Studio.
+  `light-pocket.png`. Same checks pass (7.4 mm2 specks on plate 2). Allen: all white PLA Basic (filaments 1 and 2 are
+  both white in his project already). **2026-12-06, Allen sliced it: "the base plate has floating parts"**: under the
+  entrance bay the base's slope started as a knife edge on the plate (0.1-0.3 mm for 2 layers, which Bambu Studio leaves
+  out, so the 0.44 mm third layer started in the air); my island check missed it (those spots do touch the layer below).
+  Now the slope starts 0.6 mm behind the front (`SEAM_BAND`: a flat band on the base, a 0.6 mm ledge on the tower) and
+  `taipei101_gift_box.thin_starts` (spots over layers thinner than a line) runs on both plates: none.
+  `base-edge-before-after.png`. And Allen: "make the bottom hollow since we decide to use white PLA": the tower's rooms
+  are open at the bottom (it stands on its walls, 1,013 mm2, plus the brim; 170 g), the light shines straight in;
+  `tower-bottom-before-after.png`. Expect the lowest floors brighter than the top. Not printed.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:

@@ -23,6 +23,11 @@ The box holds every piece still; a cardboard box with 5 cm of padding round it t
   green, the crown, rings and frame gold). How the emblems were traced: `cranbrook_emblems.py`.
 
     python -I tools/cranbrook_gift_box.py [--template <his .3mf>] [--top "..."] [--bottom "KEEP AIMING HIGH"]
+        [--colors bw]
+
+`--colors bw` (Allen, 2026-12-05): a black and white alternative, the box white and every emblem black, with a thin
+white keyline where the K crosses the C and the crown left white with a black outline; it writes output/cranbrook-gift-box-bw/
+with `cranbrook-gift-box-bw-2-plates.3mf`.
 
 writes output/cranbrook-gift-box/: mock-up pictures' GLBs (`mockup-closed.glb`, `mockup-open.glb`, `mockup-lid.glb`),
 the print file `cranbrook-gift-box-2-plates.3mf` (plate 1 the tray, plate 2 the lid face down) and PRINT_NOTES.md.
@@ -74,6 +79,12 @@ SHOULDER = 147.5                            # just above the stone ledge: notche
 # Allen's X2D list (2026-12-03): 2 white, 6 Matte green, 8 Silk blue, 9 Silk+ gold. The school's navy and green are not
 # among his spools; these are the nearest. Every element is its own part, so any can be changed in Bambu Studio.
 FIL = dict(tray=2, lid=2, archer=8, C=8, title=8, K=6, tree=6, crown=9, rings=9, frame=9, motto=9)
+# Black and white (Allen, 2026-12-05: "an alternative single black and white version", `--colors bw`): the box white,
+# every emblem part black (5, Bambu PLA Basic black). In one color the K would melt into the C it crosses, so a
+# KEYLINE of white (0.8 mm: two lines with Arachne) is cut round the K; the crown, black on the black tree, read as a
+# jumble, so it is left white (the lid showing) with a black KEYLINE round it and the tree showing through its holes.
+FIL_BW = dict(tray=2, lid=2, archer=5, C=5, title=5, K=5, tree=5, rings=5, frame=5, motto=5)
+KEYLINE = 0.8
 OBJECT_SETTINGS = {"layer_height": "0.2", "wall_generator": "arachne"}
 TRAY_SETTINGS = {**OBJECT_SETTINGS, "brim_type": "outer_only", "brim_width": "8"}
 
@@ -191,8 +202,10 @@ def tray(p: dict, L: dict) -> tuple[M, dict]:
 
 # ------------------------------------------------------------------------------------------------- the lid
 
-def art(p: dict, L: dict, top: str, bottom: str) -> dict[str, CS]:
-    """The lid's art, centred on the lid, as seen from the front (x right, y toward the back = up when it stands)."""
+def art(p: dict, L: dict, top: str, bottom: str, keyline: float = 0.0) -> dict[str, CS]:
+    """The lid's art, centred on the lid, as seen from the front (x right, y toward the back = up when it stands).
+    keyline > 0 (one-color art): a line of the lid's color that wide between the K and the C under it; the crown left in
+    the lid's color, outlined that wide in the art's (no "crown" part)."""
     D, ring = p["medal"], p["ring"]
     a = E.archer(D, ring)
     t = E.tree(D, ring)
@@ -217,6 +230,10 @@ def art(p: dict, L: dict, top: str, bottom: str) -> dict[str, CS]:
         C=ck["C"].translate([-(ckb[0] + ckb[2]) / 2, y_row - (ckb[1] + ckb[3]) / 2]),
         K=ck["K"].translate([-(ckb[0] + ckb[2]) / 2, y_row - (ckb[1] + ckb[3]) / 2]),
     )
+    if keyline:
+        out["C"] = E.drop_specks(E.clean(out["C"] - out["K"].offset(keyline, ROUND)), 1.0)
+        crown = out.pop("crown")
+        out["tree"] = E.drop_specks((out["tree"] + crown.offset(keyline, ROUND)) - crown, 0.2)
     if top:
         out["title"] = G.fit_width(G.text_cs(top, th), inner_w - 20).translate([0, y_row + row_h / 2 + sp + th / 2])
     if bottom:
@@ -308,6 +325,7 @@ COLORS = {
 }
 ART_COLOR = dict(archer="navy", C="navy", title="navy", K="green", tree="green", crown="gold", rings="gold", frame="gold",
                  motto="gold")
+COLORS["black"] = ("#1D1D1F", False)
 
 
 # ------------------------------------------------------------------------------------------------- print file
@@ -326,26 +344,31 @@ def print_parts(box: M, lid_body: M, art_parts: dict[str, M]) -> dict[str, M]:
     return out
 
 
-def write_print_file(pp: dict[str, M], out: Path, template: Path | None) -> Path:
+def write_print_file(pp: dict[str, M], out: Path, template: Path | None, stem: str = "cranbrook-gift-box") -> Path:
     import bambu_project as BP
     import taipei101_allen_file as A
     art_keys = [k for k in pp if k not in ("tray", "lid")]
     objects = [dict(name="cranbrook-box-tray", plate=1, settings=TRAY_SETTINGS, parts=[("tray", pp["tray"], FIL["tray"])]),
                dict(name="cranbrook-box-lid", plate=2, settings=OBJECT_SETTINGS,
                     parts=[("lid", pp["lid"], FIL["lid"])] + [(k, pp[k], FIL[k]) for k in art_keys])]
-    path = BP.write_project(objects, ["tray", "lid"], out / "cranbrook-gift-box-2-plates.3mf", template)
+    path = BP.write_project(objects, ["tray", "lid"], out / f"{stem}-2-plates.3mf", template)
     A.check(path, pp, plates={"tray": 1, "lid": 2, **{k: 2 for k in art_keys}})
     return path
 
 
-def write_notes(out: Path, est: dict, checks: dict, L: dict, p: dict, template: Path | None) -> None:
+def write_notes(out: Path, est: dict, checks: dict, L: dict, p: dict, template: Path | None,
+                stem: str = "cranbrook-gift-box", bw: bool = False) -> None:
     import bambu_project as BP
     fil = BP.filament_names(template) if template else []
     name = lambda n: next((x.split(": ", 1)[1] for x in fil if x.startswith(f"{n}: ")), f"filament {n}")
     parts = "\n".join(f"  - **{k}**: filament {v} ({name(v)})" for k, v in FIL.items() if k not in ("tray",))
+    colors_line = (f"  Black and white: the box white, every emblem black. Where the K crosses the C a {KEYLINE} mm white\n"
+                   f"  line keeps them apart; the tree's crown is white with a black outline. 2 filaments; the black is\n"
+                   f"  only in the lid's first 3 layers." if bw else
+                   "  The school's colors are navy and green; your nearest spools are the ones above. 4 filaments, so a prime tower.")
     text = f"""# Cranbrook keepsake box: print notes
 
-One file, two plates: `cranbrook-gift-box-2-plates.3mf`. Open it in Bambu Studio with **File > Open Project...** (it
+One file, two plates: `{stem}-2-plates.3mf`. Open it in Bambu Studio with **File > Open Project...** (it
 carries your X2D settings and filament list). Box outside: {L['Lo']:.0f} x {L['Wo']:.0f} x {L['H'] + p['lid_t']:.0f} mm.
 
 ## Plate 1: the tray
@@ -362,7 +385,7 @@ carries your X2D settings and filament list). Box outside: {L['Lo']:.0f} x {L['W
 - Every element is its own part, so you can give each any spool (click the part in the **Objects** list, then pick
   the filament):
 {parts}
-  The school's colors are navy and green; your nearest spools are the ones above. 4 filaments, so a prime tower.
+{colors_line}
 - 0.2 mm layers and Arachne set on the object (thin bow strings, 0.8 mm).
 - About {est['lid'][0]:.0f} g, {est['lid'][1]:.1f} h plus the color changes in the first 3 layers (my guess).
 
@@ -396,7 +419,9 @@ carries your X2D settings and filament list). Box outside: {L['Lo']:.0f} x {L['W
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Cranbrook keepsake box")
-    ap.add_argument("--out", type=Path, default=ROOT / "output" / "cranbrook-gift-box")
+    ap.add_argument("--out", type=Path, help="default output/cranbrook-gift-box (with --colors bw: ...-bw)")
+    ap.add_argument("--colors", choices=("school", "bw"), default="school",
+                    help="school: navy, green and gold emblems; bw: a white box with black emblems")
     ap.add_argument("--template", type=Path, help="a Bambu Studio project of Allen's, for his printer and filaments")
     ap.add_argument("--top", default="CRANBROOK KINGSWOOD", help="a line of words over the emblems ('' for none)")
     ap.add_argument("--bottom", default="KEEP AIMING HIGH", help="a line of words under the emblems ('' for none)")
@@ -404,12 +429,19 @@ def main() -> None:
     ap.add_argument("--back", default="KEEP AIMING HIGH", help="the stand's back words (pictures only)")
     ap.add_argument("--no-print-file", action="store_true")
     args = ap.parse_args()
+    bw = args.colors == "bw"
+    stem = "cranbrook-gift-box-bw" if bw else "cranbrook-gift-box"
+    args.out = args.out or ROOT / "output" / stem
     args.out.mkdir(parents=True, exist_ok=True)
+    if bw:
+        FIL.update(FIL_BW)
+        FIL.pop("crown")
+        ART_COLOR.update({k: "black" for k in ART_COLOR})
     p = P
     tower, st, txt, d = contents(args.name, args.back)
     L = layout(p, tower)
     box, extra = tray(p, L)
-    art_cs = art(p, L, args.top, args.bottom)
+    art_cs = art(p, L, args.top, args.bottom, KEYLINE if bw else 0.0)
     lid_body, art_parts = lid(p, L, art_cs)
     for k, s in [("tray", box), ("lid", lid_body)] + list(art_parts.items()):
         assert s.status() == m3d.Error.NoError and not s.is_empty(), k
@@ -463,8 +495,8 @@ def main() -> None:
         checks[label] = (len(isl), over)
         print(f"{label}: {b[3] - b[0]:.1f} x {b[4] - b[1]:.1f} x {b[5] - b[2]:.1f} mm, about {g:.0f} g, {h:.1f} h (my guess); "
               f"islands {isl[:5]}, overhang {over:.1f} mm2")
-    path = write_print_file(pp, args.out, args.template)
-    write_notes(args.out, est, checks, L, p, args.template)
+    path = write_print_file(pp, args.out, args.template, stem)
+    write_notes(args.out, est, checks, L, p, args.template, stem, bw)
     print("wrote", path)
 
 
