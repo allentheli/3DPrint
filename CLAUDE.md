@@ -523,7 +523,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   `taipei101_gift_box.thin_starts` (spots over layers thinner than a line) runs on both plates: none.
   `base-edge-before-after.png`. And Allen: "make the bottom hollow since we decide to use white PLA": the tower's rooms
   are open at the bottom (it stands on its walls, 1,013 mm2, plus the brim; 170 g), the light shines straight in;
-  `tower-bottom-before-after.png`. Expect the lowest floors brighter than the top. Not printed.
+  `tower-bottom-before-after.png`. Expect the lowest floors brighter than the top. Allen: Bambu Studio says **22 h**
+  for the tower (my 8-10 h guess was far off); PrusaSlicer here with Bambu-like speeds agrees (22.9 h at 0.12 mm, 8
+  walls; 21.6 h with 3 walls; 17.4 h at 0.16; 14.2 h at 0.20); the base plate about 4.5 h. Not printed.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:

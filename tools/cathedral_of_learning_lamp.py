@@ -1022,8 +1022,9 @@ Open it: {open_how} One file, two plates. Everything in one filament per plate, 
 - Set on the object already (check under **Objects**: right-click the tower, or its settings icon): layer height
   **0.12 mm**, **Wall loops 8**, wall generator **Arachne**, **Seam position Back**, **Brim type Outer brim only**,
   **Brim width 8 mm**. If any of these show different, set them by hand.
-- About {grams(pp['tower']):.0f} g. Roughly 8 to 10 hours (my guess; Bambu Studio's time is the real one; 0.16 mm
-  layers would save about a quarter).
+- About {grams(pp['tower']):.0f} g. About **22 hours** at 0.12 mm (your Bambu Studio, 2026-12-06; a slice here with
+  Bambu-like speeds said the same). The time is in the layers: about 17 h at 0.16 mm, about 14 h at 0.20 mm (fewer
+  walls hardly matter: the walls are thin). Change it on the object: **Layer height** under the tower's settings.
 - Checked here: one solid; nothing starts in mid-air; {checks['tower_over']:.1f} mm2 in all hangs out past 60
   degrees, in specks (window heads and the like, and a 0.6 mm ledge low on the entrance bay's front).
 
@@ -1034,7 +1035,8 @@ Open it: {open_how} One file, two plates. Everything in one filament per plate, 
   {bb[5] - bb[2]:.0f} mm, the real building's ground floor; the two long front arms are lower than the base, so they
   print as their own pieces and are glued on.
 - Set on the objects: layer height **0.16 mm**, **Arachne**.
-- About {grams(pp['base']):.0f} g for the base and {arms_g:.0f} g for the arms; roughly 2 to 3 hours (my guess).
+- About {grams(pp['base']):.0f} g for the base and {arms_g:.0f} g for the arms; about 4.5 hours (a slice here; Bambu
+  Studio's number is the real one).
 - Checked here: nothing starts in mid-air, also counting layers too thin to print (the base's front edge under the
   entrance porch used to start as a knife edge, which Bambu Studio showed as floating regions; it now starts 0.6 mm
   wide); {checks['base_over']:.1f} mm2 hangs past 60 degrees, in specks.
