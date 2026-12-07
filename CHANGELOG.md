@@ -1,5 +1,9 @@
 # Changelog
 
+## Cranbrook tower for white PLA (2026-12-07)
+
+- After Allen's lit Cathedral: the Cranbrook tower is now made for white PLA. Its windows are thinner (a 0.45 mm skin, like the Cathedral's, was 0.6 mm), so they glow brighter, and its floor (hidden in the stand) is open in the middle so the light shines straight in; a 6 mm ring of floor stays for the tower to stand on, with the brim. `white-before-after.png`. The print notes have PrusaSlicer's times (tower about 3 h 45 min, stand 1 h 45 min).
+
 ## Paint palette: tighter lid (2026-12-07)
 
 - Allen: "doesnt seem it will be very tight". A thin raised rim (1 mm wide, 0.5 mm tall) now rings every well, and the lid presses only on the rims (about 470 mm2 instead of the whole 2,340 mm2 top: about 5 times the pressure). The lid's slope pulls further (it tightens about 50 degrees before the stop instead of 27), so it still gets tight if the print comes out up to about 1 mm looser than drawn (before: about 0.4 mm). The skirt's bottom now stays 0.8 mm over the shoulder (was 0.3), so the rims, not the skirt, take the squeeze. Same height, plastic and time. `tightness-before-after.png`. The friend's comparison page is updated.

@@ -454,6 +454,15 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   `stand-words.png`. The stand is three parts so Allen can change colors per part ("I may change it into the school
   color"): base (filament 2), glow-top (its top 1 mm, filament 2, keep white) and words (9); PRINT_NOTES.md has the
   steps. Tower 199 mm with its 9.2 mm foot. Not printed.
+  **White PLA (2026-12-07):** Allen lit his printed Cathedral (white, green and blue light; photos): "White does look
+  nice when there r windows". So the Cranbrook tower is for white PLA, with the Cathedral's two lessons: windows to a
+  0.45 mm skin (`WIN_DEPTH` 0.75; was a 0.6 mm skin) and the floor open in the middle (`FLOOR_RING`: a 6 mm ring of the
+  0.6 mm floor inside the walls stays as the first layer, 790 mm2 plus the 8 mm brim; the opening about 33 mm across;
+  the foot's chamfer leaves no room to stand on the walls alone). `white-before-after.png`. PrusaSlicer here: tower
+  3 h 44 min, about 52 g; stand 1 h 45 min. `thin_starts` now runs on both plates (none). Ideas offered for his
+  classmates (they gave him the printer; class of 2006, 20 years; the motto "Aim High"): "made on the printer you gave
+  me" inside the box lid, the graduation-night sky as glowing stars in the stand's ring, each friend's name on the
+  stand's blank sides, the light in the school blue, a card; he has not picked yet. Not printed.
 - **Cranbrook keepsake box (2026-12-05, Allen: a box "to ship it safely to them across the country"; for the lid "the
   archer on one side and the kingswood crowned tree on the other and the letter C overlap with K in the middle", to be
   "displayed nicely"):** `python -I tools/cranbrook_gift_box.py [--template <his X2D .3mf>] [--top ...] [--bottom ...]`

@@ -25,8 +25,8 @@ door. The dome has the observatory's shutter (a raised band over the crown; the 
 +1). The 2005 dome is green copper in stepped rings; today's (`mockup-today.glb`) is new copper in courses with standing
 seams, and a black railing runs round the ledge. `windows-check.png` sets photos beside the model, side by side.
 
-The lamp: the tower is a hollow shell (1.2 mm walls, 0.6 mm floor) for light filament, windows recessed to 0.6 mm so
-they glow brighter, brick courses as shallow grooves (they glow a little too); inside, every step in narrows at 45
+The lamp: the tower is a hollow shell (1.2 mm walls; its floor, hidden in the socket, open in the middle) for white
+filament, windows recessed to a 0.45 mm skin so they glow brighter, brick courses as shallow grooves (they glow a little too); inside, every step in narrows at 45
 degrees and the dome has a pointed roof inside, so it prints standing with no supports. It stands in an octagonal
 socket in the stand (0.20 mm gap and eight crush ribs biting 0.10 mm, the test ring Allen picked for his Taipei 101
 tower; this octagonal socket itself is untested), 8 mm deep like the Taipei's, and rests on a 45-degree
@@ -64,7 +64,15 @@ T8 = math.tan(math.radians(22.5))
 
 H_REF = 190.0                       # the proportions below are in mm for a 190 mm tower (ground to dome top)
 WALL, FLOOR = 1.2, 0.6
-WIN_DEPTH = 0.6                     # windows recessed to a 0.6 mm skin: they glow brighter
+# Windows recessed to a 0.45 mm skin (one printed line), so they glow brighter than the walls: the Cathedral of
+# Learning's windows, printed in white PLA and lit (Allen, 2026-12-07: "White does look nice when there r windows").
+# Was 0.6 mm.
+WIN_DEPTH = WALL - 0.45
+# The floor (at the bottom of the hidden foot) is open in the middle, so the light shines straight in (in white PLA a
+# floor dims everything; the Cathedral's open bottom, Allen's ask there). A ring of floor this wide stays round the
+# opening, inside the walls: the tower's first layer, about 780 mm2 (the Cathedral stood on 1,013 mm2, both with an
+# 8 mm brim). The opening is about 33 mm across.
+FLOOR_RING = 6.0
 PUCK = dict(d=59.0, h=7.9)          # Allen's LED light (measured 2026-12-03); pocket 0.4 mm bigger all round (tested)
 POCKET_GAP = 0.4
 SOCKET = dict(gap=0.20, depth=8.0, chamfer=1.0)    # gap as the Taipei 101 socket (tested there 2026-12-05, square);
@@ -220,11 +228,12 @@ def tower(H: float, look: str, courses: bool = True) -> tuple[dict[str, M], dict
     pieces.append((band + rails).rotate([0, 0, -45.0]))
     dome = M.batch_boolean(pieces, m3d.OpType.Add)
 
-    # The hollow: walls 1.2 mm, a 0.6 mm floor, 45-degree steps in, a pointed roof under the dome.
+    # The hollow: walls 1.2 mm, a 0.6 mm floor open in the middle, 45-degree steps in, a pointed roof under the dome.
     ai, aui = a - WALL, au - WALL
     zt0 = d["z_up"] - g(0.5, H) - (ai - aui)
     z_roof = d["z_eave"] - g(4.0, H)
-    hollow = M.batch_boolean([oct_prism(ai, zf + FLOOR, zt0), oct_prism(ai, zt0, zt0 + (ai - aui), aui),
+    hollow = M.batch_boolean([oct_prism(a - ch - FLOOR_RING, zf - 1, zf + FLOOR + 0.01),
+                              oct_prism(ai, zf + FLOOR, zt0), oct_prism(ai, zt0, zt0 + (ai - aui), aui),
                               oct_prism(aui, zt0 + (ai - aui), z_roof),
                               octagon(aui).extrude(aui, scale_top=(0.001, 0.001)).translate([0, 0, z_roof])],
                              m3d.OpType.Add)
@@ -246,7 +255,7 @@ def tower(H: float, look: str, courses: bool = True) -> tuple[dict[str, M], dict
         up = M.batch_boolean(rings, m3d.OpType.Add) - oct_prism(au - gd, -10, H)
         body = body - sh - up
 
-    # Windows and openings, recessed to a 0.6 mm skin, with their bars left standing.
+    # Windows and openings, recessed to a 0.45 mm skin, with their bars left standing.
     s, su = 2 * a * T8, 2 * au * T8
     cut, keep, panes = [], [], []
 
@@ -392,7 +401,7 @@ def back_pier(d: dict, H: float, courses: bool) -> dict[str, M]:
                          [P(u0, t, z_roof + wi) for t in (au - a, out - WALL)])
     hollow = hol + roof
 
-    # Cut into it: brick courses on its outer faces (outside the tower only), three slits up the back (to a 0.6 mm
+    # Cut into it: brick courses on its outer faces (outside the tower only), three slits up the back (to a 0.45 mm
     # skin, so they glow), and little blind arches under the cap on the back and both sides.
     cuts, panes = [], []
     if courses:
@@ -608,14 +617,18 @@ Open it: {open_how} One file, two plates.
 
 ## Plate 1: the tower
 
-- **Filament {TOWER_FILAMENT}**: white or clear PLA, whichever glows the way you like (your Taipei tower was clear).
-  One filament, no color changes.
+- **Filament {TOWER_FILAMENT}**: **white PLA** (Allen, 2026-12-07, after the Cathedral lit up: the windows glow brighter
+  than the walls, and switched off it looks like an architect's model). One filament, no color changes.
+- The tower is open underneath (its hidden floor is a {FLOOR_RING:.0f} mm ring with an opening about 33 mm across), so
+  the light shines straight in, like the Cathedral's. It stands on that ring ({checks['tower_first']:.0f} mm2) plus the brim.
 - Standing up, {tb[5] - tb[2]:.0f} mm tall, {tb[3] - tb[0]:.0f} x {tb[4] - tb[1]:.0f} mm. **No supports.**
 - Set on the object already (check under **Objects**, right-click the tower, or its settings icon):
   layer height **0.12 mm**, **Wall loops 8**, wall generator **Arachne**, **Seam position Back**,
   **Brim type Outer brim only**, **Brim width 8 mm** (tall and narrow). If any of these show different, set them by hand.
-- About {tg:.0f} g of plastic at most (solid); roughly 3 to 4 hours (my guess; Bambu Studio's time is the real one).
-- Checked here: one solid, closed; nothing starts in mid-air; {checks['tower_over']:.1f} mm2 hangs out past 60 degrees
+- About {tg:.0f} g of plastic at most (solid); about 3 h 40 min in PrusaSlicer here with Bambu-like speeds (Bambu
+  Studio's time is the real one).
+- Checked here: one solid, closed; nothing starts in mid-air or on a layer thinner than a line;
+  {checks['tower_over']:.1f} mm2 hangs out past 60 degrees
   (not counting ledges under 0.4 mm: the undersides of the window bars, the plaque's text lines and the brick grooves).
 
 ## Plate 2: the stand
@@ -633,7 +646,8 @@ Open it: {open_how} One file, two plates.
 - The letters are inlaid 6 mm deep (gold right into the wall), flush with the sides: nothing sticks out, so nothing prints over air (raised
   letters came out blobby and lost the T and A on your Taipei stands). Arachne is set on the stand for the thin
   strokes.
-- Checked here: {checks['stand_islands']} spots in mid-air, {checks['stand_over']:.1f} mm2 hanging past 60 degrees.
+- Checked here: {checks['stand_islands']} spots in mid-air, none on a layer thinner than a line,
+  {checks['stand_over']:.1f} mm2 hanging past 60 degrees. About 1 h 45 min in PrusaSlicer here.
 
 ## Changing the colors (a school color, for example)
 
@@ -657,8 +671,8 @@ Change the part, not the filament's own color in the list on the left: base and 
    Eight small ridges inside the socket grip it. If it is too tight, shave the ridges with a hobby knife;
    if loose, a drop of glue. The gap and ribs are the ones your Taipei 101 tower fitted (its test rings); this
    octagonal socket itself is untested.
-3. Switch on. The windows are thinner (0.6 mm) than the walls (1.2 mm), so they glow brighter, and the ring round
-   the tower glows through the stand's 1 mm top.
+3. Switch on. The windows are thinner (0.45 mm, one printed line, like the Cathedral's) than the walls (1.2 mm), so
+   they glow brighter, and the ring round the tower glows through the stand's 1 mm top.
 
 Not tested: the socket fit, how bright it looks (depends on the filament), and how stiff the ribbed socket feels.
 """
@@ -722,15 +736,20 @@ def main() -> None:
         parts, extra = tower(args.height, "2005", not args.no_courses)
         st, txt = stand(extra["dims"], args.name, args.back)
         pp = print_parts(parts, st, txt)
-        # One solid (the closed hollow inside comes back as a second, inside-out shell).
+        # One solid (a closed room inside would come back as a second, inside-out shell).
         tw = [p for p in pp["tower"].decompose() if p.volume() > 0]
         assert len(tw) == 1, f"the tower is {len(tw)} pieces"
         isl, over = G.support_check(pp["tower"], step=0.12)
-        sisl, sover = G.support_check(pp["base"] + pp["glow_top"] + pp["words"], step=0.16)
-        print(f"tower: genus {pp['tower'].genus()}, islands {isl}, past 60 degrees {over:.1f} mm2; "
-              f"stand: islands {sisl}, past 60 degrees {sover:.1f} mm2")
-        assert not isl and not sisl
-        checks = dict(tower_over=over, stand_islands=len(sisl), stand_over=sover)
+        stand_all = pp["base"] + pp["glow_top"] + pp["words"]
+        sisl, sover = G.support_check(stand_all, step=0.16)
+        # Spots over layers thinner than a printed line (Bambu Studio's "floating regions"; the Cathedral base's lesson).
+        tthin = G.thin_starts(pp["tower"], first=0.2, step=0.12)
+        sthin = G.thin_starts(stand_all, first=0.2, step=0.16)
+        first = pp["tower"].slice(0.1).area()
+        print(f"tower: genus {pp['tower'].genus()}, islands {isl}, thin starts {tthin}, past 60 degrees {over:.1f} mm2, "
+              f"first layer {first:.0f} mm2; stand: islands {sisl}, thin starts {sthin}, past 60 degrees {sover:.1f} mm2")
+        assert not isl and not sisl and not tthin and not sthin
+        checks = dict(tower_over=over, stand_islands=len(sisl), stand_over=sover, tower_first=first)
         path = write_print_file(pp, args.out, args.template)
         write_notes(args.out, pp, checks, args.template, args.name, args.back)
         print("wrote", path)
