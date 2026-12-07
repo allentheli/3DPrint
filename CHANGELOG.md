@@ -1,5 +1,9 @@
 # Changelog
 
+## Paint palette: tighter lid (2026-12-07)
+
+- Allen: "doesnt seem it will be very tight". A thin raised rim (1 mm wide, 0.5 mm tall) now rings every well, and the lid presses only on the rims (about 470 mm2 instead of the whole 2,340 mm2 top: about 5 times the pressure). The lid's slope pulls further (it tightens about 50 degrees before the stop instead of 27), so it still gets tight if the print comes out up to about 1 mm looser than drawn (before: about 0.4 mm). The skirt's bottom now stays 0.8 mm over the shoulder (was 0.3), so the rims, not the skirt, take the squeeze. Same height, plastic and time. `tightness-before-after.png`. The friend's comparison page is updated.
+
 ## Paint palette (2026-12-07)
 
 - A round paint palette with a quarter-turn lid (`tools/paint_palette.py`): 90 mm across, 24 mm tall, eight 18 mm wells round a 28 mm mixing well, knurled sides. The lid's three tabs slide under three hooks on the base and pull it down onto the tops of the wells, so every well closes on its own. One plate, one filament, no supports, about 3 hours.

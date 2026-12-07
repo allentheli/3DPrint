@@ -567,6 +567,12 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   13 degrees) rather than at a fixed interference; stop blocks end the 86-degree turn; clockwise closes. Checked: lid
   drops in with no overlap, turns free to 27 degrees before the stop, then presses; one solid each, no islands, nothing
   past 60 degrees. 0.16 mm, 3 walls, Arachne set on the objects; PrusaSlicer 3 h 15 min, 64 g. Not printed.
+  **Tighter lid (2026-12-07, Allen: "doesnt seem it will be very tight"):** the first version tightened only 27 degrees
+  before the stop (a print 0.4 mm looser would just touch at the stop) and pressed on the whole flat top (2,340 mm2).
+  Now a rim 1 mm wide, 0.5 mm proud round every well (its top the old 20 mm deck; the neck 0.5 mm lower), the lid
+  presses only there (about 470 mm2); press 1.0, entry gap 0.6: tight about 50 degrees before the stop, still tight
+  with a print 1.0 mm looser; the skirt 0.8 mm over the shoulder (was 0.3, could have bottomed out first).
+  `tightness-before-after.png` (made by a scratchpad script). Same 64 g, about 3 h 15 min. Not printed.
   The palette is for a friend of Allen's (who sent the picture). For them, 2026-12-07: a private comparison page,
   their picture beside ours (same / changed / left out, the Chinese labels kept), at
   https://claude.ai/artifact/X7ETVNHaFATUJugxftX8BA (Allen shares it; its source is not in git: read it with the Artifact

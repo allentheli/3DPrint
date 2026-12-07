@@ -7,14 +7,23 @@ presses on the flat top of the wells, which seals each well on its own. Ours doe
 Two pieces, one filament, no supports:
 
 - the base, printed standing: 90 mm across, its grip band knurled (diamonds, like the picture), a shoulder at 15 mm and
-  a neck above it whose flat top (20 mm) holds the wells: eight 18 mm wells 11 mm deep on a 55 mm circle round a 28 mm
-  mixing well 8 mm deep, all with rounded bottoms (easy to clean). Round the neck three hooks, each 85 degrees long,
-  their undersides sloping down very gently toward the closed end, with a stop block there;
+  a neck above it whose top holds the wells: eight 18 mm wells 11 mm deep on a 55 mm circle round a 28 mm mixing well
+  8 mm deep, all with rounded bottoms (easy to clean), each ringed by a rim 1 mm wide standing 0.5 mm proud (its top at
+  20 mm). Round the neck three hooks, each 85 degrees long, their undersides sloping down gently toward the closed end,
+  with a stop block there;
 - the lid, printed upside down (its smooth top on the plate): 4 mm top, a knurled skirt that covers the neck, and three
   tabs inside the skirt. Drop the lid on with the tabs in the gaps between the hooks and turn it clockwise about a
-  quarter turn: the tabs slide under the hooks, whose undersides pull the lid down until its underside presses on the
-  tops of the wells. Like a screw it stops wherever it gets tight (the slope is so gentle it holds by itself), so the
+  quarter turn: the tabs slide under the hooks, whose undersides pull the lid down until its flat underside presses on
+  the wells' rims. Like a screw it stops wherever it gets tight (the slope is gentle enough to hold by itself), so the
   printer's tolerances do not decide how tight it is; the stop block only ends the turn.
+
+Allen, 2026-12-07: "doesnt seem it will be very tight". Two weak spots of the first version: it was meant to tighten 27
+degrees before the stop, so a print about 0.4 mm looser than drawn would reach the stop barely touching; and the lid
+pressed flat on the whole deck (about 2,340 mm2), so the squeeze was spread thin and any warp left gaps. Now the slope
+pulls 1.6 mm over the turn (press 1.0): it tightens about 50 degrees before the stop and still gets tight with a print
+1.0 mm looser (0.6 mm tighter still goes on); and the lid presses only on the rims' flat tops (about 470 mm2), about 5 times
+the pressure for the same squeeze, on each well's own seal. The skirt's bottom now stays 0.8 mm over the shoulder
+(it was 0.3: a print slightly off in height could have bottomed the skirt out first, tight but not sealing).
 
 The tabs and hooks meet on 45-degree faces (each prints on the one below it with no supports) and are 0.3 mm apart
 radially. Untested: how tight it closes and whether it keeps wet paint from drying (no O-ring, by choice).
@@ -42,18 +51,22 @@ SEG = 360
 
 P = dict(
     d=90.0, height=24.0,                 # the closed palette (Allen's picture)
-    shoulder=15.0, deck=20.0,            # the base's shoulder and the flat top of its neck (the wells' tops)
+    shoulder=15.0, deck=20.0,            # the base's shoulder and the seal: the wells' rims and the lid's underside
     wells=8, well_d=18.0, well_ring=27.5, well_depth=11.0, well_round=4.0,   # eight paint wells round the middle
     centre_d=28.0, centre_depth=8.0, centre_round=6.0,                         # the mixing well
-    well_edge=0.4,                       # 45-degree edge round each well's mouth
+    well_edge=0.2,                       # 45-degree edge round each well's mouth (on the rim's inner top edge)
+    rim_w=1.0, rim_h=0.5,                # a rim round every well, its flat top the seal (outside flank at 45 degrees);
+    #                                      `deck` is the rims' top (the lid's underside), the neck's top is rim_h lower
     skirt=2.2, clear=0.3, engage=1.5,    # radial: the lid's skirt wall, the play between tabs and hooks, their depth
-    lift=0.3,                            # the skirt's bottom stays this far over the shoulder (the seal is the top)
+    lift=0.8,                            # the skirt's bottom stays this far over the shoulder, so the rims, not the
+    #                                      skirt, take the squeeze even if heights print a little off (it was 0.3)
     lugs=3, lug_w=25.0, hook_w=85.0, stop_w=4.0,   # degrees: three tabs and hooks, 120 degrees apart
     lug_t=1.0,                           # a tab's height at its inner edge (its top rises outward at 45 degrees)
-    entry_gap=0.8,                       # at the start of the turn a tab clears its hook by this much
-    press=0.4,                           # ...and at the stop it would be this far into it: it tightens about 27 degrees
-    #                                      before the stop (a 0.2 mm error moves that by about 13 degrees)
-    hook_top_gap=0.7,                    # the hooks' tops stay this far under the lid's underside
+    entry_gap=0.6,                       # at the start of the turn a tab clears its hook by this much (a print up to
+    #                                      0.6 mm tighter than drawn still goes on)...
+    press=1.0,                           # ...and at the stop it would be this far into it: it tightens about 50 degrees
+    #                                      before the stop (a 0.2 mm error moves that by about 10 degrees), and a print
+    #                                      up to 1.0 mm looser still gets tight (it was 0.4 mm, 27 degrees)
     knurl_n=80, knurl_depth=0.6,         # diamond knurl: grooves each way, 0.6 mm deep, at 45 degrees
     bottom_edge=0.6, top_edge=0.8, shoulder_edge=0.5, neck_edge=0.3, skirt_edge=0.4,
 )
@@ -68,7 +81,7 @@ def derived(p: dict = P) -> dict:
     slope = (p["entry_gap"] + p["press"]) / (p["hook_w"] - p["stop_w"])   # mm per degree, hooks and tabs alike
     zu_stop = zl - p["clear"] - p["press"]           # a hook's underside at the neck where the closed tab's lead is
     return dict(R=R, rs=rs, rn=rn, zb=zb, zl=zl, slope=slope, zu_stop=zu_stop,
-                hook_top=p["deck"] - p["hook_top_gap"], lid_top=p["height"],
+                neck_top=p["deck"] - p["rim_h"], hook_top=p["deck"] - p["rim_h"] - p["neck_edge"], lid_top=p["height"],
                 tighten_at=(p["hook_w"] - p["stop_w"]) * p["press"] / (p["entry_gap"] + p["press"]))
 
 
@@ -141,13 +154,33 @@ def well(d: float, depth: float, rnd: float, top: float, edge: float) -> M:
     return revolve(pts)
 
 
-def wells(p: dict = P) -> M:
-    top = p["deck"]
-    out = [well(p["centre_d"], p["centre_depth"], p["centre_round"], top, p["well_edge"])]
+def well_spots(p: dict = P) -> list[tuple[float, float, float]]:
+    """(x, y, diameter) of the mixing well and the eight paint wells."""
+    out = [(0.0, 0.0, p["centre_d"])]
     for k in range(p["wells"]):
         a = 2 * math.pi * (k + 0.5) / p["wells"]
-        out.append(well(p["well_d"], p["well_depth"], p["well_round"], top, p["well_edge"])
-                   .translate([p["well_ring"] * math.cos(a), p["well_ring"] * math.sin(a), 0]))
+        out.append((p["well_ring"] * math.cos(a), p["well_ring"] * math.sin(a), p["well_d"]))
+    return out
+
+
+def wells(p: dict = P) -> M:
+    top = p["deck"]
+    out = []
+    for x, y, d in well_spots(p):
+        dep, rnd = (p["centre_depth"], p["centre_round"]) if d == p["centre_d"] else (p["well_depth"], p["well_round"])
+        out.append(well(d, dep, rnd, top, p["well_edge"]).translate([x, y, 0]))
+    return M.batch_boolean(out, m3d.OpType.Add)
+
+
+def rims(p: dict = P) -> M:
+    """A rim round every well (solid discs; the wells are cut out of them afterwards): flat top rim_w wide at the
+    deck, its outside flank down at 45 degrees to the neck's top."""
+    top, h, w = p["deck"], p["rim_h"], p["rim_w"]
+    out = []
+    for x, y, d in well_spots(p):
+        a = d / 2 + w
+        out.append(revolve([(0.0, top - h - 0.2), (a + h + 0.2, top - h - 0.2), (a + h, top - h), (a, top), (0.0, top)])
+                   .translate([x, y, 0]))
     return M.batch_boolean(out, m3d.OpType.Add)
 
 
@@ -184,9 +217,10 @@ def base(p: dict = P) -> M:
     q = derived(p)
     R, rn, sh, dk = q["R"], q["rn"], p["shoulder"], p["deck"]
     be, se, ne = p["bottom_edge"], p["shoulder_edge"], p["neck_edge"]
-    body = revolve([(0.0, 0.0), (R - be, 0.0), (R, be), (R, sh - se), (R - se, sh), (rn, sh), (rn, dk - ne),
-                    (rn - ne, dk), (0.0, dk)])
-    body = body + hooks(p, q)
+    nt = q["neck_top"]
+    body = revolve([(0.0, 0.0), (R - be, 0.0), (R, be), (R, sh - se), (R - se, sh), (rn, sh), (rn, nt - ne),
+                    (rn - ne, nt), (0.0, nt)])
+    body = body + rims(p) + hooks(p, q)
     body = body - knurl(R, be + 0.6, sh - se - 0.4, p)
     return body - wells(p)
 
@@ -248,14 +282,17 @@ Open it: {open_how} One plate, two pieces, one filament (**filament 1**, {f1}), 
 
 1. Put the lid on so its three tabs (inside the skirt) drop into the three gaps between the hooks on the base's neck:
    turn it gently until it drops the last few mm.
-2. Turn the lid **clockwise** about a quarter turn. It slides freely, then gets tight about a third of the way before
-   the end: the hooks pull it down onto the tops of the wells. Turn until it is snug; it holds by itself.
+2. Turn the lid **clockwise** about a quarter turn. It slides freely, then gets tight somewhere past the first third
+   of the turn: the hooks pull it down onto the rims round the wells. Turn until it is firmly tight; it holds by
+   itself. If it is hard to turn from the start, the print came out tight: it still closes, just earlier in the turn.
 3. To open: counterclockwise, then lift.
 
-The lid's underside presses on the flat tops of all the wells, so each well is closed on its own (no O-ring, as you
-chose). Untested: how tight it closes (it depends on the print; it tightens somewhere in the last third of the turn),
-whether wet paint stays wet for days, and the print time. If paint dries out or water creeps between wells, turning on
-**Ironing** (Quality tab, **Ironing type: Top surfaces**) makes the tops of the wells and the lid's underside flatter.
+The lid's flat underside presses on a thin raised rim round every well (1 mm wide, 0.5 mm tall), so each well is
+closed on its own (no O-ring, as you chose) and the squeeze is on the rims only. It gets tight even if the print comes
+out up to about 1 mm looser than drawn. Untested: how tight it closes, whether wet paint stays wet for days, and the
+print time. If paint dries out or water creeps between wells, turn on **Ironing** for the lid (right-click it,
+**Quality**, **Ironing type: Top surfaces**): its underside, the face that seals, comes out flatter (adds roughly 20
+minutes). Don't sand the rims.
 """
     (out / "PRINT_NOTES.md").write_text(text)
 
@@ -264,9 +301,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--template", type=Path, help="a project Allen saved in Bambu Studio (his X2D settings and filaments)")
     ap.add_argument("--out", type=Path, default=ROOT / "output" / "paint-palette")
-    ap.add_argument("--time", default="3 h 15 min: base 2 h 20 min, lid 55 min (about 2 h 50 min at 0.20 mm)",
+    ap.add_argument("--time", default="3 h 15 min: base 2 h 22 min, lid 54 min (about 2 h 50 min at 0.20 mm)",
                     help="print time from a slicer, for the notes (PrusaSlicer 2.7 here, Bambu-like speeds)")
-    ap.add_argument("--grams", type=float, default=64.0, help="filament from a slicer (PrusaSlicer: 51.6 cm3)")
+    ap.add_argument("--grams", type=float, default=64.0, help="filament from a slicer (PrusaSlicer: 52.0 cm3)")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
