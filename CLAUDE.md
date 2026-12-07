@@ -553,6 +553,20 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   below so it drips straight down. Top 60 x 40 x 5 mm (the 40 is my choice), openings 30 mm apart; a slim apron joins
   four tapered legs (at 52 degrees on the apron's oval, clear of the openings) that lean out 7%; 32 mm tall. Prints
   upside down, one filament, 0.2 mm, no supports; about 30 min, 9 g (PrusaSlicer). Not printed.
+- **Paint palette (2026-12-07, Allen sent a product picture, "ask me clarifying questions then build this", and TuTu's
+  MakerWorld "Standard Palette - 8 Wells" as inspiration: Standard Digital File License, kept in the scratchpad only,
+  nothing copied; its lid screws down until its flat underside presses on the flat tops of the wells):** his answers:
+  twist lock, no O-ring (tight plastic fit), wells part of the base, plain lid. `python -I tools/paint_palette.py
+  [--template <his X2D .3mf>]` writes `output/paint-palette/` (`paint-palette.3mf` one plate, `PRINT_NOTES.md`,
+  `mockup-open.glb`, `mockup-closed.glb`, STLs; `palette-sheet.png` is made by a scratchpad script). 90 x 24 mm as in his
+  picture; eight 18 mm wells 11 deep on a 55 mm circle round a 28 mm mixing well 8 deep, rounded bottoms; base knurled
+  (diamond, 45-degree grooves) to a shoulder at 15 mm, neck to the deck at 20; lid 4 mm top, knurled 2.2 mm skirt. Lock:
+  three 85-degree hooks on the neck and three 25-degree tabs in the skirt, 45-degree mating faces (no supports either
+  way), 0.3 mm radial play; the hooks' undersides slope 1.2 mm over the turn (1.1 degrees, self-locking), so the lid
+  tightens wherever its underside meets the deck (designed 27 degrees before the stop; a 0.2 mm error moves that about
+  13 degrees) rather than at a fixed interference; stop blocks end the 86-degree turn; clockwise closes. Checked: lid
+  drops in with no overlap, turns free to 27 degrees before the stop, then presses; one solid each, no islands, nothing
+  past 60 degrees. 0.16 mm, 3 walls, Arachne set on the objects; PrusaSlicer 3 h 15 min, 64 g. Not printed.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:

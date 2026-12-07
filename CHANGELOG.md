@@ -1,5 +1,9 @@
 # Changelog
 
+## Paint palette (2026-12-07)
+
+- A round paint palette with a quarter-turn lid (`tools/paint_palette.py`): 90 mm across, 24 mm tall, eight 18 mm wells round a 28 mm mixing well, knurled sides. The lid's three tabs slide under three hooks on the base and pull it down onto the tops of the wells, so every well closes on its own. One plate, one filament, no supports, about 3 hours.
+
 ## Cathedral base brim (2026-12-07)
 
 - The Cathedral base now prints with an 8 mm brim (set in the file): under the entrance porch its first layer is a row of thin strips that lifted on Allen's print, and the brim holds them down. Nothing else in the file changed. The print notes and the MakerWorld text say so.
