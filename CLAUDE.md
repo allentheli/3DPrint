@@ -511,6 +511,13 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   where it crosses the C; the crown left white with a 0.8 mm black outline (black on the black tree it read as a
   jumble). Black on white rather than white on black: 0.6 mm of white over black looks gray. School
   logos: fine for gifts, not for MakerWorld. Not printed.
+  **Plain lid option (2026-12-07, Allen: "would look more premium if we just have the outline of the archer and the
+  words keep aiming high? Can we see a mock up?"):** `--lid archer` writes `output/cranbrook-gift-box-archer/` (the same
+  box; with `--colors bw`, `...-bw-archer`): the archer alone as a line drawing (`cranbrook_emblems.archer_outline`: the
+  traced figure's edge 1.0 mm wide, smoothed 1.5 mm, bow and strings stopping at it, the ground line, no ring), 86 mm
+  tall, over KEEP AIMING HIGH in spaced-out capitals (`tracked_text`), both gold Silk+ (9), nothing else; parts archer
+  and motto (navy: give both filament 8). `lid-archer-mockup.png` (scratchpad sheet script) compares it with the emblem
+  lid, gold and navy. Waiting on Allen's pick. Not printed.
 - **Cathedral of Learning lamp (2026-12-05, Allen: "go do research so we get the design perfect, and end up something
   like this https://zedprints.com/products/cathedral-of-learning size can be modified to fit the x2d"):** `python -I
   tools/cathedral_of_learning_lamp.py` writes `output/cathedral-of-learning-lamp/` (`mockup.glb`, `mockup-lit.glb`,

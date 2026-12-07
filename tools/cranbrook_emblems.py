@@ -191,6 +191,56 @@ def archer(diameter: float, ring_w: float = 1.4, path: Path = ARCHER_IMAGE) -> d
     return dict(figure=clean(figure), lines=lines, ring=ring, exergue=exergue)
 
 
+def smooth(cs: CS, sigma: float, step: float = 0.25) -> CS:
+    """Every contour resampled every `step` mm and blurred along its length (a Gaussian, `sigma` mm): takes out the
+    photo's pixel wobble, which shows when a traced shape is drawn as a thin outline. Short contours stay as they are."""
+    polys = []
+    for p in cs.to_polygons():
+        p = np.asarray(p)
+        q = np.vstack([p, p[:1]])
+        seg = np.linalg.norm(np.diff(q, axis=0), axis=1)
+        length = seg.sum()
+        if length < 8 * sigma:
+            polys.append(p)
+            continue
+        s = np.concatenate([[0.0], np.cumsum(seg)])
+        t = np.arange(0.0, length, step)
+        x, y = np.interp(t, s, q[:, 0]), np.interp(t, s, q[:, 1])
+        n = int(3 * sigma / step)
+        k = np.exp(-0.5 * (np.arange(-n, n + 1) * step / sigma) ** 2)
+        k /= k.sum()
+        wrap = lambda v: np.concatenate([v[-n:], v, v[:n]])
+        polys.append(np.stack([np.convolve(wrap(x), k, "valid"), np.convolve(wrap(y), k, "valid")], 1))
+    return CS(polys, m3d.FillRule.EvenOdd).simplify(0.01)
+
+
+def archer_outline(height: float, w: float = 1.0, sigma: float = 1.5) -> CS:
+    """The archer alone as a line drawing (Allen, 2026-12-07: "just have the outline of the archer"), about `height` mm
+    from the ground line to the bow's top, centred on the origin: the figure's outline `w` wide (its edge smoothed,
+    `smooth`), the bow and strings as on the medallion (they stop at the figure's outline), the ground line with square
+    ends; no ring. The outline is open at the bottom, so the feet stand on the ground line."""
+    a0 = archer(100.0)
+    b0 = (a0["figure"] + a0["lines"]).bounds()
+    a = archer(100.0 * height / (b0[3] - b0[1]))
+    fig, gy = a["figure"], a["figure"].bounds()[1]           # the figure is cut off at the ground line's top
+    # Carried 4 mm down past the ground before smoothing (so the feet's corners stay square), cut back after.
+    foot = fig ^ CS.square([400, 0.5]).translate([-200, gy])
+    fig = fig + CS.batch_boolean([foot.translate([0, -0.25 * i]) for i in range(1, 17)], m3d.OpType.Add)
+    fig = smooth(fig, sigma) ^ CS.square([400, 400]).translate([-200, gy])
+    inner = fig.offset(-w, ROUND)
+    sole = inner ^ CS.square([400, 0.5]).translate([-200, gy + w])   # the inside's bottom, carried down through the line
+    inner = inner + CS.batch_boolean([sole.translate([0, -0.25 * i]) for i in range(1, int((w + 0.6) / 0.25) + 1)],
+                                     m3d.OpType.Add)
+    outline = fig - inner
+    band = CS.square([400, 1.02]).translate([-200, gy - 1.01])
+    lines = (a["lines"] - band) - inner
+    gb = (a["lines"] ^ band).bounds()                        # the ground line: as long as on the medallion, square ends
+    ground = CS.square([gb[2] - gb[0], 1.0]).translate([gb[0], gy - 1.0])
+    out = clean(outline + lines + ground, 0.2)
+    b = out.bounds()
+    return out.translate([-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2])
+
+
 # ----------------------------------------------------------------------------------------------------------- tree
 
 def tree_masks(path: Path = TREE_IMAGE, k: int = 3) -> tuple[np.ndarray, np.ndarray]:

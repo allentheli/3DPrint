@@ -1,5 +1,9 @@
 # Changelog
 
+## Cranbrook box: a plainer lid option (2026-12-07)
+
+- `cranbrook_gift_box.py --lid archer` writes `output/cranbrook-gift-box-archer/`: the same box with a lid that has only the archer as a gold line drawing (86 mm tall) over KEEP AIMING HIGH in spaced-out letters; two filaments instead of four. `lid-archer-mockup.png` compares it with the emblem lid. The emblem lid is unchanged and still the default.
+
 ## Cranbrook: friends' names and a new box (2026-12-07)
 
 - Edward's and Dan's lamps: `cranbrook_tower_lamp.py --for "EDWARD G. CHEN" "DAN PAN"` writes a print file for each, the same tower and a stand with the name on its right side in gold like the other words (the left side plain).

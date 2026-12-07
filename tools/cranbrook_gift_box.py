@@ -89,6 +89,10 @@ P = dict(
     notch=(12.0, 3.5),           # thumb notch in the front wall
     # The lid's art (mm): medallions across, CK height, frame line inset and width, words' height.
     medal=54.0, ck=50.0, frame=(4.0, 1.0), title_h=7.0, words_h=6.0, ring=1.4,
+    # The plain lid (`--lid archer`, Allen 2026-12-07: "just have the outline of the archer and the words keep aiming
+    # high"): the archer's height from the ground line to the bow's top, its line width, the motto's letter height and
+    # spacing (a share of the letter height between letters), the gap between them.
+    archer_lid=dict(height=86.0, line=1.0, motto_h=5.6, track=0.45, gap=13.0, lift=3.0),
 )
 RIB_AT = (-5.0, 26.0, 80.0, 124.0, 147.5)   # mm up the tower from its ground (its hidden foot is -9.2..0); no windows
 SHOULDER = 147.5                            # just above the stone ledge: notched to the top stage
@@ -306,6 +310,49 @@ def art(p: dict, L: dict, top: str, bottom: str, keyline: float = 0.0) -> dict[s
     return out
 
 
+def tracked_text(text: str, height_mm: float, track: float, font=None) -> CS:
+    """Like `G.text_cs`, with `track` x the letter height of extra room after every letter (spaced-out capitals)."""
+    from PIL import Image, ImageDraw, ImageFont
+    import cv2
+    font = font or G.LATIN
+    px = 480
+    f = ImageFont.truetype(font[0], px, index=font[1])
+    cap = f.getbbox("H")[3] - f.getbbox("H")[1]
+    adv = [f.getlength(ch) + (track * cap if i < len(text) - 1 else 0) for i, ch in enumerate(text)]
+    pad = 40
+    img = Image.new("L", (int(sum(adv)) + 2 * pad, int(px * 1.6)), 0)
+    d, x = ImageDraw.Draw(img), pad
+    for ch, a in zip(text, adv):
+        d.text((x, pad), ch, fill=255, font=f)
+        x += a
+    mask = (np.asarray(img) > 127).astype(np.uint8)
+    contours, _ = cv2.findContours(mask, cv2.RETR_TREE, cv2.CHAIN_APPROX_NONE)
+    ys, xs = np.nonzero(mask)
+    k = height_mm / (ys.max() - ys.min() + 1)
+    cx, cy = (xs.max() + xs.min()) / 2, (ys.max() + ys.min()) / 2
+    polys = [np.stack([(c[:, 0, 0] - cx) * k, -(c[:, 0, 1] - cy) * k], 1) for c in contours if len(c) >= 3]
+    return CS(polys, m3d.FillRule.EvenOdd).simplify(0.01)
+
+
+def art_archer(p: dict, L: dict, bottom: str) -> dict[str, CS]:
+    """The plain lid: the archer as an outline over the motto in spaced-out capitals, nothing else; the group centred,
+    `lift` mm above the middle (it looks low when exactly centred)."""
+    q = p["archer_lid"]
+    fig = E.archer_outline(q["height"], q["line"])
+    fh = fig.bounds()[3] - fig.bounds()[1]
+    out = {}
+    if bottom:
+        words = G.fit_width(tracked_text(bottom, q["motto_h"], q["track"]), L["Lo"] - 50)
+        wh = words.bounds()[3] - words.bounds()[1]
+        total = fh + q["gap"] + wh
+        top = total / 2 + q["lift"]
+        out["archer"] = fig.translate([0, top - fh / 2])
+        out["motto"] = words.translate([0, top - total + wh / 2])
+    else:
+        out["archer"] = fig.translate([0, q["lift"]])
+    return out
+
+
 def fin_geometry(p: dict, L: dict) -> dict:
     """The fins' size and place: protrusion (from the lid's underside down to 0.6 mm over the stand), the front face's
     distance from the lid's front edge (so the lid leans `lean` degrees standing on its back-bottom edge and the fins'
@@ -445,7 +492,7 @@ SLICED = dict(tray=(139, "5 h 40 min"), lid=(82, "1 h 50 min"))
 
 
 def write_notes(out: Path, est: dict, checks: dict, L: dict, p: dict, template: Path | None,
-                stem: str = "cranbrook-gift-box", bw: bool = False) -> None:
+                stem: str = "cranbrook-gift-box", bw: bool = False, plain: bool = False) -> None:
     import bambu_project as BP
     fil = BP.filament_names(template) if template else []
     name = lambda n: next((x.split(": ", 1)[1] for x in fil if x.startswith(f"{n}: ")), f"filament {n}")
@@ -454,6 +501,9 @@ def write_notes(out: Path, est: dict, checks: dict, L: dict, p: dict, template: 
                    f"  line keeps them apart; the tree's crown is white with a black outline. 2 filaments; the black is\n"
                    f"  only in the lid's first 3 layers." if bw else
                    "  The school's colors are navy and green; your nearest spools are the ones above. 4 filaments, so a prime tower.")
+    if plain:
+        colors_line = ("  One color for the drawing and the words (2 filaments with the white), only in the lid's first 3 "
+                       "layers.\n  For navy instead of gold, give both parts filament 8 (Silk blue).")
     text = f"""# Cranbrook keepsake box: print notes
 
 One file, two plates: `{stem}-2-plates.3mf`. Open it in Bambu Studio with **File > Open Project...** (it
@@ -469,7 +519,7 @@ carries your X2D settings and filament list). Box outside: {L['Lo']:.0f} x {L['W
 
 ## Plate 2: the lid
 
-- Face down: the emblems are its first 3 layers (0.6 mm) and the side you see gets the plate's texture. Its three
+- Face down: the {"drawing and the words" if plain else "emblems"} are its first 3 layers (0.6 mm) and the side you see gets the plate's texture. Its three
   fins (its stand) print standing up from its back, no supports: two over the lamp's stand, one along the right
   edge, against the rim, so the well for the remote and cables stays open.
 - Every element is its own part, so you can give each any spool (click the part in the **Objects** list, then pick
@@ -497,7 +547,7 @@ carries your X2D settings and filament list). Box outside: {L['Lo']:.0f} x {L['W
 
 Take the lid off and stand it on its bottom edge (under KEEP AIMING HIGH) with the three fins behind it: it leans back
 {p['fin']['lean']:.0f} degrees like a photo frame, {L['Wo'] * math.cos(math.radians(p['fin']['lean'])):.0f} mm tall
-and about 40 mm deep. Put it beside the lamp (in front of it, the tower would hide the CK).
+and about 40 mm deep. {"Put it behind the lamp or beside it." if plain else "Put it beside the lamp (in front of it, the tower would hide the CK)."}
 
 ## Checks I ran
 
@@ -532,21 +582,31 @@ def main() -> None:
     ap.add_argument("--bottom", default="KEEP AIMING HIGH", help="a line of words under the emblems ('' for none)")
     ap.add_argument("--name", default="CRANBROOK 2006", help="the stand's front words (pictures only)")
     ap.add_argument("--back", default="KEEP AIMING HIGH", help="the stand's back words (pictures only)")
+    ap.add_argument("--lid", choices=("emblems", "archer"), default="emblems",
+                    help="emblems: the school's name, archer, CK and tree, the motto, a frame; archer: only the archer as "
+                         "an outline over the motto (--bottom), in gold (black with --colors bw)")
     ap.add_argument("--no-print-file", action="store_true")
     args = ap.parse_args()
     bw = args.colors == "bw"
-    stem = "cranbrook-gift-box-bw" if bw else "cranbrook-gift-box"
+    plain = args.lid == "archer"
+    stem = ("cranbrook-gift-box-bw" if bw else "cranbrook-gift-box") + ("-archer" if plain else "")
     args.out = args.out or ROOT / "output" / stem
     args.out.mkdir(parents=True, exist_ok=True)
     if bw:
         FIL.update(FIL_BW)
         FIL.pop("crown")
         ART_COLOR.update({k: "black" for k in ART_COLOR})
+    if plain:                       # one color: gold Silk+ (black in bw) for the line drawing and the words
+        one = 5 if bw else 9
+        for k in [k for k in FIL if k not in ("tray", "lid")]:
+            FIL.pop(k)
+        FIL.update(archer=one, motto=one)
+        ART_COLOR.update(archer="black" if bw else "gold", motto="black" if bw else "gold")
     p = P
     tower, st, txt, d = contents(args.name, args.back)
     L = layout(p, tower)
     box, extra = tray(p, L)
-    art_cs = art(p, L, args.top, args.bottom, KEYLINE if bw else 0.0)
+    art_cs = art_archer(p, L, args.bottom) if plain else art(p, L, args.top, args.bottom, KEYLINE if bw else 0.0)
     lid_body, art_parts = lid(p, L, art_cs)
     for k, s in [("tray", box), ("lid", lid_body)] + list(art_parts.items()):
         assert s.status() == m3d.Error.NoError and not s.is_empty(), k
@@ -626,7 +686,7 @@ def main() -> None:
               f"islands {isl[:5]}, thin starts {thin[:5]}, overhang {over:.1f} mm2")
     checks["stand"] = stand_check
     path = write_print_file(pp, args.out, args.template, stem)
-    write_notes(args.out, est, checks, L, p, args.template, stem, bw)
+    write_notes(args.out, est, checks, L, p, args.template, stem, bw, plain)
     print("wrote", path)
 
 
