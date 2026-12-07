@@ -463,10 +463,16 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   classmates (they gave him the printer; class of 2006, 20 years; the motto "Aim High"): "made on the printer you gave
   me" inside the box lid, the graduation-night sky as glowing stars in the stand's ring, each friend's name on the
   stand's blank sides, the light in the school blue, a card; he has not picked yet. Not printed.
+  **Names (2026-12-07, Allen: "Names would be nice, Edward G Chen, and Dan Pan"):** `--for "EDWARD G. CHEN" "DAN PAN"`
+  (with `--template`) also writes `cranbrook-lamp-edward-g-chen.3mf` and `cranbrook-lamp-dan-pan.3mf`: the same tower,
+  the stand with the friend's name on its right side and 20 YEARS (`--left`) on its left, gold inlaid like the rest,
+  all four sides one letter height (the longest line, CRANBROOK 2006, sets it: about 5.2 mm, as before); the period
+  after the G is mine. Each checked: no islands, no thin starts, at least 1.6 mm of white behind the gold.
+  `stand-names.png`. Not printed.
 - **Cranbrook keepsake box (2026-12-05, Allen: a box "to ship it safely to them across the country"; for the lid "the
   archer on one side and the kingswood crowned tree on the other and the letter C overlap with K in the middle", to be
   "displayed nicely"):** `python -I tools/cranbrook_gift_box.py [--template <his X2D .3mf>] [--top ...] [--bottom ...]`
-  writes `output/cranbrook-gift-box/` (`cranbrook-box-mockup.png`, `lid.png`, `mockup-*.glb`,
+  writes `output/cranbrook-gift-box/` (`mockup-*.glb`,
   `cranbrook-gift-box-2-plates.3mf`, `PRINT_NOTES.md`). 206 x 149 x 52 mm. Tray: the tower on its side (face -2 down,
   the back shaft toward the back) on five floor ribs notched to its outline 0.6 mm clear at heights -5, 26, 80, 124 and
   147.5 mm (no windows; the last, just over the stone ledge, stops it sliding toward the dome; the lid's rim at the left
@@ -483,8 +489,21 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   sculpture photo (`zoom-522580_432082.jpg`), cut where the trunk meets the base, the crown its lit half mirrored plus
   its back points and fleur-de-lis tip (photos not in git; a new session asks Allen for the CK image again). About
   121 g + 67 g, 4.2 h + 2.3 h (my guess). Behind the lamp the tower hides the CK, so it displays beside it.
+  **Redesign (2026-12-07, Allen: "make it nicer, and withstand the shipping. Currently the lid has columns on them that
+  would make display hard. Can we have a stand build into the lid so they can just stand it up like a photo frame"):**
+  the lid's five ribs and four posts are gone. Its flat underside comes down to 0.6 mm over the tower's highest ledge
+  (about 1 mm over the rest; the tray's notched ribs still hold it sideways), and four 2 mm fins on its back (`fin`)
+  are its stand: two over the stand's side borders, 36 mm from its middle (outside the glowing ring), stopping 0.6 mm
+  over it in the box, two mirrored over the well. Off the box the lid stands on its bottom edge and the fins' corners,
+  leaning back 12 degrees, 147 mm tall, 40 mm deep; its weight 16.5 mm behind the front edge, between it and the fins'
+  corners at 28.4 mm (checked on the model, `displayed()`). Sturdier and nicer: walls 2.0 mm (were 1.6) with the
+  tower's brick on the outside (`brick_face`: V-grooved courses and head joints in running bond, so nothing
+  overhangs), the lid 1.6 mm (was 1.4) with a bevelled face edge, its rim 7 mm deep (was 4). 207 x 150 x 51 mm.
+  PrusaSlicer here: tray 139 g, 5 h 40 min; lid 88 g, 2 h plus color changes (`SLICED`). No islands, no thin starts,
+  nothing past 60 degrees on the lid, 7.9 mm2 specks on the tray. `cranbrook-box-mockup.png`, `box-cut-through.png`
+  and `lid-before-after.png` are made by scratchpad scripts (not in git). Not printed.
   **Black and white (2026-12-06, Allen: "an alternative single black and white version"):** `--colors bw` writes
-  `output/cranbrook-gift-box-bw/` (`cranbrook-gift-box-bw-2-plates.3mf`, `cranbrook-box-bw-mockup.png`, `lid.png`):
+  `output/cranbrook-gift-box-bw/` (`cranbrook-gift-box-bw-2-plates.3mf`, `cranbrook-box-bw-mockup.png`; the same new box):
   box and lid white (2), every emblem black (5, PLA Basic black, inlaid 0.6 mm); a 0.8 mm white keyline round the K
   where it crosses the C; the crown left white with a 0.8 mm black outline (black on the black tree it read as a
   jumble). Black on white rather than white on black: 0.6 mm of white over black looks gray. School

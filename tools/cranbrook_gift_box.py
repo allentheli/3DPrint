@@ -7,20 +7,24 @@ The box holds every piece still; a cardboard box with 5 cm of padding round it t
 - The tower lies on its side (face -2 down, the chimney toward the back), out of the stand, so a drop can't lever it in
   its socket. Five ribs from the floor hold its sides, each notched to the tower's own outline 0.6 mm clear, at heights
   that miss the windows; the last sits just above the stone ledge, notched to the narrower top stage, so the ledge
-  can't pass it: with the left wall at the foot the tower can't slide more than about 1.7 mm either way. Five matching
-  ribs under the lid come down over its top. Nothing touches the dome.
+  can't pass it: with the left wall at the foot the tower can't slide more than about 1.7 mm either way. The lid's flat
+  underside comes down to 0.6 mm over its top (2026-12-07: no ribs under the lid any more). Nothing touches the dome.
 - The stand lies right way up in a pocket at the front left, the light already in its own pocket under it (a tested fit),
-  the cable out of its slot toward the well (so the stand is turned: its name faces the left wall). Four posts under
-  the lid stop 0.6 mm over the stand's top corners, so it can't jump.
+  the cable out of its slot toward the well (so the stand is turned: its name faces the left wall). Two of the lid's
+  fins stop 0.6 mm over the stand's top along its side borders (outside its glowing ring), so it can't jump.
 - The well at the front right: the remote (Allen measured it: 84.4 x 51.3 x 6.4 mm) in four corner stops at the back,
   the switch box and the plug in front of it, the cable coiled over the remote. Some tissue paper on top for the mail.
 - A full-height wall between the front row and the tower, so nothing loose reaches the tower.
+- The tray's outside is brick like the tower (V-grooved courses and joints in running bond), 2 mm walls.
 - The floor is an open brick-bond lattice like the tower's brickwork, with a 10 mm solid border, solid corners and a
   brim (the Taipei tray's lesson: it warped without them).
 - The lid: solid, its emblems inlaid flush (it prints face down, so they are its first 0.6 mm on the plate): the archer
   medallion left, CK in the middle, the Kingswood tree medallion right, the motto under them, a gold frame line. Each
   element is its own part so Allen can give it any spool (school colors: the C and the archer navy, the K and the tree
-  green, the crown, rings and frame gold). How the emblems were traced: `cranbrook_emblems.py`.
+  green, the crown, rings and frame gold). How the emblems were traced: `cranbrook_emblems.py`. Its face edge is
+  bevelled like a picture frame, and four thin fins on its back (over the front row in the box) are its stand: off the
+  box it stands on its bottom edge and the fins, leaning back 12 degrees (Allen, 2026-12-07: "a stand build into the
+  lid so they can just stand it up like a photo frame").
 
     python -I tools/cranbrook_gift_box.py [--template <his .3mf>] [--top "..."] [--bottom "KEEP AIMING HIGH"]
         [--colors bw]
@@ -55,19 +59,28 @@ ROUND = m3d.JoinType.Round
 ADD = m3d.OpType.Add
 
 P = dict(
-    wall=1.6, floor=1.2, lid_t=1.4, corner=4.0,
+    # 2026-12-07 (Allen: "redesign the box to make it nicer, and withstand the shipping"): walls 2.0 (were 1.6) with a
+    # brick face like the tower's, the lid 1.6 thick (was 1.4) with a bevelled face edge, its rim 7 mm deep (was 4).
+    wall=2.0, floor=1.2, lid_t=1.6, corner=4.0, bevel=1.0,
     clear=0.6,                   # round the tower in the rib notches (floor and lid)
     stand_clear=0.8,             # round the stand in its pocket
     foot_room=2.1, dome_room=2.0,   # past the tower's hidden foot (0.6 mm past the lid's rim, which stops it) and the dome
     side_room=4.0,               # each side of the tower to the walls: the ribs' arms
-    top_room=1.2,                # over the tower to the lid
-    rib_t=1.6, lid_rib_depth=14.0,
+    top_room=0.6,                # over the tower to the lid's flat underside, which holds it down (no ribs under the lid)
+    rib_t=1.6,
     low_wall=14.0,               # between the stand and the well
     cable_notch=(6.0, 5.0),      # in the low wall, where the light's cable leaves the stand: width, height
-    rim_h=4.0, rim_t=1.2, rim_gap=0.3,
+    rim_h=7.0, rim_t=1.2, rim_gap=0.3,
     floor_border=10.0, corner_brace=30.0,
     brick=(12.0, 4.4, 1.6),      # floor lattice: opening length, opening height, mortar line
-    post=6.0, post_at=33.0,      # lid posts over the stand's corners: size, from the stand's middle
+    # The lid's built-in stand (Allen, 2026-12-07: the lid's columns "would make display hard ... a stand build into the
+    # lid so they can just stand it up like a photo frame"): four thin fins on its back, over the front row, two over the
+    # stand's side borders (outside its glowing ring) and two mirrored over the well. In the box their flat bottoms stop
+    # 0.6 mm over the stand, holding it down; out of the box the lid stands on its front edge and the fins' front
+    # corners, leaning back `lean` degrees like a photo frame.
+    fin=dict(t=2.0, lean=12.0, at=36.0, flat_to=62.0),
+    # Brick on the tray's outside (the tower's own brickwork, bigger): V grooves, so nothing overhangs.
+    brick_face=dict(course=3.2, length=9.6, depth=0.4, groove=0.8, band_bottom=3.0, band_top=7.0),
     inlay=0.6,
     remote=(84.4, 51.3, 6.4), remote_stop=(1.2, 9.0, 4.0), remote_clear=0.8,
     notch=(12.0, 3.5),           # thumb notch in the front wall
@@ -151,11 +164,58 @@ def brick_lattice(region: CS, p: dict) -> CS:
     return region - CS.batch_boolean(holes, ADD)
 
 
+def brick_face(outer: CS, H: float, p: dict) -> M:
+    """The grooves to cut into the tray's outside: brick courses (V grooves all round) and head joints in running bond
+    on the four flat sides (V grooves, so neither prints over air), between a plain band at the bottom (where the brim
+    is) and one at the top (under the lid)."""
+    bf = p["brick_face"]
+    d, gh = bf["depth"], bf["groove"]
+    z0, z1 = bf["band_bottom"], H - bf["band_top"]
+    n = max(1, round((z1 - z0) / bf["course"]))
+    course = (z1 - z0) / n
+    slab = lambda cs, z, h: cs.extrude(h).translate([0, 0, z])
+    grooves = []
+    for i in range(n + 1):
+        z = z0 + i * course
+        # 45-degree sides carried 0.3 mm past the face, so no cut face lies on the wall's own face.
+        e = 0.3
+        bottom = outer.offset(-d, ROUND, circular_segments=48)
+        out_e = outer.offset(e, ROUND, circular_segments=48)
+        inner = M.batch_hull([slab(out_e, z - gh / 2 - e, 0.001), slab(bottom, z, 0.001)]) + \
+            M.batch_hull([slab(bottom, z - 0.001, 0.001), slab(out_e, z + gh / 2 + e - 0.001, 0.001)])
+        grooves.append(slab(outer.offset(1.0, ROUND), z - gh / 2 - e, gh + 2 * e) - inner)
+    # Head joints on the flat sides, away from the rounded corners.
+    b = outer.bounds()
+    r = p["corner"]
+    e = 0.3
+    v = CS([[(-gh / 2 - e, e), (0.0, -d), (gh / 2 + e, e)]])   # a V (along the side, into the wall), 0.3 mm past the face
+    for side in range(4):
+        horiz = side in (0, 1)
+        lo, hi = (b[0], b[2]) if horiz else (b[1], b[3])
+        for i in range(n):
+            za = z0 + i * course + gh / 2
+            off = 0.0 if i % 2 == 0 else bf["length"] / 2
+            pos = lo + r + 1.5 + off
+            while pos < hi - r - 1.5:
+                prism = v.extrude(course - gh)
+                if side == 0:     # front, y = b[1], inward +y
+                    m = prism.mirror([0, 1, 0]).translate([pos, b[1], za])
+                elif side == 1:   # back
+                    m = prism.translate([pos, b[3], za])
+                elif side == 2:   # left, x = b[0], inward +x
+                    m = prism.rotate([0, 0, 90]).translate([b[0], pos, za])
+                else:             # right
+                    m = prism.rotate([0, 0, -90]).translate([b[2], pos, za])
+                grooves.append(m)
+                pos += bf["length"]
+    return M.batch_boolean(grooves, ADD)
+
+
 def tray(p: dict, L: dict) -> tuple[M, dict]:
     Li, Wi, fl, w, H = L["Li"], L["Wi"], p["floor"], p["wall"], L["H"]
     outer = G.rounded_rect(L["Lo"], L["Wo"], p["corner"]).translate([Li / 2, Wi / 2])
     inner = outer.offset(-w, ROUND, circular_segments=48)
-    walls = (outer - inner).extrude(H)
+    walls = (outer - inner).extrude(H) - brick_face(outer, H, p)
     under = []                       # solid floor under everything standing on it
     # The ribs under the tower: from the divider to the back wall, up to the tower's middle, each notched to the
     # tower's outline (0.6 mm clear) swept straight up, so it lifts out.
@@ -243,31 +303,41 @@ def art(p: dict, L: dict, top: str, bottom: str, keyline: float = 0.0) -> dict[s
     return out
 
 
+def fin_geometry(p: dict, L: dict) -> dict:
+    """The fins' size and place: protrusion (from the lid's underside down to 0.6 mm over the stand), the front face's
+    distance from the lid's front edge (so the lid leans `lean` degrees standing on its back-bottom edge and the fins'
+    front corners), and their x positions."""
+    f = p["fin"]
+    depth = L["H"] - (p["floor"] + C.STAND["h"] + p["clear"])
+    u_f = depth * math.tan(math.radians(f["lean"]))
+    sx = L["stand_c"][0]
+    xs = (sx - f["at"], sx + f["at"], L["Li"] - (sx + f["at"]), L["Li"] - (sx - f["at"]))
+    y_f = u_f - p["wall"]                                   # in the box: the lid's outer front edge is at y = -wall
+    y_end = L["div_y"] - p["clear"]                         # stops short of the divider
+    return dict(depth=depth, u_f=u_f, y_f=y_f, y_flat=min(f["flat_to"], y_end - 10.0), y_end=y_end, xs=xs)
+
+
 def lid(p: dict, L: dict, art_cs: dict[str, CS]) -> tuple[M, dict[str, M]]:
     """(lid body, {art part: solid}) in place on the tray."""
     Li, Wi, w, t, H = L["Li"], L["Wi"], p["wall"], p["lid_t"], L["H"]
     outer = G.rounded_rect(L["Lo"], L["Wo"], p["corner"]).translate([Li / 2, Wi / 2])
-    plate = outer.extrude(t).translate([0, 0, H])
+    c = p["bevel"]
+    # The face's edge bevelled 45 degrees (a picture frame's edge; it prints face down, so the bevel is a 45-degree
+    # overhang at the plate, which prints clean).
+    plate = M.batch_hull([outer.extrude(t - c).translate([0, 0, H]),
+                          outer.offset(-c, ROUND, circular_segments=48).extrude(c).translate([0, 0, H + t - c])])
     rim_o = outer.offset(-(w + p["rim_gap"]), ROUND)
     rim = (rim_o - rim_o.offset(-p["rim_t"], ROUND)).extrude(p["rim_h"] + 0.01).translate([0, 0, H - p["rim_h"]])
     # The rim steps over the divider's ends.
     g = p["rim_gap"]
     rim = rim - M.cube([Li + 10, w + 2 * g, p["rim_h"] + 1]).translate([-5, L["div_y"] - g, H - p["rim_h"] - 0.5])
-    # Ribs down over the tower's top, notched to its outline swept straight down, and posts over the stand's corners.
-    c, depth = p["clear"], p["lid_rib_depth"]
-    y0, y1 = L["div_y"] + w + g + 0.2, Wi - g
-    ribs = []
-    for h in RIB_AT:
-        x = L["ground_x"] + h
-        prof = section(L["lying"], x, p["rib_t"] / 2 + 0.5).offset(c, ROUND)
-        notch = (prof + prof.translate([100, 0])).hull()
-        rib = M.cube([p["rib_t"], y1 - y0, depth + 0.01]).translate([x - p["rib_t"] / 2, y0, H - depth])
-        ribs.append(rib - along_x(notch, x - p["rib_t"], x + p["rib_t"]))
-    sx, sy = L["stand_c"]
-    z_post = p["floor"] + C.STAND["h"] + c
-    posts = [G.rounded_rect(p["post"], p["post"], 1.0).extrude(H - z_post + 0.01).translate([sx + i * p["post_at"], sy + j * p["post_at"], z_post])
-             for i in (-1, 1) for j in (-1, 1)]
-    body = M.batch_boolean([plate, rim] + ribs + posts, ADD)
+    # The fins: in (y, z), a trapezoid hanging from the underside, front face straight, flat bottom over the stand, then
+    # sloping back up to the underside just before the divider.
+    fg = fin_geometry(p, L)
+    ft = p["fin"]["t"]
+    prof = [(fg["y_f"], H + 0.01), (fg["y_f"], H - fg["depth"]), (fg["y_flat"], H - fg["depth"]), (fg["y_end"], H + 0.01)]
+    fins = [M.hull_points([(x + s * ft / 2, y, z) for s in (-1, 1) for y, z in prof]) for x in fg["xs"]]
+    body = M.batch_boolean([plate, rim] + fins, ADD)
     parts = {}
     z_art = H + t - p["inlay"]
     for k, cs in art_cs.items():
@@ -275,6 +345,13 @@ def lid(p: dict, L: dict, art_cs: dict[str, CS]) -> tuple[M, dict[str, M]]:
         parts[k] = s.extrude(p["inlay"] + 0.01).translate([0, 0, z_art]) ^ plate
     body = body - M.batch_boolean(list(parts.values()), ADD)
     return body, parts
+
+
+def displayed(m: M, p: dict, L: dict) -> M:
+    """A lid piece as the lid stands on a table: its back-bottom edge (the underside's front edge) on the table at the
+    origin, leaning back `lean` degrees, its fins' front corners on the table behind; x across, y back, z up."""
+    a = p["fin"]["lean"]
+    return m.translate([-L["Li"] / 2, p["wall"], -L["H"]]).rotate([90.0 - a, 0, 0])
 
 
 # ------------------------------------------------------------------------------------------------- the pictures
@@ -356,6 +433,11 @@ def write_print_file(pp: dict[str, M], out: Path, template: Path | None, stem: s
     return path
 
 
+# Sliced in PrusaSlicer 2.7 here (Bambu-like speeds, 0.2 mm, 15% infill, Arachne, the tray's 8 mm brim), 2026-12-07.
+# Rerun the slice if the shapes change much; Bambu Studio's own number is the one to trust.
+SLICED = dict(tray=(139, "5 h 40 min"), lid=(88, "2 h"))
+
+
 def write_notes(out: Path, est: dict, checks: dict, L: dict, p: dict, template: Path | None,
                 stem: str = "cranbrook-gift-box", bw: bool = False) -> None:
     import bambu_project as BP
@@ -377,17 +459,18 @@ carries your X2D settings and filament list). Box outside: {L['Lo']:.0f} x {L['W
 - 0.2 mm layers, Arachne and an **8 mm outer brim** are set on the object (the Taipei tray warped without a brim).
   Check: click the tray, **Others** tab, **Brim type** Outer brim only, **Brim width** 8 mm. Wash the plate with dish
   soap first.
-- About {est['tray'][0]:.0f} g, {est['tray'][1]:.1f} h (my guess; Bambu Studio's number is the real one).
+- About {SLICED['tray'][0]} g, {SLICED['tray'][1]} (PrusaSlicer here with Bambu-like speeds; Bambu Studio's number is the real one).
 
 ## Plate 2: the lid
 
-- Face down: the emblems are its first 3 layers (0.6 mm) and the side you see gets the plate's texture.
+- Face down: the emblems are its first 3 layers (0.6 mm) and the side you see gets the plate's texture. Its four
+  fins (its stand) print standing up from its back, no supports.
 - Every element is its own part, so you can give each any spool (click the part in the **Objects** list, then pick
   the filament):
 {parts}
 {colors_line}
 - 0.2 mm layers and Arachne set on the object (thin bow strings, 0.8 mm).
-- About {est['lid'][0]:.0f} g, {est['lid'][1]:.1f} h plus the color changes in the first 3 layers (my guess).
+- About {SLICED['lid'][0]} g, {SLICED['lid'][1]} plus the color changes in the first 3 layers (PrusaSlicer, one color).
 
 ## Packing it
 
@@ -395,22 +478,36 @@ carries your X2D settings and filament list). Box outside: {L['Lo']:.0f} x {L['W
    tray, turned so its name faces the left wall: the cable slot then faces the well, and the cable goes out through
    the notch in the low wall.
 2. The remote in its corner stops, the switch box and plug in front of it, the cable coiled on the remote. A sheet of
-   tissue paper on top so nothing rattles.
+   tissue paper over them (in the well only) so nothing rattles.
 3. The tower on its side in the ribs, dome to the right, the brick shaft up its back toward the back of the box.
-4. Lid on, then a strip of tape round the box.
+   Nothing on top of it: the lid comes down to 0.6 mm over it and holds it.
+4. Lid on, the words the right way up as you face the front (the thumb notch). Two of its fins come down onto the
+   stand and hold it. Then a strip of tape round the box.
 5. Into a sturdy cardboard box about 14 x 12 x 8 inches with 2 inches (5 cm) of bubble wrap or crumpled paper on
    every side. Shake it: if anything moves, add padding.
+
+## Standing the lid up
+
+Take the lid off and stand it on its bottom edge (under KEEP AIMING HIGH) with the four fins behind it: it leans back
+{p['fin']['lean']:.0f} degrees like a photo frame, {L['Wo'] * math.cos(math.radians(p['fin']['lean'])):.0f} mm tall
+and about 40 mm deep. Put it beside the lamp (in front of it, the tower would hide the CK).
 
 ## Checks I ran
 
 - Both pieces read back from the file closed, on their plates, inside the bed.
 - Nothing starts in the air: {checks['tray'][0]} islands in the tray, {checks['lid'][0]} in the lid; overhang past
   60 degrees: {checks['tray'][1]:.1f} mm2 (tray), {checks['lid'][1]:.1f} mm2 (lid).
-- In the 3D model the tower, the stand, the remote, the switch box and the plug don't touch the tray or the lid.
+- In the 3D model the tower, the stand, the remote, the switch box and the plug don't touch the tray or the lid; the
+  lid's underside is 0.6 mm over the tower's highest ledge (about 1 mm over the rest of it) and the fins 0.6 mm
+  over the stand. `box-cut-through.png` shows both.
+- No spot starts on a layer thinner than a printed line (the Cathedral base's lesson).
+- Standing, the lid rests on its bottom edge and the four fins' corners, its weight about 16 mm behind the front
+  edge, between it and the fins' corners (28 mm): it won't tip either way from a light touch.
 
 ## Not tested
 
-- The lid's fit on the tray (its rim drops inside the walls with 0.3 mm of room).
+- The lid's fit on the tray (its rim, now 7 mm deep, drops inside the walls with 0.3 mm of room).
+- How the lid stands (worked out on the model, not tried).
 - The switch box size (about 50 x 17 x 12 mm from your Taipei photo).
 - Whether Bambu Studio keeps the object settings (layer height, Arachne, brim).
 """
@@ -456,26 +553,34 @@ def main() -> None:
     up = lambda m: m.rotate([-90, 0, 0])
     art_scene = {k: (up(v), ART_COLOR[k]) for k, v in art_parts.items()}
     TS.to_glb({"box": (up(box), "box"), "lid": (up(lid_body), "lidwhite"), **art_scene}, args.out / "mockup-closed.glb")
-    # The lid standing as displayed, its face to the front (its back edge up), the lamp beside it (in front of it the
-    # tower, taller than the lid, hides the CK).
-    lb = lid_body.bounding_box()
-    stand_up = lambda m, tilt=0.0: m.translate([-(lb[0] + lb[3]) / 2, -(lb[1] + lb[4]) / 2, -(L["H"] + p["lid_t"])]) \
-        .rotate([90 - tilt, 0, 0])
-    TS.to_glb({"lid": (up(stand_up(lid_body)), "lidwhite"), **{k: (up(stand_up(v)), ART_COLOR[k]) for k, v in art_parts.items()}},
-              args.out / "mockup-lid.glb")
-    tilt = 12.0
-    lean = lambda m: stand_up(m, tilt).translate([0, 70.0, L["Wo"] / 2 * math.cos(math.radians(tilt))])
-    easel = M.hull(M.batch_boolean([M.cube([60, 1, 1]).translate([-30, 70 + L["Wo"] / 2 * math.sin(math.radians(tilt)) + 2, 0]),
-                                    M.cube([60, 1, 1]).translate([-30, 70 + 22, 0]),
-                                    M.cube([60, 1, 1]).translate([-30, 70 + 0.4 * L["Wo"] * math.sin(math.radians(tilt)) + 2,
-                                                                  0.8 * L["Wo"] / 2 * math.cos(math.radians(tilt))])], ADD))
+    # The lid standing on its own fins as displayed (face to the front, -y), the lamp beside it (in front of it the tower,
+    # taller than the lid, hides the CK). Check that it rests on its bottom edge and the four fins' front corners, and
+    # that its weight sits well between them.
+    lid_all = lid_body + M.batch_boolean(list(art_parts.values()), ADD)
+    shown_lid = displayed(lid_all, p, L)
+    sb = shown_lid.bounding_box()
+    assert abs(sb[2]) < 1e-3, f"the standing lid dips {sb[2]:.3f} mm under the table"
+    touch = shown_lid ^ M.cube([400, 400, 0.05]).translate([-200, -200, sb[2]])
+    feet = [q.bounding_box() for q in touch.decompose()]
+    back = max(f[4] for f in feet)
+    vol_c = shown_lid.volume()
+    # centre of mass from slices (manifold has no direct call): along y, 1 mm slabs
+    ys = np.arange(sb[1], sb[4], 0.5)
+    cm = sum((shown_lid ^ M.cube([400, 0.5, 400]).translate([-200, y, -10])).volume() * (y + 0.25) for y in ys) / vol_c
+    print(f"lid standing: leans {p['fin']['lean']:.0f} degrees, rests on {len(feet)} spots from y 0 to {back:.1f} mm "
+          f"behind its front edge; its weight sits {cm:.1f} mm behind (between 0 and {back:.1f}); "
+          f"{sb[5]:.0f} mm tall, {sb[4]:.0f} mm deep")
+    assert 0.25 * back < cm < 0.75 * back, cm
+    lean = lambda m: displayed(m, p, L).translate([0, 40.0, 0])
     parts_t, extra_t = C.tower(C.H_REF, "2005", True)
     lamp_tower = M.batch_boolean(list(C.place(parts_t, d).values()), ADD)
-    shown = {"lid": (up(lean(lid_body)), "lidwhite"), "easel": (up(easel), "remote"),
+    shown = {"lid": (up(lean(lid_body)), "lidwhite"),
              **{k: (up(lean(v)), ART_COLOR[k]) for k, v in art_parts.items()},
              **{k: (up(v.translate([L["Lo"] / 2 + 55.0, 25.0, 0])), col) for k, v, col in
                 ((("lamp", lamp_tower, "tower"), ("lampstand", st, "standwhite"), ("lampwords", txt, "letters")))}}
     TS.to_glb(shown, args.out / "mockup-display.glb")
+    TS.to_glb({"lid": (up(displayed(lid_body, p, L)), "lidwhite"),
+               **{k: (up(displayed(v, p, L)), ART_COLOR[k]) for k, v in art_parts.items()}}, args.out / "mockup-lid.glb")
     # Open, the tray shown gray so the white pieces in it read (it prints in whatever spool Allen picks).
     opened = {"box": (up(box), "traygray"), "tower": (up(pr["tower"]), "tower"), "stand": (up(pr["stand"]), "standwhite"),
               "puck": (up(pr["puck"]), "light"),
@@ -492,9 +597,11 @@ def main() -> None:
         g, h = TS.estimate(s, layer=0.2, infill=0.15)
         est[label] = (g, h)
         isl, over = G.support_check(s)
+        thin = G.thin_starts(s, first=0.2, step=0.2)      # spots over layers thinner than a line (the Cathedral base)
+        assert not isl and not thin, (label, isl[:5], thin[:5])
         checks[label] = (len(isl), over)
         print(f"{label}: {b[3] - b[0]:.1f} x {b[4] - b[1]:.1f} x {b[5] - b[2]:.1f} mm, about {g:.0f} g, {h:.1f} h (my guess); "
-              f"islands {isl[:5]}, overhang {over:.1f} mm2")
+              f"islands {isl[:5]}, thin starts {thin[:5]}, overhang {over:.1f} mm2")
     path = write_print_file(pp, args.out, args.template, stem)
     write_notes(args.out, est, checks, L, p, args.template, stem, bw)
     print("wrote", path)

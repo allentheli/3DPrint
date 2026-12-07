@@ -489,9 +489,10 @@ def glow_lit(d: dict) -> M:
     return ring.extrude(GLOW["skin"] + 0.02).translate([0, 0, h - GLOW["skin"] - 0.01])
 
 
-def stand(d: dict, name: str, back: str = "") -> tuple[M, M]:
+def stand(d: dict, name: str, back: str = "", left: str = "", right: str = "") -> tuple[M, M]:
     """(stand, letters), the stand's bottom at z 0, top at STAND['h']; the tower's ground is the stand's top. `name` on
-    the front face, `back` (if any) on the back face, both inlaid gold (one part)."""
+    the front face, `back` on the back face, `left` and `right` on the sides (as seen from the front), any of them may be
+    empty; all inlaid gold (one part), all at one letter height."""
     import taipei101_gift_box as G
     W, h, e = STAND["w"], STAND["h"], STAND["edge"]
     a, gap, ch = d["a"], SOCKET["gap"], SOCKET["chamfer"]
@@ -526,15 +527,18 @@ def stand(d: dict, name: str, back: str = "") -> tuple[M, M]:
     body = block - glow_hollow(d) - socket - opening - pocket - slot
     body = body + M.batch_boolean(ribs, m3d.OpType.Add) - pocket
     # The name on the front face, the motto on the back (Allen, 2026-12-05: "one side front says Cranbrook 2006, the
-    # back says Keep Aiming High"); both at the same letter height, shrunk only if a line is too long.
-    # Inlaid flush: the stand prints upside down, so raised letters' tops would print first, in mid-air (raised
+    # back says Keep Aiming High"), a friend's name and 20 YEARS on the sides (2026-12-07, "Names would be nice"): all
+    # at one letter height, the longest line shrunk to fit and the others to match (one name is not bigger than the
+    # rest). Inlaid flush: the stand prints upside down, so raised letters' tops would print first, in mid-air (raised
     # letters came out blobby and lost the T and A on Allen's Taipei stands, 2026-12-04).
     import taipei101_lamp as TL
+    lines = [(words, k) for words, k in ((name, 0), (back, 4), (left, 2), (right, 6)) if words]
+    fit = W - 16
+    widths = [G.text_cs(words, STAND["name_h"]).bounds() for words, _ in lines]
+    scale = min([1.0] + [fit / (b[2] - b[0]) for b in widths])
     txt = []
-    for words, k in ((name, 0), (back, 4)):
-        if not words:
-            continue
-        letters = G.fit_width(G.text_cs(words, STAND["name_h"]), W - 16)
+    for words, k in lines:
+        letters = G.text_cs(words, STAND["name_h"]).scale([scale, scale])
         nb = letters.bounds()
         letters = letters.translate([-(nb[0] + nb[2]) / 2, (h - e) / 2 - (nb[1] + nb[3]) / 2])
         txt.append(face_solid(TL.relief(letters, STAND["name_sink"], STAND["name_proud"]), k, W / 2))
@@ -590,19 +594,20 @@ def print_parts(parts: dict, st: M, txt: M) -> dict[str, M]:
                 words=flip(txt).translate(shift))
 
 
-def write_print_file(pp: dict[str, M], out: Path, template: Path | None) -> Path:
+def write_print_file(pp: dict[str, M], out: Path, template: Path | None, stem: str = "cranbrook-lamp-2-plates") -> Path:
     import bambu_project as BP
     objects = [dict(name="cranbrook-tower", plate=1, settings=TOWER_SETTINGS, parts=[("tower", pp["tower"], TOWER_FILAMENT)]),
                dict(name="cranbrook-stand", plate=2, settings=STAND_SETTINGS,
                     parts=[("glow-top", pp["glow_top"], GLOW_TOP_FILAMENT), ("base", pp["base"], STAND_FILAMENT),
                            ("words", pp["words"], GOLD_FILAMENT)])]
-    path = BP.write_project(objects, ["tower", "stand"], out / "cranbrook-lamp-2-plates.3mf", template)
+    path = BP.write_project(objects, ["tower", "stand"], out / f"{stem}.3mf", template)
     import taipei101_allen_file as A
     A.check(path, pp, plates={"tower": 1, "base": 2, "glow_top": 2, "words": 2})
     return path
 
 
-def write_notes(out: Path, pp: dict, checks: dict, template: Path | None, name: str, back: str) -> None:
+def write_notes(out: Path, pp: dict, checks: dict, template: Path | None, name: str, back: str,
+                friend_files: list | None = None, left: str = "") -> None:
     import bambu_project as BP
     fil = BP.filament_names(template) if template else []
     fname = lambda n: next((x.split(": ", 1)[1] for x in fil if x.startswith(f"{n}: ")), f"filament {n}")
@@ -611,9 +616,24 @@ def write_notes(out: Path, pp: dict, checks: dict, template: Path | None, name: 
     open_how = ("**File > Open Project**, pick `cranbrook-lamp-2-plates.3mf` (it carries your X2D settings and filament "
                 "list from the Taipei 101 stand file)." if template else
                 "**File > Import > Import 3MF/STL/STEP/SVG/OBJ/AMF...**, pick `cranbrook-lamp-2-plates.3mf`.")
+    friends = ""
+    if friend_files:
+        rows = "\n".join(f"- **{f}**: `{fn}`" for f, fn in friend_files)
+        friends = f"""
+## One lamp per friend
+
+Each friend has a file of their own: the same tower, and a stand with their name on its right side (as you face the
+front){f" and {left} on its left side" if left else ""}, in gold like the other words, all four sides at one letter height.
+Open each one the same way and print both plates.
+
+{rows}
+
+The plain `cranbrook-lamp-2-plates.3mf` has no names on the sides.
+"""
     text = f"""# Cranbrook tower lamp: print notes
 
 Open it: {open_how} One file, two plates.
+{friends}
 
 ## Plate 1: the tower
 
@@ -685,6 +705,9 @@ def main() -> None:
     ap.add_argument("--height", type=float, default=H_REF, help="tower height above the stand, mm")
     ap.add_argument("--name", default="CRANBROOK 2006", help="the words on the stand's front")
     ap.add_argument("--back", default="KEEP AIMING HIGH", help="the words on the stand's back ('' for none)")
+    ap.add_argument("--for", dest="friends", nargs="*", default=[],
+                    help="one lamp per name: the name on the stand's right side, a print file each")
+    ap.add_argument("--left", default="20 YEARS", help="the words on the left side of a --for stand ('' for none)")
     ap.add_argument("--no-courses", action="store_true")
     ap.add_argument("--out", type=Path, default=ROOT / "output" / "cranbrook-tower-lamp")
     ap.add_argument("--template", type=Path, help="a project Allen saved in Bambu Studio (his X2D settings and filaments)")
@@ -751,8 +774,22 @@ def main() -> None:
         assert not isl and not sisl and not tthin and not sthin
         checks = dict(tower_over=over, stand_islands=len(sisl), stand_over=sover, tower_first=first)
         path = write_print_file(pp, args.out, args.template)
-        write_notes(args.out, pp, checks, args.template, args.name, args.back)
         print("wrote", path)
+        # A lamp for each friend: the same tower, the stand with their name on its right side (Allen, 2026-12-07).
+        friend_files = []
+        for friend in args.friends:
+            fst, ftxt = stand(extra["dims"], args.name, args.back, args.left, friend)
+            fpp = print_parts(parts, fst, ftxt)
+            fall = fpp["base"] + fpp["glow_top"] + fpp["words"]
+            fisl, _ = G.support_check(fall, step=0.16)
+            fthin = G.thin_starts(fall, first=0.2, step=0.16)
+            gap = ftxt.min_gap(glow_window(extra["dims"]), 5.0)
+            assert not fisl and not fthin and gap >= 1.6, (friend, fisl, fthin, gap)
+            slug = "-".join("".join(ch for ch in w.lower() if ch.isalnum()) for w in friend.split())
+            fpath = write_print_file(fpp, args.out, args.template, stem=f"cranbrook-lamp-{slug}")
+            friend_files.append((friend, fpath.name))
+            print(f"wrote {fpath} ({friend}: islands {fisl}, thin starts {fthin}, {gap:.2f} mm of white behind the gold)")
+        write_notes(args.out, pp, checks, args.template, args.name, args.back, friend_files, args.left)
     print("wrote", args.out)
 
 

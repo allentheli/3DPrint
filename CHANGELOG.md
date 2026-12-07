@@ -1,5 +1,10 @@
 # Changelog
 
+## Cranbrook: friends' names and a new box (2026-12-07)
+
+- Edward's and Dan's lamps: `cranbrook_tower_lamp.py --for "EDWARD G. CHEN" "DAN PAN"` writes a print file for each, the same tower and a stand with the name on its right side and 20 YEARS on its left, in gold like the other words.
+- The Cranbrook keepsake box redesigned: the lid has no posts or ribs under it any more, just four thin fins that hold the lamp's stand in the box and hold the lid up like a photo frame out of it (leaning 12 degrees). Thicker walls with brick on the outside, a deeper lid rim, a bevelled lid edge. Both the school-color and the black-and-white versions.
+
 ## Cranbrook tower for white PLA (2026-12-07)
 
 - After Allen's lit Cathedral: the Cranbrook tower is now made for white PLA. Its windows are thinner (a 0.45 mm skin, like the Cathedral's, was 0.6 mm), so they glow brighter, and its floor (hidden in the stand) is open in the middle so the light shines straight in; a 6 mm ring of floor stays for the tower to stand on, with the brim. `white-before-after.png`. The print notes have PrusaSlicer's times (tower about 3 h 45 min, stand 1 h 45 min).
