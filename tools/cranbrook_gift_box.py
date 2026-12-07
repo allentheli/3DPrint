@@ -22,9 +22,10 @@ The box holds every piece still; a cardboard box with 5 cm of padding round it t
   medallion left, CK in the middle, the Kingswood tree medallion right, the motto under them, a gold frame line. Each
   element is its own part so Allen can give it any spool (school colors: the C and the archer navy, the K and the tree
   green, the crown, rings and frame gold). How the emblems were traced: `cranbrook_emblems.py`. Its face edge is
-  bevelled like a picture frame, and four thin fins on its back (over the front row in the box) are its stand: off the
-  box it stands on its bottom edge and the fins, leaning back 12 degrees (Allen, 2026-12-07: "a stand build into the
-  lid so they can just stand it up like a photo frame").
+  bevelled like a picture frame, and three thin fins on its back are its stand: off the box it stands on its bottom
+  edge and the fins, leaning back 12 degrees (Allen, 2026-12-07: "a stand build into the lid so they can just stand it
+  up like a photo frame"). Two are over the stand; the third hugs the lid's rim along the right wall, so the well keeps
+  its room (Allen: "we may need the extra space on the remote and lamp side").
 
     python -I tools/cranbrook_gift_box.py [--template <his .3mf>] [--top "..."] [--bottom "KEEP AIMING HIGH"]
         [--colors bw]
@@ -74,10 +75,12 @@ P = dict(
     floor_border=10.0, corner_brace=30.0,
     brick=(12.0, 4.4, 1.6),      # floor lattice: opening length, opening height, mortar line
     # The lid's built-in stand (Allen, 2026-12-07: the lid's columns "would make display hard ... a stand build into the
-    # lid so they can just stand it up like a photo frame"): four thin fins on its back, over the front row, two over the
-    # stand's side borders (outside its glowing ring) and two mirrored over the well. In the box their flat bottoms stop
-    # 0.6 mm over the stand, holding it down; out of the box the lid stands on its front edge and the fins' front
-    # corners, leaning back `lean` degrees like a photo frame.
+    # lid so they can just stand it up like a photo frame"): thin fins on its back, over the front row: two over the
+    # stand's side borders (outside its glowing ring), whose flat bottoms stop 0.6 mm over the stand in the box, holding
+    # it down, and one against the lid's rim along the right wall (Allen: "the fins on the stand side is nice but we may
+    # need the extra space on the remote and lamp side"; with the stand's two alone the lid would tip to the right,
+    # 5.8 mm from its edge). Out of the box the lid stands on its front edge and the fins' front corners, leaning back
+    # `lean` degrees like a photo frame.
     fin=dict(t=2.0, lean=12.0, at=36.0, flat_to=62.0),
     # Brick on the tray's outside (the tower's own brickwork, bigger): V grooves, so nothing overhangs.
     brick_face=dict(course=3.2, length=9.6, depth=0.4, groove=0.8, band_bottom=3.0, band_top=7.0),
@@ -311,7 +314,9 @@ def fin_geometry(p: dict, L: dict) -> dict:
     depth = L["H"] - (p["floor"] + C.STAND["h"] + p["clear"])
     u_f = depth * math.tan(math.radians(f["lean"]))
     sx = L["stand_c"][0]
-    xs = (sx - f["at"], sx + f["at"], L["Li"] - (sx + f["at"]), L["Li"] - (sx - f["at"]))
+    # Two over the stand; one fused to the inside of the lid's rim along the right wall (it overlaps the rim 0.05 mm).
+    x_wall = L["Li"] - p["rim_gap"] - p["rim_t"] - f["t"] / 2 + 0.05
+    xs = (sx - f["at"], sx + f["at"], x_wall)
     y_f = u_f - p["wall"]                                   # in the box: the lid's outer front edge is at y = -wall
     y_end = L["div_y"] - p["clear"]                         # stops short of the divider
     return dict(depth=depth, u_f=u_f, y_f=y_f, y_flat=min(f["flat_to"], y_end - 10.0), y_end=y_end, xs=xs)
@@ -433,9 +438,10 @@ def write_print_file(pp: dict[str, M], out: Path, template: Path | None, stem: s
     return path
 
 
-# Sliced in PrusaSlicer 2.7 here (Bambu-like speeds, 0.2 mm, 15% infill, Arachne, the tray's 8 mm brim), 2026-12-07.
-# Rerun the slice if the shapes change much; Bambu Studio's own number is the one to trust.
-SLICED = dict(tray=(139, "5 h 40 min"), lid=(88, "2 h"))
+# Sliced in PrusaSlicer 2.7 here (Bambu-like speeds, 0.2 mm, 3 walls, 15% infill, Arachne; the tray with its 8 mm brim),
+# 2026-12-07 (the lid with its three fins). Rerun the slice if the shapes change much; Bambu Studio's number is the one
+# to trust.
+SLICED = dict(tray=(139, "5 h 40 min"), lid=(82, "1 h 50 min"))
 
 
 def write_notes(out: Path, est: dict, checks: dict, L: dict, p: dict, template: Path | None,
@@ -463,8 +469,9 @@ carries your X2D settings and filament list). Box outside: {L['Lo']:.0f} x {L['W
 
 ## Plate 2: the lid
 
-- Face down: the emblems are its first 3 layers (0.6 mm) and the side you see gets the plate's texture. Its four
-  fins (its stand) print standing up from its back, no supports.
+- Face down: the emblems are its first 3 layers (0.6 mm) and the side you see gets the plate's texture. Its three
+  fins (its stand) print standing up from its back, no supports: two over the lamp's stand, one along the right
+  edge, against the rim, so the well for the remote and cables stays open.
 - Every element is its own part, so you can give each any spool (click the part in the **Objects** list, then pick
   the filament):
 {parts}
@@ -488,7 +495,7 @@ carries your X2D settings and filament list). Box outside: {L['Lo']:.0f} x {L['W
 
 ## Standing the lid up
 
-Take the lid off and stand it on its bottom edge (under KEEP AIMING HIGH) with the four fins behind it: it leans back
+Take the lid off and stand it on its bottom edge (under KEEP AIMING HIGH) with the three fins behind it: it leans back
 {p['fin']['lean']:.0f} degrees like a photo frame, {L['Wo'] * math.cos(math.radians(p['fin']['lean'])):.0f} mm tall
 and about 40 mm deep. Put it beside the lamp (in front of it, the tower would hide the CK).
 
@@ -501,8 +508,9 @@ and about 40 mm deep. Put it beside the lamp (in front of it, the tower would hi
   lid's underside is 0.6 mm over the tower's highest ledge (about 1 mm over the rest of it) and the fins 0.6 mm
   over the stand. `box-cut-through.png` shows both.
 - No spot starts on a layer thinner than a printed line (the Cathedral base's lesson).
-- Standing, the lid rests on its bottom edge and the four fins' corners, its weight about 16 mm behind the front
-  edge, between it and the fins' corners (28 mm): it won't tip either way from a light touch.
+- Standing, the lid rests on its bottom edge and the three fins' corners; its weight sits {checks['stand'][0]:.1f} mm
+  behind the front edge and at least {checks['stand'][1]:.0f} mm inside the edges of what it stands on, so it won't
+  tip from a light touch.
 
 ## Not tested
 
@@ -547,15 +555,18 @@ def main() -> None:
     for k in ("tower", "stand", "puck", "remote", "switch", "plug"):
         print(f"{k}: overlaps the tray {(pr[k] ^ box).volume():.3f} mm3, the lid {(pr[k] ^ lid_all).volume():.3f} mm3")
         assert (pr[k] ^ box).volume() < 1e-3 and (pr[k] ^ lid_all).volume() < 1e-3, k
-    print(f"box outside {L['Lo']:.1f} x {L['Wo']:.1f} x {L['H'] + p['lid_t']:.1f} mm")
+    lid_tray = (box ^ lid_all).volume()
+    print(f"the lid overlaps the tray {lid_tray:.3f} mm3; box outside {L['Lo']:.1f} x {L['Wo']:.1f} x "
+          f"{L['H'] + p['lid_t']:.1f} mm")
+    assert lid_tray < 1e-3, lid_tray
     import turkey_scepter as TS
     TS.COLORS.update(COLORS)
     up = lambda m: m.rotate([-90, 0, 0])
     art_scene = {k: (up(v), ART_COLOR[k]) for k, v in art_parts.items()}
     TS.to_glb({"box": (up(box), "box"), "lid": (up(lid_body), "lidwhite"), **art_scene}, args.out / "mockup-closed.glb")
     # The lid standing on its own fins as displayed (face to the front, -y), the lamp beside it (in front of it the tower,
-    # taller than the lid, hides the CK). Check that it rests on its bottom edge and the four fins' front corners, and
-    # that its weight sits well between them.
+    # taller than the lid, hides the CK). Check that it rests on its bottom edge and the fins' front corners, and that
+    # its weight sits well inside what it stands on (front to back and side to side).
     lid_all = lid_body + M.batch_boolean(list(art_parts.values()), ADD)
     shown_lid = displayed(lid_all, p, L)
     sb = shown_lid.bounding_box()
@@ -567,10 +578,21 @@ def main() -> None:
     # centre of mass from slices (manifold has no direct call): along y, 1 mm slabs
     ys = np.arange(sb[1], sb[4], 0.5)
     cm = sum((shown_lid ^ M.cube([400, 0.5, 400]).translate([-200, y, -10])).volume() * (y + 0.25) for y in ys) / vol_c
+    xs_ = np.arange(sb[0], sb[3], 1.0)
+    cmx = sum((shown_lid ^ M.cube([1.0, 400, 400]).translate([x, -200, -10])).volume() * (x + 0.5) for x in xs_) / vol_c
+    # What it stands on: the hull of the spots it touches the table with. Its weight must sit inside, well clear of
+    # every edge (a tipping edge close to the weight tips over at a light touch).
+    pts = np.concatenate([q for q in touch.slice(sb[2] + 0.025).to_polygons()])
+    hull = CS.hull_points([tuple(v) for v in pts])
+    ring = np.array(hull.to_polygons()[0])
+    inside = (hull ^ CS.circle(0.01, 16).translate([cmx, cm])).area() > 0
+    seg = lambda a, b, q: np.linalg.norm(q - (a + np.clip(np.dot(q - a, b - a) / np.dot(b - a, b - a), 0, 1) * (b - a)))
+    margin = min(seg(ring[i], ring[(i + 1) % len(ring)], np.array([cmx, cm])) for i in range(len(ring)))
     print(f"lid standing: leans {p['fin']['lean']:.0f} degrees, rests on {len(feet)} spots from y 0 to {back:.1f} mm "
-          f"behind its front edge; its weight sits {cm:.1f} mm behind (between 0 and {back:.1f}); "
-          f"{sb[5]:.0f} mm tall, {sb[4]:.0f} mm deep")
-    assert 0.25 * back < cm < 0.75 * back, cm
+          f"behind its front edge; its weight sits {cm:.1f} mm behind and {cmx:+.1f} mm across, {margin:.1f} mm inside "
+          f"the nearest edge of what it stands on; {sb[5]:.0f} mm tall, {sb[4]:.0f} mm deep")
+    assert inside and margin > 8.0, (inside, margin)
+    stand_check = (cm, margin)
     lean = lambda m: displayed(m, p, L).translate([0, 40.0, 0])
     parts_t, extra_t = C.tower(C.H_REF, "2005", True)
     lamp_tower = M.batch_boolean(list(C.place(parts_t, d).values()), ADD)
@@ -602,6 +624,7 @@ def main() -> None:
         checks[label] = (len(isl), over)
         print(f"{label}: {b[3] - b[0]:.1f} x {b[4] - b[1]:.1f} x {b[5] - b[2]:.1f} mm, about {g:.0f} g, {h:.1f} h (my guess); "
               f"islands {isl[:5]}, thin starts {thin[:5]}, overhang {over:.1f} mm2")
+    checks["stand"] = stand_check
     path = write_print_file(pp, args.out, args.template, stem)
     write_notes(args.out, est, checks, L, p, args.template, stem, bw)
     print("wrote", path)

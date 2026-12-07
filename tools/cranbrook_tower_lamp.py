@@ -527,7 +527,8 @@ def stand(d: dict, name: str, back: str = "", left: str = "", right: str = "") -
     body = block - glow_hollow(d) - socket - opening - pocket - slot
     body = body + M.batch_boolean(ribs, m3d.OpType.Add) - pocket
     # The name on the front face, the motto on the back (Allen, 2026-12-05: "one side front says Cranbrook 2006, the
-    # back says Keep Aiming High"), a friend's name and 20 YEARS on the sides (2026-12-07, "Names would be nice"): all
+    # back says Keep Aiming High"), a friend's name on the right side (2026-12-07, "Names would be nice"; the left side
+    # stays blank unless asked: Allen dropped "20 YEARS"): all
     # at one letter height, the longest line shrunk to fit and the others to match (one name is not bigger than the
     # rest). Inlaid flush: the stand prints upside down, so raised letters' tops would print first, in mid-air (raised
     # letters came out blobby and lost the T and A on Allen's Taipei stands, 2026-12-04).
@@ -623,7 +624,7 @@ def write_notes(out: Path, pp: dict, checks: dict, template: Path | None, name: 
 ## One lamp per friend
 
 Each friend has a file of their own: the same tower, and a stand with their name on its right side (as you face the
-front){f" and {left} on its left side" if left else ""}, in gold like the other words, all four sides at one letter height.
+front){f" and {left} on its left side" if left else ""}, in gold like the other words, at the same letter height.
 Open each one the same way and print both plates.
 
 {rows}
@@ -707,7 +708,7 @@ def main() -> None:
     ap.add_argument("--back", default="KEEP AIMING HIGH", help="the words on the stand's back ('' for none)")
     ap.add_argument("--for", dest="friends", nargs="*", default=[],
                     help="one lamp per name: the name on the stand's right side, a print file each")
-    ap.add_argument("--left", default="20 YEARS", help="the words on the left side of a --for stand ('' for none)")
+    ap.add_argument("--left", default="", help="words for the left side of a --for stand (Allen, 2026-12-07: none)")
     ap.add_argument("--no-courses", action="store_true")
     ap.add_argument("--out", type=Path, default=ROOT / "output" / "cranbrook-tower-lamp")
     ap.add_argument("--template", type=Path, help="a project Allen saved in Bambu Studio (his X2D settings and filaments)")

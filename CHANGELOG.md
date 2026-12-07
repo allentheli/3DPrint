@@ -2,8 +2,8 @@
 
 ## Cranbrook: friends' names and a new box (2026-12-07)
 
-- Edward's and Dan's lamps: `cranbrook_tower_lamp.py --for "EDWARD G. CHEN" "DAN PAN"` writes a print file for each, the same tower and a stand with the name on its right side and 20 YEARS on its left, in gold like the other words.
-- The Cranbrook keepsake box redesigned: the lid has no posts or ribs under it any more, just four thin fins that hold the lamp's stand in the box and hold the lid up like a photo frame out of it (leaning 12 degrees). Thicker walls with brick on the outside, a deeper lid rim, a bevelled lid edge. Both the school-color and the black-and-white versions.
+- Edward's and Dan's lamps: `cranbrook_tower_lamp.py --for "EDWARD G. CHEN" "DAN PAN"` writes a print file for each, the same tower and a stand with the name on its right side in gold like the other words (the left side plain).
+- The Cranbrook keepsake box redesigned: the lid has no posts or ribs under it any more, just three thin fins: two hold the lamp's stand in the box, and all three hold the lid up like a photo frame out of it (leaning 12 degrees). The third runs along the right wall against the rim, so the well for the remote and cables stays clear. Thicker walls with brick on the outside, a deeper lid rim, a bevelled lid edge. Both the school-color and the black-and-white versions.
 
 ## Cranbrook tower for white PLA (2026-12-07)
 

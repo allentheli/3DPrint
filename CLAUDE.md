@@ -465,9 +465,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   stand's blank sides, the light in the school blue, a card; he has not picked yet. Not printed.
   **Names (2026-12-07, Allen: "Names would be nice, Edward G Chen, and Dan Pan"):** `--for "EDWARD G. CHEN" "DAN PAN"`
   (with `--template`) also writes `cranbrook-lamp-edward-g-chen.3mf` and `cranbrook-lamp-dan-pan.3mf`: the same tower,
-  the stand with the friend's name on its right side and 20 YEARS (`--left`) on its left, gold inlaid like the rest,
-  all four sides one letter height (the longest line, CRANBROOK 2006, sets it: about 5.2 mm, as before); the period
-  after the G is mine. Each checked: no islands, no thin starts, at least 1.6 mm of white behind the gold.
+  the stand with the friend's name on its right side, gold inlaid like the rest, the same letter height (the longest
+  line, CRANBROOK 2006, sets it: about 5.2 mm, as before); the left side plain (Allen: "I don't think we need to say 20
+  years"; `--left` puts words there); the period after the G is mine. Each checked: no islands, no thin starts, at least 1.6 mm of white behind the gold.
   `stand-names.png`. Not printed.
 - **Cranbrook keepsake box (2026-12-05, Allen: a box "to ship it safely to them across the country"; for the lid "the
   archer on one side and the kingswood crowned tree on the other and the letter C overlap with K in the middle", to be
@@ -492,14 +492,17 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   **Redesign (2026-12-07, Allen: "make it nicer, and withstand the shipping. Currently the lid has columns on them that
   would make display hard. Can we have a stand build into the lid so they can just stand it up like a photo frame"):**
   the lid's five ribs and four posts are gone. Its flat underside comes down to 0.6 mm over the tower's highest ledge
-  (about 1 mm over the rest; the tray's notched ribs still hold it sideways), and four 2 mm fins on its back (`fin`)
+  (about 1 mm over the rest; the tray's notched ribs still hold it sideways), and three 2 mm fins on its back (`fin`)
   are its stand: two over the stand's side borders, 36 mm from its middle (outside the glowing ring), stopping 0.6 mm
-  over it in the box, two mirrored over the well. Off the box the lid stands on its bottom edge and the fins' corners,
-  leaning back 12 degrees, 147 mm tall, 40 mm deep; its weight 16.5 mm behind the front edge, between it and the fins'
-  corners at 28.4 mm (checked on the model, `displayed()`). Sturdier and nicer: walls 2.0 mm (were 1.6) with the
+  over it in the box, and one fused to the inside of the lid's rim along the right wall (Allen: the stand-side fins
+  "is nice but we may need the extra space on the remote and lamp side"; the two over the well went, and the stand's
+  two alone would leave the lid only 5.8 mm from tipping to the right). Off the box the lid stands on its bottom edge
+  and the fins' corners, leaning back 12 degrees, 147 mm tall, 40 mm deep; its weight 16.3 mm behind the front edge
+  and at least 12.2 mm inside every edge of what it stands on (checked on the model, `displayed()`; the run asserts
+  over 8 mm). The run also checks the lid doesn't touch the tray. Sturdier and nicer: walls 2.0 mm (were 1.6) with the
   tower's brick on the outside (`brick_face`: V-grooved courses and head joints in running bond, so nothing
   overhangs), the lid 1.6 mm (was 1.4) with a bevelled face edge, its rim 7 mm deep (was 4). 207 x 150 x 51 mm.
-  PrusaSlicer here: tray 139 g, 5 h 40 min; lid 88 g, 2 h plus color changes (`SLICED`). No islands, no thin starts,
+  PrusaSlicer here: tray 139 g, 5 h 40 min; lid 82 g, 1 h 50 min plus color changes (`SLICED`). No islands, no thin starts,
   nothing past 60 degrees on the lid, 7.9 mm2 specks on the tray. `cranbrook-box-mockup.png`, `box-cut-through.png`
   and `lid-before-after.png` are made by scratchpad scripts (not in git). Not printed.
   **Black and white (2026-12-06, Allen: "an alternative single black and white version"):** `--colors bw` writes
