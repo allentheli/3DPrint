@@ -567,6 +567,10 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   13 degrees) rather than at a fixed interference; stop blocks end the 86-degree turn; clockwise closes. Checked: lid
   drops in with no overlap, turns free to 27 degrees before the stop, then presses; one solid each, no islands, nothing
   past 60 degrees. 0.16 mm, 3 walls, Arachne set on the objects; PrusaSlicer 3 h 15 min, 64 g. Not printed.
+  The palette is for a friend of Allen's (who sent the picture). For them, 2026-12-07: a private comparison page,
+  their picture beside ours (same / changed / left out, the Chinese labels kept), at
+  https://claude.ai/artifact/X7ETVNHaFATUJugxftX8BA (Allen shares it; its source is not in git: read it with the Artifact
+  tool to change it). Not a copy of TuTu's file: same common idea, different sizes, wells, lock and grip; nothing taken.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
