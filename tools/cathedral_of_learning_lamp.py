@@ -45,7 +45,7 @@ stay darker, as by night. Pieces, cut at the base's roof:
 
 writes output/cathedral-of-learning-lamp/: mockup.glb, mockup-lit.glb (pictures are rendered from these),
 cathedral-lamp-2-plates.3mf (his X2D settings and filament list when --template is given; plate 1 the tower, filament 1, 0.12 mm, 8 walls, Arachne, seam Back, 8 mm brim;
-plate 2 the base and arms upside down, filament 2, 0.16 mm, Arachne) and PRINT_NOTES.md.
+plate 2 the base and arms upside down, filament 2, 0.16 mm, Arachne, an 8 mm brim on the base) and PRINT_NOTES.md.
 """
 
 from __future__ import annotations
@@ -960,7 +960,12 @@ TOWER_SETTINGS = {"layer_height": "0.12", "brim_type": "outer_only", "brim_width
                   # as on the Taipei 101 and Cranbrook towers: 8 walls fill the thick spots with wall lines, so no
                   # infill shows through when it is lit
                   "wall_loops": "8", "wall_generator": "arachne", "seam_position": "back"}
-BASE_SETTINGS = {"layer_height": "0.16", "wall_generator": "arachne"}
+ARM_SETTINGS = {"layer_height": "0.16", "wall_generator": "arachne"}
+# The base's first layer (its roof) is one big patch, but under the entrance porch it starts as a row of thin strips
+# (the 0.6 mm SEAM_BAND, 1-5 mm2 each) that join the rest only 6 mm up; Allen, 2026-12-06: "at the beginning there is
+# very little contact and it got messed up". They can't be widened (the tower, already printed, sits right behind them),
+# so a brim ties them down, as on the tower (PrusaSlicer here warns "Low bed adhesion" without it, not with it).
+BASE_SETTINGS = dict(ARM_SETTINGS, brim_type="outer_only", brim_width="8")
 
 
 def print_parts(P: dict) -> dict[str, M]:
@@ -988,9 +993,9 @@ def write_print_file(pp: dict[str, M], out: Path, template: Path | None) -> Path
                     parts=[("tower", pp["tower"], TOWER_FILAMENT)]),
                dict(name="cathedral-base", plate=2, settings=BASE_SETTINGS,
                     parts=[("base", pp["base"], BASE_FILAMENT)]),
-               dict(name="cathedral-arm-right", plate=2, settings=BASE_SETTINGS,
+               dict(name="cathedral-arm-right", plate=2, settings=ARM_SETTINGS,
                     parts=[("arm-nw", pp["arm_nw"], BASE_FILAMENT)]),
-               dict(name="cathedral-arm-left", plate=2, settings=BASE_SETTINGS,
+               dict(name="cathedral-arm-left", plate=2, settings=ARM_SETTINGS,
                     parts=[("arm-se", pp["arm_se"], BASE_FILAMENT)])]
     path = BP.write_project(objects, ["tower", "base and arms"], out / "cathedral-lamp-2-plates.3mf", template)
     import taipei101_allen_file as A
@@ -1034,9 +1039,14 @@ Open it: {open_how} One file, two plates. Everything in one filament per plate, 
 - All three print **upside down** (roof on the plate). The base is {bb[3] - bb[0]:.0f} x {bb[4] - bb[1]:.0f} x
   {bb[5] - bb[2]:.0f} mm, the real building's ground floor; the two long front arms are lower than the base, so they
   print as their own pieces and are glued on.
-- Set on the objects: layer height **0.16 mm**, **Arachne**.
-- About {grams(pp['base']):.0f} g for the base and {arms_g:.0f} g for the arms; about 4.5 hours (a slice here; Bambu
-  Studio's number is the real one).
+- Set on the objects: layer height **0.16 mm**, **Arachne**; on the base also **Brim type Outer brim only**,
+  **Brim width 8 mm** (check under **Objects**: the base's settings; if they show different, set them by hand). Why:
+  under the entrance porch the base starts as a row of thin strips, 1-5 mm2 each, that join the rest only 6 mm up
+  (where your first print went wrong); they can't be made wider, because the tower sits right behind them, so the brim
+  holds them down. It also runs into the big opening in the roof (that opening is open toward the front): peel it
+  out, and scrape off any bit left on the socket's edge so the tower goes in.
+- About {grams(pp['base']):.0f} g for the base and {arms_g:.0f} g for the arms; about 4.5 hours, the brim adds about
+  7 minutes (a slice here; Bambu Studio's number is the real one).
 - Checked here: nothing starts in mid-air, also counting layers too thin to print (the base's front edge under the
   entrance porch used to start as a knife edge, which Bambu Studio showed as floating regions; it now starts 0.6 mm
   wide); {checks['base_over']:.1f} mm2 hangs past 60 degrees, in specks.
@@ -1117,6 +1127,9 @@ def main() -> None:
         thin_b = G.thin_starts(pp["base"] + pp["arm_nw"] + pp["arm_se"], 0.2, 0.16)
         print(f"spots over layers too thin to print (Bambu Studio's floating regions): tower {thin_t}, base {thin_b}")
         assert not thin_t and not thin_b
+        first = sorted((q.area() for q in pp["base"].slice(0.08).decompose()), reverse=True)
+        print(f"base's first layer: {first[0]:.0f} mm2 plus {len(first) - 1} loose strip(s) under the porch "
+              f"({sum(first[1:]):.1f} mm2; the brim ties them down)")
         for k, m in pp.items():
             v = m.volume()
             print(f"  {k}: {v / 1000:.1f} cm3, about {v / 1000 * 1.24:.0f} g")

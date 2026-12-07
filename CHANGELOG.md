@@ -1,5 +1,9 @@
 # Changelog
 
+## Cathedral base brim (2026-12-07)
+
+- The Cathedral base now prints with an 8 mm brim (set in the file): under the entrance porch its first layer is a row of thin strips that lifted on Allen's print, and the brim holds them down. Nothing else in the file changed. The print notes and the MakerWorld text say so.
+
 ## Cathedral of Learning on MakerWorld (2026-12-06)
 
 - The page text for the Cathedral of Learning lamp (`docs/makerworld/cathedral-of-learning-lamp.txt`) and `tools/makerworld_pack.py --model cathedral`: the print file with its title and print profile filled in, and the assembly pictures.

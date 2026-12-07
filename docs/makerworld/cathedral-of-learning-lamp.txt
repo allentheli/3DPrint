@@ -48,10 +48,11 @@ Plate 2: the base and its two front wings
 • White PLA (not clear: the light sits under the base).
 • All three print upside down, roof on the plate. The two long front wings are lower than the rest of the base, so they print as their own pieces and are glued on.
 • 0.16 mm layers and Arachne (set in the file). About 4.5 hours.
+• Outer brim, 8 mm, on the base (set in the file). Under the entrance porch the base starts on a row of thin strips that join the rest only 6 mm up, so keep the brim on: it holds them to the plate.
 • No supports.
 
 ASSEMBLY
-1. Pull the brim off the tower.
+1. Pull the brims off the tower and the base. The base's brim also runs into the big opening in its roof: peel it out, and scrape off any bit left on the opening's edge so the tower goes in.
 2. The wings: each wing is a hollow box with a thin rim around its open end. Stand the base on a flat table and slide each wing's rim into the shallow pocket in the side of the base at its front corners, open bottom down, the wing's front flush with the base's front. A thin line of super glue or plastic cement on the rim, push it in and hold a minute. The two wings are near twins: either fits either side.
 3. The light: turn the base upside down. Drop the light into the round pocket in the middle, glowing side down. Lay its cable in the notch toward the back and out through the slot in the back wall. Hold the light in and turn the base back over onto the table.
 4. The tower: the main entrance (the porch with the two little turrets) faces the front, the same side as the wings. Push the tower's foot into the socket in the base's roof until it sits down; small ridges inside grip it. Hold it low, not by the crown. If it is too tight, shave the ridges with a hobby knife; if loose, add a drop of glue.
@@ -62,7 +63,7 @@ PRINT PROFILE (one file, two plates; the web form asks for a name and a descript
 
 Profile 1 file: cathedral-of-learning-lamp.3mf
 Name: Lamp, white PLA (2 plates)
-Description: Plate 1 the tower standing (white PLA, 0.12 mm, 8 walls, Arachne, seam back, 8 mm brim; about 22 h, or 17 h at 0.16 mm). Plate 2 the base and its two front wings, upside down (white PLA, 0.16 mm, Arachne; about 4.5 h). No supports. Glue the two wings on. Needs a 59 mm USB LED puck light ("LED Lamp Kit 001") and a printer at least 245 mm tall.
+Description: Plate 1 the tower standing (white PLA, 0.12 mm, 8 walls, Arachne, seam back, 8 mm brim; about 22 h, or 17 h at 0.16 mm). Plate 2 the base and its two front wings, upside down (white PLA, 0.16 mm, Arachne, 8 mm brim on the base; about 4.5 h). No supports. Glue the two wings on. Needs a 59 mm USB LED puck light ("LED Lamp Kit 001") and a printer at least 245 mm tall.
 
 BILL OF MATERIALS (if you tick the option to add one; "list other parts")
 • 1 x LED Lamp Kit 001: round USB LED puck light, 59 mm across, about 8 mm thick (I used a 3DZWMAN RGB one with a remote).

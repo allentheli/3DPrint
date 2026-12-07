@@ -535,6 +535,13 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   the 2-plate file as printed, Title / ProfileTitle / ProfileDescription filled in; the text; how-it-goes-together,
   side-wings and mock-up pictures). Publish after his print: MakerWorld wants a photo of the print, and the socket,
   light pocket and wing fit are untested. Not uploaded.
+  **Base brim (2026-12-07, Allen printed plate 2: "at the beginning there is very little contact and it got messed
+  up", at the front, under the porch):** there the base's first layer is 9 thin strips (the SEAM_BAND, 1-5 mm2 each,
+  22 mm2 in all) that join the rest only 6 mm up; they can't be widened (the printed tower sits right behind them), so
+  the base object gets an 8 mm outer brim (`BASE_SETTINGS`; the arms, one 414 mm2 patch each, none). PrusaSlicer here
+  warns "Low bed adhesion" without it, not with it; +7 min. The brim also fills the roof's opening (it is open to the
+  front): peel it out, scrape the socket's edge. Meshes byte-identical to the file printed; `base-first-layer-brim.png`
+  (the first layer from a PrusaSlicer slice, before/now). The MakerWorld text and file say the same. Not reprinted.
 - **Trimmer tip drying stand (2026-12-06, Allen: an oval table with four legs, holes 15.2 and 7.3 mm about 3 cm apart,
   oval about 6 cm long, about 3.2 cm tall, to dry his nose hair trimmer's tips after washing):** `python -I
   tools/trimmer_stand.py [--template <his X2D .3mf>]` writes `output/trimmer-stand/` (`trimmer-stand.3mf`, `.stl`,
