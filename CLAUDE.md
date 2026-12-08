@@ -530,7 +530,14 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   leg "looks kind of weird", then "the thigh and calf [are] morphed together": GrabCut had filled the plaque's sliver of
   background between the back thigh and the calf on the ground; it is now read off the photo (`ARCHER['kneel_box']`,
   `['kneel_gap']`) and cut again after the smoothing, at least 0.6 mm wide, so the two stay apart to the knee (the
-  medallion archer on the emblem lids too); `kneeling-leg-before-after.png`. Waiting on his pick. Not printed.
+  medallion archer on the emblem lids too); `kneeling-leg-before-after.png`. **Allen picked solid (2026-12-08)**, gold,
+  "make sure both arms are clear and the bow line looks better": the two little marks on the raised forearm and the
+  lumpy band where the bowstring crosses the chest are left out (`ARCHER['drop_creases']`); the string is cut straight
+  across the body from the nock toward its tip, the drawing fist gets its right edge from the photo (`fist_edge`), and
+  the lid's bow is bolder than the medallion's (`archer_art(bow_w=(1.0, 2.3))`, grip 2.3 mm, tips 1.0, strings 0.8).
+  `solid-archer-refined.png`. Handed over: `output/cranbrook-gift-box-archer-solid/cranbrook-gift-box-archer-solid-2-plates.3mf`
+  (archer and motto filament 9 gold Silk+). The arrow still passes behind the head (on the plaque it crosses the face).
+  Not printed.
   Not printed.
 - **Cathedral of Learning lamp (2026-12-05, Allen: "go do research so we get the design perfect, and end up something
   like this https://zedprints.com/products/cathedral-of-learning size can be modified to fit the x2d"):** `python -I

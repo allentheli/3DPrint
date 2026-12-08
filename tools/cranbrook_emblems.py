@@ -51,7 +51,15 @@ ARCHER = dict(centre=(373.0, 239.0), r=201.0, bow=((210.0, 140.0), (372.0, 47.0)
               kneel_gap=((367.0, 355.5), (380.0, 348.5), (391.0, 342.0), (400.0, 337.5), (410.0, 333.0), (420.0, 327.0),
                          (430.0, 321.5), (437.5, 318.0), (446.0, 316.5), (453.5, 316.0), (453.5, 348.0), (450.0, 351.0),
                          (447.5, 354.0), (440.0, 352.5), (430.0, 350.0), (420.0, 348.0), (410.0, 346.0), (400.0, 344.6),
-                         (391.0, 346.5), (380.0, 351.5), (368.0, 357.0)))
+                         (391.0, 346.5), (380.0, 351.5), (368.0, 357.0)),
+              # The creases (`relief_lines`) that read badly at 86 mm (Allen, 2026-12-08: "make sure both arms are clear
+              # and the bow line looks better"), boxes x0, y0, x1, y1 holding a stroke's middle: two little marks on the
+              # raised forearm (they split it like a second arm), the lumpy double band where the bowstring crosses the
+              # chest, the short tick by the drawing hand. In their place, read on the photo zoomed 6x: the bowstring cut
+              # straight across the body (from the nock toward its tip, like the gold string outside), and the drawing
+              # fist's right edge, the dark line between it and the chest, from under the string to the thigh.
+              drop_creases=((380.0, 55.0, 410.0, 100.0), (370.0, 190.0, 450.0, 232.0), (366.0, 238.0, 378.0, 262.0)),
+              fist_edge=((371.5, 233.0), (373.8, 238.0), (375.0, 245.0), (374.6, 252.0), (373.4, 258.0), (372.6, 261.5)))
 # Read on the tree photo (451 x 500): the tree's axis (the fleur-de-lis' tip), where the trunk meets the base, the
 # crown's box, the fleur-de-lis diamond (top, widest, bottom), and the ring round it all, the same proportions as the
 # archer's (its ground line 0.652 of the radius below the middle).
@@ -202,7 +210,8 @@ def stroke_paths(sk: np.ndarray, sigma: float) -> list[np.ndarray]:
     return paths
 
 
-def archer(diameter: float, ring_w: float = 1.4, path: Path = ARCHER_IMAGE, detail_w: float = 0.0) -> dict[str, CS]:
+def archer(diameter: float, ring_w: float = 1.4, path: Path = ARCHER_IMAGE, detail_w: float = 0.0,
+           bow_w: tuple[float, float] = (0.9, 1.8)) -> dict[str, CS]:
     """{'figure', 'lines', 'ring', 'exergue'}: the archer medallion `diameter` mm across (outside its ring), centred on
     the origin. `exergue` is the space under the ground line, for a word. With `detail_w` > 0 also 'details': the
     relief's creases inside the figure (`relief_lines`) as lines that wide (mm)."""
@@ -241,14 +250,14 @@ def archer(diameter: float, ring_w: float = 1.4, path: Path = ARCHER_IMAGE, deta
     mm = lambda p: ((p[0] - cx) * s, -(p[1] - cy) * s)
     figure = fig_px.translate([-cx, cy]).scale([s, s])
     figure = figure - CS.square([diameter, diameter], True).translate([0, -diameter / 2 - (A["ground_y"] - cy) * s])
-    # The bow: tapered from 1.8 mm where the fist holds it to 0.9 mm at its tips.
+    # The bow: tapered from bow_w[1] mm where the fist holds it to bow_w[0] mm at its tips (1.8 and 0.9 on the medallion).
     (l, top, rt) = [np.array(mm(p)) for p in A["bow"]]
     c, R = circle_through(l, top, rt)
     a0, a1 = math.atan2(*(l - c)[::-1]), math.atan2(*(rt - c)[::-1])
     if a1 > a0:
         a1 -= 2 * math.pi
     ts = np.linspace(0, 1, 80)
-    w = lambda t: 0.9 + 0.9 * math.sin(math.pi * t)
+    w = lambda t: bow_w[0] + (bow_w[1] - bow_w[0]) * math.sin(math.pi * t)
     outer = [(c[0] + (R + w(t) / 2) * math.cos(a0 + (a1 - a0) * t), c[1] + (R + w(t) / 2) * math.sin(a0 + (a1 - a0) * t)) for t in ts]
     inner = [(c[0] + (R - w(t) / 2) * math.cos(a0 + (a1 - a0) * t), c[1] + (R - w(t) / 2) * math.sin(a0 + (a1 - a0) * t)) for t in ts]
     bow = CS([outer + inner[::-1]], m3d.FillRule.EvenOdd)      # (drawn clockwise)
@@ -268,10 +277,21 @@ def archer(diameter: float, ring_w: float = 1.4, path: Path = ARCHER_IMAGE, deta
         sk = relief_lines(big, body, k)
         px_mm = k / s                                       # pixels of `big` per mm
         m = np.zeros_like(sk)
-        for path in stroke_paths(sk, 0.9 * px_mm):
+        from scipy.ndimage import gaussian_filter1d
+        thick = max(3, int(round(detail_w * px_mm)))
+        drop = lambda q: any(x0 <= q[1] <= x1 and y0 <= q[0] <= y1 for x0, y0, x1, y1 in A["drop_creases"])
+        paths = [p for p in stroke_paths(sk, 0.9 * px_mm) if not drop(p.mean(0) / k)]
+        # The bowstring across the body and the fist's edge, as (row, col) in `big`'s pixels; the string runs on past
+        # the figure (cut off at its edge later), the fist's edge is smoothed through its points.
+        (nx, ny), (tx, ty) = A["nock"], A["bow"][2]
+        paths.append(np.array([[ny, nx], [ty, tx]]) * k)
+        f = np.array(A["fist_edge"])[:, ::-1] * k
+        u = np.linspace(0, len(f) - 1, 60)
+        f = np.stack([np.interp(u, np.arange(len(f)), f[:, 0]), np.interp(u, np.arange(len(f)), f[:, 1])], 1)
+        paths.append(np.stack([gaussian_filter1d(f[:, i], 4, mode="nearest") for i in (0, 1)], 1))
+        for path in paths:
             pts = np.round(path[:, ::-1] * 16).astype(np.int32)
-            cv2.polylines(m, [pts], False, 255, thickness=max(3, int(round(detail_w * px_mm))), lineType=cv2.LINE_AA,
-                          shift=4)
+            cv2.polylines(m, [pts], False, 255, thickness=thick, lineType=cv2.LINE_AA, shift=4)
         out["details"] = clean(mask_cs(m, k, eps=0.5).translate([-cx, cy]).scale([s, s]), 0.15)
     return out
 
@@ -300,7 +320,7 @@ def smooth(cs: CS, sigma: float, step: float = 0.25) -> CS:
 
 
 def archer_art(height: float, style: str = "outline", w: float = 1.0, detail_w: float = 0.8,
-               sigma: float = 1.5) -> CS:
+               sigma: float = 1.5, bow_w: tuple[float, float] = (1.0, 2.3)) -> CS:
     """The archer alone, no ring, about `height` mm from the ground line to the bow's top, centred on the origin, as one
     shape in one color:
 
@@ -310,10 +330,12 @@ def archer_art(height: float, style: str = "outline", w: float = 1.0, detail_w: 
       creases cut out of it as lines of the lid's color, like a struck medal.
 
     Always the bow and strings as on the medallion (stopping at the figure) and the ground line with square ends. The
-    figure's edge is smoothed (`smooth`, `sigma` mm) and carried down into the ground line, so the feet stand on it."""
-    a0 = archer(100.0)
+    figure's edge is smoothed (`smooth`, `sigma` mm) and carried down into the ground line, so the feet stand on it. The
+    bow is a little bolder than on the medallion (`bow_w`, tips and grip, mm; Allen, 2026-12-08: "the bow line looks
+    better"), so it reads apart from its 0.8 mm strings."""
+    a0 = archer(100.0, bow_w=bow_w)
     b0 = (a0["figure"] + a0["lines"]).bounds()
-    a = archer(100.0 * height / (b0[3] - b0[1]), detail_w=detail_w if style != "outline" else 0.0)
+    a = archer(100.0 * height / (b0[3] - b0[1]), detail_w=detail_w if style != "outline" else 0.0, bow_w=bow_w)
     fig, gy = a["figure"], a["figure"].bounds()[1]           # the figure is cut off at the ground line's top
     # Carried 4 mm down past the ground before smoothing (so the feet's corners stay square), cut back after.
     foot = fig ^ CS.square([400, 0.5]).translate([-200, gy])
