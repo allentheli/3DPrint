@@ -1,5 +1,10 @@
 # Changelog
 
+## Housekeeping: shorter notes, picture helpers saved (2026-12-08)
+
+- `CLAUDE.md` is down from 96 KB to about 40 KB: the long histories of the models that are not cards moved word for word to `docs/projects.md`; `CLAUDE.md` keeps a one-line status for each, the shared lamp numbers and the lessons from the printed models.
+- The mock-up renderer (`tools/render3d/`) and the picture-sheet maker (`tools/picture_sheet.py`) are in the project now, so a new session can make the same pictures.
+
 ## Cranbrook box: a better archer (2026-12-08)
 
 - The plain lid's archer can now carry the bronze plaque's own detail, traced from the photo: `--archer drawing` (the outline with the creases drawn in) or `--archer solid` (a gold figure with the creases cut in white, like a medal). `archer-styles-mockup.png` compares them with the outline.
