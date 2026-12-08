@@ -468,7 +468,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   the stand with the friend's name on its right side, gold inlaid like the rest, the same letter height (the longest
   line, CRANBROOK 2006, sets it: about 5.2 mm, as before); the left side plain (Allen: "I don't think we need to say 20
   years"; `--left` puts words there); the period after the G is mine. Each checked: no islands, no thin starts, at least 1.6 mm of white behind the gold.
-  `stand-names.png`. Not printed.
+  `stand-names.png`. **Dropped (2026-12-08, Allen: "I dont quite like having their names on the base actually, forget
+  about the name")**: every lamp is the plain `cranbrook-lamp-2-plates.3mf` (CRANBROOK 2006 front, KEEP AIMING HIGH back,
+  sides plain; rebuilt, the same shapes); the two name files were deleted from `output/`; `--for` still exists. Not printed.
 - **Cranbrook keepsake box (2026-12-05, Allen: a box "to ship it safely to them across the country"; for the lid "the
   archer on one side and the kingswood crowned tree on the other and the letter C overlap with K in the middle", to be
   "displayed nicely"):** `python -I tools/cranbrook_gift_box.py [--template <his X2D .3mf>] [--top ...] [--bottom ...]`

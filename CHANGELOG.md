@@ -3,6 +3,7 @@
 ## Cranbrook box: a better archer (2026-12-08)
 
 - The plain lid's archer can now carry the bronze plaque's own detail, traced from the photo: `--archer drawing` (the outline with the creases drawn in) or `--archer solid` (a gold figure with the creases cut in white, like a medal). `archer-styles-mockup.png` compares them with the outline.
+- No names on the lamp stands after all (Allen): every lamp is the plain `cranbrook-lamp-2-plates.3mf`.
 - The archer's kneeling leg follows the plaque: the thigh and the calf on the ground are apart down to the knee (they had merged into one thick block). Every lid with the archer is rebuilt; `kneeling-leg-before-after.png`.
 
 ## Cranbrook box: a plainer lid option (2026-12-07)
