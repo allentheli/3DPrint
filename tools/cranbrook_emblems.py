@@ -134,9 +134,68 @@ def ck(height: float, path: Path = CK_IMAGE) -> dict[str, CS]:
 
 # ----------------------------------------------------------------------------------------------------------- archer
 
-def archer(diameter: float, ring_w: float = 1.4, path: Path = ARCHER_IMAGE) -> dict[str, CS]:
+def relief_lines(big: np.ndarray, fg: np.ndarray, k: int, band: float = 14.0, lo: float = 80.0, hi: float = 94.0,
+                 min_len: int = 40, max_wiggle: float = 1.6) -> np.ndarray:
+    """The plaque's own modelling inside the figure, as thin centre lines (a 0/1 mask the size of `big`): the dark
+    creases of the bronze relief (where the front thigh lies over the back leg, the shoulder, the drawing hand, the
+    string across the chest, the ear). Found as dark ridges in the photo's lightness (the Sato filter, 2-4 px at k
+    times the photo), kept with a hysteresis threshold (a crease is kept where part of it is among the darkest `hi`
+    percent and the rest among the `lo` percent), thinned to centre lines, short bits under `min_len` px dropped.
+    Nothing within `band` px of the figure's edge (there the edge itself is the line). Only single strokes are kept:
+    a crease whose length is over `max_wiggle` times its longer side is a knot of little marks (the face, the ear,
+    the knuckles), which at gift-box size print as blotches."""
+    from skimage.filters import apply_hysteresis_threshold, sato
+    from skimage.morphology import remove_small_objects, skeletonize
+    light = cv2.cvtColor(big, cv2.COLOR_BGR2LAB)[..., 0].astype(np.float32) / 255
+    r = sato(light, sigmas=[2, 3, 4], black_ridges=True)
+    dist = cv2.distanceTransform((fg > 0).astype(np.uint8), cv2.DIST_L2, 5)
+    vals = r[dist > 4]
+    m = apply_hysteresis_threshold(np.where(dist > band, r, 0), np.percentile(vals, lo), np.percentile(vals, hi))
+    sk = remove_small_objects(skeletonize(m), max_size=min_len - 1, connectivity=2).astype(np.uint8)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(sk, connectivity=8)
+    keep = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] <= max_wiggle * max(st[i, cv2.CC_STAT_WIDTH], st[i, cv2.CC_STAT_HEIGHT])]
+    return np.isin(lab, keep).astype(np.uint8)
+
+
+def stroke_paths(sk: np.ndarray, sigma: float) -> list[np.ndarray]:
+    """Each piece of a thinned line mask as one stroke: the longest path through it (spurs left out), its points
+    (row, column) blurred along its length (a Gaussian, `sigma` px), so it reads as one smooth line."""
+    from collections import deque
+    from scipy.ndimage import gaussian_filter1d
+    n, lab = cv2.connectedComponents(sk, connectivity=8)
+    steps = [(dy, dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx]
+    paths = []
+    for i in range(1, n):
+        pts = set(zip(*np.nonzero(lab == i)))
+
+        def far(start):
+            par, q, last = {start: None}, deque([start]), start
+            while q:
+                last = q.popleft()
+                for dy, dx in steps:
+                    nb = (last[0] + dy, last[1] + dx)
+                    if nb in pts and nb not in par:
+                        par[nb] = last
+                        q.append(nb)
+            return last, par
+
+        a, _ = far(min(pts))
+        b, par = far(a)
+        path = [b]
+        while par[path[-1]] is not None:
+            path.append(par[path[-1]])
+        path = np.array(path, float)
+        if len(path) > 4:
+            path = np.stack([gaussian_filter1d(path[:, 0], sigma, mode="nearest"),
+                             gaussian_filter1d(path[:, 1], sigma, mode="nearest")], 1)
+        paths.append(path)
+    return paths
+
+
+def archer(diameter: float, ring_w: float = 1.4, path: Path = ARCHER_IMAGE, detail_w: float = 0.0) -> dict[str, CS]:
     """{'figure', 'lines', 'ring', 'exergue'}: the archer medallion `diameter` mm across (outside its ring), centred on
-    the origin. `exergue` is the space under the ground line, for a word."""
+    the origin. `exergue` is the space under the ground line, for a word. With `detail_w` > 0 also 'details': the
+    relief's creases inside the figure (`relief_lines`) as lines that wide (mm)."""
     A = ARCHER
     im = cv2.imread(str(path))
     assert im is not None, f"can't read {path}"
@@ -188,7 +247,19 @@ def archer(diameter: float, ring_w: float = 1.4, path: Path = ARCHER_IMAGE) -> d
     lines = CS.batch_boolean(lines, m3d.OpType.Add) ^ disc
     ring = CS.circle(diameter / 2, 192) - disc
     exergue = disc ^ CS.square([diameter, diameter]).translate([-diameter / 2, gy - 1.0 - diameter])
-    return dict(figure=clean(figure), lines=lines, ring=ring, exergue=exergue)
+    out = dict(figure=clean(figure), lines=lines, ring=ring, exergue=exergue)
+    if detail_w > 0:
+        body = biggest(fg)
+        body[int(k * A["ground_y"]):] = 0
+        sk = relief_lines(big, body, k)
+        px_mm = k / s                                       # pixels of `big` per mm
+        m = np.zeros_like(sk)
+        for path in stroke_paths(sk, 0.9 * px_mm):
+            pts = np.round(path[:, ::-1] * 16).astype(np.int32)
+            cv2.polylines(m, [pts], False, 255, thickness=max(3, int(round(detail_w * px_mm))), lineType=cv2.LINE_AA,
+                          shift=4)
+        out["details"] = clean(mask_cs(m, k, eps=0.5).translate([-cx, cy]).scale([s, s]), 0.15)
+    return out
 
 
 def smooth(cs: CS, sigma: float, step: float = 0.25) -> CS:
@@ -214,31 +285,49 @@ def smooth(cs: CS, sigma: float, step: float = 0.25) -> CS:
     return CS(polys, m3d.FillRule.EvenOdd).simplify(0.01)
 
 
-def archer_outline(height: float, w: float = 1.0, sigma: float = 1.5) -> CS:
-    """The archer alone as a line drawing (Allen, 2026-12-07: "just have the outline of the archer"), about `height` mm
-    from the ground line to the bow's top, centred on the origin: the figure's outline `w` wide (its edge smoothed,
-    `smooth`), the bow and strings as on the medallion (they stop at the figure's outline), the ground line with square
-    ends; no ring. The outline is open at the bottom, so the feet stand on the ground line."""
+def archer_art(height: float, style: str = "outline", w: float = 1.0, detail_w: float = 0.8,
+               sigma: float = 1.5) -> CS:
+    """The archer alone, no ring, about `height` mm from the ground line to the bow's top, centred on the origin, as one
+    shape in one color:
+
+    - "outline" (Allen, 2026-12-07: "just have the outline of the archer"): the figure's outline `w` wide;
+    - "drawing": the outline plus the relief's creases inside it (`relief_lines`), `detail_w` wide;
+    - "solid" (Allen, 2026-12-08: "make it better? it doesnt need to be just the outline"): the figure filled, the
+      creases cut out of it as lines of the lid's color, like a struck medal.
+
+    Always the bow and strings as on the medallion (stopping at the figure) and the ground line with square ends. The
+    figure's edge is smoothed (`smooth`, `sigma` mm) and carried down into the ground line, so the feet stand on it."""
     a0 = archer(100.0)
     b0 = (a0["figure"] + a0["lines"]).bounds()
-    a = archer(100.0 * height / (b0[3] - b0[1]))
+    a = archer(100.0 * height / (b0[3] - b0[1]), detail_w=detail_w if style != "outline" else 0.0)
     fig, gy = a["figure"], a["figure"].bounds()[1]           # the figure is cut off at the ground line's top
     # Carried 4 mm down past the ground before smoothing (so the feet's corners stay square), cut back after.
     foot = fig ^ CS.square([400, 0.5]).translate([-200, gy])
     fig = fig + CS.batch_boolean([foot.translate([0, -0.25 * i]) for i in range(1, 17)], m3d.OpType.Add)
     fig = smooth(fig, sigma) ^ CS.square([400, 400]).translate([-200, gy])
-    inner = fig.offset(-w, ROUND)
-    sole = inner ^ CS.square([400, 0.5]).translate([-200, gy + w])   # the inside's bottom, carried down through the line
-    inner = inner + CS.batch_boolean([sole.translate([0, -0.25 * i]) for i in range(1, int((w + 0.6) / 0.25) + 1)],
-                                     m3d.OpType.Add)
-    outline = fig - inner
     band = CS.square([400, 1.02]).translate([-200, gy - 1.01])
-    lines = (a["lines"] - band) - inner
     gb = (a["lines"] ^ band).bounds()                        # the ground line: as long as on the medallion, square ends
     ground = CS.square([gb[2] - gb[0], 1.0]).translate([gb[0], gy - 1.0])
-    out = clean(outline + lines + ground, 0.2)
+    strings = a["lines"] - band
+    if style == "solid":
+        details = smooth(a["details"], 0.4) ^ fig.offset(-0.6, ROUND)    # at least 0.6 mm of gold round each line
+        out = clean(fig - details, 0.3) + (strings - fig) + ground
+        out = clean(out, 0.2)
+    else:
+        inner = fig.offset(-w, ROUND)
+        sole = inner ^ CS.square([400, 0.5]).translate([-200, gy + w])   # the inside's bottom, carried down through the line
+        inner = inner + CS.batch_boolean([sole.translate([0, -0.25 * i]) for i in range(1, int((w + 0.6) / 0.25) + 1)],
+                                         m3d.OpType.Add)
+        out = (fig - inner) + (strings - inner) + ground
+        if style == "drawing":
+            out = out + (smooth(a["details"], 0.4) ^ inner)
+        out = clean(out, 0.2)
     b = out.bounds()
     return out.translate([-(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2])
+
+
+def archer_outline(height: float, w: float = 1.0, sigma: float = 1.5) -> CS:
+    return archer_art(height, "outline", w=w, sigma=sigma)
 
 
 # ----------------------------------------------------------------------------------------------------------- tree

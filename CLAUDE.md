@@ -517,7 +517,15 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   traced figure's edge 1.0 mm wide, smoothed 1.5 mm, bow and strings stopping at it, the ground line, no ring), 86 mm
   tall, over KEEP AIMING HIGH in spaced-out capitals (`tracked_text`), both gold Silk+ (9), nothing else; parts archer
   and motto (navy: give both filament 8). `lid-archer-mockup.png` (scratchpad sheet script) compares it with the emblem
-  lid, gold and navy. Waiting on Allen's pick. Not printed.
+  lid, gold and navy. Not printed.
+  **Better archer (2026-12-08, Allen: "can we look at the archer logo and make it better? it doesnt need to be just the
+  outline"):** `--archer drawing|solid` (with `--lid archer`; folders `...-archer-drawing`, `...-archer-solid`). The
+  plaque photo's own modelling is traced (`relief_lines`: dark ridges in its lightness, Sato filter, hysteresis, thinned;
+  nothing within ~1.2 mm of the edge; knots like the face, ear and knuckles dropped, `max_wiggle`), each crease one
+  smooth stroke (`stroke_paths`): the bowstring across the chest, the shoulder, the front thigh over the back leg, the
+  kneeling shin. drawing = the outline plus those lines (0.7 mm); solid = the figure filled gold with them cut in white
+  (0.8 mm), like a struck medal. `archer-styles-mockup.png` (in `...-archer-solid`) shows all three. Waiting on his pick.
+  Not printed.
 - **Cathedral of Learning lamp (2026-12-05, Allen: "go do research so we get the design perfect, and end up something
   like this https://zedprints.com/products/cathedral-of-learning size can be modified to fit the x2d"):** `python -I
   tools/cathedral_of_learning_lamp.py` writes `output/cathedral-of-learning-lamp/` (`mockup.glb`, `mockup-lit.glb`,

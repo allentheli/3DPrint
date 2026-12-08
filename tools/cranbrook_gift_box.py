@@ -92,7 +92,10 @@ P = dict(
     # The plain lid (`--lid archer`, Allen 2026-12-07: "just have the outline of the archer and the words keep aiming
     # high"): the archer's height from the ground line to the bow's top, its line width, the motto's letter height and
     # spacing (a share of the letter height between letters), the gap between them.
-    archer_lid=dict(height=86.0, line=1.0, motto_h=5.6, track=0.45, gap=13.0, lift=3.0),
+    # `--archer`: outline, drawing (the outline plus the plaque's creases, `detail` wide) or solid (the figure filled,
+    # the creases cut out of it in white, `detail` wide) (Allen, 2026-12-08: "it doesnt need to be just the outline").
+    archer_lid=dict(height=86.0, line=1.0, motto_h=5.6, track=0.45, gap=13.0, lift=3.0,
+                    detail=dict(drawing=0.7, solid=0.8)),
 )
 RIB_AT = (-5.0, 26.0, 80.0, 124.0, 147.5)   # mm up the tower from its ground (its hidden foot is -9.2..0); no windows
 SHOULDER = 147.5                            # just above the stone ledge: notched to the top stage
@@ -334,11 +337,11 @@ def tracked_text(text: str, height_mm: float, track: float, font=None) -> CS:
     return CS(polys, m3d.FillRule.EvenOdd).simplify(0.01)
 
 
-def art_archer(p: dict, L: dict, bottom: str) -> dict[str, CS]:
-    """The plain lid: the archer as an outline over the motto in spaced-out capitals, nothing else; the group centred,
-    `lift` mm above the middle (it looks low when exactly centred)."""
+def art_archer(p: dict, L: dict, bottom: str, style: str = "outline") -> dict[str, CS]:
+    """The plain lid: the archer (`E.archer_art`: outline, drawing or solid) over the motto in spaced-out capitals,
+    nothing else; the group centred, `lift` mm above the middle (it looks low when exactly centred)."""
     q = p["archer_lid"]
-    fig = E.archer_outline(q["height"], q["line"])
+    fig = E.archer_art(q["height"], style, w=q["line"], detail_w=q["detail"].get(style, 0.8))
     fh = fig.bounds()[3] - fig.bounds()[1]
     out = {}
     if bottom:
@@ -585,11 +588,15 @@ def main() -> None:
     ap.add_argument("--lid", choices=("emblems", "archer"), default="emblems",
                     help="emblems: the school's name, archer, CK and tree, the motto, a frame; archer: only the archer as "
                          "an outline over the motto (--bottom), in gold (black with --colors bw)")
+    ap.add_argument("--archer", choices=("outline", "drawing", "solid"), default="outline",
+                    help="with --lid archer: the figure as an outline, an outline with the plaque's creases drawn in, "
+                         "or filled with the creases cut out")
     ap.add_argument("--no-print-file", action="store_true")
     args = ap.parse_args()
     bw = args.colors == "bw"
     plain = args.lid == "archer"
-    stem = ("cranbrook-gift-box-bw" if bw else "cranbrook-gift-box") + ("-archer" if plain else "")
+    stem = (("cranbrook-gift-box-bw" if bw else "cranbrook-gift-box") + ("-archer" if plain else "") +
+            (f"-{args.archer}" if plain and args.archer != "outline" else ""))
     args.out = args.out or ROOT / "output" / stem
     args.out.mkdir(parents=True, exist_ok=True)
     if bw:
@@ -606,7 +613,7 @@ def main() -> None:
     tower, st, txt, d = contents(args.name, args.back)
     L = layout(p, tower)
     box, extra = tray(p, L)
-    art_cs = art_archer(p, L, args.bottom) if plain else art(p, L, args.top, args.bottom, KEYLINE if bw else 0.0)
+    art_cs = art_archer(p, L, args.bottom, args.archer) if plain else art(p, L, args.top, args.bottom, KEYLINE if bw else 0.0)
     lid_body, art_parts = lid(p, L, art_cs)
     for k, s in [("tray", box), ("lid", lid_body)] + list(art_parts.items()):
         assert s.status() == m3d.Error.NoError and not s.is_empty(), k

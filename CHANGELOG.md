@@ -1,5 +1,9 @@
 # Changelog
 
+## Cranbrook box: a better archer (2026-12-08)
+
+- The plain lid's archer can now carry the bronze plaque's own detail, traced from the photo: `--archer drawing` (the outline with the creases drawn in) or `--archer solid` (a gold figure with the creases cut in white, like a medal). `archer-styles-mockup.png` compares them with the outline.
+
 ## Cranbrook box: a plainer lid option (2026-12-07)
 
 - `cranbrook_gift_box.py --lid archer` writes `output/cranbrook-gift-box-archer/`: the same box with a lid that has only the archer as a gold line drawing (86 mm tall) over KEEP AIMING HIGH in spaced-out letters; two filaments instead of four. `lid-archer-mockup.png` compares it with the emblem lid. The emblem lid is unchanged and still the default.
