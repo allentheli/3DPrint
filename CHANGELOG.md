@@ -1,5 +1,88 @@
 # Changelog
 
+## Housekeeping: shorter notes, picture helpers saved (2026-12-08)
+
+- `CLAUDE.md` is down from 96 KB to about 40 KB: the long histories of the models that are not cards moved word for word to `docs/projects.md`; `CLAUDE.md` keeps a one-line status for each, the shared lamp numbers and the lessons from the printed models.
+- The mock-up renderer (`tools/render3d/`) and the picture-sheet maker (`tools/picture_sheet.py`) are in the project now, so a new session can make the same pictures.
+
+## Cranbrook box: a better archer (2026-12-08)
+
+- The plain lid's archer can now carry the bronze plaque's own detail, traced from the photo: `--archer drawing` (the outline with the creases drawn in) or `--archer solid` (a gold figure with the creases cut in white, like a medal). `archer-styles-mockup.png` compares them with the outline.
+- The solid archer, refined for printing (Allen picked solid): the raised arm without the little marks, the bowstring a clean straight line across the chest to the hand, the hand outlined, a slightly bolder bow. `solid-archer-refined.png`.
+- No names on the lamp stands after all (Allen): every lamp is the plain `cranbrook-lamp-2-plates.3mf`.
+- The archer's kneeling leg follows the plaque: the thigh and the calf on the ground are apart down to the knee (they had merged into one thick block). Every lid with the archer is rebuilt; `kneeling-leg-before-after.png`.
+
+## Cranbrook box: a plainer lid option (2026-12-07)
+
+- `cranbrook_gift_box.py --lid archer` writes `output/cranbrook-gift-box-archer/`: the same box with a lid that has only the archer as a gold line drawing (86 mm tall) over KEEP AIMING HIGH in spaced-out letters; two filaments instead of four. `lid-archer-mockup.png` compares it with the emblem lid. The emblem lid is unchanged and still the default.
+
+## Cranbrook: friends' names and a new box (2026-12-07)
+
+- Edward's and Dan's lamps: `cranbrook_tower_lamp.py --for "EDWARD G. CHEN" "DAN PAN"` writes a print file for each, the same tower and a stand with the name on its right side in gold like the other words (the left side plain).
+- The Cranbrook keepsake box redesigned: the lid has no posts or ribs under it any more, just three thin fins: two hold the lamp's stand in the box, and all three hold the lid up like a photo frame out of it (leaning 12 degrees). The third runs along the right wall against the rim, so the well for the remote and cables stays clear. Thicker walls with brick on the outside, a deeper lid rim, a bevelled lid edge. Both the school-color and the black-and-white versions.
+
+## Cranbrook tower for white PLA (2026-12-07)
+
+- After Allen's lit Cathedral: the Cranbrook tower is now made for white PLA. Its windows are thinner (a 0.45 mm skin, like the Cathedral's, was 0.6 mm), so they glow brighter, and its floor (hidden in the stand) is open in the middle so the light shines straight in; a 6 mm ring of floor stays for the tower to stand on, with the brim. `white-before-after.png`. The print notes have PrusaSlicer's times (tower about 3 h 45 min, stand 1 h 45 min).
+
+## Paint palette: tighter lid (2026-12-07)
+
+- Allen: "doesnt seem it will be very tight". A thin raised rim (1 mm wide, 0.5 mm tall) now rings every well, and the lid presses only on the rims (about 470 mm2 instead of the whole 2,340 mm2 top: about 5 times the pressure). The lid's slope pulls further (it tightens about 50 degrees before the stop instead of 27), so it still gets tight if the print comes out up to about 1 mm looser than drawn (before: about 0.4 mm). The skirt's bottom now stays 0.8 mm over the shoulder (was 0.3), so the rims, not the skirt, take the squeeze. Same height, plastic and time. `tightness-before-after.png`. The friend's comparison page is updated.
+
+## Paint palette (2026-12-07)
+
+- A round paint palette with a quarter-turn lid (`tools/paint_palette.py`): 90 mm across, 24 mm tall, eight 18 mm wells round a 28 mm mixing well, knurled sides. The lid's three tabs slide under three hooks on the base and pull it down onto the tops of the wells, so every well closes on its own. One plate, one filament, no supports, about 3 hours.
+
+## Cathedral base brim (2026-12-07)
+
+- The Cathedral base now prints with an 8 mm brim (set in the file): under the entrance porch its first layer is a row of thin strips that lifted on Allen's print, and the brim holds them down. Nothing else in the file changed. The print notes and the MakerWorld text say so.
+
+## Cathedral of Learning on MakerWorld (2026-12-06)
+
+- The page text for the Cathedral of Learning lamp (`docs/makerworld/cathedral-of-learning-lamp.txt`) and `tools/makerworld_pack.py --model cathedral`: the print file with its title and print profile filled in, and the assembly pictures.
+- The Taipei 101 page's assembly step now says to lay the light in glowing side down (it said up).
+
+## Trimmer tip drying stand (2026-12-06)
+
+- A little oval table, 60 x 40 mm and 32 mm tall, to dry the nose hair trimmer's tips (`tools/trimmer_stand.py`): each part (the 15.2 mm head and the 7.3 mm piece, 30 mm apart) stands between three thin ribs in an opening with air all round, touches only where its rim rests on the ribs' slopes, and drips straight down. One filament, no supports, about 30 minutes.
+
+## Cranbrook box in black and white, Cathedral fixes (2026-12-06)
+
+- The Cranbrook keepsake box in black and white (`--colors bw`): a white box, all emblems black, a white line where the K crosses the C, the crown white with a black outline.
+- Cathedral: the base's front edge under the main entrance no longer starts as a knife edge (Bambu Studio's "floating regions"); a new check finds spots over layers too thin to print.
+- Cathedral: the tower is open at the bottom so the light shines straight in (white PLA).
+
+## Cathedral of Learning lamp (2026-12-05)
+
+- A lamp of Pitt's Cathedral of Learning from the USGS LiDAR, OpenStreetMap and Commons photos, at 1:640 (267 mm tall) on the building's real base (160 x 131 mm), like the ZedPrints one but with the whole ground floor.
+- The light sits in a round pocket under the tower, 0.4 mm round it like the Taipei 101 stand's, with lips to drop it in and a notch for its cable (the four posts before it would not have let the light in).
+- Print files: the tower standing (hollow, closed rooms, every ceiling at 45 degrees, windows 0.45 mm thin so they glow), the base upside down over the puck light with the Taipei's tested socket, and the two front arms glued on. No supports. Not printed yet.
+
+## Party days (2026-11-14 and 15)
+
+- Plates are named after the kids and what they made (`alison-clicker-earrings_madison-necklace.3mf`), and everything from an upload goes on one plate, clicker cases included (`--separate-plates` splits flat pieces, flexis and cases).
+- Rough print times: each kid's pieces quickest first (close ones marked so the kid can pick), each plate's total; `--quick` makes a quick plate and lists what to take off the main one.
+- Reading fixes from real party scans: ticks over a box outline or in faint pencil, `--no-pencil` for erased drafts, `--light-pencil` for very light pencil, `--drop-strays` for marks around a drawing that are nothing, `--only` for some kids or cards.
+- Clickers are always flat; their card has no shape boxes now.
+- Flat pieces: the print notes say to use Arachne walls (fewer holes on the face).
+- Several drawings on one card can each become their own piece (`tools/split_card.py`; Alison's eight keychains). `--scale` reads colors at the drawn size, so a pen line no longer splits into black and gray when made much bigger.
+- Antibody earrings for Allen's wife (`tools/antibody_earrings.py`).
+
+## Party prep (2026-11-13)
+
+- Magnet figures are fridge magnets: new cards drop the "stand here" line; the print notes say to glue the magnet in the middle of the back.
+- Coloring is optional: the cards say "Draw big and bold", "Close the lines", "Color it in, or we will". Allen fills the colors of line drawings in Bambu Studio.
+- Rehearsal on every real scan so far: 23 pieces, 4 plates, about a minute, no problems.
+- Allen printed the shark duck flexi: "it works well". Flexis are proven for the party.
+- Allen tried a fridge magnet (works) and filling a line drawing with Bambu Studio's fill tool (works when the areas are enclosed).
+- 2 tests updated.
+
+## Poop containers you can see into (2026-11-13)
+
+- Allen filled his printed duck and couldn't see the poop through the 4 mm diamond holes. Every container now has tall windows, 8 mm wide with thin bars and pointed tops (still no supports), and bigger windows in the roofs: 40 to 75% more window, in openings you can see through. The duck's belly is a little taller for bigger windows.
+- The lids, the thread and the head stop are unchanged. 1 test updated.
+- Then parked: Allen found a container on MakerWorld that can work.
+
 ## Flexis: the drawing in wiggly strips (2026-11-13)
 
 - New product, the flexi (Allen's call, from two flat Pusheen flexis): the kid's drawing as a flat toy about 80 mm long and 7 mm thick, cut into strips that slide and wiggle, printed flat and already linked. Its own card (`cards --products flexi`).

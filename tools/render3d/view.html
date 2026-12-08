@@ -1,0 +1,77 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#f3efe7;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+const q = new URLSearchParams(location.search);
+const W = +q.get('w') || 1200, H = +q.get('h') || 1600;
+const az = +(q.get('az') || 0), el = +(q.get('el') || 8);
+const night = q.get('night') === '1';
+const focus = (q.get('focus') || '').split(',').filter(Boolean).map(Number);   // xmin,ymin,xmax,ymax in world (x, up)
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf3efe7);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+const key = new THREE.DirectionalLight(0xfff4e0, 2.2); key.position.set(-300, 500, 700); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+const sc = key.shadow.camera; sc.left = -400; sc.right = 400; sc.top = 400; sc.bottom = -400; sc.near = 1; sc.far = 3000;
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.6;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xdde6ff, 0.6); fill.position.set(500, 100, 300); scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x886644, 0.5));
+if (night) {
+  scene.background = new THREE.Color(0x0f1116); document.body.style.background = '#0f1116';
+  scene.environment = null; key.intensity = 0.22; fill.intensity = 0.08;
+  scene.children.filter((o) => o.isHemisphereLight).forEach((o) => { o.intensity = 0.06; });
+}
+const GLOW = { glowwin: 2.2, glowwhite: 0.5, glowdim: 0.18, glowbrick: 0.32, glowstone: 0.5, glow: 1.0 };
+const MAT = {
+  gold: { color: 0xD9A83A, metalness: 1.0, roughness: 0.28 },
+  palegold: { color: 0xEBD38E, metalness: 1.0, roughness: 0.45 },
+};
+new GLTFLoader().load('scene.glb?' + Date.now(), (g) => {
+  const root = g.scene;
+  // Our model: x right, y up, z toward the viewer: same as three.js.
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const keyName = (o.name || '').split('__')[0];
+    let geo = o.geometry; geo.deleteAttribute('normal');
+    geo = toCreasedNormals(geo, Math.PI / 5); o.geometry = geo;
+    const base = o.material;
+    const c = new THREE.Color().setRGB(base.color.r, base.color.g, base.color.b, THREE.SRGBColorSpace);
+    const m = MAT[keyName] || { color: c, metalness: 0.0, roughness: 0.55 };
+    o.material = new THREE.MeshStandardMaterial(m);
+    if (night && keyName in GLOW) { o.material.emissive = c.clone(); o.material.emissiveIntensity = GLOW[keyName]; }
+    if (keyName === 'vc' && geo.attributes.color) { o.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }); }
+    if (keyName === 'white') { o.material.roughness = 0.25; }
+    if (keyName === 'black') { o.material.roughness = 0.15; }
+    if (keyName === 'ruby' || keyName === 'sapphire' || keyName === 'emerald') { o.material.roughness = 0.08; o.material.metalness = 0.25; o.material.flatShading = true; }
+    o.castShadow = true; o.receiveShadow = true;
+  });
+  scene.add(root);
+  const box = new THREE.Box3().setFromObject(root);
+  let cx = (box.min.x + box.max.x) / 2, cy = (box.min.y + box.max.y) / 2, cz = (box.min.z + box.max.z) / 2;
+  let hw = (box.max.x - box.min.x) / 2, hh = (box.max.y - box.min.y) / 2;
+  if (focus.length >= 4) { cx = (focus[0] + focus[2]) / 2; cy = (focus[1] + focus[3]) / 2; hw = (focus[2] - focus[0]) / 2; hh = (focus[3] - focus[1]) / 2; }
+  if (focus.length >= 5) { cz = focus[4]; }
+  const aspect = W / H;
+  let halfH = Math.max(hh, hw / aspect) * 1.06;
+  const cam = new THREE.OrthographicCamera(-halfH * aspect, halfH * aspect, halfH, -halfH, 1, 5000);
+  const d = 1500, a = az * Math.PI / 180, e = el * Math.PI / 180;
+  cam.position.set(cx + d * Math.sin(a) * Math.cos(e), cy + d * Math.sin(e), cz + d * Math.cos(a) * Math.cos(e));
+  cam.lookAt(cx, cy, cz);
+  renderer.render(scene, cam);
+  document.title = 'done';
+}, undefined, (err) => { document.title = 'error ' + err; });
+</script></body></html>

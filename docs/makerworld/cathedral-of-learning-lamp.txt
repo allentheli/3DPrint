@@ -1,0 +1,80 @@
+TITLE
+Cathedral of Learning Glowing Lamp | Pittsburgh Landmark | No Supports
+
+CATEGORY
+Architecture (second choice: a Lighting or Lamps choice under Household, if the menu has one)
+
+TAGS
+Cathedral of Learning, Pittsburgh, University of Pittsburgh, Pitt, Oakland, Gothic, Gothic Revival, skyscraper, landmark, architecture, lamp, night light, LED lamp kit, puck light, graduation gift, no supports
+
+DESCRIPTION (paste everything below this line, down to PRINT PROFILE)
+
+A glowing desk model of Pittsburgh's Cathedral of Learning, the 42-story Gothic tower at the heart of the University of Pittsburgh. A round USB LED puck light hides in the base and lights the whole building from inside, so all its windows glow. Two plates, no supports, all white PLA.
+
+A lovely gift for Pitt graduates and alumni, or anyone who loves Pittsburgh.
+
+ABOUT THE BUILDING
+The Cathedral of Learning stands in Pittsburgh's Oakland neighborhood: 42 stories and 535 ft (163 m) tall, the tallest educational building in the Western Hemisphere and the second tallest in the world, after the main building of Moscow State University.
+• Architect Charles Klauder designed it in the Late Gothic Revival style: a skyscraper dressed as a cathedral, with stone piers that run unbroken from the ground to the crown, so the whole tower seems to soar.
+• Building began in 1926. The last stones of the outside were set in 1934, through the Great Depression, and it was dedicated in 1937.
+• Inside is the Commons Room, a Gothic hall four stories (52 ft) high and almost half an acre in size, where students study under stone vaults.
+• Around it are the 31 Nationality Rooms: real classrooms, each designed in the style of one of the cultures of the people who built Pittsburgh. The program behind them began in 1926, so 2026 is its 100th year.
+• It was listed on the National Register of Historic Places in 1975.
+
+FUN FACT: BUILT WITH DIMES
+In 1925, Chancellor John Bowman asked Pittsburgh's schoolchildren to "buy a brick". Each child who gave a dime got a certificate naming them one of the builders of the Cathedral of Learning, and as many as 97,000 children did. A fundraiser of the day joked that "you don't put up much Cathedral with 97,000 dimes", but the dimes made the whole city part of building it.
+
+ABOUT THIS MODEL
+• Original design. The height and outline of every part of the building were measured from USGS aerial lidar (laser scans of the city from the air), and the faces were modeled from photos of every side. The ground floor's outline comes from OpenStreetMap.
+• Scale 1:640. The lamp is 267 mm tall, 160 x 131 mm on the table. The tower prints 243 mm tall, so it needs a printer at least 245 mm tall (the 256 mm Bambu printers fit; the A1 mini is too small).
+• The details are all there: the stone piers running the full height, the columns of windows between them, the tall tracery windows at the top of each block, the stepped corners and buttresses, the crown with its corner towers, pinnacles and open arches, the flagpole, the main entrance porch with its gable and two turrets, and the whole real ground floor with its rows of windows and two long front wings.
+• The tower is hollow (1.2 mm walls) and open at the bottom, and every window is thinned to 0.45 mm, so the windows glow brighter than the stone around them. Inside, every ceiling slopes at 45 degrees, so nothing prints over air.
+• A hidden foot under the tower plugs 8 mm deep into the base, where small crush ribs grip it, so the tower stands firm with no glue.
+• Everything prints with no supports.
+
+THE LIGHT
+Made for the round USB puck lights sold as "LED Lamp Kit 001" for 3D printed lamps: 59 mm across, about 8 mm thick, with the cable leaving from the edge. I used a 3DZWMAN RGB one with a remote, so the tower can glow in any color. Any round light up to 59 mm across and 8 mm thick should fit: it lies on the table under the tower, in a round pocket 59.8 mm across with small lips that hold it while you turn the base over, and the cable runs out the back through a 5 mm wide slot. The light shines straight up into the open tower and out through gaps in the pocket's wall into the base, so the ground floor's windows glow too.
+
+PRINT SETTINGS
+Plate 1: the tower
+• White PLA (I used Bambu PLA Basic white). It glows warmly and looks like the building's stone.
+• 0.12 mm layers, so the fine details stay crisp. That makes it a long print, about 22 hours. For a faster one, use 0.16 mm (about 17 hours) or 0.20 mm (about 14 hours); the details get a little softer.
+• 8 wall loops and wall generator Arachne (both already set in the file). The walls are only 1.2 mm, so they print solid and no infill pattern shows through when it is lit.
+• Seam position Back (set in the file).
+• Outer brim, 8 mm (set in the file). The tower is tall and stands only on its walls, so keep the brim on.
+• No supports.
+
+Plate 2: the base and its two front wings
+• White PLA (not clear: the light sits under the base).
+• All three print upside down, roof on the plate. The two long front wings are lower than the rest of the base, so they print as their own pieces and are glued on.
+• 0.16 mm layers and Arachne (set in the file). About 4.5 hours.
+• Outer brim, 8 mm, on the base (set in the file). Under the entrance porch the base starts on a row of thin strips that join the rest only 6 mm up, so keep the brim on: it holds them to the plate.
+• No supports.
+
+ASSEMBLY
+1. Pull the brims off the tower and the base. The base's brim also runs into the big opening in its roof: peel it out, and scrape off any bit left on the opening's edge so the tower goes in.
+2. The wings: each wing is a hollow box with a thin rim around its open end. Stand the base on a flat table and slide each wing's rim into the shallow pocket in the side of the base at its front corners, open bottom down, the wing's front flush with the base's front. A thin line of super glue or plastic cement on the rim, push it in and hold a minute. The two wings are near twins: either fits either side.
+3. The light: turn the base upside down. Drop the light into the round pocket in the middle, glowing side down. Lay its cable in the notch toward the back and out through the slot in the back wall. Hold the light in and turn the base back over onto the table.
+4. The tower: the main entrance (the porch with the two little turrets) faces the front, the same side as the wings. Push the tower's foot into the socket in the base's roof until it sits down; small ridges inside grip it. Hold it low, not by the crown. If it is too tight, shave the ridges with a hobby knife; if loose, add a drop of glue.
+5. Turn it on and pick a color.
+The pictures show how the pieces go together and how the wings fit.
+
+PRINT PROFILE (one file, two plates; the web form asks for a name and a description)
+
+Profile 1 file: cathedral-of-learning-lamp.3mf
+Name: Lamp, white PLA (2 plates)
+Description: Plate 1 the tower standing (white PLA, 0.12 mm, 8 walls, Arachne, seam back, 8 mm brim; about 22 h, or 17 h at 0.16 mm). Plate 2 the base and its two front wings, upside down (white PLA, 0.16 mm, Arachne, 8 mm brim on the base; about 4.5 h). No supports. Glue the two wings on. Needs a 59 mm USB LED puck light ("LED Lamp Kit 001") and a printer at least 245 mm tall.
+
+BILL OF MATERIALS (if you tick the option to add one; "list other parts")
+• 1 x LED Lamp Kit 001: round USB LED puck light, 59 mm across, about 8 mm thick (I used a 3DZWMAN RGB one with a remote).
+• A little super glue or plastic cement, for the two front wings.
+
+CREDITS (paste at the end of the description)
+• Building heights measured from USGS 3D Elevation Program lidar (public domain).
+• Ground floor outline from OpenStreetMap data, © OpenStreetMap contributors, available under the Open Database License (openstreetmap.org/copyright).
+• An independent fan model, not affiliated with or endorsed by the University of Pittsburgh.
+
+PICTURES (for the gallery, after your own photos of the print)
+• how-it-goes-together.png: the pieces, numbered.
+• side-wings-how-they-fit.png: how the two front wings fit the base.
+• cathedral-lamp-mockup.png: the 3D model, by day and lit (a render, not a photo).

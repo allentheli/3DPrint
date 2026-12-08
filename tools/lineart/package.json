@@ -1,0 +1,8 @@
+{
+  "name": "lineart",
+  "private": true,
+  "description": "Line drawings (IKEA-style) of our 3D models: three.js passes rendered headless, edges found in Python",
+  "dependencies": {
+    "three": "0.160.0"
+  }
+}

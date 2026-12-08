@@ -1,0 +1,8 @@
+{
+  "name": "render3d",
+  "private": true,
+  "description": "Mock-up pictures of our GLB models: three.js rendered headless in the preinstalled Playwright Chromium",
+  "dependencies": {
+    "three": "0.160.0"
+  }
+}
