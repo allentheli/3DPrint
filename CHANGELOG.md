@@ -1,5 +1,9 @@
 # Changelog
 
+## Pop lids: cup-lid fidget toys (2026-12-08)
+
+- New `tools/pop_lid.py`: fidget toys shaped like a disposable cup lid whose buttons click down and stay down, with the click of the bubble-wrap toy Allen uploaded (a ridge round each button squeezes past two springy bars inside the lid). Five designs for him to pick from (soda lid, winking smiley, ladybug, cookie, clock) and a small two-button test piece; `designs.png`, `how-it-clicks.png`, print files and `PRINT_NOTES.md` in `output/pop-lid/`. Not printed yet.
+
 ## Housekeeping: shorter notes, picture helpers saved (2026-12-08)
 
 - `CLAUDE.md` is down from 96 KB to about 40 KB: the long histories of the models that are not cards moved word for word to `docs/projects.md`; `CLAUDE.md` keeps a one-line status for each, the shared lamp numbers and the lessons from the printed models.
