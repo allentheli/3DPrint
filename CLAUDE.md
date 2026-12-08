@@ -524,7 +524,11 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   nothing within ~1.2 mm of the edge; knots like the face, ear and knuckles dropped, `max_wiggle`), each crease one
   smooth stroke (`stroke_paths`): the bowstring across the chest, the shoulder, the front thigh over the back leg, the
   kneeling shin. drawing = the outline plus those lines (0.7 mm); solid = the figure filled gold with them cut in white
-  (0.8 mm), like a struck medal. `archer-styles-mockup.png` (in `...-archer-solid`) shows all three. Waiting on his pick.
+  (0.8 mm), like a struck medal. `archer-styles-mockup.png` (in `...-archer-solid`) shows all three. Allen: the kneeling
+  leg "looks kind of weird", then "the thigh and calf [are] morphed together": GrabCut had filled the plaque's sliver of
+  background between the back thigh and the calf on the ground; it is now read off the photo (`ARCHER['kneel_box']`,
+  `['kneel_gap']`) and cut again after the smoothing, at least 0.6 mm wide, so the two stay apart to the knee (the
+  medallion archer on the emblem lids too); `kneeling-leg-before-after.png`. Waiting on his pick. Not printed.
   Not printed.
 - **Cathedral of Learning lamp (2026-12-05, Allen: "go do research so we get the design perfect, and end up something
   like this https://zedprints.com/products/cathedral-of-learning size can be modified to fit the x2d"):** `python -I

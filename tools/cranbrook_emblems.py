@@ -41,7 +41,17 @@ TREE_IMAGE = PHOTOS / "zoom-522580_432082.jpg"
 # the raised fist holds it), the drawing hand at the chest where both strings and the arrow meet, the ground line.
 ARCHER = dict(centre=(373.0, 239.0), r=201.0, bow=((210.0, 140.0), (372.0, 47.0), (543.0, 150.0)),
               nock=(370.0, 228.0), arrow_top=(372.0, 52.0), ground_y=370.0, box=(250, 40, 480, 372),
-              fist=(372.0, 402.0, 66.0))   # the raised fist, x from, x to, its bottom
+              fist=(372.0, 402.0, 66.0),   # the raised fist, x from, x to, its bottom
+              # The kneeling leg (Allen, 2026-12-08: it "looks kind of weird", then "the thigh and calf [are] morphed
+              # together making it look too thick"): GrabCut took the shaded calf for plaque and cut a square notch.
+              # Read on the photo zoomed 5x and 8x: in this box it is all leg except the sliver of plaque between the
+              # back of the thigh (upper edge, the hamstring's dark line) and the calf lying on the ground (lower edge,
+              # just above the bright line along the calf's top), from under the buttock to its point at the knee.
+              kneel_box=(375.0, 316.0, 453.0, 369.0),
+              kneel_gap=((367.0, 355.5), (380.0, 348.5), (391.0, 342.0), (400.0, 337.5), (410.0, 333.0), (420.0, 327.0),
+                         (430.0, 321.5), (437.5, 318.0), (446.0, 316.5), (453.5, 316.0), (453.5, 348.0), (450.0, 351.0),
+                         (447.5, 354.0), (440.0, 352.5), (430.0, 350.0), (420.0, 348.0), (410.0, 346.0), (400.0, 344.6),
+                         (391.0, 346.5), (380.0, 351.5), (368.0, 357.0)))
 # Read on the tree photo (451 x 500): the tree's axis (the fleur-de-lis' tip), where the trunk meets the base, the
 # crown's box, the fleur-de-lis diamond (top, widest, bottom), and the ring round it all, the same proportions as the
 # archer's (its ground line 0.652 of the radius below the middle).
@@ -220,6 +230,9 @@ def archer(diameter: float, ring_w: float = 1.4, path: Path = ARCHER_IMAGE, deta
     fg[:int(k * fy), int(k * fx1):] = 0
     fg = cv2.morphologyEx(fg, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
     fg = cv2.morphologyEx(fg, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    bx0, by0, bx1, by1 = A["kneel_box"]
+    fg[int(k * by0):int(k * by1), int(k * bx0):int(k * bx1)] = 255
+    cv2.fillPoly(fg, [np.round(np.array(A["kneel_gap"]) * k).astype(np.int32)], 0)
     fig_px = mask_cs(biggest(fg), k, min_area=30.0)
     # Pixels to mm: the plaque's edge just inside the ring.
     cx, cy = A["centre"]
@@ -247,7 +260,8 @@ def archer(diameter: float, ring_w: float = 1.4, path: Path = ARCHER_IMAGE, deta
     lines = CS.batch_boolean(lines, m3d.OpType.Add) ^ disc
     ring = CS.circle(diameter / 2, 192) - disc
     exergue = disc ^ CS.square([diameter, diameter]).translate([-diameter / 2, gy - 1.0 - diameter])
-    out = dict(figure=clean(figure), lines=lines, ring=ring, exergue=exergue)
+    gap = CS([np.array([mm(q) for q in A["kneel_gap"]])], m3d.FillRule.EvenOdd)
+    out = dict(figure=clean(figure), lines=lines, ring=ring, exergue=exergue, kneel_gap=gap)
     if detail_w > 0:
         body = biggest(fg)
         body[int(k * A["ground_y"]):] = 0
@@ -305,6 +319,9 @@ def archer_art(height: float, style: str = "outline", w: float = 1.0, detail_w: 
     foot = fig ^ CS.square([400, 0.5]).translate([-200, gy])
     fig = fig + CS.batch_boolean([foot.translate([0, -0.25 * i]) for i in range(1, 17)], m3d.OpType.Add)
     fig = smooth(fig, sigma) ^ CS.square([400, 400]).translate([-200, gy])
+    # The smoothing closes the thin end of the sliver between the kneeling thigh and calf: cut it again, at least
+    # 0.6 mm wide, so the two stay apart to the knee.
+    fig = drop_specks(fig - a["kneel_gap"].offset(0.3, ROUND), 1.0)
     band = CS.square([400, 1.02]).translate([-200, gy - 1.01])
     gb = (a["lines"] ^ band).bounds()                        # the ground line: as long as on the medallion, square ends
     ground = CS.square([gb[2] - gb[0], 1.0]).translate([gb[0], gy - 1.0])
