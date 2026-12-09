@@ -1,5 +1,9 @@
 # Changelog
 
+## Toothbrush stand for two (2026-12-09)
+
+- `tools/toothbrush_stand.py` writes `output/toothbrush-stand/`: Allen's sketch (rings on a post): each brush stands on the counter inside a foot ring and leans in a top ring that touches it at one spot; the base stands on four little ball feet, 4.5 mm above the wet counter. Two pieces that press together, one plate, no supports, about 50 g and 1 h 45 min. Mock-up `toothbrush-stand-v2.png`. Not printed.
+
 ## Housekeeping: shorter notes, picture helpers saved (2026-12-08)
 
 - `CLAUDE.md` is down from 96 KB to about 40 KB: the long histories of the models that are not cards moved word for word to `docs/projects.md`; `CLAUDE.md` keeps a one-line status for each, the shared lamp numbers and the lessons from the printed models.

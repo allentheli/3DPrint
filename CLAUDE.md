@@ -131,6 +131,7 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     (`docs/makerworld/`), to publish after his print.
   - Trimmer tip drying stand (`tools/trimmer_stand.py`): not printed.
   - Paint palette for a friend (`tools/paint_palette.py`, twist-lock lid): not printed.
+  - Toothbrush stand for two (`tools/toothbrush_stand.py`, his sketch: rings on a post, ball feet): not printed.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
   (tested on the Taipei stand). His LED tea lights: 35.7 mm across, 33.3 mm tall to the flame tip. His remote: 84.4 x

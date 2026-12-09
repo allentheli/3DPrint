@@ -540,6 +540,23 @@ per model and points here. Read a model's entry before changing it, and add to i
   their picture beside ours (same / changed / left out, the Chinese labels kept), at
   https://claude.ai/artifact/X7ETVNHaFATUJugxftX8BA (Allen shares it; its source is not in git: read it with the Artifact
   tool to change it). Not a copy of TuTu's file: same common idea, different sizes, wells, lock and grip; nothing taken.
+- **Toothbrush stand for two (2026-12-09, Allen: "a simple tooth brush stand for 2 ... minimalistic design, and it
+  cannot accumulate water at the bottom", their cup collects hard-water residue):** first try, an arch with the brushes
+  hanging by their heads in 8 mm slots (`toothbrush_stand.py` at f3fab6e), turned down: "I dont like it when the plastic
+  touches the brush, its ok that the toothbrush touches the counter", with three sketches (rings on a post with a foot;
+  rings on a post with legs; a table with two holes). From mock-ups of all three he picked the first ("so it wont slide
+  around": the brush's end stays inside a ring at the foot) with "little ball feet to minimize the contact of the ring
+  with the wet counter. I need it to be stable too". `python -I tools/toothbrush_stand.py [--template <his X2D .3mf>]`
+  writes `output/toothbrush-stand/` (`toothbrush-stand.3mf` one plate, two objects; STLs; `mockup.glb`,
+  `mockup-empty.glb`; `toothbrush-stand-v2.png` is made with `picture_sheet.py` from three renders). Each brush stands
+  on the counter inside a foot ring (26 mm) and leans in a top ring (30 mm, middle 95 mm up); both rings' inner edges
+  are a point near the top (45 degrees 1.2 mm above, 0.6 mm flat, 2 mm relief below), so the brush touches one spot.
+  Rings 54 mm apart. Base: foot rings and a front-to-back bar, four 2.75 mm ball feet (bar ends 42 mm from the post,
+  outside each foot ring), underside 4.5 mm above the counter; 94 x 90 mm on the counter, 98 mm tall. Two pieces, both
+  upside down, no supports: top (rings, post, 10 x 8 mm peg; 5 mm brim) and base (socket 0.20 mm gap, one crush rib per
+  wall biting 0.10 mm: Taipei's tested numbers on a new, smaller socket). Both 100% infill for weight: about 50 g; it
+  tips with about 16 g of sideways push at the top rings (my number, not measured). PrusaSlicer (Bambu-like speeds):
+  1 h 0 min top, 43 min base. Not printed.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
