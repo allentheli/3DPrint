@@ -133,7 +133,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   - Paint palette for a friend (`tools/paint_palette.py`, twist-lock lid): not printed.
   - Pop lids (`tools/pop_lid.py`): cup-lid fidget toys whose buttons click down and stay (the click of the bubble
     toy he uploaded); five designs shown to him 2026-12-08 (soda, smiley, ladybug, cookie, clock) and a two-button
-    test piece handed over; waiting on his pick and on how the test piece clicks. Not printed.
+    test piece handed over; waiting on his pick and on how the test piece clicks. Not printed. 2026-12-09: `soda-cup`,
+    the soda lid that snaps onto a real cup (`--cup <mm across the top> --cup-rim <mm rolled edge>`), shown for a 90 mm
+    cup with a fit ring; waiting on his cup's two measurements (90 and 3 mm are my guess, not his cup).
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
   (tested on the Taipei stand). His LED tea lights: 35.7 mm across, 33.3 mm tall to the flame tip. His remote: 84.4 x

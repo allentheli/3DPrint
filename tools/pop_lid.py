@@ -15,7 +15,12 @@ in a 12.4 mm hole, neck 9.5, ridge 10.84, bars 1.8 x 1.3 mm and 11 mm long, lid 
 
 Designs (`--designs`, default all): `soda` (the lid in his picture: four words, a straw button), `smiley` (eyes
 that wink, a smile that pops), `ladybug` (seven spots), `cookie` (chocolate chips, a bite gone), `clock` (twelve
-numbered buttons round a straw button), and `test` (two buttons in a small pill, to try the click before a lid).
+numbered buttons round a straw button), `test` (two buttons in a small pill, to try the click before a lid), and
+`soda-cup` (Allen, 2026-12-09: "a soda lid that would fit on an actual size of a cup"): the soda lid sized for a real
+cup (`--cup <mm across the top> --cup-rim <mm rolled edge>`). The back has to stay on the plate (the buttons start
+there), so the cup's rim goes into a channel cut up into the back under the lid's raised rim, as on a real lid: a
+45-degree roof (no supports), a wall outside the rim with six snap bumps that catch under the rolled edge, and the
+middle of the lid sitting about 4.6 mm down inside the cup. `pop-cup-ring.3mf` is only that edge, to try on the cup.
 
     python -I tools/pop_lid.py [--designs soda smiley ...] [--pictures] [--template <his X2D .3mf>] [--out output/pop-lid]
 
@@ -67,10 +72,18 @@ P = dict(
     rim_w=3.5, rim_h=3.5,                # round lids: the raised rim round the face (half-round top)
     raised=0.6, inlay=0.6,               # second-color details: raised on the face, or let in flush
     text=5.0,                            # height of the words on the soda lid
+    # the soda lid that goes on a real cup (`soda-cup`): the cup's rim sits in a channel under the lid's raised rim
+    cup_d=90.0, cup_rim=3.0,             # the cup: across the top outside edge to outside edge; its rolled edge's thickness
+    cup_clear=0.25,                      # room between the rim and the channel's outer wall, each side
+    cup_skirt=2.4,                       # the wall outside the cup's rim
+    cup_inside=1.0, cup_lean=1.2,        # room inside the rim; the part inside the cup narrows this much toward the back
+    cup_bead=0.4, cup_play=0.3,          # snap bumps reach this far under the rolled edge; up-and-down play once on
+    cup_bumps=6, cup_bump_deg=24.0,      # bumps, not a full ring: the cup's rim can give between them
+    cup_lead=0.6,                        # 45-degree lead-in at the channel's mouth
 )
 
 COLORS = {"white": "#F3F1EA", "red": "#D5322B", "black": "#1B1B1B", "yellow": "#F7C92B", "tan": "#D9A968",
-          "brown": "#5A341E", "blue": "#2F6FD0", "light blue": "#58B6E8", "cut": "#8FA3B5"}
+          "brown": "#5A341E", "blue": "#2F6FD0", "light blue": "#58B6E8", "cut": "#8FA3B5", "kraft": "#C8A26E"}
 
 
 # ------------------------------------------------------------------ shapes
@@ -136,6 +149,72 @@ def lid_body(R: float, p: dict = P) -> M:
     q += [(ro - rr + rr * math.cos(a), T + p["rim_h"] - rr + rr * math.sin(a)) for a in np.linspace(0, math.pi, 17)]
     q += [(ro - p["rim_w"], T), (0, T)]
     return revolve(q)
+
+
+def cup_fit(p: dict = P) -> dict:
+    """Where everything sits for a lid that goes on a cup, heights from the lid's back (the plate). The rolled edge is
+    taken as round, `cup_rim` across. Pushed on, it passes the snap bumps and rests against the 45-degree roof of the
+    channel on its outer side; the bumps then sit under it with `cup_play` to spare."""
+    D, t = p["cup_d"], p["cup_rim"]
+    ri = D / 2 + p["cup_clear"]                                   # channel's outer wall
+    R = ri + p["cup_skirt"]                                       # the lid's edge
+    rg = D / 2 - t - p["cup_inside"]                              # channel's inner wall at the top
+    reach = p["cup_bead"] + p["cup_clear"]                        # a bump stands this far out of the outer wall
+    z0 = p["cup_lead"] + 0.4                                      # bump: 45 degrees up to its tip, 0.2 flat, 45 back
+    z1, z2, z3 = z0 + reach, z0 + reach + 0.2, z0 + 2 * reach + 0.2
+    zc = (z1 + z2) / 2 + math.sqrt((t / 2) ** 2 - (t / 2 - p["cup_bead"]) ** 2) + p["cup_play"]   # the roll's middle
+    zw = zc - (p["cup_clear"] + t / 2) + t / 2 * math.sqrt(2)     # where the roof starts on the outer wall
+    apex = ((ri + rg) / 2, zw + (ri - rg) / 2)
+    assert zw >= z3 and apex[1] <= p["thick"] - 2.0, (zw, z3, apex)
+    return dict(D=D, t=t, ri=ri, R=R, rg=rg, rg0=rg - p["cup_lean"], tip=ri - reach, z=(z0, z1, z2, z3), zc=zc, zw=zw,
+                apex=apex, in_cup=round(zc + t / 2, 2))
+
+
+def cup_lid_body(p: dict = P) -> M:
+    """The round lid for a cup: the part inside the cup, the channel for the rim with its 45-degree roof (no
+    supports), the wall outside the rim with its snap bumps, and the half-round rim on the face over the channel."""
+    c, T, rr = cup_fit(p), p["thick"], p["rim_w"] / 2
+    R, ri, L = c["R"], c["ri"], p["cup_lead"]
+    q = [(0, 0), (c["rg0"], 0), (c["rg"], c["zw"]), c["apex"], (ri, c["zw"]), (ri, L), (ri + L, 0), (R - 0.4, 0), (R, 0.4)]
+    q += [(R - rr + rr * math.cos(a), T + p["rim_h"] - rr + rr * math.sin(a)) for a in np.linspace(0, math.pi, 17)]
+    q += [(R - p["rim_w"], T), (0, T)]
+    z0, z1, z2, z3 = c["z"]
+    bump = CS([[(ri + 0.05, z0), (ri + 0.05, z3), (c["tip"], z2), (c["tip"], z1)]], m3d.FillRule.Positive)
+    if bump.area() < 1e-6:
+        bump = CS([[(ri + 0.05, z0), (c["tip"], z1), (c["tip"], z2), (ri + 0.05, z3)]], m3d.FillRule.Positive)
+    seg = M.revolve(bump, SEG, p["cup_bump_deg"]).rotate([0, 0, -p["cup_bump_deg"] / 2])
+    return revolve(q) + union([seg.rotate([0, 0, k * 360.0 / p["cup_bumps"]]) for k in range(p["cup_bumps"])])
+
+
+def cup_model(p: dict = P, height: float = 48.0, wall: float = 0.7, slope_deg: float = 6.0) -> M:
+    """A stand-in cup for the pictures and the fit check: a thin sloping wall with a round rolled edge, placed where
+    it sits in the lid (the lid's back at z = 0)."""
+    c = cup_fit(p)
+    D, t, zc = c["D"], c["t"], c["zc"]
+    r_in, dr = D / 2 - t, height * math.tan(math.radians(slope_deg))
+    side = [(r_in, zc), (r_in + wall, zc), (r_in + wall - dr, zc - height), (r_in - dr, zc - height)]
+    roll = [(D / 2 - t / 2 + t / 2 * math.cos(a), zc + t / 2 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 48, endpoint=False)]
+    floor = M.cylinder(wall, r_in + wall - dr, r_in + wall - dr, SEG).translate([0, 0, zc - height])
+    return revolve(side) + revolve(roll) + floor
+
+
+def cup_ring(p: dict = P) -> M:
+    """Only the lid's edge, to try on the cup before printing a whole lid: the channel, its roof and the snap bumps."""
+    c = cup_fit(p)
+    keep = M.cylinder(c["apex"][1] + 1.6, c["R"] + 1, c["R"] + 1, SEG) - M.cylinder(40, c["rg0"] - 2.5, c["rg0"] - 2.5, SEG).translate([0, 0, -1])
+    return cup_lid_body(p) ^ keep
+
+
+def cup_checks(p: dict = P) -> dict:
+    """The lid's body against the stand-in cup: seated without overlap, held by the bumps, room all round."""
+    c, lid, cup = cup_fit(p), cup_lid_body(p), cup_model(p)
+    seated = (lid ^ cup).volume()
+    lifted = (lid ^ cup.translate([0, 0, -(p["cup_play"] + 0.4)])).volume()       # the lid 0.7 mm up: the bumps bite
+    out = dict(lid_d=round(2 * c["R"], 1), in_cup=c["in_cup"], seated_overlap=round(seated, 3), lifted_overlap=round(lifted, 2),
+               room_outside=p["cup_clear"], room_inside=p["cup_inside"], bump_reach=p["cup_bead"],
+               roof_top=round(c["apex"][1], 2), plug_d=round(2 * c["rg0"], 1))
+    assert seated < 0.05 and lifted > 0.2, out
+    return out
 
 
 def slab(outline: CS, p: dict = P, chamfer: float = 0.6, top_round: float = 2.0, step: float = 0.1) -> M:
@@ -205,21 +284,33 @@ def _with_holes(cs: CS):
 # [(x, y, kind)] with kind "" or "cross" (optionally a 4th value: the bars' angle), raised {color: CS on the face},
 # inlay {color: CS let into the face}, split {color: region of the body in another color}, colors, pressed.
 
-def soda(p: dict = P) -> dict:
-    R = 43.0
-    spots = [(-21.0, 1.0, ""), (21.0, 1.0, ""), (-13.5, -19.5, ""), (13.5, -19.5, ""), (0.0, 0.0, "cross")]
-    h = p["text"]
+def soda(p: dict = P, cup: bool = False) -> dict:
+    """The lid in Allen's picture. With `cup`, sized to go on a real cup (`cup_d`, `cup_rim`): everything on the face
+    is laid out for a 38 mm clear face and grows with the lid."""
+    if cup:
+        c = cup_fit(p)
+        R, rim_in, edge = c["R"], c["R"] - p["rim_w"], c["rg0"]
+        k = rim_in / 38.0
+        assert k >= 0.97, f"a {p['cup_d']:g} mm cup is too small for the soda lid's five buttons"
+        body, title = cup_lid_body(p), f"Soda lid for a {p['cup_d']:g} mm cup"
+    else:
+        R, k = 43.0, 1.0
+        rim_in, edge = R - p["lip"] - p["rim_w"], R - p["lip"]
+        body, title = lid_body(R, p), "Soda lid"
+    spots = [(-21.0 * k, 1.0 * k, ""), (21.0 * k, 1.0 * k, ""), (-13.5 * k, -19.5 * k, ""), (13.5 * k, -19.5 * k, ""),
+             (0.0, 0.0, "cross")]
+    h = p["text"] * k
     words = [("COLA", -21.5, 11.8), ("OTHER", 21.5, 11.8), ("DIET", -16.0, -9.2), ("RB", 15.5, -9.2)]
     art = CS()
     for w, x, y in words:
-        art += text_shape(w, h).translate([x, y])
+        art += text_shape(w, h).translate([x * k, y * k + (k - 1) * 2.0])
     art += ring(9.3, 8.3)                                                    # the straw slot's ring
-    art += (CS.circle(1, SEG).scale([10.5, 4.6]) - CS.circle(1, SEG).scale([9.6, 3.7])).translate([0, 25.5])
-    art += text_shape("POP!", 3.6).translate([0, 25.5])                      # the maker's oval: a name fits here too
+    art += (CS.circle(1, SEG).scale([10.5 * k, 4.6 * k]) - CS.circle(1, SEG).scale([10.5 * k - 0.9, 4.6 * k - 0.9])).translate([0, 25.5 * k])
+    art += text_shape("POP!", 3.6 * k).translate([0, 25.5 * k])              # the maker's oval: a name fits here too
     tab = pill(9.0, 2.2) - pill(7.4, 0.7)
     for ang in (90, 40, 140, 222, 318):                                     # the little vent tabs
-        art += tab.rotate(ang - 90).translate(list(polar(33.3, ang)))
-    return dict(title="Soda lid", body=lid_body(R, p), outline=circle(R - p["lip"]), rim_in=R - p["lip"] - p["rim_w"],
+        art += tab.rotate(ang - 90).translate(list(polar(33.3 * k, ang)))
+    return dict(title=title, body=body, outline=circle(edge), rim_in=rim_in,
                 spots=spots, raised={"red": art}, colors=dict(lid="white", button="white"), pressed=[1, 2])
 
 
@@ -292,6 +383,7 @@ def test(p: dict = P) -> dict:
 
 
 DESIGNS = dict(soda=soda, smiley=smiley, ladybug=ladybug, cookie=cookie, clock=clock, test=test)
+DESIGNS["soda-cup"] = lambda p=P: soda(p, cup=True)
 PLAY = dict(
     soda="the lid in your picture: four words to pop and a straw button in the middle (the oval can carry a name)",
     smiley="press an eye and it winks; pop the smile one tooth at a time",
@@ -300,10 +392,12 @@ PLAY = dict(
     clock="twelve numbered buttons: count, set the hour, or roll two dice and pop the number",
     test="two buttons, to feel the click before printing a whole lid",
 )
+PLAY["soda-cup"] = "the soda lid, sized to snap onto a real cup"
 
 
 # One color, 0.2 mm, 2 walls, 15% infill, sliced with PrusaSlicer at Bambu-like speeds (2026-12-08): (minutes, grams).
 SLICED = dict(soda=(115, 36), smiley=(140, 37), ladybug=(135, 34), cookie=(180, 40), clock=(235, 52), test=(36, 7))
+SLICED["soda-cup"] = (130, 45)                 # for a 90 mm cup; its fit ring: 27 min, 13 g
 
 
 # ------------------------------------------------------------------ building and checking
@@ -481,9 +575,44 @@ def print_file(b: dict, path: Path, template: Path | None, p: dict = P) -> None:
     b["filaments"] = cols
 
 
-def render(glb: Path, png: Path, az: float, el: float, w: int = 1100, h: int = 1000) -> None:
+def render(glb: Path, png: Path, az: float, el: float, w: int = 1100, h: int = 1000, focus: str = "") -> None:
     subprocess.run(["node", str(ROOT / "tools" / "render3d" / "render.mjs"), str(glb), str(png), str(az), str(el),
-                    str(w), str(h)], check=True, capture_output=True)
+                    str(w), str(h), focus], check=True, capture_output=True)
+
+
+def cup_scenes(b: dict, folder: Path, p: dict = P) -> None:
+    """The cup lid on the stand-in cup: whole (`on-a-cup.glb`) and cut through the middle (`on-a-cup-cut.glb`)."""
+    cup = cup_model(p)
+    half = M.cube([300, 150, 300], True).translate([0, 75, 0])               # keep y >= 0; the cut face looks toward -y
+    for name, cut in (("on-a-cup", False), ("on-a-cup-cut", True)):
+        up = lambda m: ((m ^ half) if cut else m).rotate([-90, 0, 0])        # the lid's face up
+        scene = {"lid": (up(b["case"]), b["design"]["colors"]["lid"]), "cup": (up(cup), "kraft")}
+        scene.update({k: (up(m), c) for k, (m, c) in b["parts"].items()})
+        for i, (btn, col) in enumerate(b["buttons"]):
+            down = -p["proud"] if i in b["design"].get("pressed", []) else 0
+            scene[f"button-{i}"] = (up(btn.translate([0, 0, down])), "yellow" if cut and down else col)
+        to_glb(scene, folder / f"{name}.glb")
+
+
+def cup_notes(ck: dict, p: dict = P) -> list[str]:
+    return [
+        "## The soda lid that goes on a cup",
+        "",
+        f"`soda-cup/pop-soda-cup.3mf` is the soda lid made for a cup **{p['cup_d']:g} mm** across the top (outside edge to "
+        f"outside edge) with a rolled edge about **{p['cup_rim']:g} mm** thick. These two numbers are my starting guess "
+        "for a common cup, not your cup: measure yours and tell me, and I will remake it.",
+        "",
+        f"- The lid is {ck['lid_d']:.1f} mm across. The cup's rim goes into a channel under the lid's raised rim, as on "
+        f"a real lid; the middle of the lid sits {ck['in_cup']:.1f} mm down inside the cup.",
+        f"- {p['cup_bumps']} small bumps inside the channel snap under the cup's rolled edge (each reaches "
+        f"{ck['bump_reach']:g} mm under it). Room round the rim: {ck['room_outside']:g} mm outside, {ck['room_inside']:g} mm inside.",
+        "- **Print the ring first:** `soda-cup/pop-cup-ring.3mf` is only the lid's edge (about half an hour, 13 g). Push it onto "
+        "the cup. Tell me: goes on and stays, too tight to get on, or falls off.",
+        "- It prints like the other lids (back on the plate, same settings, no supports).",
+        "- A pressed button pokes 4 mm down into the cup. It is a toy lid: it is not watertight and not for drinking through.",
+        "- Not printed, and not tried on a real cup.",
+        "",
+    ]
 
 
 def _hm(minutes: float) -> str:
@@ -491,7 +620,7 @@ def _hm(minutes: float) -> str:
     return (f"{h} h {m} min" if m else f"{h} h") if h else f"{m} min"
 
 
-def write_notes(out: Path, built: dict, travel: dict, template: Path | None, p: dict = P) -> None:
+def write_notes(out: Path, built: dict, travel: dict, template: Path | None, p: dict = P, cup: dict | None = None) -> None:
     lines = [
         "# Pop lids",
         "",
@@ -533,7 +662,8 @@ def write_notes(out: Path, built: dict, travel: dict, template: Path | None, p: 
                      f"{ck['size'][2]:.1f} mm tall as printed, {ck['buttons']} buttons; in one color about "
                      f"{_hm(SLICED[name][0])}, {SLICED[name][1]} g (PrusaSlicer here; Bambu Studio's time is the real one). "
                      f"Colors in the picture: {fil}. {PLAY[name][0].upper() + PLAY[name][1:]}.")
-    lines += ["", "The bubble toy's file is MakerWorld's Standard license (your own printing only). These lids use the "
+    lines += [""] + (cup_notes(cup, p) if cup else [])
+    lines += ["The bubble toy's file is MakerWorld's Standard license (your own printing only). These lids use the "
               "same kind of click, so keep them for your own printing too.", ""]
     (out / "PRINT_NOTES.md").write_text("\n".join(lines))
 
@@ -543,8 +673,14 @@ def main() -> None:
     ap.add_argument("--designs", nargs="+", default=list(DESIGNS), choices=list(DESIGNS))
     ap.add_argument("--template", type=Path, help="a project Allen saved in Bambu Studio (his X2D settings and filaments)")
     ap.add_argument("--pictures", action="store_true", help="render each design, the sheet of all and the cut-open view")
+    ap.add_argument("--cup", type=float, help="soda-cup: the cup across its top, outside edge to outside edge (mm)")
+    ap.add_argument("--cup-rim", type=float, help="soda-cup: how thick the cup's rolled edge is (mm)")
     ap.add_argument("--out", type=Path, default=ROOT / "output" / "pop-lid")
     args = ap.parse_args()
+    if args.cup:
+        P["cup_d"] = args.cup
+    if args.cup_rim:
+        P["cup_rim"] = args.cup_rim
     args.out.mkdir(parents=True, exist_ok=True)
 
     travel = click_travel()
@@ -552,7 +688,7 @@ def main() -> None:
     assert travel["up"][0] > 0 > travel["up"][1] and travel["down"][0] > -P["proud"] > travel["down"][1], travel
     assert 0.1 < travel["squeeze_mm"] < 0.25 and travel["gap_as_printed"] > 0.19, travel
 
-    built = {}
+    built, cup = {}, None
     for name in args.designs:
         b = build(name)
         ck = checks(b)
@@ -563,7 +699,16 @@ def main() -> None:
         mockup(b, folder / "mockup.glb")
         print_file(b, folder / f"pop-{name}.3mf", args.template)
         built[name] = (b, ck)
-    write_notes(args.out, built, travel, args.template)
+        if name == "soda-cup":
+            cup = cup_checks()
+            print("cup:", cup)
+            ring_piece = cup_ring()
+            assert len(ring_piece.decompose()) == 1
+            BP.write_project([dict(name="pop-cup-ring", plate=1, parts=[("ring", ring_piece.translate([BP.BED / 2, BP.BED / 2, 0]), 1)],
+                                   settings={"layer_height": "0.2", "brim_type": "no_brim", "enable_support": "0"})],
+                             ["cup ring"], folder / "pop-cup-ring.3mf", args.template)
+            cup_scenes(b, folder)
+    write_notes(args.out, built, travel, args.template, cup=cup)
 
     if args.pictures:
         import picture_sheet as PS                                           # noqa: E402
@@ -576,6 +721,14 @@ def main() -> None:
         if cells:
             PS.sheet(cells, 3 if len(cells) > 4 else 2, 760, 690, "Pop lids: press a button, it clicks down and stays",
                      str(args.out / "designs.png"))
+        if cup:
+            folder, c = args.out / "soda-cup", cup_fit()
+            render(folder / "on-a-cup.glb", folder / "on-a-cup-whole.png", -24, 30, 1000, 900)
+            render(folder / "on-a-cup-cut.glb", folder / "on-a-cup-edge.png", -6, 6, 1000, 900,
+                   f"{c['R'] - 24:.1f},{-13:.1f},{c['R'] + 3:.1f},{P['thick'] + 8:.1f}")
+            PS.sheet([(str(folder / "on-a-cup-whole.png"), f"On a {P['cup_d']:g} mm cup"),
+                      (str(folder / "on-a-cup-edge.png"), "Cut open at the edge: the cup's rim in the lid's channel")],
+                     2, 1000, 900, f"Soda pop lid on a real cup ({cup['lid_d']:.0f} mm lid)", str(args.out / "on-a-cup.png"))
         cutaway(args.out / "how-it-clicks.glb")
         raw = args.out / "how-it-clicks-view.png"
         render(args.out / "how-it-clicks.glb", raw, -10, 10, 1400, 700)
