@@ -545,3 +545,44 @@ per model and points here. Read a model's entry before changing it, and add to i
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
   11 mm), a raised heart in the middle, a raised border; raised parts are separate parts (one color change). A cone
   mount (tree tips 9-26 mm) prints standing beside it; the star's tab is glued into its slot. Not printed yet.
+- **Pop lids (2026-12-08, Allen sent a picture of a soda cup lid, COLA / DIET / OTHER / RB round a straw slot, and
+  Starnest Engineering's MakerWorld "Infinite Bubble Wrap Fidget Toy": "a fidget toy, like the top of a disposable cup
+  lid that has those parts that you can press down/pop, and use mechanism similar to this toy. come up with a few
+  design that would be fun for kids"):** `python -I tools/pop_lid.py [--designs ...] [--pictures] [--template <his X2D
+  .3mf>]` writes `output/pop-lid/` (`designs.png` all five, `how-it-clicks.png` a cut-open view, `PRINT_NOTES.md`, and
+  per design `pop-<design>.3mf`, `mockup.glb`, `<design>.png`). The toy's click, measured from its file (Standard
+  Digital File License: kept in the scratchpad, nothing copied, so the lids are for his own printing, not MakerWorld):
+  each button is a spool printed in place, 12 mm in a 12.4 mm hole, 16.5 tall in a 12.5 mm lid (4 mm proud when up,
+  foot flush with the back; pressed it is flush with the face and 4 mm out of the back; press from the back to reset);
+  neck 9.5 mm with a half-round ridge 10.84 mm round its middle; either side of the hole a bar 1.8 x 1.3 mm (eight-sided,
+  it prints as an 11 mm bridge) crosses a hidden slot 2.4 mm tall at half the lid's thickness, its inner face 5.25 mm
+  from the axis, so the ridge pushes each bar 0.17 mm aside to pass. Between clicks a button is loose by 2 mm (as on
+  the toy); the caps cannot pass the bars, so it cannot come out. The button's foot is rounded 2 mm so its first
+  layers stay clear of the hole. Ours: the same numbers, built by the tool; each button's bars are turned to leave the
+  most plastic round its slots (at least 1.2 mm between slots, 1.5 mm to the edge; checked). Designs: **soda** (86 mm,
+  rim and lip like a cup lid, four words raised in a second color, a straw button with a cross, an oval that can
+  carry a name, vent tabs), **smiley** (84 mm, two eye buttons that wink, five smile buttons, eyebrows), **ladybug**
+  (76 x 92 mm, seven spot buttons, black head, inlaid wing line, white eyes), **cookie** (85 mm, wavy edge with a bite
+  out, ten chip buttons, raised crumbs), **clock** (92 mm, twelve numbered buttons round a straw button), and **test**
+  (40 x 22 mm, two buttons, to feel the click first). One object per file: lid, buttons and details are separate parts
+  (filament numbers set). 0.2 mm, 2 walls, 15% infill, no supports, **no brim** (set on the object: a brim would glue
+  the buttons in), the toy's own settings. Checked for each: lid one solid, every button 0.22 mm clear of it up and
+  pressed, no thin starts; the only plastic that starts over air is the bars and the slot ceilings (as on the toy).
+  PrusaSlicer, one color: test 36 min 7 g, soda 1 h 55 min 36 g, smiley 2 h 20 min, ladybug 2 h 15 min, cookie 3 h,
+  clock 3 h 55 min 52 g. Buttons in a second color change color on every layer (about 80 changes). Shown to Allen
+  2026-12-08 with the test piece's file; waiting on his pick. Not printed: the click is unproven in our build.
+  **A soda lid that goes on a real cup (2026-12-09, Allen: "if we can make a soda lid that would fit on an actual size
+  of a cup that would be fun"):** design `soda-cup` (`--cup <mm across the top, outside to outside> --cup-rim <mm, the
+  rolled edge's thickness>`; defaults 90 and 3, a common cup, **my guess, not his cup**: he has not said which cup). The
+  back must stay on the plate (the buttons start there), so nothing can hang below it: the cup's rim goes into a
+  channel cut up into the back under the lid's raised rim, as on a real lid. Channel: outer wall 0.25 mm from the rim,
+  a 45-degree roof on both sides (no supports) that the rolled edge rests against, inner wall 1.0 mm inside the rim and
+  leaning 1.2 mm further in toward the back (cups narrow downward); the wall outside the rim is 2.4 mm with a 0.6 mm
+  45-degree lead-in; six snap bumps (24 degrees each, 45-degree slopes, reaching 0.4 mm under the rolled edge, 0.3 mm
+  up-and-down play) rather than a full ring, so the cup's rim can give between them (the printed wall is stiff). For
+  90 / 3: lid 95.3 mm, the middle of the lid 4.6 mm down inside the cup, roof top at 5.6 mm of the 12.5. The face's
+  layout grows with the lid (words, oval, tabs; buttons the same size). Checked against a stand-in cup (thin sloping
+  wall, round rolled edge): seated with no overlap, lifted 0.7 mm the bumps bite, one solid, no thin starts.
+  `soda-cup/pop-cup-ring.3mf` is only the edge (7.2 mm tall), to try on the cup first. `on-a-cup.png`: the lid on the
+  cup and a cut at the edge. PrusaSlicer, one color: lid 2 h 10 min 45 g, ring 27 min 13 g. A pressed button pokes
+  4 mm into the cup; not watertight, not for drinking. Not printed, not tried on a cup; waiting on his cup's numbers.
