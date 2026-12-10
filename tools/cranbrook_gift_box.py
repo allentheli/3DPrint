@@ -10,7 +10,8 @@ The box holds every piece still; a cardboard box with 5 cm of padding round it t
   can't pass it: with the left wall at the foot the tower can't slide more than about 1.7 mm either way. The lid's flat
   underside comes down to 0.6 mm over its top (2026-12-07: no ribs under the lid any more). Nothing touches the dome.
 - The stand lies right way up in a pocket at the front left, the light already in its own pocket under it (a tested fit),
-  the cable out of its slot toward the well (so the stand is turned: its name faces the left wall). Two of the lid's
+  the cable out of its slot toward the well (so the stand is turned: its name faces the left wall), laid down into an
+  open slot in the low wall (Allen, 2026-12-10: "so I dont have to snake it through"). Two of the lid's
   fins stop 0.6 mm over the stand's top along its side borders (outside its glowing ring), so it can't jump.
 - The well at the front right: the remote (Allen measured it: 84.4 x 51.3 x 6.4 mm) in four corner stops at the back,
   the switch box and the plug in front of it, the cable coiled over the remote. Some tissue paper on top for the mail.
@@ -70,7 +71,10 @@ P = dict(
     top_room=0.6,                # over the tower to the lid's flat underside, which holds it down (no ribs under the lid)
     rib_t=1.6,
     low_wall=14.0,               # between the stand and the well
-    cable_notch=(6.0, 5.0),      # in the low wall, where the light's cable leaves the stand: width, height
+    # In the low wall where the light's cable leaves the stand: a slot open from the top down to the floor, so the cable
+    # drops in from above (Allen, 2026-12-10: "make the door/window that goes all the way to the top, so I dont have to
+    # snake it through"; it was a 6 x 5 mm hole at the floor). Its width.
+    cable_slot=8.0,
     rim_h=7.0, rim_t=1.2, rim_gap=0.3,
     floor_border=10.0, corner_brace=30.0,
     brick=(12.0, 4.4, 1.6),      # floor lattice: opening length, opening height, mortar line
@@ -240,11 +244,12 @@ def tray(p: dict, L: dict) -> tuple[M, dict]:
         under.append(CS.square([p["rib_t"] + 2.4, Wi - L["tower_y0"]]).translate([x - p["rib_t"] / 2 - 1.2, L["tower_y0"]]))
     divider = M.cube([Li + 0.5, w, H]).translate([-0.25, L["div_y"], 0])
     under.append(CS.square([Li, w + 2.4]).translate([0, L["div_y"] - 1.2]))
-    # The low wall between the stand's pocket and the well, with a notch at the floor for the light's cable.
+    # The low wall between the stand's pocket and the well, with a slot open from the top to the floor for the light's
+    # cable (laid in from above).
     sw = L["pocket"]
-    cw, ch = p["cable_notch"]
+    cw = p["cable_slot"]
     low = M.cube([w, sw + 0.25, fl + p["low_wall"]]).translate([sw, -0.25, 0]) - \
-        M.cube([w + 2, cw, ch]).translate([sw - 1, L["stand_c"][1] - cw / 2, fl])
+        M.cube([w + 2, cw, p["low_wall"] + 1]).translate([sw - 1, L["stand_c"][1] - cw / 2, fl])
     under.append(CS.square([w + 2.4, sw]).translate([sw - 1.2, 0]))
     # The remote at the back right of the well, in four corner stops.
     rl, rwd, _ = p["remote"]
@@ -535,8 +540,8 @@ carries your X2D settings and filament list). Box outside: {L['Lo']:.0f} x {L['W
 ## Packing it
 
 1. Put the light into the stand's pocket (as when you use it), then the stand right way up into its pocket in the
-   tray, turned so its name faces the left wall: the cable slot then faces the well, and the cable goes out through
-   the notch in the low wall.
+   tray, turned so its name faces the left wall: the stand's cable slot then faces the well. Lay the cable down into
+   the open slot in the low wall.
 2. The remote in its corner stops, the switch box and plug in front of it, the cable coiled on the remote. A sheet of
    tissue paper over them (in the well only) so nothing rattles.
 3. The tower on its side in the ribs, dome to the right, the brick shaft up its back toward the back of the box.
@@ -575,6 +580,49 @@ and about 40 mm deep. {"Put it behind the lamp or beside it." if plain else "Put
     (out / "PRINT_NOTES.md").write_text(text)
 
 
+def tray_only(args) -> None:
+    """The tray alone, checked against everything that goes in it and against the lid's shape (its art is inlaid flush,
+    so the plain lid has the same shape), written as a one-plate file."""
+    import bambu_project as BP
+    import taipei101_allen_file as A
+    import turkey_scepter as TS
+    out = args.out or ROOT / "output" / "cranbrook-gift-box-tray"
+    out.mkdir(parents=True, exist_ok=True)
+    p = P
+    tower, st, txt, d = contents(args.name, args.back)
+    L = layout(p, tower)
+    box, extra = tray(p, L)
+    lid_body, _ = lid(p, L, {})
+    assert box.status() == m3d.Error.NoError and not box.is_empty()
+    pr = props(p, L, st, txt, extra)
+    for k in ("tower", "stand", "puck", "remote", "switch", "plug", "cable"):
+        a, b = (pr[k] ^ box).volume(), (pr[k] ^ lid_body).volume()
+        print(f"{k}: overlaps the tray {a:.3f} mm3, the lid {b:.3f} mm3")
+        assert a < 1e-3 and b < 1e-3, k
+    assert (box ^ lid_body).volume() < 1e-3
+    TS.COLORS.update(COLORS)
+    up = lambda m: m.rotate([-90, 0, 0])
+    TS.to_glb({"box": (up(box), "traygray"), "tower": (up(pr["tower"]), "tower"), "stand": (up(pr["stand"]), "standwhite"),
+               "puck": (up(pr["puck"]), "light"), "words": (up(pr["words"]), "letters"),
+               "remote": (up(pr["remote"]), "remote"), "cable": (up(pr["cable"] + pr["switch"] + pr["plug"]), "cable"),
+               **{k: (up(pr[k]), k) for k in ("key_top", "key_r", "key_g", "key_b", "key_w")}}, out / "mockup-open.glb")
+    TS.to_glb({"box": (up(box), "traygray")}, out / "mockup-tray.glb")
+    if args.no_print_file:
+        return
+    t = print_parts(box, lid_body, {})["tray"]
+    isl, over = G.support_check(t)
+    thin = G.thin_starts(t, first=0.2, step=0.2)
+    assert not isl and not thin, (isl[:5], thin[:5])
+    b = t.bounding_box()
+    print(f"tray: {b[3] - b[0]:.1f} x {b[4] - b[1]:.1f} x {b[5] - b[2]:.1f} mm; islands 0, thin starts 0, "
+          f"overhang past 60 degrees {over:.1f} mm2")
+    path = BP.write_project([dict(name="cranbrook-box-tray", plate=1, settings=TRAY_SETTINGS,
+                                  parts=[("tray", t, FIL["tray"])])], ["tray"], out / "cranbrook-box-tray.3mf",
+                            args.template)
+    A.check(path, {"tray": t}, plates={"tray": 1})
+    print("wrote", path)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Cranbrook keepsake box")
     ap.add_argument("--out", type=Path, help="default output/cranbrook-gift-box (with --colors bw: ...-bw)")
@@ -592,7 +640,12 @@ def main() -> None:
                     help="with --lid archer: the figure as an outline, an outline with the plaque's creases drawn in, "
                          "or filled with the creases cut out")
     ap.add_argument("--no-print-file", action="store_true")
+    ap.add_argument("--tray-only", action="store_true",
+                    help="only the tray (plate 1), for a tray change when the lid is already printed or handed over; "
+                         "needs none of the emblem photos. Writes output/cranbrook-gift-box-tray/")
     args = ap.parse_args()
+    if args.tray_only:
+        return tray_only(args)
     bw = args.colors == "bw"
     plain = args.lid == "archer"
     stem = (("cranbrook-gift-box-bw" if bw else "cranbrook-gift-box") + ("-archer" if plain else "") +

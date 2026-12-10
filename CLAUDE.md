@@ -125,7 +125,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   - Cranbrook tower lamp (`tools/cranbrook_tower_lamp.py`), gifts for Allen's classmates: white PLA print file; no
     names on the stands (Allen dropped them 2026-12-08: every lamp is the plain file); not printed.
   - Cranbrook keepsake box (`tools/cranbrook_gift_box.py`, emblems traced in `tools/cranbrook_emblems.py`): Allen
-    picked `--lid archer --archer solid` in gold (2026-12-08); that file is handed over; not printed.
+    picked `--lid archer --archer solid` in gold (2026-12-08); that file is handed over; not printed. The tray's cable
+    hole is now a slot open from the top (2026-12-10, `--tray-only` writes the tray alone); the new tray file needs his
+    X2D template uploaded again.
   - Cathedral of Learning lamp (`tools/cathedral_of_learning_lamp.py`): tower printing from 2026-12-06 (about 22 h);
     the base plate's first try failed at the porch, now with a brim, not reprinted; MakerWorld text ready
     (`docs/makerworld/`), to publish after his print.

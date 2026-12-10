@@ -442,7 +442,16 @@ per model and points here. Read a model's entry before changing it, and add to i
   `solid-archer-refined.png`. Handed over: `output/cranbrook-gift-box-archer-solid/cranbrook-gift-box-archer-solid-2-plates.3mf`
   (archer and motto filament 9 gold Silk+). The arrow still passes behind the head (on the plaque it crosses the face).
   Not printed.
-  Not printed.
+  **Open cable slot (2026-12-10, Allen: "make sure the box would fit the tower, stand, puck light and its remote ...
+  make the door/window that goes all the way to the top, so I dont have to snake it through"):** the light ships in the
+  stand's pocket (59.8 mm across, 8.5 deep), resting on the tray floor under the stand; its cable leaves the stand's
+  bottom slot toward the well. The low wall between the stand and the well had a 6 x 5 mm hole at the floor for it; now
+  a slot 8 mm wide from the wall's top down to the floor (`cable_slot`), so the cable is laid in from above. Checked in
+  the model: tower, stand, light, remote, switch box, plug and cable touch neither the tray nor the lid; the well is
+  119.7 x 81.6 mm and 48.4 mm tall to the lid, the remote's stops 86.0 x 52.9 (0.8 mm round it), a 27.5 mm channel
+  in front of it. The tray's overhang past 60 degrees went from 7.9 mm2 to 0 (likely the hole's top). `--tray-only`
+  writes `output/cranbrook-gift-box-tray/cranbrook-box-tray.3mf` (one plate, the tray) without the emblem photos; the
+  lid is unchanged (plate 2 of the handed-over file). `light-and-slot.png` there (scratchpad scripts). Not printed.
 - **Cathedral of Learning lamp (2026-12-05, Allen: "go do research so we get the design perfect, and end up something
   like this https://zedprints.com/products/cathedral-of-learning size can be modified to fit the x2d"):** `python -I
   tools/cathedral_of_learning_lamp.py` writes `output/cathedral-of-learning-lamp/` (`mockup.glb`, `mockup-lit.glb`,

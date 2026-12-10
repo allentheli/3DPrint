@@ -1,5 +1,12 @@
 # Changelog
 
+## Cranbrook box: an open cable slot (2026-12-10)
+
+- The light rides in the lamp stand's own pocket; its cable now drops into a slot in the low wall from above (it had to
+  be threaded through a small hole at the floor). Everything that goes in the box was checked against the tray and the
+  lid in the model. `--tray-only` writes just the tray, since the lid has not changed. `light-and-slot.png`.
+- `requirements.txt` keeps manifold3d below 4.0 (4.0 dropped something every tool's lettering uses).
+
 ## Housekeeping: shorter notes, picture helpers saved (2026-12-08)
 
 - `CLAUDE.md` is down from 96 KB to about 40 KB: the long histories of the models that are not cards moved word for word to `docs/projects.md`; `CLAUDE.md` keeps a one-line status for each, the shared lamp numbers and the lessons from the printed models.
