@@ -1,6 +1,6 @@
 numpy>=2.0
 shapely>=2.0
-manifold3d>=3.0
+manifold3d>=3.0,<4   # 4.0 (Dec 2026) dropped FillRule, which the text in every tool uses
 trimesh>=4.0
 pyyaml>=6.0
 pillow>=10.0
