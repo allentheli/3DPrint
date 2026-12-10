@@ -451,7 +451,9 @@ per model and points here. Read a model's entry before changing it, and add to i
   119.7 x 81.6 mm and 48.4 mm tall to the lid, the remote's stops 86.0 x 52.9 (0.8 mm round it), a 27.5 mm channel
   in front of it. The tray's overhang past 60 degrees went from 7.9 mm2 to 0 (likely the hole's top). `--tray-only`
   writes `output/cranbrook-gift-box-tray/cranbrook-box-tray.3mf` (one plate, the tray) without the emblem photos; the
-  lid is unchanged (plate 2 of the handed-over file). `light-and-slot.png` there (scratchpad scripts). Not printed.
+  lid is unchanged (plate 2 of the handed-over file). `light-and-slot.png` there (scratchpad scripts). Made with his
+  `taipei101-lamp-and-gift-box.3mf` as the template (it works: Bambu Studio saved it, X2D, his 9 filaments) and handed
+  over with `PRINT_NOTES.md`. Not printed.
 - **Cathedral of Learning lamp (2026-12-05, Allen: "go do research so we get the design perfect, and end up something
   like this https://zedprints.com/products/cathedral-of-learning size can be modified to fit the x2d"):** `python -I
   tools/cathedral_of_learning_lamp.py` writes `output/cathedral-of-learning-lamp/` (`mockup.glb`, `mockup-lit.glb`,

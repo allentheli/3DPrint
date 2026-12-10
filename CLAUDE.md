@@ -104,7 +104,8 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
 - **Other models (not from cards):** one line each here; the full story of each (Allen's words, sizes, fixes, what
   printed) is in `docs/projects.md`. Read a model's entry there before changing it, and add to it when it changes.
   Each tool writes `output/<name>/`. Print files for Allen's Bambu Lab X2D need `--template <his X2D project .3mf>`
-  (his Taipei stand upload, `taipei101-2-plinth_1.3mf`; a new session asks him to upload it again) and are written by
+  (his Taipei stand upload, `taipei101-2-plinth_1.3mf`, or his `taipei101-lamp-and-gift-box.3mf`, saved by Bambu Studio
+  with the X2D and his 9 filaments; a new session asks him to upload one again) and are written by
   `tools/bambu_project.py` (2 plates in one file, settings set on the objects; he opens them with File > Open Project).
   - Treasure chest (`tools/treasure_chest.py`, his daughter's design): Allen started printing it 2026-11-21.
   - Second treasure box (`tools/treasure_box.py`): box printed fine; the lid came loose overnight, now a 45-degree foot
@@ -126,8 +127,8 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     names on the stands (Allen dropped them 2026-12-08: every lamp is the plain file); not printed.
   - Cranbrook keepsake box (`tools/cranbrook_gift_box.py`, emblems traced in `tools/cranbrook_emblems.py`): Allen
     picked `--lid archer --archer solid` in gold (2026-12-08); that file is handed over; not printed. The tray's cable
-    hole is now a slot open from the top (2026-12-10, `--tray-only` writes the tray alone); the new tray file needs his
-    X2D template uploaded again.
+    hole is now a slot open from the top (2026-12-10, `--tray-only` writes the tray alone,
+    `cranbrook-box-tray.3mf`, handed over); not printed.
   - Cathedral of Learning lamp (`tools/cathedral_of_learning_lamp.py`): tower printing from 2026-12-06 (about 22 h);
     the base plate's first try failed at the porch, now with a brim, not reprinted; MakerWorld text ready
     (`docs/makerworld/`), to publish after his print.

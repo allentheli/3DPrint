@@ -620,6 +620,42 @@ def tray_only(args) -> None:
                                   parts=[("tray", t, FIL["tray"])])], ["tray"], out / "cranbrook-box-tray.3mf",
                             args.template)
     A.check(path, {"tray": t}, plates={"tray": 1})
+    fil = BP.filament_names(args.template) if args.template else []
+    spool = next((x.split(": ", 1)[1] for x in fil if x.startswith(f"{FIL['tray']}: ")), "white")
+    how = ("**File > Open Project...** (it carries your X2D settings and filament list)" if args.template else
+           "**File > Import > Import 3MF/STL/STEP/SVG/OBJ/AMF...** (no X2D settings in it: made without your project)")
+    (out / "PRINT_NOTES.md").write_text(f"""# Cranbrook keepsake box: the tray only
+
+`cranbrook-box-tray.3mf`, one plate. Open it in Bambu Studio with {how}.
+The lid has not changed: print it from plate 2 of the file you already have
+(`cranbrook-gift-box-archer-solid-2-plates.3mf`).
+
+What changed: the slot in the low wall next to the stand, where the light's cable goes, is open from the top down to
+the floor ({p['cable_slot']:.0f} mm wide), so the cable is laid in from above instead of threaded through a hole.
+
+- Right side up, no supports. Filament {FIL['tray']} ({spool}).
+- 0.2 mm layers, Arachne and an **8 mm outer brim** are set on the object (the Taipei tray warped without a brim).
+  Check: click the tray, **Others** tab, **Brim type** Outer brim only, **Brim width** 8 mm. Wash the plate with dish
+  soap first.
+- About {SLICED['tray'][0]} g, {SLICED['tray'][1]} (PrusaSlicer here before the slot change, which is tiny; Bambu
+  Studio's number is the real one).
+
+## Packing the light and the remote
+
+1. Push the light into the pocket under the stand, face up, as when you use it.
+2. The stand right way up into its pocket at the front left, its name toward the left wall: its cable slot then faces
+   the well. Lay the cable down into the open slot in the low wall.
+3. The remote in its corner stops at the back of the well, the switch box and plug in front of it, the cable coiled on
+   the remote, a sheet of tissue paper over them.
+
+## Checked in the 3D model, not tried
+
+- The tower, stand, light, remote, switch box, plug and cable touch neither the tray nor the lid.
+- The light: 59.0 mm in the stand's 59.8 mm pocket. The remote: 84.4 x 51.3 mm in stops 86.0 x 52.9 mm.
+  The well: 48 mm tall to the lid, a 27.5 mm channel in front of the remote.
+- Nothing starts in the air, no thin starts, nothing past 60 degrees.
+- Not measured: the switch box (about 50 x 17 x 12 mm from your Taipei photo) and the cable's thickness.
+""")
     print("wrote", path)
 
 
