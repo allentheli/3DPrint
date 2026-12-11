@@ -92,5 +92,5 @@ Print settings: PLA, 0.4 mm nozzle, 0.12 mm layers, 100% infill for solid parts.
 Flick test:
 1. Quick screen: 5 straight flicks and 5 down-and-forward flicks per piece. Note whether it slides, rocks or hops, and roughly how far
 
-> **Note (2026-12-11):** Allen's message ended mid-sentence here. The rest of the flick test was written as
-> a proposal in `README.md` and flagged to him; replace it with his version if he sends one.
+> **Note (2026-12-11):** Allen's message ended mid-sentence here. Later the same day he dropped the written flick
+> test and the tally sheet: "I will judge the pieces by feel." See `PROGRESS.md` for how he wants handovers.

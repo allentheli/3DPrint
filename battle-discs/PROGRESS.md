@@ -5,9 +5,11 @@ Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says wha
 ## Where things stand (update this when it changes)
 
 - **Job 1 (fifteen test pieces): built and checked, handed over 2026-12-11, not printed yet.**
-- Waiting on Allen: the print, which plate he used (smooth or textured), the tally sheet photo, P5's real weight,
-  and the rest of his flick test (his message stopped in step 1; steps 2-3 in `README.md` are my proposal).
-- Next (roadmap step 2): lock the base piece from his flick-test results. Ask him only about game design.
+- Waiting on Allen: the print and his verdict by feel.
+- Next (roadmap step 2): lock the base piece from what he reports. Ask him only about game design.
+- **How Allen wants handovers (2026-12-11): "Keep this lean."** Build and check the parts yourself, then give him the
+  STL files and a short print note. No tally sheet, no flick-test write-up, no long README. Tell him only about checks
+  that fail. He judges the pieces by feel.
 
 ## How to rebuild
 
@@ -15,19 +17,20 @@ Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says wha
 pip install -r requirements.txt              # if manifold3d is missing (the repo's usual packages)
 (cd tools/render3d && npm install)           # once per session, for the top-view pictures
 python -I battle-discs/make_test_pieces.py   # STLs, checks, sections, top views -> output/battle-discs/job1/
-python -I battle-discs/tally_sheet.py        # flick-test-tally.pdf (reads checks.json from the run above)
 python -m pytest -q tests/test_battle_discs.py
 ```
 
-Then copy `battle-discs/README.md` into the output folder and zip `README.md flick-test-tally.pdf top-views.png
-sections.pdf CHECKS.md stl/` as `battle-discs-job1.zip`. Outputs are not in git (`.gitignore`: STL, PDF, PNG).
+The run prints a flag for any check that fails (exit code 1). `CHECKS.md`, `sections/` and `top-views.png` are for
+your own look; don't hand them over. Hand over `stl/` and `battle-discs/README.md` (the short print note) as one zip.
+Outputs are not in git (`.gitignore`: STL, PDF, PNG).
 
 ## 2026-12-11: job 1 built
 
 What was built: `make_test_pieces.py` builds every part from `test_pieces.csv` (one row per printed part), writes
 one STL per part plate-side face down, reads each STL back and measures it, draws a cross-section per part and the
-top-view sheet. `tally_sheet.py` makes the one-page tally sheet. `README.md` has the print settings, the Bambu Studio
-steps, the gluing and the flick test. Tests: `tests/test_battle_discs.py`.
+top-view sheet. `README.md` is the short print note (P5 light, P10 supports, gluing P15). Tests:
+`tests/test_battle_discs.py`. (A tally sheet and a flick-test write-up were made first, then dropped at Allen's
+request the same day.)
 
 Results: all 16 parts are single watertight solids; every size, thickness, lift and width matches the table within
 0.001 mm (tolerance 0.05); IDs 8.00 mm tall, engravings 0.30 mm deep. Masses at 1.24 g/cm3: P1 2.40 g, P4 4.58 g
@@ -54,9 +57,6 @@ Decisions (mine, implementation only):
 - **P15.** Locating ring: centre line 32.4 mm, 0.4 wide, so it runs from 32.0 to 32.8 mm across and its inner edge is
   the foot's edge. The foot's both edges are rounded 0.2 mm. Glue the foot's upper face to the base, so its
   plate-side face touches the table like the other pieces' plate-side faces.
-- **Flick-test sheet.** Pieces with different faces (P6, P8, P9, P11, P14, P15) get two rows (dot down, dot up):
-  the band only hangs past the resting footprint when its face is on the table. Hexagons are flicked with a flat side
-  toward the player (the brief's straight back edge). Weights: calculated, plus a box for a kitchen scale.
 - **Bambu Studio facts** (checked in Bambu Studio's source and X2D profiles on GitHub, master 02.09; the Bambu wiki is
   blocked from the cloud session): the X2D's 0.12 mm preset is "0.12mm High Quality @BBL X2D" (Gyroid infill, so
   100% density pops up "Switch to rectilinear pattern?"); per-object settings via the Global/Objects switch or

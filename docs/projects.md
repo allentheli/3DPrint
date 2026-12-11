@@ -548,4 +548,4 @@ per model and points here. Read a model's entry before changing it, and add to i
 - **Battle disc game (2026-12-11, Allen's brief):** a two-player flicking game after the Taiwanese 鬥片 / 拼拼. It
   lives in `battle-discs/` with its own brief (`battle-discs/CLAUDE.md`) and log (`battle-discs/PROGRESS.md`); the full
   story is kept there, not here. Job 1: `python -I battle-discs/make_test_pieces.py` writes fifteen test pieces (16
-  STLs) to `output/battle-discs/job1/`, with checks, sections, top views and a flick-test tally sheet. Not printed.
+  STLs) to `output/battle-discs/job1/` and checks them; handed over with a short print note. Not printed.

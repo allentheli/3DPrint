@@ -4,9 +4,8 @@
 
 - New project in `battle-discs/` (brief in its `CLAUDE.md`, log in `PROGRESS.md`). `make_test_pieces.py` builds the
   16 printed parts of the fifteen test pieces from `test_pieces.csv`, writes one STL each, measures the files against
-  the table (all within 0.001 mm), and draws sections and top views; `tally_sheet.py` makes the one-page flick-test
-  sheet; `README.md` has the Bambu Studio steps (P5 light and P10 supports on a shared plate), gluing P15 and the
-  flick test. Tests in `tests/test_battle_discs.py`.
+  the table (all within 0.001 mm), and draws sections and top views for checking; `README.md` is a short print note
+  (P5 light, P10 supports, gluing P15). Tests in `tests/test_battle_discs.py`.
 
 ## Housekeeping: shorter notes, picture helpers saved (2026-12-08)
 
