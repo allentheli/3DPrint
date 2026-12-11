@@ -545,3 +545,7 @@ per model and points here. Read a model's entry before changing it, and add to i
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
   11 mm), a raised heart in the middle, a raised border; raised parts are separate parts (one color change). A cone
   mount (tree tips 9-26 mm) prints standing beside it; the star's tab is glued into its slot. Not printed yet.
+- **Battle disc game (2026-12-11, Allen's brief):** a two-player flicking game after the Taiwanese 鬥片 / 拼拼. It
+  lives in `battle-discs/` with its own brief (`battle-discs/CLAUDE.md`) and log (`battle-discs/PROGRESS.md`); the full
+  story is kept there, not here. Job 1: `python -I battle-discs/make_test_pieces.py` writes fifteen test pieces (16
+  STLs) to `output/battle-discs/job1/`, with checks, sections, top views and a flick-test tally sheet. Not printed.
