@@ -7,8 +7,9 @@ Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says wha
 - **Job 1 (fifteen test pieces): built and checked, handed over 2026-12-11, not printed yet.**
 - Waiting on Allen: the print and his verdict by feel.
 - Next (roadmap step 2): lock the base piece from what he reports. Ask him only about game design.
-- **How Allen wants handovers (2026-12-11): "Keep this lean."** Build and check the parts yourself, then give him the
-  STL files and a short print note. No tally sheet, no flick-test write-up, no long README. Tell him only about checks
+- **How Allen wants handovers (2026-12-11): "Keep this lean."** Build and check the parts yourself, then give him
+  **one 3MF with everything on as few plates as fit** (his X2D bed is 256 x 256 mm; he asked: "put them all into the same
+  file and fit onto 1 or 2 plates") and a short print note. No tally sheet, no flick-test write-up, no long README. Tell him only about checks
   that fail. He judges the pieces by feel.
 
 ## How to rebuild
@@ -20,8 +21,10 @@ python -I battle-discs/make_test_pieces.py   # STLs, checks, sections, top views
 python -m pytest -q tests/test_battle_discs.py
 ```
 
-The run prints a flag for any check that fails (exit code 1). `CHECKS.md`, `sections/` and `top-views.png` are for
-your own look; don't hand them over. Hand over `stl/` and `battle-discs/README.md` (the short print note) as one zip.
+The run prints a flag for any check that fails (exit code 1), including a piece off the plate. `CHECKS.md`,
+`sections/` and `top-views.png` are for your own look; don't hand them over. Hand over `battle-discs-job1.3mf` and
+the short print note (`battle-discs/README.md`, in the reply). With his X2D project uploaded again (the Taipei stand
+one, `taipei101-2-plinth_1.3mf`), add `--template <it>` so the file opens with his printer, filaments and settings.
 Outputs are not in git (`.gitignore`: STL, PDF, PNG).
 
 ## 2026-12-11: job 1 built
@@ -70,3 +73,14 @@ Decisions (mine, implementation only):
   plate-side ID is bridged over; at most 8 mm).
 
 Not tested: nothing is printed; the Bambu Studio steps were not clicked through (no Bambu Studio here).
+
+## 2026-12-11: one 3MF on one plate
+
+Allen: "Give me 3mf files ... put them all into the same file and fit onto 1 or 2 plates." `make_test_pieces.py`
+now also writes `battle-discs-job1.3mf` with `tools/bambu_project.py`: all 16 parts on one plate in a 4 x 4 grid
+(52 x 50 mm pitch, at least 6.4 mm apart, the front 40 mm of the bed clear), each its own object named after its row.
+P5's light settings and P10's supports are stored on those objects (`OBJECT_SETTINGS`; keys and the support type
+value checked in Bambu Studio's PrintConfig.cpp). Read back: 16 watertight objects, each identical in volume to its
+STL. Made without his template (not uploaded in this session); Bambu Studio's source suggests a non-Bambu 3MF opened
+with File > Open Project keeps per-object settings, but that is not confirmed, so the note says how to check for the
+settings icon and set them by hand if missing.

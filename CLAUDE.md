@@ -132,7 +132,8 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   - Trimmer tip drying stand (`tools/trimmer_stand.py`): not printed.
   - Paint palette for a friend (`tools/paint_palette.py`, twist-lock lid): not printed.
   - Battle disc game (`battle-discs/`, a flicking game; its own `CLAUDE.md` brief and `PROGRESS.md` log, read those
-    first): job 1, fifteen flick-test pieces (`make_test_pieces.py`), built and handed over 2026-12-11; not printed.
+    first): job 1, fifteen flick-test pieces (`make_test_pieces.py`), one 3MF on one plate, handed over 2026-12-11;
+    not printed. Allen wants lean handovers: the 3MF and a short note, only failing checks mentioned.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
   (tested on the Taipei stand). His LED tea lights: 35.7 mm across, 33.3 mm tall to the flame tip. His remote: 84.4 x

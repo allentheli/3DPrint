@@ -56,6 +56,18 @@ FACE_MARGIN = 1.0            # mm, engravings must stay this far inside the flat
 
 COS30 = math.cos(math.radians(30))
 
+# Bambu Studio settings stored on an object in the 3MF, by the table's print column (keys checked in Bambu Studio's
+# PrintConfig.cpp). "solid" parts take the plate's own settings (100% infill is set for the whole plate).
+OBJECT_SETTINGS = {
+    "light": {"wall_loops": "2", "top_shell_layers": "3", "top_shell_thickness": "0",     # the X2D 0.12 preset's 0.6
+              "bottom_shell_layers": "3", "bottom_shell_thickness": "0",                  # mm would turn 3 layers into 5
+              "sparse_infill_density": "10%"},
+    "supports": {"enable_support": "1", "support_type": "normal(auto)"},                  # only 0.6 mm of height
+    "solid": {},
+}
+PLATE_PITCH = (52.0, 50.0)    # mm between piece centres on the plate (x, y): at least 6 mm of gap
+PLATE_CENTRE = (128.0, 136.0)  # of the 256 x 256 mm bed; the grid leaves the front 40 mm clear
+
 
 # ---------------------------------------------------------------- the parameter table
 
@@ -590,6 +602,47 @@ def write_glb(meshes: dict[str, trimesh.Trimesh], path: Path, flip: bool) -> Non
     sc.export(str(path))
 
 
+def plate_layout(names: list[str], bed: float = 256.0, cols: int = 4) -> dict[str, tuple[float, float]]:
+    """Centre of each piece on one plate: rows of `cols`, first row at the back, around PLATE_CENTRE."""
+    rows = math.ceil(len(names) / cols)
+    px, py = PLATE_PITCH
+    pos = {}
+    for i, n in enumerate(names):
+        r, c = divmod(i, cols)
+        pos[n] = (PLATE_CENTRE[0] + (c - (cols - 1) / 2) * px, PLATE_CENTRE[1] + ((rows - 1) / 2 - r) * py)
+    return pos
+
+
+def write_3mf(solids: dict[str, m3d.Manifold], parts: list[Part], path: Path, template: Path | None) -> list[str]:
+    """Every part on one plate of one Bambu Studio project file, each its own object named after its row, with the
+    P5 and P10 settings stored on them. Returns problems (pieces off the bed or too close); empty when fine."""
+    sys.path.insert(0, str(HERE.parent / "tools"))
+    import bambu_project as BP
+    names = [p.part for p in parts]
+    pos = plate_layout(names, BP.BED)
+    placed, boxes = {}, {}
+    for p in parts:
+        s = solids[p.part]
+        b = s.bounding_box()
+        cx, cy = pos[p.part]
+        placed[p.part] = s.translate((cx - (b[0] + b[3]) / 2, cy - (b[1] + b[4]) / 2, -b[2]))
+        boxes[p.part] = placed[p.part].bounding_box()
+    problems = []
+    for n, b in boxes.items():
+        if b[0] < 5 or b[1] < 5 or b[3] > BP.BED - 5 or b[4] > BP.BED - 5:
+            problems.append(f"{n} is within 5 mm of the bed's edge or off it")
+    for i, a in enumerate(names):
+        for b_ in names[i + 1:]:
+            A, B = boxes[a], boxes[b_]
+            gap = max(B[0] - A[3], A[0] - B[3], B[1] - A[4], A[1] - B[4])
+            if gap < 5:
+                problems.append(f"{a} and {b_} are {gap:.1f} mm apart")
+    objects = [dict(name=p.part, plate=1, settings=OBJECT_SETTINGS[p.print], parts=[(p.part, placed[p.part], 1)])
+               for p in parts]
+    BP.write_project(objects, ["battle discs job 1"], path, template)
+    return problems
+
+
 def finish_pictures(out: Path, names: list[str]) -> None:
     """sections.pdf (one page per part) and top-views.png (rendered with tools/render3d, which needs
     `npm install` in tools/render3d once per session; skipped with a note if it is missing)."""
@@ -669,14 +722,17 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--only", nargs="*", help="build only these parts (e.g. P2 P14)")
     ap.add_argument("--no-pictures", action="store_true")
+    ap.add_argument("--template", type=Path, help="a project Allen saved in Bambu Studio for his X2D (his printer, "
+                    "filaments and settings come with the 3MF); without it the 3MF is the pieces and their settings")
     args = ap.parse_args(argv)
     parts = [p for p in read_table() if not args.only or p.part in args.only]
     out = args.out
     (out / "stl").mkdir(parents=True, exist_ok=True)
     (out / "sections").mkdir(parents=True, exist_ok=True)
-    results, meshes = {}, {}
+    results, meshes, solids = {}, {}, {}
     for p in parts:
         solid = build(p)
+        solids[p.part] = solid
         stl = out / "stl" / f"{p.part}.stl"
         to_trimesh(solid).export(stl)
         mesh = trimesh.load_mesh(stl)               # check the file as written, not the solid in memory
@@ -697,8 +753,12 @@ def main(argv=None) -> int:
         write_glb(meshes, out / "top-views-plate-side.glb", flip=True)
         finish_pictures(out, [p.part for p in parts])
     bad = [k for k, v in results.items() if v["flags"]]
-    print(f"\nwrote {out}  ({len(parts)} parts; flagged: {', '.join(bad) or 'none'})")
-    return 1 if bad else 0
+    plate = write_3mf(solids, parts, out / "battle-discs-job1.3mf", args.template)
+    for problem in plate:
+        print("plate:", problem)
+    print(f"\nwrote {out}  ({len(parts)} parts; flagged: {', '.join(bad) or 'none'}; "
+          f"plate: {'; '.join(plate) or 'fits'})")
+    return 1 if bad or plate else 0
 
 
 if __name__ == "__main__":

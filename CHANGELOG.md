@@ -6,6 +6,9 @@
   16 printed parts of the fifteen test pieces from `test_pieces.csv`, writes one STL each, measures the files against
   the table (all within 0.001 mm), and draws sections and top views for checking; `README.md` is a short print note
   (P5 light, P10 supports, gluing P15). Tests in `tests/test_battle_discs.py`.
+- One Bambu Studio file for the whole print (Allen: "put them all into the same file and fit onto 1 or 2 plates"):
+  `battle-discs-job1.3mf`, all 16 parts on one plate of the X2D, with P5's light settings and P10's supports stored on
+  those pieces.
 
 ## Housekeeping: shorter notes, picture helpers saved (2026-12-08)
 

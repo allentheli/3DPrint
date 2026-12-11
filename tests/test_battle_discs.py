@@ -16,6 +16,15 @@ def test_every_part_builds_and_measures_as_the_table(tmp_path):
     assert TP.main(["--out", str(tmp_path), "--no-pictures"]) == 0
     names = sorted(p.name for p in (tmp_path / "stl").glob("*.stl"))
     assert names == sorted([f"P{i}.stl" for i in range(1, 15)] + ["P15_base.stl", "P15_foot.stl"])
+    assert (tmp_path / "battle-discs-job1.3mf").exists()          # main() returns 1 if a piece is off the plate
+
+
+def test_everything_fits_on_one_plate():
+    parts = TP.read_table()
+    pos = TP.plate_layout([p.part for p in parts])
+    xs = [x for x, _ in pos.values()]
+    ys = [y for _, y in pos.values()]
+    assert min(xs) - 23 > 5 and max(xs) + 23 < 251 and min(ys) - 20 > 5 and max(ys) + 20 < 251
 
 
 def test_masses_match_the_brief():
