@@ -128,7 +128,10 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   - Cranbrook keepsake box (`tools/cranbrook_gift_box.py`, emblems traced in `tools/cranbrook_emblems.py`): Allen
     picked `--lid archer --archer solid` in gold (2026-12-08); that file is handed over; not printed. The tray's cable
     hole is now a slot open from the top (2026-12-10, `--tray-only` writes the tray alone,
-    `cranbrook-box-tray.3mf`, handed over); not printed.
+    `cranbrook-box-tray.3mf`, handed over); "everything printed good" (2026-12-11).
+  - Cranbrook card (`tools/cranbrook_card.py`): a 4.5 x 3 in folded card for the box, cover a pencil sketch of Allen's
+    photo (`photos/cranbrook-card/`, not in git; a new session asks him to send it again), lying over the remote corner
+    clear of the fins; print PDF and mock-up handed over 2026-12-11; not printed.
   - Cathedral of Learning lamp (`tools/cathedral_of_learning_lamp.py`): tower printing from 2026-12-06 (about 22 h);
     the base plate's first try failed at the porch, now with a brim, not reprinted; MakerWorld text ready
     (`docs/makerworld/`), to publish after his print.

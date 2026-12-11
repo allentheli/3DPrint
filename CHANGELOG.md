@@ -1,5 +1,13 @@
 # Changelog
 
+## Cranbrook card (2026-12-11)
+
+- `tools/cranbrook_card.py`: a small folded card for the keepsake box. The cover is Allen's photo of the tower and the
+  quad turned into a pencil sketch with image filters (lines, hatched shadows, the sky left as paper); KEEP AIMING HIGH on
+  the back; the inside blank for a note. Two cards on a Letter page with cut and fold marks.
+- It lies over the remote corner, between the lid's fins; checked on the box model: nothing touches it and the fins
+  stop 5.7 mm above it. `card-mockup.png`.
+
 ## Cranbrook box: an open cable slot (2026-12-10)
 
 - The light rides in the lamp stand's own pocket; its cable now drops into a slot in the low wall from above (it had to

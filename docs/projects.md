@@ -453,7 +453,23 @@ per model and points here. Read a model's entry before changing it, and add to i
   writes `output/cranbrook-gift-box-tray/cranbrook-box-tray.3mf` (one plate, the tray) without the emblem photos; the
   lid is unchanged (plate 2 of the handed-over file). `light-and-slot.png` there (scratchpad scripts). Made with his
   `taipei101-lamp-and-gift-box.3mf` as the template (it works: Bambu Studio saved it, X2D, his 9 filaments) and handed
-  over with `PRINT_NOTES.md`. Not printed.
+  over with `PRINT_NOTES.md`. **Allen, 2026-12-11: "ok everything printed good."**
+  **Card for the box (2026-12-11, Allen: "a card that can go into the box ... the cover needs to be a sketch photo of
+  the cranbrook tower and its surroundings ... fit in the box nice without the fins getting in its way, do a mock
+  up"):** `python -I tools/cranbrook_card.py` writes `output/cranbrook-card/` (`cranbrook-card-print.pdf`, Letter, two
+  cards a page, corner marks and fold marks; `card-front.png`, `card-back.png`, `card-in-box.glb`,
+  `card-fit-closed.glb`, `CARD_NOTES.md`). Commons was blocked in this session (and for the web-fetch tool), so Allen
+  sent his photo of the tower and the quad in the chat (1024 x 683; saved from the session's log to
+  `photos/cranbrook-card/tower-quad-allen.png`, not in git; "u can crop it as u see fit": 3% off the left, 3% off the
+  bottom). The sketch is filters only (`pencil`): light non-local-means cleaning (stronger took the brick), gentle
+  CLAHE, a dodge blend for shading, XDoG lines, the photo's dark areas hatched at 45 degrees, the sky (blue or cloud
+  white reached from the top edge) left as paper (its gradients drew wood-grain lines; drawn cloud outlines looked
+  like wire), a little grain, edges fading to paper. 4.5 x 3 in closed, folded at the top, printed one side (cover,
+  and the back upside down above it: KEEP AIMING HIGH, spaced capitals), inside blank for a note. In the box it lies on
+  the tissue over the remote, switch box and plug, between the stand's right fin and the right-wall fin: the spot is
+  121.7 x 81.6 mm (7.4 and 5.4 mm of room), the card about 14.3 mm up, the fins stop 20.6 mm up (5.7 mm over it); the
+  run asserts it touches nothing and, slid to any wall or corner, never meets the lid. `card-mockup.png` (scratchpad
+  sheet; the cut-through labeled by a scratchpad script). Not printed.
 - **Cathedral of Learning lamp (2026-12-05, Allen: "go do research so we get the design perfect, and end up something
   like this https://zedprints.com/products/cathedral-of-learning size can be modified to fit the x2d"):** `python -I
   tools/cathedral_of_learning_lamp.py` writes `output/cathedral-of-learning-lamp/` (`mockup.glb`, `mockup-lit.glb`,
