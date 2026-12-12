@@ -1,5 +1,15 @@
 # Changelog
 
+## Battle disc game: printable cat tops in two colours (2026-12-12)
+
+- `battle-discs/cat_tops_3d.py` turns the cut-outs into tops: the princess C2's dome with a plain rim, the others a
+  2.0 mm cap with his outline raised to 2.6, weapons smooth at 2.6, the hat sloped 5.0 to 2.0, the wall 5.0; lip
+  drops past 20.4 mm, the 11.88 plug; two parts per top (outline, fill) or `--colours full`; checks and one 3MF plate.
+- `cat_tops.py`: the wizard's hat redrawn whole, his staff held in his paw (his tail replaced by the cat-cat's),
+  striped tails (rainbow lines on the unicorn's), mermaid scales, plum lines on the horn, the shield's wall a clean
+  arc with dots and a neck, the princess's rim dots dropped; each cat's parts map (`<cat>-parts.png`).
+- `tools/render3d/render.mjs`: optional exposure argument.
+
 ## Battle disc game: cat tops from Allen's own drawings (2026-12-12)
 
 - `battle-discs/cat_tops.py` cuts the seven cats out of his concept sheet (no ring, no background, whiskers trimmed at

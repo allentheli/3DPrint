@@ -487,3 +487,49 @@ stayed enclosed. The ring's outline is now dropped where card is outside it and 
 is just inside it (the shield's wall, a filled part, still keeps its outer outline).
 Allen also pointed at the Charm Maker (this repository's drawing-to-print tool) for the 3D tops: its colour reading and
 figurine rounding are the plan for them.
+
+## Cat tops in 3D, two colours (2026-12-12)
+
+`python -I battle-discs/cat_tops_3d.py output/battle-discs/cat-tops --template <his X2D project .3mf>` reads the cut-outs
+that `cat_tops.py` writes (each `<cat>.png` and its `<cat>-parts.png`, which says what every pixel is: cat, arm, hat,
+wall or dome) and writes `output/battle-discs/cat-tops-3d/`: one STL and GLB per top, `checks.json`, and
+`battle-discs-cat-tops.3mf` (one plate, seven tops, supports on, J2's object settings). `--colours full` keeps his
+colours (a palette per cat) instead of two; `--only <cat>` builds some.
+
+His style call, read as: the princess is the dome (C2: 1.2 mm at the edge to 4.0 at the centre); every other cat is a
+flat 2.0 mm cap with his plum outline raised 0.6 mm (to 2.6, the Charm Maker's outlined style, rounded 0.3); weapons
+are smooth, flat at 2.6 with their colours flush: horn, staff and orb, mermaid stem and fin, wings, the wizard's hat
+(its top falls 5.0 to 4.0 at the brim, 2.0 at its tip at 28 mm), the shield's wall (5.0 tall). Edges rounded 0.6.
+Everything past 20.4 mm drops 1.0 mm on its underside; the dome and the wall reach out to 21.2 mm in that lip. The
+plug is 11.88 mm (tested), rotated so its corners point at the ports.
+
+Two colours ("just like black and while or which every 2 color I choose for each team"): each top is two parts, outline
+(his plum) and fill (everything else), the colour 0.84 mm deep (7 layers, so a light fill hides a dark outline). The
+3MF starts outline on black and fill on white; he picks the two filaments per team in Bambu Studio. Plum lines thinner
+than 0.45 mm are thickened; a colour narrower than 0.4 mm or smaller than 0.25 mm2 takes its neighbour's (so the
+cat-cat's green, the princess's blue and the shield cat's amber eye rings print dark).
+
+Changes to the drawings for 3D (in `cat_tops.py`):
+- Princess: "the princes rim can just be circle": the dots round her dress take the dress's pink; in 3D her rim is a
+  plain outline ring 1.0 mm wide at the edge.
+- Wizard hat: redrawn whole in his style (his brim as an ellipse, the cone standing in it out the front, his gold band
+  along its foot, his moon and stars), since the redrawn cone met his old one in little hooks.
+- Wizard staff ("needs to be more attached to the body"): now held in his right paw: from 5.5 mm below the paw, behind
+  him above the paw, out the front-right port (staff at 44 degrees, orb at 35 degrees, far side at 34 mm). His paw is
+  drawn over it, level with the staff. His tail (half of it was under his old staff) is the cat-cat's tail in his
+  colours (grey, its cream tip kept).
+- Tails ("it all look like bananna now"): plum stripes across the cat-cat's, wizard's, fairy's and shield cat's tails
+  (0.6 mm wide every 2.4 mm, along the tail from the body); the unicorn keeps his rainbow ("maybe the unicorn should
+  still have rainbow tail pattern") with plum lines between its three bands.
+- Mermaid: scales, rows of plum half circles (4 mm across), from her gold band down the stem, in place of his waves.
+- Unicorn horn: his spiral bands in plum.
+- Shield: his wall drawn again as a clean arc, 15.0 to 19.95 mm, round ends on the front-diagonal ports, plain with five
+  plum dots ("the shield top can just be blank or dots"); his plume between helmet and wall is gone (plain neck). A
+  neck 7 mm wide joins helmet and wall (his wall hung from the helmet by the plume alone, about 1.5 mm). In 3D the wall
+  goes out to the lip: the band between its dots and its outline stretches, so the dots stay round.
+
+Checks, all passing: one solid each, top height (2.6; 4.0 princess; 5.0 wizard and shield), plug end, parts summing
+to the whole, plug under the cap, everything past 20.4 dropped, nothing inside it below the cap but the plug, plate
+spacing and the prime tower clear. Masses: cat-cat 2.0 g, unicorn 2.4, princess 4.8, wizard 3.2, mermaid 2.5, fairy
+4.7, shield 3.5. Handed over: the 3MF and two picture sheets (from above, at an angle). Not printed.
+`tools/render3d/render.mjs` takes a 9th argument, the exposure (0.4 suits two-colour tops; default 1.05).

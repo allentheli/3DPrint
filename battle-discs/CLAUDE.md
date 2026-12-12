@@ -231,3 +231,28 @@ the wizzard head can come out too and should be a little slopped so people can s
 the fairy doesnt need to spin, wings can be a little shorter maybe 12 and 8mm?
 
 can loose some of the pattern or detail if you need to, and we just need the cat itself not the background
+
+## Cat tops, on the second sheet (Allen, 2026-12-12, word for word)
+
+mermaid cat is missing one ear
+the shield cat's tail has an extra piece of back ground near the 5:00
+and if u need to check the charm maker skills that we made in github that convert's kids drawing into 3d printing
+
+## Cat tops in 3D (Allen, 2026-12-12, word for word)
+
+I think only the princess should be the dome rounded shape, the others maybe outlines? with the exception of their
+weapons if applicable
+
+make the color two tone
+
+just like black and while or which every 2 color I choose for each team
+
+the princes rim can just be circle dont worry about the little circle pattern
+
+the wizzard wand needs to be more attached to the body probably?
+and give the cat tails some pattern or stripe, it all look like bananna now
+give some scales to the mermaid tail
+and lines to the unicorn horn
+the shield top can just be blank or dots
+
+maybe the unicorn should still have rainbow tail pattern

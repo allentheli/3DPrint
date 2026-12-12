@@ -559,4 +559,7 @@ per model and points here. Read a model's entry before changing it, and add to i
   base the 0.3 mm rim, so the 2.6 mm lift: R7, H6, S7, F8; hexagon and star with pointed corners); E1-E8 (B1-B8 with that rim) dropped; printing 2026-12-12. Tops: two
   sets, the cat army and one inspired by Chinese chess; the cat tops are his own concept drawings cut out of his sheet
   (`cat_tops.py`; "the cats dont look as cute as the original" when redrawn), weapons moved out to 28-34 mm at the
-  ports; the second sheet waits on his OK.
+  ports. The printable cat tops (`cat_tops_3d.py`, 2026-12-12): one plate, seven tops in two colours (outline and fill,
+  he picks the filaments per team), the princess a dome with a plain rim, the others flat with raised outlines and
+  smooth weapons; after his notes the wizard holds his staff in his paw, tails are striped (the unicorn's rainbow),
+  the mermaid has scales, the horn has lines and the shield's wall is plain with dots; not printed.

@@ -7,10 +7,11 @@ or detail if you need to". Only the working parts are changed or added, in his s
 - unicorn: the horn out the front to 34 mm (14 mm past the base), as wide as the arms he printed (6 mm at the head).
 - princess: her dress is the dome, to the edge; in 3D it is C2's dome (1.2 mm at the edge to 4.0 at the centre).
 - wizard: the hat comes out the front to 28 mm (8 mm past) and slopes down to its tip "so people can slide off";
-  the staff leaves the base at the front-right port, orb 14 mm past.
+  the staff is held in his right paw and leaves the base at the front-right port, orb 14 mm past.
 - mermaid: his fin, facing outward as he drew it, moved back to 34 mm on a stem.
 - fairy: the wings at the four diagonal ports, 12 mm past (front pair) and 8 mm past (back pair); no spin.
-- shield: as drawn (the wall's ends already sit on the front-diagonal ports).
+- shield: his wall drawn again as a clean arc with dots, its ends on the front-diagonal ports.
+- tails striped (the unicorn's rainbow lined), the mermaid's tail scaled, the horn lined (his notes on the 3D tops).
 
 Coordinates in mm on the piece, the base's centre at (0, 0), the front (the top of his drawings) towards +y. The
 ring in his drawings is the 40 mm base: its outer edge is 243 px from the centre on the sheet, so 12.15 px per mm.
@@ -183,10 +184,11 @@ def rim(mask, width=INK):
 class Layer:
     rgb: np.ndarray
     alpha: np.ndarray
+    kind: str = "cat"         # for the 3D tops: cat (raised outlines), arm, hat or wall (working parts, smooth)
 
     @classmethod
-    def empty(cls):
-        return cls(np.zeros((N, N, 3), np.float32), np.zeros((N, N), bool))
+    def empty(cls, kind="cat"):
+        return cls(np.zeros((N, N, 3), np.float32), np.zeros((N, N), bool), kind)
 
     def paint(self, mask, colour):
         self.rgb[mask] = colour
@@ -194,9 +196,9 @@ class Layer:
         return self
 
 
-def part(geom, colour, *, outline_clip=None, dark=None, dark_side=None) -> Layer:
+def part(geom, colour, *, outline_clip=None, dark=None, dark_side=None, kind="arm") -> Layer:
     """A filled shape with his plum outline. dark: a second tone on one side (his shading)."""
-    lay = Layer.empty()
+    lay = Layer.empty(kind)
     m = mask_of(geom)
     lay.paint(m, colour)
     if dark is not None:
@@ -252,13 +254,13 @@ def edit_unicorn(im, cat):
     hl = part(horn, (252, 213, 116), dark=(230, 169, 57), dark_side=X > 0.15)
     inside = hm & ~rim(hm)
     hl.paint(inside & (X < -0.6) & (X > -1.9) & ~rim(hm, INK + 0.2), (253, 243, 195))
-    for y0 in np.arange(14.5, 31.0, 3.4):          # his spiral bands
+    for y0 in np.arange(14.5, 31.0, 3.4):          # his spiral bands, as lines (Allen: "lines to the unicorn horn")
         band = sg.LineString([(-4, y0 - 1.6), (4, y0 + 1.6)]).buffer(0.32)
-        hl.paint(mask_of(band) & inside, (200, 138, 52))
+        hl.paint(mask_of(band) & inside, PLUM)
     return [art, hl], {}
 
 
-def edit_wizard(im, cat):
+def edit_wizard(im, cat, sheet=None):
     art = Layer(im.copy(), cat.copy())
     # His staff (brown), found from its colour: a line fit through it; his orb from its blue.
     brown = (np.abs(im - np.float32([186, 129, 88])).sum(2) < 70) & (X > 6) & (Y < 14) & (R < 30)
@@ -270,32 +272,33 @@ def edit_wizard(im, cat):
     old_lo = mean + s.min() * u
     blue = (np.abs(im - np.float32([131, 210, 244])).sum(2) < 60) & (X > 12) & (Y > 5) & (R < 30)
     orb_old = np.array([X[blue].mean(), Y[blue].mean()])
-    old_staff = mask_of(unary_union([line_part(tuple(old_lo - 2.5 * u), tuple(orb_old), 2.8),
+    old_staff = mask_of(unary_union([line_part(tuple(old_lo - 2.5 * u), tuple(orb_old), 3.4),
                                      sg.Point(*orb_old).buffer(4.0)]))
-    # The new staff: through the front-right port, turned a little about where his staff crosses the tail, so it
-    # still covers that crossing; 3.6 mm wide (his is 1.4 mm: it would snap); orb 6.6 mm across, far side at 34 mm.
-    pivot = mean + ((-5.0 - mean[1]) / u[1]) * u
+    # The new staff, held in his right paw (Allen: "the wizzard wand needs to be more attached to the body"): from
+    # below the paw, behind his cheek, out through the front-right port; the paw on top of it. 3.6 mm wide (his is
+    # 1.4 mm: it would snap); orb 6.6 mm across, far side at 34 mm.
+    plum = is_plum(im)
+    k, lab, st, cen = cv2.connectedComponentsWithStats(u8(cat & ~plum), connectivity=4)
+    cx, cy = (cen[:, 0] - C) / PX, (C - cen[:, 1]) / PX
+    paws = [i for i in range(1, k) if st[i, 4] > 2 * PX * PX and 0.5 < cx[i] < 6 and -6 < cy[i] < -2]
+    paw_i = max(paws, key=lambda i: st[i, 4])
+    paw = fill_holes(cv2.dilate(u8(lab == paw_i), disk(INK * PX + 1)).astype(bool)) & cat
+    # His head, down to his collar line carried out to the outline (his head and body are one colour, joined there).
+    old_tail = cat & (X > 0) & (Y < 4.0) & ~cv2.dilate(u8(cat[:, ::-1]), disk(2)).astype(bool)
+    head = cat & (Y > -1.0 + np.maximum(np.abs(X) - 5.5, 0) * 0.45) & (Y < 10.5) & ~old_tail & ~old_staff
+    grip = np.array([cx[paw_i], cy[paw_i]])
     port = np.array([R_BASE * math.cos(math.radians(30)), R_BASE * math.sin(math.radians(30))])
-    d = (port - pivot) / np.linalg.norm(port - pivot)
+    d = (port - grip) / np.linalg.norm(port - grip)
     orb_r, w = 3.3, 3.6
     b = 2 * port @ d
     t = (-b + math.sqrt(b * b - 4 * (port @ port - (REACH - orb_r) ** 2))) / 2
     orb = port + t * d
-    lo = pivot.copy()
-    while np.hypot(*(lo - d * 0.1)) + w / 2 <= R_BASE - 0.3:
-        lo = lo - d * 0.1
+    lo = grip - d * 5.5
     staff_geom = line_part(tuple(lo), tuple(orb), w)
     new_staff = mask_of(staff_geom)
-    # Erase his staff; where it crossed the tail and the new one does not cover, fill in from the tail around it.
-    rest = cat & ~old_staff
-    bridged = cv2.morphologyEx(u8(rest), cv2.MORPH_CLOSE, disk(1.6 * PX)).astype(bool)
-    under = old_staff & bridged & ~rest & (Y > -12.0)      # where it crossed his tail
-    art.alpha &= ~old_staff
-    gap = under & ~new_staff
-    if gap.any():
-        fixed = cv2.inpaint(np.clip(art.rgb, 0, 255).astype(np.uint8), u8(old_staff), 5, cv2.INPAINT_TELEA)
-        art.rgb[gap] = fixed[gap]
-        art.alpha |= gap
+    # Erase his staff and his tail (half of it was under his staff): the tail is cat-cat's, the same drawing in his
+    # colours (orange to grey, its cream tip kept).
+    art.alpha &= ~(old_staff | old_tail | ((X > 9.6) & (Y > 3.5)))     # (right of his head there was only staff)
     # The hat: his brim and the cone's foot stay; the cone above them is redrawn to come out the front.
     ear = (np.abs(im - np.float32([105, 98, 132])).sum(2) < 40) & (Y > 14) & (X < -3)
     k, lab, st, _ = cv2.connectedComponentsWithStats(u8(ear))
@@ -306,18 +309,33 @@ def edit_wizard(im, cat):
     purple = np.float32([141, 115, 215])
     old_moon = (Y > 12.9) & (Y < 15.6) & (X > 1.0) & (X < 6.1) & (np.abs(im - purple).sum(2) > 18) & ~is_plum(im)
     art.rgb[art.alpha & old_moon] = purple            # his moon moves up with the new cone
+    # The whole hat drawn again in his style (with his foot kept, the new cone's sides met his old ones in little
+    # hooks): his brim as an ellipse fitted to its lower edge, the cone standing in it out the front, his gold band
+    # along the cone's foot (a curve fitted to his).
+    lilac = (im[..., 2] - im[..., 0] > 40) & (im[..., 2] > 140) & (np.abs(X) < 9)
+    gold_band = (np.abs(im - np.float32([249, 216, 127])).sum(2) < 60) & (Y > 10.5)
+    old_hat = (Y > 8.0) & cv2.dilate(u8((lilac | gold_band) & (Y > 8.3)), disk(0.85 * PX)).astype(bool)
+    art.alpha &= ~(old_hat & ~keep_ear)
+    brim = sg.Point(0, 0).buffer(1.0, quad_segs=64)
+    brim = sg.Polygon(np.asarray(brim.exterior.coords) * [8.6, 4.37] + [0.0, 12.35])
+    band_y = lambda x: 10.97 + 0.077 * x ** 2                 # the middle of his band
+    xs = np.linspace(-5.4, 6.1, 60)
+    band = sg.LineString(np.c_[xs, band_y(xs)]).buffer(0.47, quad_segs=12)
     p0, p1, p2 = (0.45, 13.4), (-0.3, 21.0), (0.7, 26.2)
-    whole = swept(p0, p1, p2, 13.3, 3.6)      # its foot (below the cut) stays his
-    cone = whole.intersection(sg.box(-20, cut - 0.05, 20, 40))
-    hat = Layer.empty()
+    whole = unary_union([swept(p0, p1, p2, 13.3, 3.6), sg.box(p0[0] - 6.65, 9.0, p0[0] + 6.65, p0[1] + 0.5)])
+    foot = sg.Polygon(np.r_[np.c_[np.linspace(-9, 9, 80), band_y(np.linspace(-9, 9, 80)) - 0.47],
+                            [[9, 40], [-9, 40]]])                # the cone shows above the band's lower edge
+    cone = whole.intersection(foot)
+    hat = part(brim, (105, 81, 181), kind="hat")
     hat.paint(mask_of(cone), purple)
     hat.paint(rim(mask_of(whole)) & mask_of(cone), PLUM)
+    hat.paint(mask_of(band) & mask_of(cone) & ~rim(mask_of(whole)), (249, 216, 127))
     cm = mask_of(cone) & ~rim(mask_of(whole))
     moon = sg.Point(3.5, 17.1).buffer(1.45).difference(sg.Point(4.05, 17.55).buffer(1.25))
     hat.paint(mask_of(moon) & cm, (249, 222, 142))
     hat.paint(mask_of(sparkle(-0.7, 19.6, 1.25)) & cm, (249, 222, 142))
     hat.paint(mask_of(sparkle(0.75, 26.25, 1.1)) & cm, (249, 222, 142))
-    # Staff colours: his brown, darker wraps, the orb with its highlight.
+    # Staff colours: his brown, darker wraps, the orb with its highlight; behind his head, under his paw.
     st_l = part(staff_geom, (186, 129, 88))
     inner = new_staff & ~rim(new_staff)
     nrm = np.array([-d[1], d[0]])
@@ -331,10 +349,27 @@ def edit_wizard(im, cat):
     orb_l = part(orb_geom, (131, 210, 244))
     om = mask_of(orb_geom) & ~rim(mask_of(orb_geom))
     orb_l.paint(mask_of(sg.Point(orb[0] - 1.0, orb[1] + 1.0).buffer(0.75)) & om, (242, 252, 251))
+    hidden = (head | (cat & (Y > -3.0) & ~old_staff & ~old_tail)) & ~((X > 9.6) & (Y > 3.5))   # behind him
+    st_l.alpha &= ~hidden
+    k, lab, st, _ = cv2.connectedComponentsWithStats(u8(st_l.alpha & ~paw))
+    st_l.alpha &= ~np.isin(lab, [i for i in range(1, k) if st[i, 4] < 4 * PX * PX])   # a sliver between paw and head
+    st_l.rgb[st_l.alpha & ~paw & cv2.dilate(u8(hidden), disk(INK * PX)).astype(bool)] = PLUM
+    paw_l = Layer(im.copy(), paw, kind="arm")        # level with the staff it holds
+    tail_l = Layer.empty("cat")
+    if sheet is not None:
+        cc = place(sheet, "catcat")
+        cc_cat = cutout(cc, "catcat")
+        tail = cc_cat & (X > 0) & (Y < 4.0) & ~cv2.dilate(u8(cc_cat[:, ::-1]), disk(2)).astype(bool)
+        tail = cv2.dilate(u8(tail), disk(1.5 * PX)).astype(bool) & cc_cat     # its base, under the body
+        grey = np.median(im[cat & (np.abs(X) < 4) & (Y > -12) & (Y < -8)], axis=0)
+        cream = (np.abs(cc - np.float32([253, 240, 222])).sum(2) < 60)
+        tail_l.paint(tail, grey)
+        tail_l.rgb[tail & cream] = (244, 238, 226)
+        tail_l.rgb[tail & is_plum(cc)] = PLUM
+    layers = [tail_l, art, hat, st_l, orb_l, paw_l]
     info = {"orb_deg": round(math.degrees(math.atan2(orb[1], orb[0])), 1),
-            "staff_tilt_from_port_deg": round(math.degrees(math.atan2(d[1], d[0])) - 30.0, 1),
-            "staff_turned_deg": round(math.degrees(math.atan2(d[1], d[0]) - math.atan2(u[1], u[0])), 1)}
-    return [art, hat, st_l, orb_l], info
+            "staff_deg": round(math.degrees(math.atan2(d[1], d[0])), 1)}
+    return layers, info
 
 
 def edit_mermaid(im, cat):
@@ -353,8 +388,9 @@ def edit_mermaid(im, cat):
     moved[shift:] = fin[:-shift]
     moved_rgb = np.zeros_like(art.rgb)
     moved_rgb[shift:] = im[:-shift]
-    art.rgb[moved] = moved_rgb[moved]
-    art.alpha |= moved
+    fin_l = Layer.empty("arm")
+    fin_l.paint(moved, 0)
+    fin_l.rgb[moved] = moved_rgb[moved]
     # A stem from his tail to the fin, 5 mm wide where it meets the fin.
     row = cat & (np.abs(Y - cut_hi) < 0.5 / PX) & (np.abs(X) < 9)
     xl, xr = X[row].min(), X[row].max()
@@ -367,7 +403,21 @@ def edit_mermaid(im, cat):
     stem = sg.Polygon(np.r_[[(xl * 0.8, cut_hi + 1.2)], left, [(-2.5, yb), (2.5, yb)], right[::-1],
                             [(xr * 0.8, cut_hi + 1.2)]]).buffer(0)
     stem_l = part(stem, (61, 191, 183))
-    return [stem_l, art], {"fin_moved_mm": round(dy, 2)}
+    # Scales (Allen: "give some scales to the mermaid tail"): rows of half circles in his plum, in place of his
+    # white waves, from his gold band down the stem to the fin.
+    teal = art.alpha & ~is_plum(im) & (im[..., 1] - im[..., 0] > 40) & (Y < -7.0)
+    art.rgb[teal & (im[..., 0] > 110)] = (61, 191, 183)
+    r = 2.0
+    arcs = []
+    for j, cy in enumerate(np.arange(-9.4, top - 1.0, -r)):
+        for cx in np.arange(-12.0, 12.0, 2 * r) + (r if j % 2 else 0.0):
+            a = np.radians(np.linspace(180, 360, 25))
+            arcs.append(sg.LineString(np.c_[cx + r * np.cos(a), cy + r * np.sin(a)]))
+    scales = mask_of(unary_union(arcs).buffer(0.25, quad_segs=8))
+    art.rgb[scales & teal] = PLUM
+    stem_in = mask_of(stem) & ~rim(mask_of(stem))
+    stem_l.rgb[scales & stem_in] = PLUM
+    return [stem_l, art, fin_l], {"fin_moved_mm": round(dy, 2)}
 
 
 def wing(root, deg, far, w_root, w_end):
@@ -420,7 +470,80 @@ def edit_fairy(im, cat):
     return back + [art], info
 
 
-EDITS = {"unicorn": edit_unicorn, "wizard": edit_wizard, "mermaid": edit_mermaid, "fairy": edit_fairy}
+def edit_shield(im, cat):
+    """His wall, drawn again as a clean arc in his style (in two colours his notch and ornament read as a smudge):
+    from 15.0 to 19.95 mm, its round ends where his are (on the front-diagonal ports), plain with five dots. His wall hangs from the helmet by the plume alone (about 1.5 mm wide), so a neck 7 mm wide in
+    the helmet's colour goes behind his drawing, between the helmet and the wall: only its sides show beside the
+    plume."""
+    art = Layer(im.copy(), cat.copy())
+    art.alpha &= ~(cat & (R >= 14.95) & (Y > 3))
+    neck = part(sg.box(-3.5, 11.8, 3.5, 15.6), (185, 199, 216), kind="cat")
+    r_in, r_out, ends = 15.0, 19.95, (28.6, 151.4)       # his wall, measured
+    rc, w = (r_in + r_out) / 2, (r_out - r_in) / 2
+    t = np.radians(np.linspace(ends[0] + math.degrees(w / rc), ends[1] - math.degrees(w / rc), 120))
+    arc = sg.LineString(np.c_[rc * np.cos(t), rc * np.sin(t)]).buffer(w, quad_segs=24)
+    wall = part(arc, (128, 155, 193), kind="wall")
+    for deg in np.linspace(45.0, 135.0, 5):          # Allen: "the shield top can just be blank or dots"
+        c = (rc * math.cos(math.radians(deg)), rc * math.sin(math.radians(deg)))
+        wall.paint(mask_of(sg.Point(*c).buffer(0.8)), PLUM)
+    art.alpha &= ~((Y > 13.35) & (np.abs(X) < 2.2))  # his plume: the neck shows plain there
+    return [neck, art, wall], {}
+
+
+EDITS = {"unicorn": edit_unicorn, "wizard": edit_wizard, "mermaid": edit_mermaid, "fairy": edit_fairy,
+         "shield": edit_shield}
+KINDS = {"cat": 1, "arm": 2, "hat": 3, "wall": 4, "dome": 5}
+
+
+# Tails (Allen: "give the cat tails some pattern or stripe, it all look like bananna now"): a point in each tail and
+# the point where it leaves the body, mm. The unicorn keeps his rainbow ("maybe the unicorn should still have rainbow
+# tail pattern"), with plum lines between its bands; the others get stripes across.
+TAILS = {"catcat": ((14.0, -3.0), (8.5, -11.5)), "unicorn": ((14.0, -3.0), (8.5, -11.5)),
+         "wizard": ((14.0, -3.0), (8.5, -11.5)), "fairy": ((14.0, -3.0), (8.5, -11.5)),
+         "shield": ((14.5, -3.0), (8.5, -13.0))}
+RAINBOW = [(168, 230, 207), (254, 222, 138), (254, 178, 199)]     # his unicorn's tail: mint, yellow, pink
+STRIPE, STRIPE_GAP = 0.6, 2.4     # mm: a stripe's width, and from one stripe to the next
+
+
+def tail_of(rgb, alpha, seed, base):
+    """The tail's fill (inside its outline), and for each pixel how far along the tail it is, mm from the body."""
+    from skimage.graph import MCP_Geometric
+    fill = alpha & ~is_plum(rgb)
+    k, lab = cv2.connectedComponents(u8(fill), connectivity=4)
+    i = lab[int(round(C - seed[1] * PX)), int(round(C + seed[0] * PX))]
+    assert i > 0, f"tail seed {seed} is not in a tail"
+    tail = lab == i
+    ys, xs = np.nonzero(tail)
+    j = np.argmin((xs - (C + base[0] * PX)) ** 2 + (ys - (C - base[1] * PX)) ** 2)
+    cost = np.where(tail, 1.0, np.inf)
+    d_base = MCP_Geometric(cost).find_costs([(ys[j], xs[j])])[0]
+    tip = np.unravel_index(np.where(tail, d_base, -1).argmax(), tail.shape)
+    d_tip = MCP_Geometric(cost).find_costs([tip])[0]
+    length = d_base[tip]
+    d_base, d_tip = np.where(tail, d_base, 0.0), np.where(tail, d_tip, 0.0)
+    along = np.where(tail, (d_base - d_tip + length) / 2, 0.0) / PX
+    return tail, along, length / PX
+
+
+def tail_pattern(rgb, alpha, key):
+    if key not in TAILS:
+        return {}
+    tail, along, length = tail_of(rgb, alpha, *TAILS[key])
+    if key == "unicorn":
+        lab = np.argmin([np.abs(rgb - np.float32(c)).sum(2) for c in RAINBOW], axis=0).astype(np.uint8)
+        lab = cv2.medianBlur(np.where(tail, lab + 1, 0).astype(np.uint8), 5)
+        edge = np.zeros_like(tail)
+        for a in range(1, 4):
+            m = u8(lab == a)
+            edge |= (cv2.dilate(m, np.ones((3, 3), np.uint8)) > 0) & ~(m > 0) & (lab > 0)
+        lines = cv2.dilate(u8(edge), disk(0.22 * PX)).astype(bool) & tail
+        rgb[lines] = PLUM
+        return {"tail": f"rainbow, {len(RAINBOW) - 1} lines"}
+    n = max(2, int((length - 3.6) / STRIPE_GAP) + 1)
+    at = np.linspace(2.0, length - 1.6, n)
+    stripes = tail & (np.abs(along[..., None] - at).min(-1) < STRIPE / 2)
+    rgb[stripes] = PLUM
+    return {"tail": f"{n} stripes along {length:.1f} mm"}
 
 
 def ports_used(alpha):
@@ -441,12 +564,21 @@ def build(img: np.ndarray, key: str):
     """One cat top seen from above: RGBA on the canvas, and notes."""
     im = place(img, key)
     cat = cutout(im, key)
-    layers, info = EDITS[key](im, cat) if key in EDITS else ([Layer(im.copy(), cat.copy())], {})
+    if key == "princess":
+        # Allen, 2026-12-12: "the princes rim can just be circle dont worry about the little circle pattern": the
+        # light dots round her dress's rim take the rim's pink
+        dots = (R > 15.0) & (np.abs(im - np.float32([252, 179, 208])).sum(2) > 40) & ~is_plum(im, 160)
+        im = im.copy()
+        im[dots] = (252, 179, 208)
+    extra = {"sheet": img} if key == "wizard" else {}
+    layers, info = EDITS[key](im, cat, **extra) if key in EDITS else ([Layer(im.copy(), cat.copy())], {})
     rgb = np.zeros((N, N, 3), np.float32)
     alpha = np.zeros((N, N), bool)
+    kinds = np.zeros((N, N), np.uint8)
     for lay in layers:
         rgb[lay.alpha] = lay.rgb[lay.alpha]
         alpha |= lay.alpha
+        kinds[lay.alpha] = KINDS[lay.kind]
     # Trim thin bits past the outline (whiskers on the background), keep the one piece, ink the outline again.
     alpha = cv2.morphologyEx(u8(alpha), cv2.MORPH_OPEN, disk(0.55 * PX)).astype(bool)
     k, lab, st, _ = cv2.connectedComponentsWithStats(u8(alpha))
@@ -456,18 +588,27 @@ def build(img: np.ndarray, key: str):
     pins = np.isin(lab, [i for i in range(1, k) if st[i, 4] < 1.5 * PX * PX])
     rgb[pins] = PLUM
     alpha |= pins
+    info.update(tail_pattern(rgb, alpha, key))
     rgb[rim(alpha)] = PLUM
     rgba = np.dstack([np.clip(rgb, 0, 255), alpha * 255.0]).astype(np.uint8)
+    # What each pixel is in 3D: the princess is all dome; a pin hole takes the kind around it.
+    if key == "princess":
+        kinds[:] = KINDS["dome"]
+    filled = kinds > 0
+    idx = cv2.distanceTransformWithLabels(u8(~filled), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)[1]
+    src = np.zeros(idx.max() + 1, np.uint8)
+    src[idx[filled]] = kinds[filled]
+    kinds = np.where(alpha, src[idx], 0).astype(np.uint8)
     info["reach"] = round(float(R[alpha].max()), 2)
     info["past_the_base"] = ports_used(alpha)
-    return rgba, info
+    return rgba, kinds, info
 
 
 CAPTIONS = {
     "catcat": "Pawn: nothing past the base",
     "unicorn": "Horn out the front, 14 mm past the base\n(6 mm wide at the head, like the arms you printed)",
     "princess": "Her dress is the dome, to the edge all round\n(shaped like C2: see the side view)",
-    "wizard": "Hat out the front, 8 mm past, sloping down\nStaff out the front-right port, orb 14 mm past",
+    "wizard": "Hat out the front, 8 mm past, sloping down\nStaff in his paw, out the front-right port, orb 14 mm past",
     "mermaid": "Tail out the back, fin 14 mm past the base,\nfins facing outward as you drew them",
     "fairy": "Wings at the four diagonal ports:\nfront pair 12 mm past, back pair 8 mm past",
     "shield": "Wall flush with the edge across the front,\nits ends on the front-diagonal ports",
@@ -484,9 +625,10 @@ def sheet(art: str, out_dir: str):
     infos = {}
     H = C / PX
     for ax, key in zip(axes.flat, CROPS):
-        rgba, info = build(img, key)
+        rgba, kinds, info = build(img, key)
         infos[key] = info
         cv2.imwrite(os.path.join(out_dir, f"{key}.png"), cv2.cvtColor(rgba, cv2.COLOR_RGBA2BGRA))
+        cv2.imwrite(os.path.join(out_dir, f"{key}-parts.png"), kinds)       # KINDS codes, for cat_tops_3d.py
         ax.add_patch(plt.Circle((0, 0), R_BASE, fill=False, ec="#8f8f8f", lw=0.9, ls=(0, (4, 3)), zorder=1))
         ax.add_patch(plt.Circle((0, 0), REACH, fill=False, ec="#c9c9c9", lw=0.6, ls=":", zorder=1))
         for a in PORTS:
