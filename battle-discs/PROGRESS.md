@@ -9,7 +9,7 @@ Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says wha
   update (bases and tops, cats in costume; in `CLAUDE.md`, and it wins over the older sections) and job 2.
 - **Job 2 (band and top test pieces): built and checked, handed over 2026-12-12, not printed yet.** Waiting on Allen's
   print and verdict by feel. Next: whatever he decides from it (band recipes for balanced / glider / flyer bases, the
-  plug fit). Ask him only about game design.
+  plug fit). Ask him only about game design. Plate 2's supports: PETG interface (2026-12-12, below).
 - **How Allen wants handovers (2026-12-11): "Keep this lean."** Build and check the parts yourself, then give him
   **one 3MF with everything on as few plates as fit** (his X2D bed is 256 x 256 mm; he asked: "put them all into the same
   file and fit onto 1 or 2 plates") and a short print note. No tally sheet, no flick-test write-up, no long README. Tell him only about checks
@@ -143,3 +143,32 @@ Decisions (mine, implementation only):
 
 Not tested: nothing printed; the Bambu Studio steps not clicked through (no Bambu Studio here); made without his X2D
 template (same as job 1, which he printed).
+
+## 2026-12-12: easy-release supports for job 2's plate 2
+
+Allen: "I won't be sanding much, research to see how we can have the right setting to make the support to be easily
+removed as possible. I can do PETG too".
+
+- **Found in Bambu Studio's source** (bambulab/BambuStudio master): `resources/profiles/BBL/filament/
+  support_recommended_params.json` has an X2D entry for PLA pieces with PETG as the support interface (Bambu's own
+  "Support For PLA/PETG" ranks higher, PETG next). Its settings: Enable support, tree(auto), style tree_hybrid,
+  threshold 35, branch diameter 3, Top Z distance 0, Top interface spacing 0, Interface pattern rectilinear
+  interlaced, Independent support layer height off, interface speed 50 (thick bridges off as well, because of the zero
+  gap). Picking a PETG filament for **Support/raft interface** makes Bambu Studio offer exactly these in a
+  "Suggestion" box (`SupportComboAdvisor.cpp`). In **Objects** mode it applies to the selected objects only; done in
+  **Global** it would also turn supports on for plate 1 (its recipe sets Enable support), where they would grow in the
+  plate-side IDs. **Avoid interface filament for base** is on by default, so only the interface layers are PETG.
+- **X2D:** two 0.4 nozzles, so PLA and PETG each get their own nozzle; the second filament adds a prime tower and a
+  nozzle switch on the layers with PETG (the bottom 2 mm of plate 2 only: under the caps, the arms and B14's band).
+- **What the file carries:** plate 2's eight objects keep normal(auto) supports and now have **Top Z distance 0.24**
+  (two layers; the 0.12 preset's own is 0.12): a PLA-only fallback that lifts off more easily. The PETG recipe is not
+  stored in the file, because a zero gap with PLA supports (if PETG were not picked, or the filament number pointed at
+  another spool) would weld the supports on; Allen applies it in Bambu Studio with the Suggestion box (README step 5).
+- **Ctrl+A** in Bambu Studio selects every object on every plate (`Selection::add_all`), so the note has him
+  Ctrl-click the eight.
+- A 3MF not saved by Bambu Studio (ours: no project settings, made without his template) opens with "not from Bambu
+  Lab, load geometry data and color data only"; reading `Plater.cpp`, the object settings are kept in that case (the
+  reset only runs on another branch). The note still tells him to tick **Enable support** if it is not ticked.
+
+Not tested: no Bambu Studio here, so the steps and the Suggestion box are from the source, not clicked through;
+nothing printed with PETG yet.

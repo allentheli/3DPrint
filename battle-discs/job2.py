@@ -60,7 +60,11 @@ TOLERANCE = J.TOLERANCE
 DENSITY = J.DENSITY
 DEPTH = J.ENGRAVE_DEPTH
 
-OBJECT_SETTINGS = {"solid": {}, "supports": {"enable_support": "1", "support_type": "normal(auto)"}}
+# Plate 2 carries a PLA-only fallback: a 0.24 mm gap (two layers) above the supports, so they lift off more easily
+# than the preset's 0.12. With PETG, Allen picks it as the support interface in Bambu Studio and accepts its own
+# X2D recommendation (zero gap, tree hybrid); a stored zero gap would weld PLA supports on if PETG were missed.
+OBJECT_SETTINGS = {"solid": {}, "supports": {"enable_support": "1", "support_type": "normal(auto)",
+                                             "support_top_z_distance": "0.24"}}
 PLATE_NAMES = ["job 2 plate 1 - bases (no supports)", "job 2 plate 2 - tops and B14 (supports)"]
 PLATE_ROWS = {1: [["B1", "B2", "B3", "B4"], ["B5", "B6", "B7", "B8"], ["B9", "B10", "B11", "B12"],
                   ["B13", "S1", ("TP1", "TP2", "TP3", "TP4")]],
