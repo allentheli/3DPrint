@@ -232,3 +232,17 @@ saved as `research-brief.md`. What I raised (game design is his call; nothing bu
 - **Offered:** the kids draw the cats on charm cards and the drawings become flush colour inlay on the tops (his table:
   flush inlay is pure decoration).
 
+## 2026-12-12: plug fit from the tiles; cat concepts
+
+Allen printed plate 1: "for the hex, the size 8 fits the best and even then it feels like it can still be a little
+tighter". So TP1 (11.8 mm across the flats, in S1's 12.0 mm hole) is the best of the four, at the tight end of the
+range: the right plug is probably 11.9 or tighter. Plate 2's tops (printing now) have the brief's 11.7 mm plug, one
+step looser than TP1, so they will sit loose; for flicking, a wrap of tape on the plug tightens one. Next print:
+tighter tiles (11.85 to 12.0) or tops with an 11.9 mm plug, whichever he picks.
+
+He also sent his second concept pass for the cat tops (PDF, not kept in git): seven cats seen from above, the top of
+each drawing is the front; one plum outline, a coat per cat, coral and mint rings mark the teams; each shape becomes
+a low rounded mound 1 to 5 mm tall. Cat-cat (pawn), unicorn (horn forward: reach), princess (dress domes to the edge:
+defence), wizard (sloped hat, staff as a lever), mermaid (tail fin behind: launcher), fairy (wings both sides: spin),
+shield (wall across the front).
+
