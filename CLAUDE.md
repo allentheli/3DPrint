@@ -136,9 +136,10 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   - Battle disc game (`battle-discs/`, a flicking game; its own `CLAUDE.md` brief and `PROGRESS.md` log, read those
     first): job 1 printed 2026-12-12 (all far too flat; his design update is in the brief); job 2, band and top test
     pieces (`make_test_pieces.py --job 2 --template ...`, code in `job2.py`), one 3MF with two plates plus the STLs,
-    printed 2026-12-12; plug locked at 11.88 mm; pieces bumped instead of going over. Job 3 (`--set job3`: B1-B8 with
-    the band up to the top chamfer, all socketed, one top with the 11.88 plug): built, not printed. Allen wants lean
-    handovers: the files and a short note, only failing checks mentioned.
+    printed 2026-12-12; plug locked at 11.88 mm; pieces bumped instead of going over. Job 3 (`--set job3`): his four
+    outline bases (round, hexagon, star, flower; `outline_bases.py`), one height, plus B1-B8 with the band up to the
+    top chamfer and a top with the 11.88 plug; built, not printed. Allen wants lean handovers: the files and a short
+    note, only failing checks mentioned.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
   (tested on the Taipei stand). His LED tea lights: 35.7 mm across, 33.3 mm tall to the flame tip. His remote: 84.4 x

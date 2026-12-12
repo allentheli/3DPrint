@@ -2,9 +2,11 @@
 solid, the exported STL measures as its row says (size, thickness, lift and width of each edge, engravings), and a
 part built wrong is caught."""
 import dataclasses
+import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "battle-discs"))
@@ -102,10 +104,10 @@ def test_plug_tiles_build_and_measure(tmp_path):
     assert sorted(f.name for f in tmp_path.glob("*.3mf")) == ["battle-discs-plug-tiles-plate1.3mf"]
 
 
-def test_job3_new_edge_bases(tmp_path):
-    """Job 3 (Allen, 2026-12-12: job 2's pieces "bump into each other instead of going over"): B1-B8 with the rim cut
-    to 0.3 mm, so the band rises to just under the 0.6 x 0.6 top chamfer; same thickness and width; all socketed; one
-    C1 with the tested plug. The run measures every rim, hole and plug against the table (exit 0: nothing off)."""
+def test_job3_builds_and_measures(tmp_path):
+    """Job 3 (Allen, 2026-12-12): the four outline bases, each with a tested band and one shared height; E1-E8 (B1-B8
+    with the rim cut to 0.3 mm, so the band rises to just under the 0.6 x 0.6 top chamfer); C1 with the tested plug.
+    The run measures every outline, port, valley, band, rim, hole and plug against the table (exit 0: nothing off)."""
     assert TP.main(["--job", "2", "--set", "job3", "--out", str(tmp_path), "--no-pictures"]) == 0
     old = {p.part: p for p in J2.read_table()}
     new = {p.part: p for p in J2.read_table(J2.SETS["job3"]["table"])}
@@ -114,8 +116,50 @@ def test_job3_new_edge_bases(tmp_path):
         assert (e.T, e.band[2], e.plate_edge) == (b.T, b.band[2], b.plate_edge)      # same thickness, width, top chamfer
         assert abs(e.T - e.plate_edge[0] - e.band[1] - 0.3) < 1e-9                    # rim 0.3 (was 1.0)
         assert float(e.extras["hole"]) == 12.0 and e.print == "solid"
+    bases = [p for p in new.values() if p.kind == "outline"]
+    assert sorted(p.extras["outline"] for p in bases) == sorted(J2.OB.KINDS)
+    tested = {(b.band[1], b.band[2]) for b in old.values() if b.part in [f"B{k}" for k in range(1, 9)]}
+    tallest = max(p.band[1] for p in bases)
+    for p in bases:
+        assert (p.band[1], p.band[2]) in tested                                       # a band he flicked
+        assert abs(p.T - (tallest + J2.RIM_MIN + p.plate_edge[0])) < 1e-9             # one height: the tallest band's
+        assert float(p.extras["hole"]) == 12.0 and p.print == "solid"
+    res = json.loads((tmp_path / "checks.json").read_text())
+    for p in bases:
+        assert res[p.part]["narrowest_band_mm"] >= J2.MIN_BAND - 1e-6
     assert float(new["C1b"].extras["plug"]) == J2.PLUG_FIT and new["C1b"].print == "supports"
     assert sorted(f.name for f in tmp_path.glob("*.3mf")) == ["battle-discs-job3-plate1.3mf"]
+
+
+@pytest.mark.parametrize("name, change", [
+    ("S7", dict(band=("straight", 2.54, 8.0))),                          # lift off by 0.06
+    ("F5", dict(band=("straight", 1.8, 11.07))),                         # footprint off by 0.07
+    ("H6", dict(extras={"outline": "hexagon", "hole": "12.07"})),
+    ("R4", dict(T=3.56)),                                                # rim and height off
+])
+def test_job3_a_wrong_outline_base_is_flagged(name, change):
+    good = {p.part: p for p in J2.read_table(J2.SETS["job3"]["table"])}[name]
+    bad = dataclasses.replace(good, notes=[], **change)
+    b_good, b_bad = J2.build(good), J2.build(bad)
+    mesh = J2.J.to_trimesh(J2.print_solid(b_bad, bad))
+    assert J2.measure(good, b_good, mesh)["flags"]
+
+
+def test_outlines_follow_the_rules():
+    """Nothing past the 40 mm circle, six 6 mm ports on the hole's corners, the middle 32 mm solid, valleys at 16."""
+    import math
+    for kind in J2.OB.KINDS:
+        loop, _ = J2.OB.outline(kind)
+        th, r = J2.OB.polar(loop)
+        assert r.max() <= 20.0 + 1e-9 and r.min() >= 16.0 - 1e-9
+        if kind in ("flower", "star"):
+            assert abs(r.min() - 16.0) < 1e-6
+        if kind != "round":
+            deg = np.degrees(np.mod(th, 2 * math.pi))
+            for port in range(0, 360, 60):
+                d = (deg - port + 180) % 360 - 180
+                on = d[(np.abs(d) < 25) & (r > 20 - 1e-6)]
+                assert abs(math.radians(on.max() - on.min()) * 20 - 6.0) < 1e-3 and abs(on.max() + on.min()) < 1e-3
 
 
 def _mass(p):

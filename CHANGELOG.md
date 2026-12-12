@@ -1,7 +1,10 @@
 # Changelog
 
-## Battle disc game: job 3, new-edge bases (2026-12-12)
+## Battle disc game: job 3, outline bases and new-edge bases (2026-12-12)
 
+- Allen's rules for bases and toppers, and four outline bases: `battle-discs/outline_bases.py` (round, hexagon, flower,
+  star: six 6 mm ports on the 40 mm circle, valleys at 16 mm, a round footprint and a ruled band) built and measured
+  by `job2.py` as kind `outline`; R4, H6, S7 and F5 carry bands B4, B6, B7 and B5 at one height, 3.5 mm.
 - Job 2's verdict (Allen): every band works, but pieces bump instead of going over. `job3_pieces.csv`
   (`make_test_pieces.py --job 2 --set job3`): E1-E8 are B1-B8 with the rim cut from 1.0 to 0.3 mm, so the band rises
   to just under the top chamfer, all with the hex socket; C1b is C1 with the tested 11.88 mm plug. One plate. The prime

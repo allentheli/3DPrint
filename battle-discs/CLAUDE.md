@@ -174,3 +174,24 @@ each other instead of going over?
     we settled at 11.88
 
 the top is prob at the right height, ideally it doesnt go taller than what we have now
+
+## Bases and toppers; job 3 (Allen, 2026-12-12, word for word)
+
+ok we can do a job 3, but in addition to what we just discussed, I also want to add the following
+now we have a few different types of bands, I want u to assign them to different shapes of outline below and also review
+the rest
+
+- Every topper must fit every base.
+- Four base outlines: round, hexagon, flower and star. Each follows three rules. Nothing sticks out past a shared circle 40.0 mm across. Every base touches that circle at six ports: arcs 6 mm long, centred on the six corners of the hexagon hole. Every base keeps a solid middle 32 mm across, where the cat sits. Between ports the outline cuts inward.
+- Footprints are round. Each band's width sets its footprint: the footprint's diameter is 40 mm minus twice the width. The band is a ruled surface: straight lines running outward from the footprint's edge, on the table, to the outline's edge, at the band's lift.
+- All bases share one height: that of the tallest band I picked. A band with less lift gets a thicker rim.
+- Toppers are the cat itself: outline, costume and working parts, with no round background, rising 1 to 5 mm from the base, with the hexagon plug. They print upright on supports.
+- Any part of a topper that sticks out past the 40 mm circle points at a port, and its underside drops 1.0 mm below the top of the base, starting 20.4 mm from the centre. Parts that run along the edge, like a dome or a wall, end in the same lip, and a wall's ends sit on ports.
+
+Job 3: the four outline bases.
+- Round: the full circle.
+- Hexagon: straight lines between the port arcs.
+- Flower: six rounded petals that run along each port arc and sweep in to a valley 16 mm from the centre, midway between ports, valleys rounded 2 mm.
+- Star: straight lines from each port arc to a valley 16 mm from the centre, midway between ports, valleys rounded 2 mm.
+
+Each base has its assigned band, a round footprint, and the hexagon hole, 12.0 mm across the flats with its corners on the ports. Keep at least 3 mm of band everywhere and 2 mm of footprint around the hole. If a combination breaks that, shrink the footprint as little as possible and tell me. Engrave each base's ID on the deck between the hole and the rim. Print band-up with no supports. Same script and rules as before, checks run by you, no extra documents. Report each part's mass, and give me the files and only what I need to print them.

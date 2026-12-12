@@ -11,9 +11,11 @@ Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says wha
   locked at 11.88 mm across the flats (below). His verdict (word for word in `CLAUDE.md`): B1-B8 all work and stay as
   a variety; B9 same as B4; drop B12, B13 and pocketed bases (sturdy under tops); bases and tops print separately (no
   B14); tops all fine; pieces bump instead of going over, because the band stops 1.6 mm under the top.
-- **Job 3 (new-edge bases): built 2026-12-12, not printed.** E1-E8 = B1-B8 with the rim cut from 1.0 to 0.3 mm (the
-  band rises to just under the top chamfer), all socketed, plus C1b (C1 with the 11.88 plug). Waiting on: do they go
-  over each other now, and how the steeper bands flick. Ask him only about game design.
+- **Job 3: built 2026-12-12, not printed.** Allen's rules for bases and toppers (word for word in `CLAUDE.md`):
+  four outlines with ports, one height, toppers are the cats. Job 3 = the four outline bases R4 (round, B4), H6
+  (hexagon, B6), S7 (star, B7), F5 (flower, B5), all 3.5 mm; plus E1-E8 (B1-B8 with the 0.3 mm rim) and C1b (11.88
+  plug). Waiting on: do pieces go over each other now; do R4 and F5 (1.1 mm rim) bump where H6 and S7 (0.3) don't.
+  Next after that: the cat toppers (his concept sheet; not started). Ask him only about game design.
 - **How Allen wants handovers (2026-12-11): "Keep this lean."** Build and check the parts yourself, then give him
   **one 3MF with everything on as few plates as fit** (his X2D bed is 256 x 256 mm; he asked: "put them all into the same
   file and fit onto 1 or 2 plates") and a short print note. Two plates in one file only work with his template (see
@@ -29,7 +31,7 @@ python -I battle-discs/make_test_pieces.py   # job 1: STLs, checks, sections, to
 python -I battle-discs/make_test_pieces.py --job 2 --template output/templates/taipei101-lamp-2-plates.3mf
                                              # job 2 (job2.py, job2_pieces.csv) -> output/battle-discs/job2/
 python -I battle-discs/make_test_pieces.py --job 2 --set job3 --template output/templates/taipei101-lamp-2-plates.3mf
-                                             # job 3 (job3_pieces.csv) -> output/battle-discs/job3/
+                                             # job 3 (job3_pieces.csv, outline_bases.py) -> output/battle-discs/job3/
 python -m pytest -q tests/test_battle_discs.py   # about a minute
 ```
 
@@ -294,5 +296,55 @@ Decisions (mine; told Allen the one design effect):
 - **A design effect to watch, not asked:** with the tip at the top, a thicker base's edge sits higher (E1-E2 tips at
   1.9-2.2 mm, E6-E8 at 3.3-3.6), so a thin base meeting a thick one head-on tends to go under it. If he finds that
   unfair, every base gets one height (S1's 3.4 carried every top he tried).
+
+Not tested: nothing of job 3 printed; no Bambu Studio here.
+
+## 2026-12-12: bases and toppers; job 3 grows the four outline bases
+
+Allen agreed to job 3 and added his rules for bases and toppers plus four outline bases ("I want u to assign them to
+different shapes of outline below and also review the rest"; word for word in `CLAUDE.md`).
+
+What was built: `outline_bases.py` draws the outlines and sweeps the base; `job2.py` builds them as kind `outline`
+(`build_outline`, `measure_outline`) from rows in `job3_pieces.csv`. Job 3 is now one plate of 13: R4, H6, S7, F5,
+E1-E8, C1b. All checks pass; read back from the 3MF (one plate, every piece 0.12 mm / 100% / elephant foot 0.15,
+supports on C1b only). Masses: R4 3.89, H6 3.72, S7 2.96, F5 3.19 g (E1-E8 and C1b as before).
+
+Assignment (mine, he asked me to):
+- **Round R4: B4, 1.8 x 8, balanced.** The reference: every top so far was tried on it (S1).
+- **Hexagon H6: B6, 2.6 x 5, flyer.** The steepest band; the hexagon keeps the most material of the cut shapes, and its
+  sides (18.63 mm from the centre) still leave 3.6 mm of band.
+- **Star S7: B7, 2.6 x 8.** A star (or flower) needs a band at least 7 mm wide at the ports to keep 3 mm in the valleys
+  (16 mm); high lift, steepest between the points (2.6 over 4 mm).
+- **Flower F5: B5, 1.8 x 11, glider.** The gentlest band (2.2 mm of footprint round the hole's corners, the closest
+  to his 2 mm). Nothing needed shrinking.
+- Not B1 or B2: at one height a 1.2 mm lift would get a 1.7 mm rim. The tallest picked lift is 2.6, so every outline
+  base is 2.6 + 0.3 rim + 0.6 chamfer = 3.5 mm (about S1's 3.4: "not taller"); R4 and F5 get a 1.1 mm rim.
+
+Geometry decisions (mine):
+- **Ports and valleys.** Ports exactly 6.0 mm on the circle, centred on the hole's corners (+x and every 60 degrees).
+  Valleys: the deepest point after the 2 mm rounding is at 16.0 (so the middle is exactly 32 mm). Hexagon: a straight
+  side between port arcs (18.634 from the centre at its middle). Star: straight sides tangent to a 0.2 mm rounding at
+  the port arc's end and to the 2 mm valley rounding. Flower: each petal is a circle (radius 4.74) inside the 40 mm
+  one, touching it at the port arc's end (no corner) and touching the valley rounding.
+- **Ruled band.** Each straight line runs out from the centre's direction: the footprint point and the outline point
+  at the same angle. So on the star and flower the band is steeper between ports than at them (S7: 2.6 over 8 mm at
+  a port, over 4 between), and which way the piece faces when flicked matters. The base is swept round the centre:
+  each direction's cut is the deck, the 0.6 x 0.6 chamfer (square to the outline; the deck's edge is the outline moved
+  in 0.6), the rim, the band and the footprint, corners rounded 0.2 in that cut (`outline_bases.base_solid`).
+- **IDs** on the deck, below the hole, 8 mm tall where they fit (R4, H6), 7 mm on S7 and F5; no dot.
+- **Checks:** size, thickness, nothing past 20.000 mm, the outline's nearest point, each port's arc and centre, each
+  valley's distance and direction, band lift and footprint radius every 5 degrees, top chamfer and rim at ports and
+  between, narrowest band, footprint round the hole's corners, the hole, engraving. Planted errors of 0.06-0.07 mm are
+  caught (tests).
+
+Review I gave him (his call; nothing changed for it):
+- **The thick rim is the wall that bumped.** R4 and F5 have a 1.1 mm rim, about job 2's 1.0, so they will probably bump
+  head-on unless flicked nose-high; H6 and S7 have the thin rim. Job 3 shows it side by side. If the thick ones bump,
+  the way to keep one height and thin edges is one lift for all (2.6), the bases differing by width and outline.
+- **E1-E8** are at three heights, which his one-height rule replaces; they still show the thin edge on every band.
+- **Toppers fit every base:** the hexagon plug goes in six ways, each lining the topper's parts up with ports, and the
+  shared height keeps the 1.0 mm drop right on every base; ports are as wide as the arms (6 mm).
+- **Edge-running toppers on the star and flower** (a dome, a wall) reach out over the valleys with nothing under them
+  from 16 to 20.4 mm; from above those bases look round, only the band differs.
 
 Not tested: nothing of job 3 printed; no Bambu Studio here.

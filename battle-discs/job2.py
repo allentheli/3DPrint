@@ -6,7 +6,7 @@ Run it through the job-1 script (same methods, same rules):
     python -I battle-discs/make_test_pieces.py --job 2                  # writes output/battle-discs/job2/
     python -I battle-discs/make_test_pieces.py --job 2 --only B9 C2    # some parts only
     python -I battle-discs/make_test_pieces.py --job 2 --set plug-tiles   # tighter plug tiles -> .../plug-tiles/
-    python -I battle-discs/make_test_pieces.py --job 2 --set job3         # job 3: new-edge bases -> .../job3/
+    python -I battle-discs/make_test_pieces.py --job 2 --set job3         # job 3: outline and new-edge bases -> .../job3/
 
 Builds every part in `job2_pieces.csv` (one row per printed part), writes one STL per part lying the way it prints,
 reads each STL back and measures it against the table and the shared numbers below, writes one Bambu Studio 3MF per
@@ -35,6 +35,7 @@ import trimesh
 from shapely.geometry.polygon import orient
 
 import make_test_pieces as J
+import outline_bases as OB
 
 HERE = J.HERE
 TABLE = HERE / "job2_pieces.csv"
@@ -95,14 +96,19 @@ SETS = {
     "plug-tiles": dict(table=HERE / "plug_tiles_pieces.csv", rows={1: [[("TP5", "TP6", "TP7", "TP8")]]},
                        names=["plug tiles 11.85 to 12.00"], file="battle-discs-plug-tiles.3mf",
                        out=DEFAULT_OUT.parent / "plug-tiles", title="Battle discs: tighter plug tiles"),
-    # Job 3 (Allen, 2026-12-12, after flicking job 2: "the band doesnt go all the way up to the top? so a lot of times
-    # the piece just bump into each other instead of going over"): B1-B8 with the rim cut from 1.0 to 0.3 mm, so each
-    # band rises 0.7 mm higher, to just under the 0.6 x 0.6 top chamfer; same thickness and width. Every base is
-    # socketed (every piece takes a top), and one C1 has the tested 11.88 mm plug. One plate; C1b alone has supports.
-    "job3": dict(table=HERE / "job3_pieces.csv", rows={1: [["E1", "E2", "E3", "E4"], ["E5", "E6", "E7", "E8"], ["C1b"]]},
-                 names=["job 3 - new-edge bases E1-E8 and C1 with the 11.88 plug"], file="battle-discs-job3.3mf",
-                 out=DEFAULT_OUT.parent / "job3", title="Battle discs, job 3: new-edge bases"),
+    # Job 3 (Allen, 2026-12-12). The four outline bases (round, hexagon, flower, star; outline_bases.py), each with a
+    # tested band, all one height. Plus, from the talk after job 2 ("the band doesnt go all the way up to the top? so a
+    # lot of times the piece just bump into each other instead of going over"): E1-E8, B1-B8 with the rim cut from 1.0
+    # to 0.3 mm so each band rises to just under the 0.6 x 0.6 top chamfer (same thickness and width), all socketed;
+    # and C1b, C1 with the tested 11.88 mm plug. One plate; C1b alone has supports.
+    "job3": dict(table=HERE / "job3_pieces.csv",
+                 rows={1: [["R4", "H6", "S7", "F5"], ["E1", "E2", "E3", "E4"], ["E5", "E6", "E7", "E8"], ["C1b"]]},
+                 names=["job 3 - outline bases, new-edge bases E1-E8, C1 with the 11.88 plug"], file="battle-discs-job3.3mf",
+                 out=DEFAULT_OUT.parent / "job3", title="Battle discs, job 3: outline bases and new-edge bases"),
 }
+MIN_BAND = 3.0            # outline bases (Allen, 2026-12-12): at least this much band everywhere,
+MIN_FOOT = 2.0            # and this much footprint round the hole (from its corners)
+RIM_MIN = 0.3             # the tallest band's rim; every outline base shares its height (lift + rim + 0.6 chamfer)
 GAP = 10.0                # mm between pieces on a plate (5 is the least the check accepts)
 BLOCK_GAP = 6.0           # between the four fit tiles, which sit as a 2 x 2 block
 PLATE_CENTRE = J.PLATE_CENTRE
@@ -248,9 +254,11 @@ def arrow_shape(tail_x: float, y: float) -> m3d.CrossSection:
     return m3d.CrossSection([np.asarray(poly.exterior.coords)[:-1]])
 
 
-def id_marks(label: str, dot: bool, at=(0.0, 0.0)) -> m3d.CrossSection:
-    """The ID (and the dot after it) as read looking straight at the face, centred at `at`."""
+def id_marks(label: str, dot: bool, at=(0.0, 0.0), height: float = J.ID_HEIGHT) -> m3d.CrossSection:
+    """The ID (and the dot after it) as read looking straight at the face, centred at `at`, `height` tall."""
     cs = J.id_shape(label)
+    if height != J.ID_HEIGHT:
+        cs = cs.scale((height / J.ID_HEIGHT, height / J.ID_HEIGHT))
     if dot:
         half = cs.bounds()[2]
         cs = cs + m3d.CrossSection.circle(J.DOT_DIAMETER / 2, 96).translate((half + J.DOT_GAP + J.DOT_DIAMETER / 2, 0))
@@ -268,13 +276,14 @@ def fits(cs: m3d.CrossSection, allowed) -> bool:
     return all(sg.Polygon(q).within(zone) for q in cs.to_polygons() if len(q) >= 3)
 
 
-def place_id(p: Part, label: str, dot: bool, allowed, plate_side: bool, at=None, extra=None):
+def place_id(p: Part, label: str, dot: bool, allowed, plate_side: bool, at=None, extra=None,
+             height: float = J.ID_HEIGHT, quiet: bool = False):
     """The ID where it fits: at `at` or the centre, else the nearest spot straight below (-y) where it fits. None
     (with a note) if it fits nowhere."""
     tries = [at] if at is not None else [(0.0, -0.1 * k) for k in range(0, 200)]
     ok = []
     for xy in tries:
-        cs = id_marks(label, dot, xy)
+        cs = id_marks(label, dot, xy, height)
         cs = plate_view(cs) if plate_side else cs
         if extra is not None:
             cs = cs + extra
@@ -283,7 +292,8 @@ def place_id(p: Part, label: str, dot: bool, allowed, plate_side: bool, at=None,
         elif ok:
             break
     if not ok:
-        p.notes.append(f"{'plate-side' if plate_side else 'upper'} ID left off: no room")
+        if not quiet:
+            p.notes.append(f"{'plate-side' if plate_side else 'upper'} ID left off: no room")
         return None
     return ok[len(ok) // 2][1] if at is None and ok[0][0] != (0.0, 0.0) else ok[0][1]
 
@@ -485,7 +495,49 @@ def build_top(p: Part) -> Built:
     return Built(solid, faces, expect)
 
 
-BUILDERS = {"band": build_band, "ramp": build_ramp, "saucer": build_saucer, "tile": build_tile, "top": build_top}
+def build_outline(p: Part) -> Built:
+    """A base with one of the four outlines (outline_bases.py): round footprint, band as straight lines from the
+    footprint's edge out to the outline at the band's lift, a rim up to the 0.6 x 0.6 top chamfer, the hexagon hole
+    with its corners on the ports, the ID on the deck (the face on the plate, the top in play)."""
+    kind = p.extras["outline"]
+    loop, info = OB.outline(kind)
+    T, (lb, wb) = p.T, p.plate_edge
+    _, lift, width = p.band
+    R_min = float(np.hypot(loop[:, 0], loop[:, 1]).min())
+    r_fp = OB.PORT_RADIUS - width
+    flats = nums(p.extras["hole"])[0]
+    hole_corner = (flats / 2 - HEX_CORNER) / J.COS30 + HEX_CORNER
+    if R_min - r_fp < MIN_BAND - 1e-9:                      # Allen: shrink the footprint as little as possible
+        new = R_min - MIN_BAND
+        p.notes.append(f"footprint shrunk from {2 * r_fp:.1f} to {2 * new:.1f} mm across, for {MIN_BAND:.0f} mm of band "
+                       f"at the narrowest")
+        r_fp = new
+    if r_fp - hole_corner < MIN_FOOT - 1e-9:
+        p.notes.append(f"only {r_fp - hole_corner:.2f} mm of footprint round the hole's corners")
+    rim = T - lb - lift
+    if rim < RIM_MIN - 1e-9:
+        raise ValueError(f"{p.part}: lift {lift} leaves a rim of {rim:.2f} mm under T {T}")
+    solid = OB.base_solid(loop, T, lift, r_fp, chamfer=lb, fillet=FILLET) - hole_cutter(T, flats)
+    poly = sg.Polygon(loop)
+    zone = poly.buffer(-(lb + FILLET * math.tan(math.radians(22.5)) + MARGIN), quad_segs=32)
+    zone = zone.difference(sg.Polygon(J.RoundedHexagon(flats, HEX_CORNER).ring(-(HEX_CHAMFER + MARGIN))))
+    marks = None
+    for h in (J.ID_HEIGHT, 7.0, 6.0, 5.0):
+        marks = place_id(p, p.label, p.dot, zone, True, height=h, quiet=True)
+        if marks is not None:
+            if h != J.ID_HEIGHT:
+                p.notes.append(f"ID {h:.0f} mm tall to fit between the hole and the rim")
+            break
+    if marks is None:
+        p.notes.append("ID left off: no room on the deck")
+    faces = [Face("plate", 0.0, +1, marks)] if marks is not None else []
+    expect = dict(kind=kind, loop=loop, info=info, lift=lift, width=width, r_fp=r_fp, rim=rim, hole=flats,
+                  hole_corner=hole_corner, R_min=R_min)
+    return Built(cut_marks(solid, faces), faces, expect)
+
+
+BUILDERS = {"band": build_band, "ramp": build_ramp, "saucer": build_saucer, "tile": build_tile, "top": build_top,
+            "outline": build_outline}
 
 
 def build(p: Part) -> Built:
@@ -687,20 +739,84 @@ def measure_band(c: Checks, p: Part, b: Built, mesh, res):
         floor = q[(np.abs(q[:, 0]) < dia / 2 - 1) & (q[:, 1] > 0.5)]
         c.add("pocket depth", depth, p.T - float(np.median(floor[:, 1])))
     if "hole" in b.expect:
-        flats = b.expect["hole"]
-        corners = 2 * ((flats / 2 - HEX_CORNER) / J.COS30 + HEX_CORNER)
-        mid = hex_loop(mesh, p.T / 2)
-        for a in (30, 90, 150):
-            c.add(f"hole across the flats ({a} deg)", flats, across(mid, a))
-        for a in (0, 60, 120):
-            c.add(f"hole across the corners ({a} deg)", corners, across(mid, a))
-        for z, name in ((0.05, "plate side"), (p.T - 0.05, "upper side")):
-            c.add(f"hole chamfer, 0.05 mm in from the {name}", flats + 2 * (HEX_CHAMFER - 0.05),
-                  across(hex_loop(mesh, z), 90))
-        c.add("hole straight 0.35 mm in", flats, across(hex_loop(mesh, 0.35), 90))
+        check_hole(c, mesh, p.T, b.expect["hole"])
     upper = [f for f in b.faces if f.name == "upper"]
     if not upper:
         check_no_engraving(c, mesh, "upper", p.T, -1)
+
+
+def check_hole(c: Checks, mesh, T: float, flats: float) -> float:
+    """The socket: across the flats and the corners halfway up, the chamfer at both faces, straight just inside.
+    Returns the measured distance from the centre to a corner."""
+    corners = 2 * ((flats / 2 - HEX_CORNER) / J.COS30 + HEX_CORNER)
+    mid = hex_loop(mesh, T / 2)
+    for a in (30, 90, 150):
+        c.add(f"hole across the flats ({a} deg)", flats, across(mid, a))
+    for a in (0, 60, 120):
+        c.add(f"hole across the corners ({a} deg)", corners, across(mid, a))
+    for z, name in ((0.05, "plate side"), (T - 0.05, "upper side")):
+        c.add(f"hole chamfer, 0.05 mm in from the {name}", flats + 2 * (HEX_CHAMFER - 0.05),
+              across(hex_loop(mesh, z), 90))
+    c.add("hole straight 0.35 mm in", flats, across(hex_loop(mesh, 0.35), 90))
+    return max(across(mid, a) for a in (0, 60, 120)) / 2
+
+
+def measure_outline(c: Checks, p: Part, b: Built, mesh, res):
+    e, T = b.expect, p.T
+    loop, lift, r_fp = e["loop"], e["lift"], e["r_fp"]
+    lb = p.plate_edge[0]
+    lo, hi = mesh.bounds
+    c.add("size X", float(np.ptp(loop[:, 0])), hi[0] - lo[0])
+    c.add("size Y", float(np.ptp(loop[:, 1])), hi[1] - lo[1])
+    c.add("thickness (all outline bases share it)", T, hi[2] - lo[2])
+    r_all = np.hypot(mesh.vertices[:, 0], mesh.vertices[:, 1])
+    c.add("furthest from the centre (nothing past the 40 mm circle)", OB.PORT_RADIUS, float(r_all.max()), tol=0.001)
+    zr = lb + e["rim"] / 2                                   # halfway up the rim: the outline itself
+    rim_loop = max(slice_loops(mesh, zr), key=lambda q: sg.Polygon(q).area)
+    th = np.degrees(np.arctan2(rim_loop[:, 1], rim_loop[:, 0]))
+    rr = np.hypot(rim_loop[:, 0], rim_loop[:, 1])
+    c.add("outline nearest the centre (solid middle 32 mm across)", e["R_min"], float(rr.min()))
+    if e["kind"] != "round":
+        for pa in OB.PORT_ANGLES:
+            d = (th - pa + 180) % 360 - 180
+            dd = d[(np.abs(d) < 25) & (rr > OB.PORT_RADIUS - 1e-4)]   # the flower's petals leave it tangentially
+            c.add(f"port at {pa:.0f} deg: arc on the 40 mm circle (mm)", OB.PORT_ARC,
+                  math.radians(float(dd.max() - dd.min())) * OB.PORT_RADIUS)
+            c.add(f"port at {pa:.0f} deg: centred (deg)", 0.0, float(dd.max() + dd.min()) / 2, tol=0.1, unit="deg")
+        for va in [pa + 30 for pa in OB.PORT_ANGLES]:
+            d = (th - va + 180) % 360 - 180
+            near = np.abs(d) < 10
+            k = np.argmin(np.where(near, rr, np.inf))
+            c.add(f"between ports at {va:.0f} deg: distance from the centre",
+                  float(OB.radius_at(loop, np.array([math.radians(va)]))[0]), float(rr[k]))
+            if e["kind"] != "hexagon":                       # a straight side has no single innermost point
+                c.add(f"between ports at {va:.0f} deg: innermost point's direction (deg)", 0.0, float(d[k]), tol=0.2,
+                      unit="deg")
+    feet = []
+    for ang in np.arange(0.0, 60.0, 5.0):
+        dirn = (math.cos(math.radians(ang)), math.sin(math.radians(ang)))
+        R_here = float(OB.radius_at(loop, np.array([math.radians(ang)]))[0])
+        window = min(R_here - r_fp + 2.0, R_here - 7.6)
+        got = J.measure_rim(side(section(mesh, dirn), 1), window)
+        foot = got["rim"] - got["upper"][1]
+        feet.append(foot)
+        c.add(f"{ang:.0f} deg: band lift at the outline", lift, got["upper"][0])
+        c.add(f"{ang:.0f} deg: footprint radius (round)", r_fp, foot)
+        if ang % 30 == 0:                                    # square to the outline here: the top chamfer is 0.6 x 0.6
+            c.add(f"{ang:.0f} deg: top chamfer lift", lb, got["plate"][0])
+            c.add(f"{ang:.0f} deg: top chamfer width", p.plate_edge[1], got["plate"][1])
+            c.add(f"{ang:.0f} deg: rim", e["rim"], T - got["plate"][0] - got["upper"][0])
+    band = float(rr.min()) - float(np.mean(feet))
+    c.add("narrowest band", e["R_min"] - r_fp, band)
+    if band < MIN_BAND - TOLERANCE:
+        c.fail(f"narrowest band {band:.2f} mm, under {MIN_BAND:.0f}")
+    corner = check_hole(c, mesh, T, e["hole"])
+    foot = float(np.mean(feet)) - corner
+    c.add("footprint round the hole's corners", r_fp - e["hole_corner"], foot)
+    if foot < MIN_FOOT - TOLERANCE:
+        c.fail(f"footprint round the hole {foot:.2f} mm, under {MIN_FOOT:.0f}")
+    check_no_engraving(c, mesh, "footprint", T, -1)
+    res["rim_mm"], res["footprint_mm"], res["narrowest_band_mm"] = e["rim"], 2 * r_fp, float(rr.min()) - r_fp
 
 
 def measure_ramp(c: Checks, p: Part, b: Built, mesh, res):
