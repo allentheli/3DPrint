@@ -7,10 +7,10 @@ Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says wha
 - **Job 1 (fifteen test pieces): printed 2026-12-12.** Allen: "They are all far too flat. Only the wide-band pieces
   (P6, P8, P9, P10, P14) lifted at all, and only a little. The narrow 45° edges did nothing." He then sent a design
   update (bases and tops, cats in costume; in `CLAUDE.md`, and it wins over the older sections) and job 2.
-- **Job 2 (band and top test pieces): built and checked, handed over 2026-12-12, not printed yet.** Waiting on Allen's
-  print and verdict by feel. Next: whatever he decides from it (band recipes for balanced / glider / flyer bases, the
-  plug fit: locked at 11.88 mm across the flats, 2026-12-12). Ask him only about game design. Plate 2's supports: PETG interface; the 3MF is one file with two plates
-  made from his X2D project, `taipei101-lamp-2-plates.3mf` (2026-12-12, below).
+- **Job 2 (band and top test pieces): printed 2026-12-12 (both plates), plus the tighter plug tiles.** Plug fit
+  locked at 11.88 mm across the flats (below). Waiting on his flick verdict by feel: band recipes for balanced /
+  glider / flyer bases and the tops. Ask him only about game design. The 3MF was one file with two plates made from
+  his X2D project, `taipei101-lamp-2-plates.3mf`; plate 2's supports had a PETG interface (2026-12-12, below).
 - **How Allen wants handovers (2026-12-11): "Keep this lean."** Build and check the parts yourself, then give him
   **one 3MF with everything on as few plates as fit** (his X2D bed is 256 x 256 mm; he asked: "put them all into the same
   file and fit onto 1 or 2 plates") and a short print note. Two plates in one file only work with his template (see

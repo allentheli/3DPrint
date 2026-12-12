@@ -136,7 +136,7 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   - Battle disc game (`battle-discs/`, a flicking game; its own `CLAUDE.md` brief and `PROGRESS.md` log, read those
     first): job 1 printed 2026-12-12 (all far too flat; his design update is in the brief); job 2, band and top test
     pieces (`make_test_pieces.py --job 2 --template ...`, code in `job2.py`), one 3MF with two plates plus the STLs,
-    handed over 2026-12-12; not printed. Plate 2's supports: PETG interface with Bambu Studio's own X2D recipe,
+    printed 2026-12-12; plug locked at 11.88 mm. Plate 2's supports: PETG interface with Bambu Studio's own X2D recipe,
     picked per object (how and why in its `PROGRESS.md`; untested). Allen wants lean handovers: the files and a short
     note, only failing checks mentioned.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
