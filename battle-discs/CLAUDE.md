@@ -269,3 +269,8 @@ complete the circle on the princess, and the mermaid's half should be a complete
 the wing some slight patter so its clear that those r wings
 
 do u think we can go lower than 2mm?
+
+## Cat tops at 1.6 mm (Allen, 2026-12-12, word for word)
+
+ok lets do 1.6, and I want the lines to be smoother, like the scales, cat tails, wizard, etc. the inner side vertical
+part of the shield should be one solid color, there is some pattern on them

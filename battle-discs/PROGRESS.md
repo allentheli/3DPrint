@@ -548,3 +548,16 @@ stitches, is a circle fitted to his (centre (0, -0.74)) drawn whole behind the b
 Mermaid: his thin line along the top of her gold band is a curve fitted to it, drawn whole from side to side, as wide
 as his outline. Fairy: each wing has a plum line round the inside of its wide end (1.9 mm in, 1.6 on the back pair)
 and a vein down the middle to it, in place of his white veins. All checks pass; handed over again.
+
+Allen asked if the tops could go lower than 2 mm. My view: 1.6 is safe (a 1.0 mm cap and the 0.6 mm outline; weapons
+past the base keep their 1 mm drop, so 2.6 mm deep there), below about 1.4 the thin parts flex and the two colours get
+thin. He: "ok lets do 1.6, and I want the lines to be smoother, like the scales, cat tails, wizard, etc. the inner side
+vertical part of the shield should be one solid color, there is some pattern on them".
+- 1.6 mm: `SLAB` 1.0 + `RAISE` 0.6; the hat now falls to 1.6 at its tip; dome, hat and wall heights unchanged.
+- Smoother: the colour, outline and part maps are traced 3 times finer (`FINE`) after a Gaussian vote 0.12 mm wide
+  (`SMOOTH`): each fine pixel takes the label with the most weight around it, so pixel steps and his lines' small
+  wobbles are gone and junctions get small fillets; lines of 0.45 mm and up keep their width.
+- The working parts are 0.1 mm bigger than drawn (so they meet the cat exactly); that sliver stood up as part of a
+  wall's or arm's side and took the colour of the cat beside it (the light marks on the shield wall's inner face). It
+  takes the outline's colour now, so a side is one colour all the way up.
+Masses: cat-cat 1.3 g, unicorn 1.5, princess 4.8, wizard 2.5, mermaid 1.7, fairy 3.1, shield 2.8. All checks pass.

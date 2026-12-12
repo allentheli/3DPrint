@@ -10,7 +10,9 @@
   arc with dots and a neck, the princess's rim dots dropped; each cat's parts map (`<cat>-parts.png`).
 - `tools/render3d/render.mjs`: optional exposure argument.
 - After more play (Allen): the plug is 11.85 (`job2.PLUG_FIT`; 11.88 too tight) and the flat cat tops 2.0 mm tall
-  like job 3's caps (1.4 mm cap, 0.6 mm ridge).
+  like job 3's caps (1.4 mm cap, 0.6 mm ridge), then 1.6 mm (1.0 mm cap); every map traced 3 times finer after a
+  0.12 mm Gaussian vote (smooth lines); a working part's sides one colour; princess ring whole, mermaid waist line,
+  wing pattern.
 
 ## Battle disc game: cat tops from Allen's own drawings (2026-12-12)
 

@@ -140,7 +140,7 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     outline bases (round, hexagon, star, flower; `outline_bases.py`), one height, no walls (every base the 0.3 mm
     rim, so the 2.6 mm lift: R7, H6, S7, F8; hexagon and star pointed), and C1 and C5 with the 11.88 plug; printing 2026-12-12. Tops: two sets (the cat army, one inspired by
     Chinese chess); cat tops cut out of his own concept art (`cat_tops.py`, the PDF not in git), weapons moved out; printable tops in two colours (`cat_tops_3d.py`, one 3MF plate, after his notes: staff in the
-    paw, striped tails, scales, horn lines, plain wall with dots; 2.0 mm tall like job 3's tops, his ask) handed over 2026-12-12, not printed. Allen wants lean handovers: the files and a short
+    paw, striped tails, scales, horn lines, plain wall with dots; 1.6 mm tall, his ask, smoothed lines) handed over 2026-12-12, not printed. Allen wants lean handovers: the files and a short
     note, only failing checks mentioned.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it

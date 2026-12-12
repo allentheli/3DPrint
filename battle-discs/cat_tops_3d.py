@@ -5,13 +5,13 @@ Allen, 2026-12-12: "I think only the princess should be the dome rounded shape, 
 exception of their weapons if applicable". Read as the Charm Maker's "raised lines" style (`config.yaml` relief:
 `outlined`, the outline raised 0.6 mm as a rounded ridge):
 
-- every cat but the princess: a flat cap in the shape of the cat, 1.4 mm thick, his colours flush in its top, his plum
-  outline raised 0.6 mm above them as a rounded ridge, so its top is at 2.0 mm, C1's thickness (Allen, after playing
-  job 3: "I want the topper to not be too thick (with the few exceptions that we made), it makes it harder to get on
-  it");
+- every cat but the princess: a flat cap in the shape of the cat, 1.0 mm thick, his colours flush in its top, his plum
+  outline raised 0.6 mm above them as a rounded ridge, so its top is at 1.6 mm (Allen, after playing job 3: "I want
+  the topper to not be too thick (with the few exceptions that we made), it makes it harder to get on it"; job 3's
+  tops were 2.0; then "ok lets do 1.6");
 - the princess: C2's dome (1.2 mm at the base's edge to 4.0 at the centre), her picture on it, the outline flush;
 - the working parts (horn, staff and orb, tail fin, wings, hat, wall) smooth, their outline flush: arms with their top
-  level with the ridges (2.0 mm), the hat sloping from 5.0 mm on the head to 2.0 at its tip (the sheet's side view),
+  level with the ridges (1.6 mm), the hat sloping from 5.0 mm on the head to 1.6 at its tip (the sheet's side view),
   the shield cat's wall 5.0 mm tall (C3's wall). Their top edges are rounded 0.6 mm, like the printed arms.
 - From 20.4 mm out, every underside drops 1.0 mm below the top of the base (the brief's rule). The princess's dome and
   the wall run along the edge, so they end in that lip all round: carried out to 21.2 mm (a 0.8 mm lip), his outline
@@ -57,12 +57,12 @@ TITLES = {"catcat": "Cat-cat", "unicorn": "Unicorn cat", "princess": "Princess c
           "mermaid": "Mermaid cat", "fairy": "Fairy cat", "shield": "Shield cat"}
 KIND = {"cat": 1, "arm": 2, "hat": 3, "wall": 4, "dome": 5}           # cat_tops.KINDS
 
-SLAB = 1.4                  # the flat cats' cap under the colours: with the ridge, C1's 2.0 mm
+SLAB = 1.0                  # the flat cats' cap under the colours: with the ridge 1.6 mm (Allen: "ok lets do 1.6")
 RAISE = 0.6                 # the outline ridge above the colours (Charm Maker relief.outline_raise)
 RIDGE_ROUND = 0.3           # its rounded shoulders (half his 0.6 mm thinnest line: a full round top there)
-TOP = SLAB + RAISE          # top of the ridges and of the arms: 2.0, like C1 and C5
+TOP = SLAB + RAISE          # top of the ridges and of the arms: 1.6
 WALL_TOP = 5.0              # C3's wall, from the cap's underside
-HAT = [(10.0, 4.0), (15.0, 5.0), (20.4, 4.0), (28.0, 2.0)]   # (y, top) along the hat, the sheet's side view
+HAT = [(10.0, 4.0), (15.0, 5.0), (20.4, 4.0), (28.0, TOP)]   # (y, top) along the hat, the sheet's side view
 EDGE_ROUND = J2.TOP_ROUND   # 0.6 mm: the working parts' top edges, like the printed arms
 SKIN = 0.84                 # colours fill the top 7 layers (0.12 mm), so a light fill hides a dark outline colour below
 MIN_LINE = 0.45             # thinner outline strokes are widened to this (one line of a 0.4 mm nozzle)
@@ -72,6 +72,9 @@ DOME_TOP, DOME_EDGE = 4.0, 1.2                # C2
 RIM_LINE = 1.0              # the princess's rim: an outline ring this wide round the edge
 LIP_OUT = 21.2              # the dome's and the wall's lip: from J2.ARM_DROP_FROM (20.4) out to here
 STEP = 0.06                 # height of each step of a rounded edge (half a 0.12 mm layer)
+FINE = 3                    # the pixel maps are traced 3 times finer than his picture ...
+SMOOTH = 0.12               # ... after a Gaussian vote this wide (mm), so lines come out smooth (Allen: "I want the
+                            # lines to be smoother, like the scales, cat tails, wizard")
 DENSITY = J2.DENSITY
 
 PLUM = (58, 46, 76)
@@ -244,22 +247,41 @@ def stretch_wall(labels: np.ndarray, kinds: np.ndarray, r_in: float = 15.0, keep
 
 # ---------------------------------------------------------------- plan shapes
 
+def refine(m: np.ndarray, within: np.ndarray | None = None) -> np.ndarray:
+    """A map of labels FINE times finer, each pixel taking the label with the most weight around it (a Gaussian
+    SMOOTH mm wide): smooth edges, his lines' small wobbles and the pixel steps gone. With `within` (a finer mask),
+    only the labels inside it vote and pixels outside it are 0."""
+    n = m.shape[0] * FINE
+    best = np.full((n, n), -1.0, np.float32)
+    out = np.zeros((n, n), m.dtype)
+    for v in np.unique(m if within is None else m[m > 0]):
+        w = cv2.resize(cv2.GaussianBlur((m == v).astype(np.float32), (0, 0), SMOOTH * PX), (n, n),
+                       interpolation=cv2.INTER_LINEAR)
+        up = w > best
+        best[up], out[up] = w[up], v
+    if within is not None:
+        out[~within] = 0
+    return out
+
+
 def cs_of(mask: np.ndarray, grow: float = 0.0) -> CS:
-    """The pixels as a CrossSection in mm (centre of the picture at the origin, +y up), grown by `grow` mm."""
+    """The pixels as a CrossSection in mm (centre of the picture at the origin, +y up), grown by `grow` mm. The
+    picture is his (PX pixels a mm) or FINE times finer."""
     n = mask.shape[0]
     c = n // 2
+    px = PX * n / 901
     contours, _ = cv2.findContours(u8(mask), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
     loops = []
     for ct in contours:
         ct = cv2.approxPolyDP(ct, 0.5, True)[:, 0, :].astype(float)
         if len(ct) < 3:
             continue
-        loops.append(np.c_[(ct[:, 0] - c) / PX, (c - ct[:, 1]) / PX])
+        loops.append(np.c_[(ct[:, 0] - c) / px, (c - ct[:, 1]) / px])
     if not loops:
         return CS()
     cs = CS.even_odd(loops)
     # the contour runs through the edge pixels' centres: half a pixel out to the pixels' edge, then `grow`
-    return cs.offset(0.5 / PX + grow, m3d.JoinType.Round)
+    return cs.offset(0.5 / px + grow, m3d.JoinType.Round)
 
 
 def prism(cs: CS, z0: float, z1: float) -> M:
@@ -342,11 +364,17 @@ def build(folder: Path, key: str, tones: str = "two"):
         labels, kinds = princess_rim(labels, kinds)
     if key == "shield":
         labels, kinds = stretch_wall(labels, kinds)
-    alpha = labels >= 0
+    # traced FINE times finer, smoothed
+    alpha = refine((labels >= 0).astype(np.uint8)).astype(bool)
+    labels = refine(labels + 1, alpha).astype(np.int32) - 1
+    kinds = refine(kinds, alpha)
     S = cs_of(alpha)
     # (the working parts a little bigger than drawn, inside the cat's outline, so they and the rest meet exactly)
     km = {k: cs_of(alpha & (kinds == v), grow=0.1) ^ S for k, v in KIND.items()}
     weapons = km["arm"] + km["hat"] + km["wall"]
+    # that 0.1 mm stands up as the side of a working part: the outline's colour, so a side is one colour all up
+    # (Allen: "the inner side vertical part of the shield should be one solid color")
+    sides = weapons - (cs_of(alpha & np.isin(kinds, [KIND["arm"], KIND["hat"], KIND["wall"]])) ^ S)
     pieces = [plug()]
     if key == "princess":
         pieces.append(dome_solid())
@@ -369,7 +397,7 @@ def build(folder: Path, key: str, tones: str = "two"):
         solid = bits[0]
     # colours: the top SKIN mm under every upward face, cut by each colour's shape seen from above
     skin = solid - solid.translate((0, 0, -SKIN))
-    parts, taken = [], cs_of(labels == 0)          # each colour stops where the outline starts
+    parts, taken = [], cs_of(labels == 0) + sides  # each colour stops where the outline starts
     for i in range(1, len(palette)):
         shape = cs_of(labels == i, grow=0.0) - taken
         if shape.is_empty():
