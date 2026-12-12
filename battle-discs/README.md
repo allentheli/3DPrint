@@ -2,10 +2,9 @@
 
 `battle-discs-job3.3mf`: one plate, made from your X2D project. Every piece already carries 0.12 mm layers, 100%
 infill and elephant foot 0.15 mm, and C1b alone has supports. **File > Open Project**, **Slice plate**, **Print plate**.
-- R4, H6, S7, F5: the four outline bases (round, hexagon, star, flower), each with the tested band its number says, all
-  3.5 mm tall. Printed band-up; the ID is on the deck.
+- R7, H6, S7, F8: the four outline bases (round, hexagon, star, flower), each with the tested band its number says, all
+  3.5 mm tall, no wall (the band runs up to the top on every one). Printed band-up; the ID is on the deck.
 - E1 to E8: B1 to B8 with the new edge (the band runs up to the small top chamfer), all with the hex hole.
-- R7, F8: R4 and F5 with no wall (the band runs up to the top), to flick against R4 and F5: wall or no wall.
 - C1b: C1 with the 11.88 mm plug, engraved 88. Prints plug-down on supports.
 
 (Built with `--set job3`, to `output/battle-discs/job3/`; table `job3_pieces.csv`, outlines in `outline_bases.py`.)

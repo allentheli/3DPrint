@@ -12,10 +12,10 @@ Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says wha
   a variety; B9 same as B4; drop B12, B13 and pocketed bases (sturdy under tops); bases and tops print separately (no
   B14); tops all fine; pieces bump instead of going over, because the band stops 1.6 mm under the top.
 - **Job 3: built 2026-12-12, not printed.** Allen's rules for bases and toppers (word for word in `CLAUDE.md`):
-  four outlines with ports, one height, toppers are the cats. Job 3 = the four outline bases R4 (round, B4), H6
-  (hexagon, B6), S7 (star, B7), F5 (flower, B5), all 3.5 mm; plus E1-E8 (B1-B8 with the 0.3 mm rim) and C1b (11.88
-  plug); plus R7 and F8, R4 and F5 with no wall (Allen "torn on what to do with the walls"). Waiting on: do pieces go
-  over each other now; wall or no wall (R4 against R7, F5 against F8).
+  four outlines with ports, one height, toppers are the cats. **No walls** (Allen, 2026-12-12: "Let's just do no
+  wall"): every base has the 0.3 mm rim, so every base has the 2.6 mm lift and is 3.5 mm tall; bands differ by width
+  (5, 8, 11) and outline. Job 3 = the four outline bases R7 (round, B7), H6 (hexagon, B6), S7 (star, B7), F8 (flower,
+  B8); plus E1-E8 (B1-B8 with the 0.3 mm rim) and C1b (11.88 plug). Waiting on: do pieces go over each other now.
   Next after that: the cat toppers (his concept sheet; not started). Ask him only about game design.
 - **How Allen wants handovers (2026-12-11): "Keep this lean."** Build and check the parts yourself, then give him
   **one 3MF with everything on as few plates as fit** (his X2D bed is 256 x 256 mm; he asked: "put them all into the same
@@ -376,4 +376,12 @@ Fixes on the way (mine):
   rises towards the rim, an upper-side one falls. Every earlier piece measures the same.
 
 Not tested: nothing of job 3 printed; no Bambu Studio here.
+
+## 2026-12-12: no walls
+
+Allen: "Let's just do no wall". Every base gets the 0.3 mm rim; at one height (3.5 mm) that fixes every base's lift at
+2.6 mm, so the bands left are B6 (2.6 x 5), B7 (2.6 x 8) and B8 (2.6 x 11). R4 and F5 (1.1 mm rim) are gone from job 3;
+the outline bases are R7 (round, B7), H6 (hexagon, B6), S7 (star, B7) and F8 (flower, B8). Job 3 is back to 13 pieces
+on one plate (rows of four, C1b alone in front); E1-E8 stay (he can delete them in Bambu Studio). The test now holds
+every outline base to the 0.3 mm rim.
 

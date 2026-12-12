@@ -1,10 +1,8 @@
 part,label,kind,thickness_mm,plate_edge,band,extras,id_faces,dot,plate,print,expected_mass_g,tests
-R4,R4,outline,3.5,0.6x0.6,1.8x8,outline round; hole 12.0,plate,no,1,solid,,"Round base, band B4 (balanced), rim 1.1"
+R7,R7,outline,3.5,0.6x0.6,2.6x8,outline round; hole 12.0,plate,no,1,solid,,"Round base, band B7, rim 0.3 (no wall)"
 H6,H6,outline,3.5,0.6x0.6,2.6x5,outline hexagon; hole 12.0,plate,no,1,solid,,"Hexagon base, band B6 (flyer), rim 0.3"
 S7,S7,outline,3.5,0.6x0.6,2.6x8,outline star; hole 12.0,plate,no,1,solid,,"Star base, band B7 (high and steep), rim 0.3"
-F5,F5,outline,3.5,0.6x0.6,1.8x11,outline flower; hole 12.0,plate,no,1,solid,,"Flower base, band B5 (glider), rim 1.1"
-R7,R7,outline,3.5,0.6x0.6,2.6x8,outline round; hole 12.0,plate,no,1,solid,,"R4's twin with the thin edge: band B7, rim 0.3 (wall or no wall)"
-F8,F8,outline,3.5,0.6x0.6,2.6x11,outline flower; hole 12.0,plate,no,1,solid,,"F5's twin with the thin edge: band B8, rim 0.3 (wall or no wall)"
+F8,F8,outline,3.5,0.6x0.6,2.6x11,outline flower; hole 12.0,plate,no,1,solid,,"Flower base, band B8 (the gentlest at 2.6), rim 0.3 (no wall)"
 E1,E1,band,2.8,0.6x0.6,1.9x5,hole 12.0,plate,yes,1,solid,,"B1 with the new edge: the band runs up to the top chamfer (rim 0.3), socketed"
 E2,E2,band,2.8,0.6x0.6,1.9x8,hole 12.0,plate,yes,1,solid,,"B2 with the new edge, socketed"
 E3,E3,band,3.4,0.6x0.6,2.5x5,hole 12.0,plate,yes,1,solid,,"B3 with the new edge, socketed"

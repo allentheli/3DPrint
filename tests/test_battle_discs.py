@@ -120,10 +120,8 @@ def test_job3_builds_and_measures(tmp_path):
     assert {p.extras["outline"] for p in bases} == set(J2.OB.KINDS)
     tested = {(b.band[1], b.band[2]) for b in old.values() if b.part in [f"B{k}" for k in range(1, 9)]}
     tallest = max(p.band[1] for p in bases)
-    for wall, twin in (("R4", "R7"), ("F5", "F8")):                                  # wall or no wall, same outline
-        a, b = new[wall], new[twin]
-        assert (a.extras, a.T, a.band[2]) == (b.extras, b.T, b.band[2]) and b.band[1] == tallest
-        assert abs(a.T - a.plate_edge[0] - a.band[1] - 1.1) < 1e-9
+    for p in bases:                                                                   # "Let's just do no wall"
+        assert abs(p.T - p.plate_edge[0] - p.band[1] - J2.RIM_MIN) < 1e-9
     for p in bases:
         assert (p.band[1], p.band[2]) in tested                                       # a band he flicked
         assert abs(p.T - (tallest + J2.RIM_MIN + p.plate_edge[0])) < 1e-9             # one height: the tallest band's
@@ -137,9 +135,9 @@ def test_job3_builds_and_measures(tmp_path):
 
 @pytest.mark.parametrize("name, change", [
     ("S7", dict(band=("straight", 2.54, 8.0))),                          # lift off by 0.06
-    ("F5", dict(band=("straight", 1.8, 11.07))),                         # footprint off by 0.07
+    ("F8", dict(band=("straight", 2.6, 11.07))),                         # footprint off by 0.07
     ("H6", dict(extras={"outline": "hexagon", "hole": "12.07"})),
-    ("R4", dict(T=3.56)),                                                # rim and height off
+    ("R7", dict(T=3.56)),                                                # rim and height off
 ])
 def test_job3_a_wrong_outline_base_is_flagged(name, change):
     good = {p.part: p for p in J2.read_table(J2.SETS["job3"]["table"])}[name]

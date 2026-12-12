@@ -138,8 +138,8 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     pieces (`make_test_pieces.py --job 2 --template ...`, code in `job2.py`), one 3MF with two plates plus the STLs,
     printed 2026-12-12; plug locked at 11.88 mm; pieces bumped instead of going over. Job 3 (`--set job3`): his four
     outline bases (round, hexagon, star, flower; `outline_bases.py`), one height, plus B1-B8 with the band up to the
-    top chamfer, a top with the 11.88 plug, and R7/F8 (R4/F5 with no wall: he is torn on the thick rims); built, not
-    printed. Allen wants lean handovers: the files and a short
+    top chamfer, and a top with the 11.88 plug; no walls (Allen: every base the 0.3 mm rim, so the 2.6 mm lift);
+    built, not printed. Allen wants lean handovers: the files and a short
     note, only failing checks mentioned.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it

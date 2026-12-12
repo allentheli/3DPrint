@@ -195,3 +195,9 @@ Job 3: the four outline bases.
 - Star: straight lines from each port arc to a valley 16 mm from the centre, midway between ports, valleys rounded 2 mm.
 
 Each base has its assigned band, a round footprint, and the hexagon hole, 12.0 mm across the flats with its corners on the ports. Keep at least 3 mm of band everywhere and 2 mm of footprint around the hole. If a combination breaks that, shrink the footprint as little as possible and tell me. Engrave each base's ID on the deck between the hole and the rim. Print band-up with no supports. Same script and rules as before, checks run by you, no extra documents. Report each part's mass, and give me the files and only what I need to print them.
+
+## The walls (Allen, 2026-12-12, word for word)
+
+I am torn on what to do with the walls
+
+Let's just do no wall
