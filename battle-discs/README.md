@@ -1,3 +1,19 @@
+# Battle discs: cat tops
+
+`battle-discs-cat-tops.3mf`: one plate, the seven cat tops, made from your X2D project. Each top has two parts, outline
+and fill (they start on black and white: pick your team's two). Every top already carries 0.12 mm layers, 100% infill,
+elephant foot 0.15 and supports (normal(auto), **Top Z distance** 0.24 mm: PLA supports that lift off). They print
+plug-down. **File > Open Project**, **Slice plate**, **Print plate**.
+
+PETG where the supports touch (peels off clean, smoother underside), not stored in the file (a zero gap with PLA
+supports would weld them on): put PETG in a free AMS slot and add it to the **Filament** list with **+**; in the
+**Support** tab (Global is fine: every piece on this plate has supports) set **Support/raft interface** to the PETG,
+leave **Support/raft base** on **Default**, and click **Yes** in the **Suggestion** box (by hand if no box: **Type**
+tree(auto), **Top Z distance** 0, **Top interface spacing** 0, **Interface pattern** Rectilinear Interlaced,
+**Independent support layer height** off).
+
+(Built with `cat_tops.py` then `cat_tops_3d.py --template <his X2D project>`, to `output/battle-discs/cat-tops-3d/`.)
+
 # Battle discs, job 3: outline bases
 
 `battle-discs-job3.3mf`: one plate, made from your X2D project. Every piece already carries 0.12 mm layers, 100%
