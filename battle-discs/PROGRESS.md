@@ -210,3 +210,25 @@ front right of plate 2, the only plate with two filaments; `write_3mf` checks it
 (taking its depth as at most 60 mm). Read back: two plates (18 and 8), settings on all 26 pieces, supports only on
 plate 2, job 2's title, tower spot (185, 10) on both plates, every centre on its plate. New test with a stand-in
 template (his file stays out of git).
+
+## 2026-12-12: his research and design brief, reviewed
+
+Allen sent his big-picture document ("this is the bigger picture, review that please and discuss"), dated 2026-12-10:
+saved as `research-brief.md`. What I raised (game design is his call; nothing built from it yet):
+- **Out of date against the base-and-top design:** "plays the same either way up" (pieces are now one-sided, so a flip
+  lands a cat on its top); "Art as a stat" still names the old five classes and the 3 mm relief budget; "classes are
+  small changes" against 14 mm arms and a 5 mm wall; its print rules (round every edge 0.5 mm, bottom chamfer 0.3-0.4)
+  against the job briefs' 0.2 mm rounding and 0.6 x 0.6 chamfer (a 0.5 mm round takes half of a 1 mm rim).
+- **For job 2's flick test:** assembled pieces weigh about 6-10 g (bases 3.6-5.6 g, tops 2.6-4.4 g), 3-5 times an
+  original, and only S1 takes tops: flick S1 bare, with C1 and with C2. Whether a rim-covering top (C2's sloped dome
+  edge) still ollies. The tops all have the 11.7 mm plug, so if the tiles pick 11.6 or 11.8 the tops feel tight or
+  loose; the next print uses the winner (the Taipei crush ribs are the fallback if none holds).
+- **Risks:** long arms as levers (bend-test C6 before the full set; a broken arm is a small sharp piece); flips more
+  likely with a top's higher centre of mass; the arena's 5.5 mm slit is below most cats with a top (S1 + C1 is 5.4 mm,
+  C2 7.4, C3 8.4), so only plain cats could leave through slits.
+- **Suggested for his open rules:** a leader cat per side (from Chinese chess: capture it to win); a cat on its back is
+  righted where it lies as its owner's next move (free in the kids' duel); start with the six special cats and three
+  cat-cats a side.
+- **Offered:** the kids draw the cats on charm cards and the drawings become flush colour inlay on the tops (his table:
+  flush inlay is pure decoration).
+

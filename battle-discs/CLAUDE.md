@@ -3,7 +3,8 @@
 Saved from Allen's brief of 2026-12-11, word for word below the line, except the last section, which his
 message cut off (see the note there). His job 1 results, a design update and job 2 (2026-12-12) are added at the end,
 also word for word: **where the design update differs from the earlier sections (rules, classes, the open problem),
-the update wins.** What has been built and decided since is in `PROGRESS.md`: read it first. The rest of this
+the update wins.** What has been built and decided since is in `PROGRESS.md`: read it first. His bigger picture
+(history, physics model, cast, arena, rules, print rules) is `research-brief.md`, his own document. The rest of this
 repository is the Charm Maker and other models (`../CLAUDE.md`); this game lives only in this folder.
 
 ---
