@@ -1,7 +1,8 @@
 # Battle discs: cat tops
 
 `battle-discs-cat-tops.3mf`: one plate, the seven cat tops, made from your X2D project. Each top has two parts, outline
-and fill (they start on black and white: pick your team's two). Every top already carries 0.12 mm layers, 100% infill,
+and fill (they start on black and white: pick your team's two). The outline is only on the top face; the underside,
+the sides below the top and the plug are the fill colour. Every top already carries 0.12 mm layers, 100% infill,
 elephant foot 0.15 and PLA supports, also as the file's Global settings: **Enable support** on, **Type** normal(auto),
 **On build plate only** on, **Threshold angle** 30, **Top Z distance** 0.24 mm (two layers: the gap that lets PLA
 supports lift off). They print plug-down. **File > Open Project**, **Slice plate**, **Print plate**.

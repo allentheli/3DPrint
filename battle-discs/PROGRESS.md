@@ -569,3 +569,10 @@ tab showed them off. The tops' supports are now also the file's Global settings 
 `project_settings`, used by `cat_tops_3d.SUPPORTS`): Enable support on, normal(auto), On build plate only, threshold
 30, Top Z distance 0.24 (two 0.12 layers), and the 0.12 mm / 100% / elephant foot 0.15 the tops carry. Read back from
 the file. Not sliced here (no Bambu Studio).
+
+Allen: "outline should be black, but the underside doesnt need to be". The outline part was the whole top under the
+colours (the cap's underside, the sides below the top 0.84 mm, the plug), so most of each top was black. Now the
+outline is only the top 0.84 mm (7 layers) under his outline; everything else goes to the fill (in `--colours full`, to
+the biggest colour). The working parts' 0.1 mm sides go with the fill too, so the shield wall's inner face is still one
+colour, now the fill. The number of colour changes per layer stays the same (two colours only in the top 0.84 mm).
+Outline per top now 0.21-0.43 g. All checks pass; the 3MF reads back outline on filament 5, fill on 1, supports on.

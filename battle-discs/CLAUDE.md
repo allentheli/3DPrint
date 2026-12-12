@@ -280,3 +280,7 @@ part of the shield should be one solid color, there is some pattern on them
 r we using the PETG support?
 
 ok it doesnt have the support on, I'll try without PETG, what setting should I use with just normal PLA support
+
+## Outline colour (Allen, 2026-12-12, word for word)
+
+outline should be black, but the underside doesnt need to be

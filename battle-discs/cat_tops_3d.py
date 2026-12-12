@@ -20,10 +20,10 @@ exception of their weapons if applicable". Read as the Charm Maker's "raised lin
   front is +y), so every top fits every base.
 
 Two colours a top (Allen, 2026-12-12: "make the color two tone ... just like black and while or which every 2 color
-I choose for each team"): his outline (with the body under the colours, the sides and the plug) is one part, everything
-else the other; he picks the two filaments per team in Bambu Studio (they start on black and white). `--colours full`
-gives each of his colours its own part instead (his shading merged into its colour). Either way, outline strokes
-thinner than 0.45 mm are widened and specks too small to print go to the colour around them.
+I choose for each team"): his outline, only in the top 0.84 mm ("outline should be black, but the underside doesnt need
+to be"), is one part; everything else (the colours, the underside, the sides below the top, the plug) is the other. He
+picks the two filaments per team in Bambu Studio (they start on black and white). `--colours full` gives each of his
+colours its own part instead (his shading merged into its colour). Either way, outline strokes thinner than 0.45 mm are widened and specks too small to print go to the colour around them.
 
     python -I battle-discs/cat_tops_3d.py output/battle-discs/cat-tops [--template his.3mf] [--only unicorn ...]
 
@@ -64,7 +64,7 @@ TOP = SLAB + RAISE          # top of the ridges and of the arms: 1.6
 WALL_TOP = 5.0              # C3's wall, from the cap's underside
 HAT = [(10.0, 4.0), (15.0, 5.0), (20.4, 4.0), (28.0, TOP)]   # (y, top) along the hat, the sheet's side view
 EDGE_ROUND = J2.TOP_ROUND   # 0.6 mm: the working parts' top edges, like the printed arms
-SKIN = 0.84                 # colours fill the top 7 layers (0.12 mm), so a light fill hides a dark outline colour below
+SKIN = 0.84                 # colours fill the top 7 layers (0.12 mm): the outline hides the fill colour under it
 MIN_LINE = 0.45             # thinner outline strokes are widened to this (one line of a 0.4 mm nozzle)
 MIN_COLOUR = 0.4            # a colour narrower than this goes to the colour around it
 MIN_AREA = 0.25             # mm²: smaller specks of a colour too
@@ -399,19 +399,32 @@ def build(folder: Path, key: str, tones: str = "two"):
     bits = sorted(solid.decompose(), key=lambda m: -m.volume())     # specks the booleans leave (no volume)
     if len(bits) > 1 and all(b.volume() < 0.01 for b in bits[1:]):
         solid = bits[0]
-    # colours: the top SKIN mm under every upward face, cut by each colour's shape seen from above
+    # colours: the top SKIN mm under every upward face, cut by each colour's shape seen from above. The outline is
+    # only that skin; everything under the colours (the cap's underside, the sides below the top, the plug) is the
+    # biggest fill colour (Allen, 2026-12-12: "outline should be black, but the underside doesnt need to be").
+    # The 0.1 mm sides go with it, so a working part's side is one colour all the way down (Allen: "the inner side
+    # vertical part of the shield should be one solid color").
+    if key == "princess":
+        sides = CS()                                                  # (no raised parts on her dome)
     skin = solid - solid.translate((0, 0, -SKIN))
+    col = lambda shape: skin ^ prism(shape, -5, 10)                   # noqa: E731
+    line = col(cs_of(labels == 0) - sides)
     parts, taken = [], cs_of(labels == 0) + sides  # each colour stops where the outline starts
     for i in range(1, len(palette)):
         shape = cs_of(labels == i, grow=0.0) - taken
         if shape.is_empty():
             continue
         taken = taken + shape
-        p = skin ^ prism(shape, -5, 10)
+        p = col(shape)
         if p.volume() > 1e-4:
-            parts.append((palette[i][0], palette[i][1], p))
-    body_part = solid - M.batch_boolean([p for _, _, p in parts], m3d.OpType.Add) if parts else solid
-    parts.insert(0, (palette[0][0], palette[0][1], body_part))
+            parts.append([palette[i][0], palette[i][1], p])
+    base = solid - M.batch_boolean([line] + [p for _, _, p in parts], m3d.OpType.Add)
+    if parts:
+        big = max(parts, key=lambda q: q[2].volume())
+        big[2] = big[2] + base
+        parts = [(palette[0][0], palette[0][1], line)] + [tuple(q) for q in parts]
+    else:
+        parts = [(palette[0][0], palette[0][1], line + base)]
     return solid, parts, dict(labels=labels, kinds=kinds, S=S, km=km, notes=notes, palette=palette)
 
 

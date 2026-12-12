@@ -564,4 +564,5 @@ per model and points here. Read a model's entry before changing it, and add to i
   smooth weapons; after his notes the wizard holds his staff in his paw, tails are striped (the unicorn's rainbow),
   the mermaid has scales, the horn has lines and the shield's wall is plain with dots. After more play he asked for
   thinner tops (job 3's were 2.0 mm) and an 11.85 plug (11.88 too tight): the flat cats went to 2.0 mm, then 1.6 at his say (dome,
-  hat and wall stay taller), plug 11.85; lines smoothed (traced 3 times finer after a 0.12 mm Gaussian vote); not printed.
+  hat and wall stay taller), plug 11.85; lines smoothed (traced 3 times finer after a 0.12 mm Gaussian vote); the outline colour only on the top
+  face (the underside, lower sides and plug in the fill colour, his ask); not printed.
