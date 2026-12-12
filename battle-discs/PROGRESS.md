@@ -18,8 +18,8 @@ Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says wha
   B8), and C1b and C5b (C1 and C5 with the 11.88 plug) to try on them; E1-E8 dropped. Waiting on: do pieces go
   over each other now. The hexagon and star have pointed corners (Allen: "crisper/sharper edges").
 - **Tops: two sets (Allen, 2026-12-12):** the cat army (his concept sheet) and a set inspired by Chinese chess, cats
-  first. Cat tops: proposal sheet drawn (`cat_tops.py`, top views at true scale, weapons to 34 mm), waiting on his
-  OK before the printable tops.
+  first. Cat tops: second sheet sent (his own drawings cut out of his concept sheet by `cat_tops.py`, weapons moved
+  out), waiting on his OK before the printable tops.
   Next after that: the cat toppers (his concept sheet; not started). Ask him only about game design.
 - **How Allen wants handovers (2026-12-11): "Keep this lean."** Build and check the parts yourself, then give him
   **one 3MF with everything on as few plates as fit** (his X2D bed is 256 x 256 mm; he asked: "put them all into the same
@@ -440,3 +440,37 @@ spin; her old C7 wings at 8 mm past "dont really spin"). Shield: the wall flush 
 ends on ports (C3's wall, which he liked). Princess: the dress a dome to the edge all round, ending in the lip. Cat-cat:
 nothing past the base, a bare ledge (the pawn). Sheet: `output/battle-discs/cat-tops/cat-tops-proposal.png`.
 
+## 2026-12-12: cat tops, second sheet (his drawings, cut out)
+
+Allen on the first sheet: the mermaid's fins faced the wrong way, "the cats dont look as cute as the original", the
+"come" should be like the ones printed, the wizard's hat should come out and slope "so people can slide off", the
+fairy need not spin (wings 12 and 8 mm past); then "can loose some of the pattern or detail ... we just need the cat
+itself not the background".
+
+`cat_tops.py` now cuts each cat out of his concept sheet instead of drawing it from shapes: `python -I
+battle-discs/cat_tops.py <concept.pdf or concept-sheet.jpeg> output/battle-discs/cat-tops`. His ring is the 40 mm base
+(its outer edge 243 px from the centre: 12.15 px per mm), so the cats keep his size. The cut follows his plum outline:
+the ring's own stroke is dropped where card is outside it and ring band inside it, everything the outline encloses is
+the cat, pockets of ring between parts are dropped, then thin bits past the outline (whiskers on the background) are
+trimmed by a 0.55 mm opening, the one piece kept and its outline inked again. Each cat is saved as an RGBA picture
+(`output/battle-discs/cat-tops/<cat>.png`, 900 px = 74 mm, centre in the middle), for the 3D tops.
+The concept sheet is not in git; `output/battle-discs/cat-tops/concept-sheet.jpeg` is the picture taken out of his PDF.
+
+Changed parts, drawn in his style (plum outline 0.74 mm, his colours):
+- Unicorn: horn straight out the front to 34 mm, 6 mm wide at the head to 4 mm at the round tip. I read "the come" as
+  the dome (the princess's dress: C2's profile, 1.2 mm at the edge to 4.0 at the centre, shown in a side view) and also
+  made the horn as stout as the arms he printed, in case he meant the cone.
+- Wizard: his hat's brim and foot stay; the cone above is redrawn straight out the front port, tip at 28 mm (8 mm
+  past, my pick), with his star and moon. In 3D its top falls from 5.0 mm on the head to 2.0 at the tip (about 13
+  degrees). The staff is turned 9 degrees about where his crosses the tail, so it leaves the base at the front-right
+  port (30 degrees); it leans 51 degrees from that port's direction, so the orb (6.6 mm, far side at 34 mm) sits at 50
+  degrees. 3.6 mm wide (his 1.4 mm would snap). Where his staff crossed the tail and the new one does not cover, the
+  tail is filled in from around it.
+- Mermaid: his fin (lobes facing outward, as he drew it) moved back 6.6 mm to reach 34 mm, on a stem 5 mm wide where
+  it meets the fin, from his tail.
+- Fairy: his wings are see-through on the sheet (the ring shows through), so they are drawn again as solid pale-blue
+  wings with white veins: narrow at the body, a broad round end; the front pair out the front-diagonal ports to 32 mm
+  (13 mm across the end), the back pair out the back-diagonal ports to 28 mm (9.5 mm).
+- Cat-cat, princess, shield: as drawn (the shield's wall ends already sit on the front-diagonal ports).
+Measured on the pictures: every part past the circle crosses it within 2.5 degrees of a port (the staff 1.5); reaches
+34.0 (horn, orb, fin), 28.0 (hat), 32.0 and 28.0 (wings). Sheet: `output/battle-discs/cat-tops/cat-tops-proposal.png`.

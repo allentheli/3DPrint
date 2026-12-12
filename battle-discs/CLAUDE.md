@@ -221,3 +221,13 @@ tall." Not in git: a new session asks him to upload it again.)
 ok as that is printing, we can work on the top now, I want two sets of tops, one as the cat army as it is, the other one
 inspired by the chinese chess
 we will work on the cat top first, now the "weapons" of those need to come out more
+
+## Cat tops, on the first sheet (Allen, 2026-12-12, word for word)
+
+the hermaid tail fins r facing the wrong way, it should face outward
+and the cats done look as cute as the original
+the come should be similar to the prior ones we printed too
+the wizzard head can come out too and should be a little slopped so people can slide off
+the fairy doesnt need to spin, wings can be a little shorter maybe 12 and 8mm?
+
+can loose some of the pattern or detail if you need to, and we just need the cat itself not the background

@@ -1,5 +1,12 @@
 # Changelog
 
+## Battle disc game: cat tops from Allen's own drawings (2026-12-12)
+
+- `battle-discs/cat_tops.py` cuts the seven cats out of his concept sheet (no ring, no background, whiskers trimmed at
+  the face) and moves the working parts out to the ports in his style: horn and orb and mermaid fin to 34 mm, wizard's
+  hat to 28 mm (sloped in 3D), fairy wings to 32 and 28 mm; the princess's dress is C2's dome. Writes one RGBA picture
+  per cat and the proposal sheet.
+
 ## Battle disc game: job 3, outline bases and new-edge bases (2026-12-12)
 
 - Allen's rules for bases and toppers, and four outline bases: `battle-discs/outline_bases.py` (round, hexagon, flower,
