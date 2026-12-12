@@ -145,6 +145,25 @@ def test_job3_a_wrong_outline_base_is_flagged(name, change):
     assert J2.measure(good, b_good, mesh)["flags"]
 
 
+def test_pointed_corners_touch_the_circle_at_the_ports():
+    """Allen (2026-12-12): crisper hexagon and star. With no port arc each corner is a point (rounded 0.2 mm in plan) on
+    the 40 mm circle at a hole corner; the middle stays solid (star valleys still at 16)."""
+    import math
+    for kind in ("hexagon", "star"):
+        loop, _ = J2.OB.outline(kind, 0.0)
+        th, r = J2.OB.polar(loop)
+        assert r.max() <= 20.0 + 1e-9 and r.min() >= 16.0 - 1e-9
+        deg = np.degrees(np.mod(th, 2 * math.pi))
+        for port in range(0, 360, 60):
+            d = (deg - port + 180) % 360 - 180
+            near = np.abs(d) < 25
+            k = np.argmax(np.where(near, r, -np.inf))
+            assert abs(r[k] - 20.0) < 1e-9 and abs(d[k]) < 1e-6
+            assert np.sum(near & (r > 20.0 - 1e-4)) <= 3                              # a point, not an arc
+    parts = {p.part: p for p in J2.read_table(J2.SETS["job3"]["table"])}
+    assert parts["H6"].extras["port"] == parts["S7"].extras["port"] == "0"
+
+
 def test_outlines_follow_the_rules():
     """Nothing past the 40 mm circle, six 6 mm ports on the hole's corners, the middle 32 mm solid, valleys at 16."""
     import math

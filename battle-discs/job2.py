@@ -501,7 +501,8 @@ def build_outline(p: Part) -> Built:
     footprint's edge out to the outline at the band's lift, a rim up to the 0.6 x 0.6 top chamfer, the hexagon hole
     with its corners on the ports, the ID on the deck (the face on the plate, the top in play)."""
     kind = p.extras["outline"]
-    loop, info = OB.outline(kind)
+    port = float(p.extras.get("port", OB.PORT_ARC))         # 0: pointed corners (Allen: crisper hexagon and star)
+    loop, info = OB.outline(kind, port)
     T, (lb, wb) = p.T, p.plate_edge
     _, lift, width = p.band
     R_min = float(np.hypot(loop[:, 0], loop[:, 1]).min())
@@ -533,7 +534,7 @@ def build_outline(p: Part) -> Built:
         p.notes.append("ID left off: no room on the deck")
     faces = [Face("plate", 0.0, +1, marks)] if marks is not None else []
     expect = dict(kind=kind, loop=loop, info=info, lift=lift, width=width, r_fp=r_fp, rim=rim, hole=flats,
-                  hole_corner=hole_corner, R_min=R_min)
+                  hole_corner=hole_corner, R_min=R_min, port=port)
     return Built(cut_marks(solid, faces), faces, expect)
 
 
@@ -784,8 +785,14 @@ def measure_outline(c: Checks, p: Part, b: Built, mesh, res):
     if e["kind"] != "round":
         for pa in OB.PORT_ANGLES:
             d = (th - pa + 180) % 360 - 180
-            dd = d[(np.abs(d) < 25) & (rr > OB.PORT_RADIUS - 1e-4)]   # the flower's petals leave it tangentially
-            c.add(f"port at {pa:.0f} deg: arc on the 40 mm circle (mm)", OB.PORT_ARC,
+            near = np.abs(d) < 25
+            if e["port"] == 0:                               # a pointed corner: its tip on the circle, at the port
+                k = np.argmax(np.where(near, rr, -np.inf))
+                c.add(f"corner at {pa:.0f} deg: tip on the 40 mm circle", OB.PORT_RADIUS, float(rr[k]))
+                c.add(f"corner at {pa:.0f} deg: tip's direction (deg)", 0.0, float(d[k]), tol=0.1, unit="deg")
+                continue
+            dd = d[near & (rr > OB.PORT_RADIUS - 1e-4)]       # the flower's petals leave it tangentially
+            c.add(f"port at {pa:.0f} deg: arc on the 40 mm circle (mm)", e["port"],
                   math.radians(float(dd.max() - dd.min())) * OB.PORT_RADIUS)
             c.add(f"port at {pa:.0f} deg: centred (deg)", 0.0, float(dd.max() + dd.min()) / 2, tol=0.1, unit="deg")
         for va in [pa + 30 for pa in OB.PORT_ANGLES]:
@@ -809,7 +816,12 @@ def measure_outline(c: Checks, p: Part, b: Built, mesh, res):
         c.add(f"{ang:.0f} deg: footprint radius (round)", r_fp, foot)
         if ang % 30 == 0:                                    # square to the outline here: the top chamfer is 0.6 x 0.6
             c.add(f"{ang:.0f} deg: top chamfer lift", lb, got["plate"][0])
-            c.add(f"{ang:.0f} deg: top chamfer width", p.plate_edge[1], got["plate"][1])
+            if e["port"] == 0 and ang % 60 == 0:             # a pointed corner: the cut runs down its middle, where
+                deck = sg.Polygon(loop).buffer(-p.plate_edge[1], quad_segs=32)   # the 0.6 chamfers of its sides meet
+                d_here = float(OB.radius_at(np.asarray(deck.exterior.coords)[:-1], np.array([math.radians(ang)]))[0])
+                c.add(f"{ang:.0f} deg: top chamfer width (down the corner's middle)", R_here - d_here, got["plate"][1])
+            else:
+                c.add(f"{ang:.0f} deg: top chamfer width", p.plate_edge[1], got["plate"][1])
             c.add(f"{ang:.0f} deg: rim", e["rim"], T - got["plate"][0] - got["upper"][0])
     band = float(rr.min()) - float(np.mean(feet))
     c.add("narrowest band", e["R_min"] - r_fp, band)

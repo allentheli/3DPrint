@@ -16,7 +16,7 @@ Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says wha
   wall"): every base has the 0.3 mm rim, so every base has the 2.6 mm lift and is 3.5 mm tall; bands differ by width
   (5, 8, 11) and outline. Job 3 = the four outline bases R7 (round, B7), H6 (hexagon, B6), S7 (star, B7), F8 (flower,
   B8), and C1b and C5b (C1 and C5 with the 11.88 plug) to try on them; E1-E8 dropped. Waiting on: do pieces go
-  over each other now.
+  over each other now. The hexagon and star have pointed corners (Allen: "crisper/sharper edges").
   Next after that: the cat toppers (his concept sheet; not started). Ask him only about game design.
 - **How Allen wants handovers (2026-12-11): "Keep this lean."** Build and check the parts yourself, then give him
   **one 3MF with everything on as few plates as fit** (his X2D bed is 256 x 256 mm; he asked: "put them all into the same
@@ -400,4 +400,20 @@ shows whether the thin edges go over.
 C5b added (Allen: "print a top like C5 before but with 11.88 too, add to the plate please"): C5 (cap 34, one arm to
 28 mm, 6 mm wide, dropping 1.0 mm from 20.4 mm, pointing at a hole corner) with the 11.88 plug, engraved 88 like C1b,
 on supports. 2.80 g; all checks pass. The two tops share the front row, clear of the prime tower.
+
+## 2026-12-12: pointed hexagon and star
+
+Allen: "I want the hexagon and star to have crisper/sharper edges". Read as the corners seen from above: the 6 mm port
+arcs cut every corner off (the hexagon read as a 12-sided shape, the star's points as flat tops). Now H6 and S7 have no
+port arc (`port 0` in the table; `outline_bases.outline(kind, port_arc)`): each corner is a point on the 40 mm circle at
+a hole corner, rounded 0.2 mm in plan like every other corner. Not sharp to touch: 120 degrees on the hexagon, 104 on
+the star. Round and flower keep their 6 mm ports. Toppers still fit every way (the hole's corners still point at the
+corners); beside a point a topper's arm is no longer fully backed by the base, which changes nothing in play.
+
+His band rule made one change: the pointed hexagon's sides come in to 17.35 mm (were 18.63), so B6's 30 mm footprint
+would leave 2.35 mm of band there; the footprint shrinks to 28.7 mm (band 5.65 mm at the corners, 3.0 at the side
+middles), as his rule says, and I told him. The star's valleys stay at 16 (S7's band 4.0 there). Masses: H6 3.27 g,
+S7 2.71 g. Checks: each corner's tip on the circle at the port's direction, the top chamfer down the corner's middle
+against the 0.6 mm chamfers of its sides (0.66 hexagon, 0.71 star). A picture of 6 mm, 3 mm and pointed corners is in
+`output/battle-discs/job3/corner-options.png` (not sent; 3 mm ports are the middle way if he finds points too much).
 

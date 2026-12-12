@@ -205,3 +205,7 @@ Let's just do no wall
 I think that would be best?
 
 What was asking is whether u think no wall would be best
+
+## Crisper hexagon and star (Allen, 2026-12-12, word for word)
+
+I want the hexagon and star to have crisper/sharper edges

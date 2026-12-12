@@ -45,13 +45,15 @@ def _at(r, a):
     return np.array([r * math.cos(a), r * math.sin(a)])
 
 
-def sector(kind: str) -> tuple[list[tuple[float, float]], dict]:
-    """The outline from the port on +x (0 degrees) to the valley or side middle at 30 degrees, and its numbers."""
-    R, a0, mid = PORT_RADIUS, PORT_ARC / 2 / PORT_RADIUS, math.radians(30)
+def sector(kind: str, port_arc: float = PORT_ARC) -> tuple[list[tuple[float, float]], dict]:
+    """The outline from the port on +x (0 degrees) to the valley or side middle at 30 degrees, and its numbers.
+    port_arc 0 gives a pointed corner (rounded CORNER_ROUND in plan) touching the circle at the port."""
+    R, a0, mid = PORT_RADIUS, port_arc / 2 / PORT_RADIUS, math.radians(30)
     info = {}
     if kind == "round":
         return _arc((0, 0), R, 0, mid), info
-    pts = _arc((0, 0), R, 0, a0)                            # the port arc: exactly 3 mm each side of the corner
+    # the port arc: exactly port_arc / 2 each side of the corner (a single point when pointed)
+    pts = _arc((0, 0), R, 0, a0) if a0 > 0 else [(R, 0.0)]
     if kind == "hexagon":
         f = CORNER_ROUND
         c1 = _at(R - f, a0)                                  # the 0.2 mm rounding, tangent to the circle at the arc's end
@@ -93,9 +95,9 @@ def sector(kind: str) -> tuple[list[tuple[float, float]], dict]:
     raise ValueError(kind)
 
 
-def outline(kind: str) -> tuple[np.ndarray, dict]:
+def outline(kind: str, port_arc: float = PORT_ARC) -> tuple[np.ndarray, dict]:
     """The whole outline, anticlockwise from +x, no point repeated, one point per direction."""
-    half, info = sector(kind)
+    half, info = sector(kind, port_arc)
     half = np.array(half)
     m = math.radians(60)                                  # mirror the 0-30 degree half about 30 degrees
     refl = np.array([[math.cos(m), math.sin(m)], [math.sin(m), -math.cos(m)]])

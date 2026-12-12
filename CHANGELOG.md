@@ -10,7 +10,9 @@
   to just under the top chamfer, all with the hex socket; C1b is C1 with the tested 11.88 mm plug. One plate. The prime
   tower check now covers any plate with supported pieces.
 - No walls (Allen): every outline base has the 0.3 mm rim and so the 2.6 mm lift; R4 and F5 (1.1 mm rim) became R7 and
-  F8 (round with B7, flower with B8). E1-E8 dropped from job 3 (they test lifts no base will have): job 3 is the four bases, C1b and C5b (C5 with the 11.88 plug). The rim check slices halfway up the rim's straight stretch, and `measure_rim`
+  F8 (round with B7, flower with B8). E1-E8 dropped from job 3 (they test lifts no base will have): job 3 is the four bases, C1b and C5b (C5 with the 11.88 plug).
+- Crisper hexagon and star (Allen): pointed corners on the 40 mm circle instead of 6 mm port arcs
+  (`outline_bases.outline(kind, port_arc)`, `port 0` in the table); H6's footprint shrinks to 28.7 mm for 3 mm of band. The rim check slices halfway up the rim's straight stretch, and `measure_rim`
   sorts edge cuts by slope instead of height (a band reaching below mid-thickness was read as the top chamfer).
 
 ## Battle disc game: job 2, band and top test pieces (2026-12-12)
