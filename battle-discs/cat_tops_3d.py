@@ -5,16 +5,18 @@ Allen, 2026-12-12: "I think only the princess should be the dome rounded shape, 
 exception of their weapons if applicable". Read as the Charm Maker's "raised lines" style (`config.yaml` relief:
 `outlined`, the outline raised 0.6 mm as a rounded ridge):
 
-- every cat but the princess: a flat cap in the shape of the cat, 2.0 mm thick (C1's thickness), his colours flush in
-  its top 0.6 mm, his plum outline raised 0.6 mm above them as a rounded ridge (top 2.6 mm);
+- every cat but the princess: a flat cap in the shape of the cat, 1.4 mm thick, his colours flush in its top, his plum
+  outline raised 0.6 mm above them as a rounded ridge, so its top is at 2.0 mm, C1's thickness (Allen, after playing
+  job 3: "I want the topper to not be too thick (with the few exceptions that we made), it makes it harder to get on
+  it");
 - the princess: C2's dome (1.2 mm at the base's edge to 4.0 at the centre), her picture on it, the outline flush;
 - the working parts (horn, staff and orb, tail fin, wings, hat, wall) smooth, their outline flush: arms with their top
-  level with the ridges (2.6 mm), the hat sloping from 5.0 mm on the head to 2.0 at its tip (the sheet's side view),
+  level with the ridges (2.0 mm), the hat sloping from 5.0 mm on the head to 2.0 at its tip (the sheet's side view),
   the shield cat's wall 5.0 mm tall (C3's wall). Their top edges are rounded 0.6 mm, like the printed arms.
 - From 20.4 mm out, every underside drops 1.0 mm below the top of the base (the brief's rule). The princess's dome and
   the wall run along the edge, so they end in that lip all round: carried out to 21.2 mm (a 0.8 mm lip), his outline
   moved out with them.
-- The hexagon plug (11.88 mm, tested) under the middle, its corners on the ports (30 + 60k degrees here: the cats'
+- The hexagon plug (11.85 mm, tested in play) under the middle, its corners on the ports (30 + 60k degrees here: the cats'
   front is +y), so every top fits every base.
 
 Two colours a top (Allen, 2026-12-12: "make the color two tone ... just like black and while or which every 2 color
@@ -55,10 +57,10 @@ TITLES = {"catcat": "Cat-cat", "unicorn": "Unicorn cat", "princess": "Princess c
           "mermaid": "Mermaid cat", "fairy": "Fairy cat", "shield": "Shield cat"}
 KIND = {"cat": 1, "arm": 2, "hat": 3, "wall": 4, "dome": 5}           # cat_tops.KINDS
 
-SLAB = 2.0                  # the flat cats' cap, like C1
+SLAB = 1.4                  # the flat cats' cap under the colours: with the ridge, C1's 2.0 mm
 RAISE = 0.6                 # the outline ridge above the colours (Charm Maker relief.outline_raise)
 RIDGE_ROUND = 0.3           # its rounded shoulders (half his 0.6 mm thinnest line: a full round top there)
-TOP = SLAB + RAISE          # top of the ridges and of the arms
+TOP = SLAB + RAISE          # top of the ridges and of the arms: 2.0, like C1 and C5
 WALL_TOP = 5.0              # C3's wall, from the cap's underside
 HAT = [(10.0, 4.0), (15.0, 5.0), (20.4, 4.0), (28.0, 2.0)]   # (y, top) along the hat, the sheet's side view
 EDGE_ROUND = J2.TOP_ROUND   # 0.6 mm: the working parts' top edges, like the printed arms
@@ -328,7 +330,7 @@ def dome_solid() -> M:
 
 
 def plug() -> M:
-    """The tested 11.88 mm plug, its corners on the ports (30 + 60k degrees: the hole's corners in the bases)."""
+    """The tested plug (J2.PLUG_FIT, 11.85 mm), its corners on the ports (30 + 60k degrees: the hole's corners in the bases)."""
     return J2.plug(J2.PLUG_FIT, -J2.PLUG_LENGTH, J2.PLUG_BURIED).rotate((0, 0, 30))
 
 

@@ -562,4 +562,6 @@ per model and points here. Read a model's entry before changing it, and add to i
   ports. The printable cat tops (`cat_tops_3d.py`, 2026-12-12): one plate, seven tops in two colours (outline and fill,
   he picks the filaments per team), the princess a dome with a plain rim, the others flat with raised outlines and
   smooth weapons; after his notes the wizard holds his staff in his paw, tails are striped (the unicorn's rainbow),
-  the mermaid has scales, the horn has lines and the shield's wall is plain with dots; not printed.
+  the mermaid has scales, the horn has lines and the shield's wall is plain with dots. After more play he asked for
+  thinner tops (job 3's were 2.0 mm) and an 11.85 plug (11.88 too tight): the flat cats are now 2.0 mm (dome, hat and
+  wall stay taller), plug 11.85; not printed.

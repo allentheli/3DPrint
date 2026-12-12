@@ -533,3 +533,11 @@ to the whole, plug under the cap, everything past 20.4 dropped, nothing inside i
 spacing and the prime tower clear. Masses: cat-cat 2.0 g, unicorn 2.4, princess 4.8, wizard 3.2, mermaid 2.5, fairy
 4.7, shield 3.5. Handed over: the 3MF and two picture sheets (from above, at an angle). Not printed.
 `tools/render3d/render.mjs` takes a 9th argument, the exposure (0.4 suits two-colour tops; default 1.05).
+
+Allen, after more play: "11.85 would be better, 11.88 is too tight somehow on the job 3 plate", and the topper should
+"not be too thick (with the few exceptions that we made), it makes it harder to get on it". Job 3's C1b and C5b caps
+were 2.0 mm above the base (C5b's arm the same, its underside 1.0 lower past 20.4 mm). So: `job2.PLUG_FIT` is 11.85
+(job 3's CSV still names 11.88 for what was printed), and the flat cats are 1.4 mm with the 0.6 ridge on top, 2.0 mm in
+all, their weapons flat at 2.0; the exceptions stay: princess dome 4.0, wizard hat 5.0 falling to 2.0, shield wall
+5.0. Masses now: cat-cat 1.6 g, unicorn 1.9, princess 4.8, wizard 2.8, mermaid 2.0, fairy 3.7, shield 3.1. Plug
+measured 11.85 across the flats on the STL. Handed over again; not printed.

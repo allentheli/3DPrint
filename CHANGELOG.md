@@ -9,6 +9,8 @@
   striped tails (rainbow lines on the unicorn's), mermaid scales, plum lines on the horn, the shield's wall a clean
   arc with dots and a neck, the princess's rim dots dropped; each cat's parts map (`<cat>-parts.png`).
 - `tools/render3d/render.mjs`: optional exposure argument.
+- After more play (Allen): the plug is 11.85 (`job2.PLUG_FIT`; 11.88 too tight) and the flat cat tops 2.0 mm tall
+  like job 3's caps (1.4 mm cap, 0.6 mm ridge).
 
 ## Battle disc game: cat tops from Allen's own drawings (2026-12-12)
 

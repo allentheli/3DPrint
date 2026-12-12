@@ -256,3 +256,9 @@ and lines to the unicorn horn
 the shield top can just be blank or dots
 
 maybe the unicorn should still have rainbow tail pattern
+
+## Plug and topper height after more play (Allen, 2026-12-12, word for word)
+
+alrite I test played it some more, 11.85 would be better, 11.88 is too tight somehow on the job 3 plate, and I want the
+topper to not be too thick (with the few exceptions that we made), it makes it harder to get on it
+how tall was the topper piece that we made at job 3
