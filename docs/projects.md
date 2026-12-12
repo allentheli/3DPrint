@@ -549,4 +549,7 @@ per model and points here. Read a model's entry before changing it, and add to i
   lives in `battle-discs/` with its own brief (`battle-discs/CLAUDE.md`) and log (`battle-discs/PROGRESS.md`); the full
   story is kept there, not here. Job 1: `python -I battle-discs/make_test_pieces.py` writes fifteen test pieces (16
   STLs and one 3MF with all of them on one plate) to `output/battle-discs/job1/` and checks them; handed over as the
-  3MF with a short print note. Not printed.
+  3MF with a short print note. Printed 2026-12-12: all far too flat (only the wide bands lifted, a little), followed by
+  his design update (a base with the band plus a plug-in top; cats in costume). Job 2: `python -I
+  battle-discs/make_test_pieces.py --job 2` (code in `job2.py`) writes 26 band and top test pieces (STLs and one 3MF
+  on two plates, the second with supports) to `output/battle-discs/job2/`; handed over 2026-12-12, not printed.

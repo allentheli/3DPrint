@@ -9,6 +9,7 @@ top-view sheet.
 
     python -I battle-discs/make_test_pieces.py                       # writes output/battle-discs/job1/
     python -I battle-discs/make_test_pieces.py --out <folder>
+    python -I battle-discs/make_test_pieces.py --job 2               # job 2's pieces (job2.py), output/battle-discs/job2/
 
 How a part is built. Every outline here is convex, so the part's cross-section at height z is simply the outline
 moved inward by a distance d(z): d = 0 on the rim, d = width where an edge cut meets its face. The profile d(z)
@@ -200,16 +201,22 @@ def sharp_profile(T: float, plate: tuple[float, float], upper: tuple[float, floa
     return [np.array(q, float) for q in out]
 
 
-def round_corners(pts: list[np.ndarray], r: float, notes: list[str]) -> list[np.ndarray]:
-    """Rounds every inner corner of the polyline with radius r (less where a straight piece is too short)."""
+def round_corners(pts: list[np.ndarray], r, notes: list[str], min_turn: float = 0.0) -> list[np.ndarray]:
+    """Rounds every inner corner of the polyline with radius r (less where a straight piece is too short). r is one
+    radius for every corner or one per point (0: leave that corner sharp). Corners turning less than min_turn
+    (radians) are left as they are: the points of a drawn arc."""
     n = len(pts)
+    radii = list(r) if isinstance(r, (list, tuple, np.ndarray)) else [r] * n
     turn, tang = [0.0] * n, [0.0] * n
     for i in range(1, n - 1):
         u = pts[i] - pts[i - 1]
         w = pts[i + 1] - pts[i]
         u, w = u / np.linalg.norm(u), w / np.linalg.norm(w)
-        turn[i] = math.acos(max(-1.0, min(1.0, float(u @ w))))
-        tang[i] = r * math.tan(turn[i] / 2)
+        t = math.acos(max(-1.0, min(1.0, float(u @ w))))
+        if t < max(min_turn, 1e-9) or radii[i] <= 0:
+            continue
+        turn[i] = t
+        tang[i] = radii[i] * math.tan(t / 2)
     for i in range(n - 1):                         # two roundings must fit on the straight piece between them
         seg = float(np.linalg.norm(pts[i + 1] - pts[i]))
         if tang[i] + tang[i + 1] > seg:
@@ -275,7 +282,12 @@ def _stitch(ia, ua, ib, ub) -> list[tuple[int, int, int]]:
 
 
 def body(p: Part, outline) -> m3d.Manifold:
-    prof = edge_profile(p, outline)
+    return loft(outline, edge_profile(p, outline), p.part)
+
+
+def loft(outline, prof: list[tuple[float, float]], what: str = "part") -> m3d.Manifold:
+    """The solid whose cross-section at each height z of the (d, z) profile (going up) is the outline moved in by d.
+    The outline must be convex around the origin; d may be negative (moved out)."""
     verts, rings = [], []
     for d, z in prof:
         ring = outline.ring(d)
@@ -294,7 +306,7 @@ def body(p: Part, outline) -> m3d.Manifold:
     mesh = m3d.Mesh(vert_properties=np.asarray(verts, np.float32), tri_verts=np.asarray(tris, np.uint32))
     solid = m3d.Manifold(mesh)
     if solid.status() != m3d.Error.NoError:
-        raise RuntimeError(f"{p.part}: the body mesh is not a closed solid ({solid.status()})")
+        raise RuntimeError(f"{what}: the body mesh is not a closed solid ({solid.status()})")
     return solid
 
 
@@ -421,10 +433,11 @@ def section_loop(mesh: trimesh.Trimesh, direction) -> np.ndarray:
     return np.c_[q @ a, q[:, 2]]
 
 
-def measure_rim(loop: np.ndarray) -> dict:
+def measure_rim(loop: np.ndarray, window: float = 9.0) -> dict:
     """Lift and width of the plate-side and upper edges on the +s side of a section loop.
     The width is where the straight cut next to the face, carried on, meets the face; the lift is where the
-    straight cut next to the side wall, carried on, meets the side wall. So the 0.2 mm roundings don't count."""
+    straight cut next to the side wall, carried on, meets the side wall. So the 0.2 mm roundings don't count.
+    Only straight pieces within `window` of the rim count (wider than the widest band, short of any hole)."""
     pts = loop if np.allclose(loop[0], loop[-1]) else np.vstack([loop, loop[:1]])
     s_rim = float(pts[:, 0].max())
     z0, z1 = float(pts[:, 1].min()), float(pts[:, 1].max())
@@ -434,7 +447,7 @@ def measure_rim(loop: np.ndarray) -> dict:
         ds, dz = p1 - p0
         L = math.hypot(ds, dz)
         ang = math.degrees(math.atan2(abs(dz), abs(ds)))
-        if L > 0.15 and 0.5 < ang < 89.5 and min(p0[0], p1[0]) > s_rim - 9:
+        if L > 0.15 and 0.5 < ang < 89.5 and min(p0[0], p1[0]) > s_rim - window:
             sloped.append((p0, p1))
     out = {"rim": s_rim, "thickness": z1 - z0}
     for face, zf, below in (("plate", z0, True), ("upper", z1, False)):
@@ -718,7 +731,18 @@ def report(parts: list[Part], results: dict[str, dict]) -> str:
 
 
 def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--job" in argv:                            # job 2's pieces are built by job2.py, with this script's methods
+        i = argv.index("--job")
+        job, argv = argv[i + 1], argv[:i] + argv[i + 2:]
+        if job == "2":
+            sys.path.insert(0, str(HERE))
+            import job2
+            return job2.main(argv)
+        if job != "1":
+            raise SystemExit(f"no job {job}: there are jobs 1 and 2")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--job", help="1 (this table, the default) or 2 (job2_pieces.csv, built by job2.py)")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--only", nargs="*", help="build only these parts (e.g. P2 P14)")
     ap.add_argument("--no-pictures", action="store_true")

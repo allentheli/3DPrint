@@ -41,3 +41,54 @@ def test_a_wrong_part_is_flagged(name, change):
     good = {p.part: p for p in TP.read_table()}[name]
     bad = dataclasses.replace(good, notes=[], **change)
     assert TP.measure(good, TP.to_trimesh(TP.build(bad)))["flags"]
+
+
+# ---------------------------------------------------------------- job 2 (battle-discs/job2.py)
+
+import job2 as J2  # noqa: E402
+
+
+def test_job2_every_part_builds_and_measures_as_the_table(tmp_path):
+    assert TP.main(["--job", "2", "--out", str(tmp_path), "--no-pictures"]) == 0     # 1 if any check or plate fails
+    names = sorted(p.stem for p in (tmp_path / "stl").glob("*.stl"))
+    assert names == sorted([f"B{i}" for i in range(1, 15)] + ["S1"] + [f"TP{i}" for i in range(1, 5)]
+                           + [f"C{i}" for i in range(1, 8)])
+    assert (tmp_path / "battle-discs-job2.3mf").exists()
+
+
+def _mass(p):
+    return J2.J.to_trimesh(J2.print_solid(J2.build(p), p)).volume / 1000 * J2.DENSITY
+
+
+def test_job2_masses_match_the_brief():
+    parts = {p.part: p for p in J2.read_table()}
+    for name, (lo, hi) in (("B1", (3.7, 3.9)), ("B4", (4.0, 4.6)), ("B6", (4.7, 5.6)), ("B10", (3.6, 3.6)),
+                           ("B11", (4.2, 4.2)), ("S1", (3.8, 3.8))):
+        assert lo - 0.1 <= _mass(parts[name]) <= hi + 0.1, name
+
+
+def test_job2_plates_hold_what_the_brief_says():
+    parts = J2.read_table()
+    assert {p.part for p in parts if p.plate == 2} == {f"C{i}" for i in range(1, 8)} | {"B14"}
+    assert all((p.print == "supports") == (p.plate == 2) for p in parts)
+    rows = {n for plate in J2.PLATE_ROWS.values() for row in plate for it in row
+            for n in (it if isinstance(it, tuple) else (it,))}
+    assert rows == {p.part for p in parts}
+
+
+@pytest.mark.parametrize("name, change", [
+    ("B4", dict(band=("straight", 1.8, 8.07))),
+    ("B9", dict(band=("arc", 1.86, 8.0))),
+    ("B12", dict(band=("ramp", 1.8, 10.1))),
+    ("B13", dict(extras={"flat": "17.56", "rim-lift": "2.44"})),
+    ("S1", dict(extras={"hole": "12.07"})),
+    ("TP2", dict(extras={"size": "20", "plug": "11.76"})),
+    ("C3", dict(extras={"cap": "40", "wall": "2.5x5.0x124", "plug": "11.7"})),
+    ("C5", dict(extras={"cap": "34", "arms": "28.07", "plug": "11.7"})),
+])
+def test_job2_a_wrong_part_is_flagged(name, change):
+    good = {p.part: p for p in J2.read_table()}[name]
+    bad = dataclasses.replace(good, notes=[], **change)
+    b_good, b_bad = J2.build(good), J2.build(bad)
+    mesh = J2.J.to_trimesh(J2.print_solid(b_bad, bad))
+    assert J2.measure(good, b_good, mesh)["flags"]

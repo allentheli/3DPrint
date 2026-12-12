@@ -1,5 +1,13 @@
 # Changelog
 
+## Battle disc game: job 2, band and top test pieces (2026-12-12)
+
+- Allen's job 1 results and his design update are in `battle-discs/CLAUDE.md`. `battle-discs/job2.py` builds job 2's
+  26 parts (band grid B1-B8, arc band, pockets, tail ramp, saucer, B4 turned over, the socketed base S1, four plug fit
+  tiles and seven tops) from `job2_pieces.csv`, through `make_test_pieces.py --job 2`; measures every file back (all
+  within 0.05 mm) and writes `battle-discs-job2.3mf` with two plates (no supports / supports set on the tops and B14).
+  `README.md` is now job 2's print note. Job 1's helpers gained per-corner rounding and a general `loft`.
+
 ## Battle disc game: job 1, fifteen flick-test pieces (2026-12-11)
 
 - New project in `battle-discs/` (brief in its `CLAUDE.md`, log in `PROGRESS.md`). `make_test_pieces.py` builds the

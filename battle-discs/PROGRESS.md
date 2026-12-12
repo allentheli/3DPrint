@@ -4,9 +4,12 @@ Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says wha
 
 ## Where things stand (update this when it changes)
 
-- **Job 1 (fifteen test pieces): built and checked, handed over 2026-12-11, not printed yet.**
-- Waiting on Allen: the print and his verdict by feel.
-- Next (roadmap step 2): lock the base piece from what he reports. Ask him only about game design.
+- **Job 1 (fifteen test pieces): printed 2026-12-12.** Allen: "They are all far too flat. Only the wide-band pieces
+  (P6, P8, P9, P10, P14) lifted at all, and only a little. The narrow 45° edges did nothing." He then sent a design
+  update (bases and tops, cats in costume; in `CLAUDE.md`, and it wins over the older sections) and job 2.
+- **Job 2 (band and top test pieces): built and checked, handed over 2026-12-12, not printed yet.** Waiting on Allen's
+  print and verdict by feel. Next: whatever he decides from it (band recipes for balanced / glider / flyer bases, the
+  plug fit). Ask him only about game design.
 - **How Allen wants handovers (2026-12-11): "Keep this lean."** Build and check the parts yourself, then give him
   **one 3MF with everything on as few plates as fit** (his X2D bed is 256 x 256 mm; he asked: "put them all into the same
   file and fit onto 1 or 2 plates") and a short print note. No tally sheet, no flick-test write-up, no long README. Tell him only about checks
@@ -17,13 +20,15 @@ Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says wha
 ```bash
 pip install -r requirements.txt              # if manifold3d is missing (the repo's usual packages)
 (cd tools/render3d && npm install)           # once per session, for the top-view pictures
-python -I battle-discs/make_test_pieces.py   # STLs, checks, sections, top views -> output/battle-discs/job1/
-python -m pytest -q tests/test_battle_discs.py
+python -I battle-discs/make_test_pieces.py   # job 1: STLs, checks, sections, top views -> output/battle-discs/job1/
+python -I battle-discs/make_test_pieces.py --job 2   # job 2 (job2.py, job2_pieces.csv) -> output/battle-discs/job2/
+python -m pytest -q tests/test_battle_discs.py   # about a minute
 ```
 
 The run prints a flag for any check that fails (exit code 1), including a piece off the plate. `CHECKS.md`,
 `sections/` and `top-views.png` are for your own look; don't hand them over. Hand over `battle-discs-job1.3mf` and
-the short print note (`battle-discs/README.md`, in the reply). With his X2D project uploaded again (the Taipei stand
+the short print note (`battle-discs/README.md`, in the reply). Job 2 the same: `battle-discs-job2.3mf` (two plates)
+and, since he asked for them, a zip of the STLs. With his X2D project uploaded again (the Taipei stand
 one, `taipei101-2-plinth_1.3mf`), add `--template <it>` so the file opens with his printer, filaments and settings.
 Outputs are not in git (`.gitignore`: STL, PDF, PNG).
 
@@ -84,3 +89,57 @@ value checked in Bambu Studio's PrintConfig.cpp). Read back: 16 watertight objec
 STL. Made without his template (not uploaded in this session); Bambu Studio's source suggests a non-Bambu 3MF opened
 with File > Open Project keeps per-object settings, but that is not confirmed, so the note says how to check for the
 settings icon and set them by hand if missing.
+
+## 2026-12-12: job 1 printed; job 2 built
+
+Allen's job 1 results, his design update and the job 2 brief are in `CLAUDE.md`, word for word.
+
+What was built: `job2.py` builds the 26 printed parts of job 2 from `job2_pieces.csv`, run through the job-1 script
+(`make_test_pieces.py --job 2`; Allen: "Same script and rules as Job 1"), with job 1's methods (`loft`, rounded
+profiles, IDs, measuring). It writes one STL per part lying the way it prints, measures each file back, writes
+`battle-discs-job2.3mf` (plate 1: B1-B13, S1, TP1-TP4, no supports; plate 2: C1-C7 and B14, supports set on those eight
+objects) and, for a look, sections and plate pictures. `README.md` is now the job 2 print note.
+
+Results: all 26 parts single watertight solids; every checked number within 0.05 mm (most within 0.005): sizes,
+thicknesses, rim lift and width both sides of two cuts, B9's arc (radius 18.68, leaves the face 8.0 in, lift 1.8),
+pockets, the hole and plugs (flats, corners, chamfers), B12's ramp (starts at x = 10 on a straight line, lift 1.8 at
+the tip), B13's saucer (flat to 17.5, 45 degrees, 2.5 at the rim, shell 1.4), the caps, C2's dome, C3's wall, the arms
+(reach, width, 1.0 drop from 20.4, top level with the cap), IDs 0.3 deep where drawn. Planted errors of 0.06-0.07 mm
+are caught (tests). Masses at 1.24 g/cm3: B1 3.86, B2 3.64, B3 4.58, B4 4.25, B5 3.96, B6 5.54, B7 5.07, B8 4.65,
+B9 4.56, B10 3.57, B11 4.13, B12 4.94, B13 2.35, S1 3.75, TP1-TP4 0.81-0.83, C1 2.59, C2 4.40, C3 3.80, C4 2.70,
+C5 2.79, C6 2.92, C7 3.00, B14 4.27 (every brief estimate within 0.1 g; B2, B5, B8 and B11 a touch under).
+PrusaSlicer (each part alone): all slice; "long bridging" only over the plate-side IDs, as in job 1; about 64 g for
+plate 1 and 38 g for plate 2 with supports; my guess 2.5 h and 1.7 h (Bambu Studio's number is the real one).
+
+Decisions (mine, implementation only):
+- **Which face is "top".** Bases are played band-down, so the face that prints on the plate (the flat one with the
+  0.6 x 0.6 edge) is the top in play: the caps sit on it and the plug goes in from that side. A base's "plate-side"
+  ID is therefore the one seen in play, mirrored in the file so it reads from above.
+- **Hexagons.** Hole and plugs have their corners on +-x (like job 1's hexagons), so arms along +x (C4-C6) and +-x (C7)
+  point at corners. The hole is chamfered both ends; the plug only at its free end (the brief), corners rounded 0.6.
+  Each plug runs 0.5 mm into its tile or cap so the two are one solid.
+- **Roundings.** 0.2 mm on every corner of the turned and lofted shapes (bands, rims, pocket edge and floor corner, tile
+  edges, cap undersides, the arm drop's lower edge); 0.6 on the tops' top edges (caps, dome edge, wall, arms). Not
+  rounded: hole and plug chamfer edges, engraving edges, and the arms' underside edges between the cap and 20.4 mm.
+- **B9.** The arc is the circle tangent to the face 8.0 mm in and through the rim at a lift of 1.8: radius 18.68 mm.
+- **B12.** Tail on +x. The edges, the ramp's included, are rounded 0.2 by shrinking the sharp shape 0.2 and rolling a
+  0.2 ball over it (exact, since the shape is convex). ID and a 12 mm arrow pointing to -x on both faces, plus the dot.
+- **B13.** "1.4 mm thick" is measured square to the surface, so the shell's top meets the vertical rim 4.48 mm up. Its
+  45-degree tip is rounded 0.2 mm, which takes the height to 4.20 mm (any rounding of that corner costs height; told
+  Allen in one line).
+- **B14.** B4 turned over, ID and dot only on the flat face (up while printing): on the band face, which lies on the
+  supports, the letters would fill with support.
+- **S1's ID.** On the plate-side face 12.2 mm toward -y (between the hole and the rim, where it fits), dot beside it.
+- **Tiles.** The digit is on the tile's plate-side face (the plug fills most of the other), mirrored like the IDs, no
+  dot.
+- **Tops.** ID on the cap's top; on C2 it follows the dome, 0.3 mm deep. C3's wall is centred on +y, its ends round in
+  plan (radius 1.25), end centres at whole degrees, 119.6 degrees tip to tip. The arm's drop starts on a circle of
+  20.4 mm round the centre (0.4 mm clear of the base's rim everywhere).
+- **Supports.** normal(auto) on the plate-2 objects (an even, flat finish under the caps, which sit on the base); the
+  plate's own setting stays off, because supports on plate 1 would grow inside the plate-side IDs.
+- **Layout.** Plate 1: rows of four 10 mm apart, the tiles as a 2 x 2 block 6 mm apart. Plate 2: rows C7 C6 C5 / C4 C1
+  C2 / C3 B14, 10 mm apart. Both centred on (128, 136); the 3MF was read back (26 watertight objects, volumes equal to
+  the STLs, at least 6 mm apart, all on the bed).
+
+Not tested: nothing printed; the Bambu Studio steps not clicked through (no Bambu Studio here); made without his X2D
+template (same as job 1, which he printed).
