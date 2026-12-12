@@ -10,7 +10,10 @@
 - Plate 2's supports: PETG as the support interface with Bambu Studio's own X2D recipe (zero gap, peels off clean),
   applied in Bambu Studio; without PETG, a 0.24 mm gap above the supports.
 - One 3MF per plate without Allen's template (`battle-discs-job2-plate1.3mf`, `-plate2.3mf`): the two-plate file
-  opened as one plate. Plate 2's supports are set for its whole file.
+  opened as one plate. With his X2D project as `--template` (`taipei101-lamp-2-plates.3mf`), one file with both
+  plates again, the brief's print settings on every piece and the prime tower clear of plate 2's pieces.
+  `tools/bambu_project.write_project` can replace the template's title (`metadata`) and place the prime tower
+  (`wipe_tower`).
 
 ## Battle disc game: job 1, fifteen flick-test pieces (2026-12-11)
 

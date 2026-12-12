@@ -58,6 +58,41 @@ def test_job2_every_part_builds_and_measures_as_the_table(tmp_path):
                                                                "battle-discs-job2-plate2.3mf"]
 
 
+def test_job2_with_his_template_one_file_two_plates(tmp_path):
+    """With Allen's X2D project as the template: one file, two plates, the brief's settings on every piece, supports
+    only on plate 2, job 2's own title (not his template's) and the prime tower off plate 2's pieces."""
+    import json
+    import re
+    import zipfile
+    tpl = tmp_path / "template.3mf"
+    with zipfile.ZipFile(tpl, "w") as z:      # a stand-in for his file (which stays out of git)
+        z.writestr("[Content_Types].xml", "<Types/>")
+        z.writestr("3D/3dmodel.model", '<?xml version="1.0" encoding="UTF-8"?>\n<model>\n'
+                   ' <metadata name="Application">BambuStudio-02.09.02.62</metadata>\n'
+                   ' <metadata name="Title">Taipei 101 lamp</metadata>\n <resources>\n </resources>\n</model>\n')
+        z.writestr("Metadata/model_settings.config", '<config>\n  <plate>\n    <metadata key="plater_id" value="1"/>\n'
+                   '    <metadata key="locked" value="false"/>\n  </plate>\n</config>\n')
+        z.writestr("Metadata/project_settings.config", json.dumps(
+            {"wipe_tower_x": ["137.695"], "wipe_tower_y": ["181.54"], "enable_support": "0"}, indent=4))
+    parts = [p for p in J2.read_table() if p.part in ("B1", "C1")]
+    solids = {p.part: J2.print_solid(J2.build(p), p) for p in parts}
+    path = tmp_path / "job2.3mf"
+    assert J2.write_3mf(solids, parts, path, tpl) == []
+    assert sorted(f.name for f in tmp_path.glob("*.3mf")) == ["job2.3mf", "template.3mf"]
+    with zipfile.ZipFile(path) as z:
+        top = z.read("3D/3dmodel.model").decode()
+        cfg = z.read("Metadata/model_settings.config").decode()
+        ps = json.loads(z.read("Metadata/project_settings.config"))
+    assert re.search(r'name="Title">([^<]*)', top).group(1) == J2.PROJECT_METADATA["Title"]
+    assert ps["wipe_tower_x"] == ["185", "185"] and ps["wipe_tower_y"] == ["10", "10"]
+    assert len(re.findall("<plate>", cfg)) == 2
+    objs = {re.search(r'key="name" value="([^"]+)"', o).group(1): o.split("<part")[0]
+            for o in re.findall(r'<object id="\d+">(.*?)</object>', cfg, re.S)}
+    for name, o in objs.items():
+        assert 'key="layer_height" value="0.12"' in o and 'key="sparse_infill_density" value="100%"' in o
+    assert "enable_support" in objs["C1"] and "enable_support" not in objs["B1"]
+
+
 def _mass(p):
     return J2.J.to_trimesh(J2.print_solid(J2.build(p), p)).volume / 1000 * J2.DENSITY
 

@@ -64,8 +64,20 @@ DEPTH = J.ENGRAVE_DEPTH
 # object settings. Plate 2 carries a PLA-only fallback: a 0.24 mm gap (two layers) above the supports, easier to lift
 # off than the preset's 0.12. With PETG, Allen picks it as the support interface in Bambu Studio and accepts its own
 # X2D recommendation (zero gap, tree hybrid); a stored zero gap would weld PLA supports on if PETG were missed.
-OBJECT_SETTINGS = {"solid": {}, "supports": {"enable_support": "1", "support_type": "normal(auto)",
-                                             "support_top_z_distance": "0.24"}}
+# Every piece also carries the brief's print settings, so the file opens ready to slice whatever his template's preset
+# is (his Taipei lamp file: 0.16 mm, 15% gyroid). "zig-zag" is Bambu Studio's key for Rectilinear.
+PRINT_SETTINGS = {"layer_height": "0.12", "sparse_infill_density": "100%", "sparse_infill_pattern": "zig-zag",
+                  "elefant_foot_compensation": "0.15"}
+OBJECT_SETTINGS = {"solid": PRINT_SETTINGS,
+                   "supports": {**PRINT_SETTINGS, "enable_support": "1", "support_type": "normal(auto)",
+                                "support_top_z_distance": "0.24"}}
+# With a template: the file's own title (his template's belongs to the Taipei lamp), and the prime tower's corner on
+# each plate. Only plate 2 uses a second filament (PETG supports); his template's prime tower is 60 mm wide and its
+# spot (138, 182) is on plate 2's top row, so it goes to the empty front right corner (checked in write_3mf).
+PROJECT_METADATA = {"Title": "Battle discs, job 2: band and top test pieces", "ProfileTitle": "",
+                    "ProfileDescription": "", "Description": "", "DesignerCover": "", "ProfileCover": ""}
+WIPE_TOWER = (185.0, 10.0)
+WIPE_TOWER_SIZE = 60.0     # his template's prime_tower_width; its depth taken as no more than this
 PLATE_NAMES = ["job 2 plate 1 - bases (no supports)", "job 2 plate 2 - tops and B14 (supports)"]
 PLATE_ROWS = {1: [["B1", "B2", "B3", "B4"], ["B5", "B6", "B7", "B8"], ["B9", "B10", "B11", "B12"],
                   ["B13", "S1", ("TP1", "TP2", "TP3", "TP4")]],
@@ -837,7 +849,7 @@ def write_3mf(solids: dict[str, m3d.Manifold], parts: list[Part], path: Path, te
     sys.path.insert(0, str(HERE.parent / "tools"))
     import bambu_project as BP
     by_name = {p.part: p for p in parts}
-    problems, objects = [], []
+    problems, objects, boxes_on = [], [], {}
     for plate in (1, 2):
         rows = [[it for it in row if (all(n in by_name for n in it) if isinstance(it, tuple) else it in by_name)]
                 for row in PLATE_ROWS[plate]]
@@ -865,6 +877,7 @@ def write_3mf(solids: dict[str, m3d.Manifold], parts: list[Part], path: Path, te
                 gap = max(B[0] - A[3], A[0] - B[3], B[1] - A[4], A[1] - B[4])
                 if gap < 5:
                     problems.append(f"{a} and {b_} are {gap:.1f} mm apart (plate {plate})")
+        boxes_on[plate] = [placed[n].bounding_box() for n in names]
         objects += [dict(name=n, plate=plate, settings=OBJECT_SETTINGS[by_name[n].print],
                          parts=[(n, placed[n], 1)]) for n in names]
         if any(by_name[n].plate != plate for n in names):
@@ -878,9 +891,15 @@ def write_3mf(solids: dict[str, m3d.Manifold], parts: list[Part], path: Path, te
             mine = [dict(o, plate=1, settings={}) for o in objects if o["plate"] == k]
             BP.write_project(mine, [PLATE_NAMES[k - 1]], plate_file(path, k))
         return problems
+    x, y = WIPE_TOWER                   # plate 2 is the only plate with two filaments, so with a prime tower
+    for b in boxes_on.get(2, []):
+        gap = max(x - b[3], b[0] - (x + WIPE_TOWER_SIZE), y - b[4], b[1] - (y + WIPE_TOWER_SIZE))
+        if gap < 5:
+            problems.append(f"the prime tower spot is {gap:.1f} mm from a piece (plate 2)")
     for o in objects:
         o["plate"] = plates.index(o["plate"]) + 1
-    BP.write_project(objects, [PLATE_NAMES[k - 1] for k in plates], path, template)
+    BP.write_project(objects, [PLATE_NAMES[k - 1] for k in plates], path, template,
+                     metadata=PROJECT_METADATA, wipe_tower=[WIPE_TOWER] * len(plates))
     return problems
 
 

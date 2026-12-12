@@ -9,8 +9,8 @@ Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says wha
   update (bases and tops, cats in costume; in `CLAUDE.md`, and it wins over the older sections) and job 2.
 - **Job 2 (band and top test pieces): built and checked, handed over 2026-12-12, not printed yet.** Waiting on Allen's
   print and verdict by feel. Next: whatever he decides from it (band recipes for balanced / glider / flyer bases, the
-  plug fit). Ask him only about game design. Plate 2's supports: PETG interface; the 3MF is now one file per plate
-  (2026-12-12, below).
+  plug fit). Ask him only about game design. Plate 2's supports: PETG interface; the 3MF is one file with two plates
+  made from his X2D project, `taipei101-lamp-2-plates.3mf` (2026-12-12, below).
 - **How Allen wants handovers (2026-12-11): "Keep this lean."** Build and check the parts yourself, then give him
   **one 3MF with everything on as few plates as fit** (his X2D bed is 256 x 256 mm; he asked: "put them all into the same
   file and fit onto 1 or 2 plates") and a short print note. Two plates in one file only work with his template (see
@@ -23,16 +23,18 @@ Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says wha
 pip install -r requirements.txt              # if manifold3d is missing (the repo's usual packages)
 (cd tools/render3d && npm install)           # once per session, for the top-view pictures
 python -I battle-discs/make_test_pieces.py   # job 1: STLs, checks, sections, top views -> output/battle-discs/job1/
-python -I battle-discs/make_test_pieces.py --job 2   # job 2 (job2.py, job2_pieces.csv) -> output/battle-discs/job2/
+python -I battle-discs/make_test_pieces.py --job 2 --template output/templates/taipei101-lamp-2-plates.3mf
+                                             # job 2 (job2.py, job2_pieces.csv) -> output/battle-discs/job2/
 python -m pytest -q tests/test_battle_discs.py   # about a minute
 ```
 
 The run prints a flag for any check that fails (exit code 1), including a piece off the plate. `CHECKS.md`,
 `sections/` and `top-views.png` are for your own look; don't hand them over. Hand over `battle-discs-job1.3mf` and
-the short print note (`battle-discs/README.md`, in the reply). Job 2 the same: `battle-discs-job2-plate1.3mf` and
-`-plate2.3mf` and, since he asked for them, a zip of the STLs. With his X2D project uploaded again (the Taipei stand
-one, `taipei101-2-plinth_1.3mf`), add `--template <it>`: one `battle-discs-job2.3mf` with both plates that opens with
-his printer, filaments and settings (the README then needs the per-object support steps again, in git history).
+the short print note (`battle-discs/README.md`, in the reply). Job 2 the same: `battle-discs-job2.3mf` (two plates,
+made with `--template`) and, since he asked for them, a zip of the STLs. The template is his X2D project
+`taipei101-lamp-2-plates.3mf` (uploaded 2026-12-12, kept in `output/templates/`, not in git): a new session asks him
+to upload it again. Without a template the run writes one file per plate (`-plate1.3mf`, `-plate2.3mf`), with no
+settings on the pieces; that version's README is in git history.
 Outputs are not in git (`.gitignore`: STL, PDF, PNG).
 
 ## 2026-12-11: job 1 built
@@ -192,3 +194,19 @@ Infill (Allen asked "do we really need to do 100% fill? why"): PrusaSlicer, ever
 most: B6 -45%, B1 -32%, B13 only -3%, caps about -23%) and the weight left sits more at the rim; 92 g and about 4 h in
 all at 100% against 62 g and about 3 h 10 min (PrusaSlicer's times; Bambu Studio's run longer). Kept at 100%: his
 brief says solid, his expected masses are solid ones, and uneven losses would mix weight into the band comparison.
+
+## 2026-12-12: one file again, from his X2D project
+
+Allen uploaded `taipei101-lamp-2-plates.3mf` (the Taipei lamp's two-plate project, saved by Bambu Studio 02.09.02.62:
+X2D 0.4, preset 0.16mm High Quality, 15% gyroid, Enable support off, nine PLA filaments, prime tower 60 mm wide at
+(138, 182)). With it as `--template`, `job2.py` writes one `battle-discs-job2.3mf` with both plates, as the Taipei
+files did (those opened with their two plates). Since his preset is not the brief's, every piece carries the brief's
+print settings (`PRINT_SETTINGS`: layer height 0.12, 100% infill, Rectilinear (`zig-zag`), elephant foot 0.15; all
+per-object keys in Bambu Studio's PrintConfig.hpp, and his own tower used a per-object 0.12); plate 2's pieces add the
+supports (normal(auto), Top Z distance 0.24) and the PETG steps are per object again (README step 3).
+`tools/bambu_project.write_project` gained `metadata` (his file's Title and profile text are the Taipei lamp's:
+replaced with job 2's) and `wipe_tower` (the prime tower's corner per plate). The tower goes to (185, 10), the empty
+front right of plate 2, the only plate with two filaments; `write_3mf` checks it stays 5 mm clear of plate 2's pieces
+(taking its depth as at most 60 mm). Read back: two plates (18 and 8), settings on all 26 pieces, supports only on
+plate 2, job 2's title, tower spot (185, 10) on both plates, every centre on its plate. New test with a stand-in
+template (his file stays out of git).
