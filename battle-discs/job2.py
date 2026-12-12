@@ -6,6 +6,7 @@ Run it through the job-1 script (same methods, same rules):
     python -I battle-discs/make_test_pieces.py --job 2                  # writes output/battle-discs/job2/
     python -I battle-discs/make_test_pieces.py --job 2 --only B9 C2    # some parts only
     python -I battle-discs/make_test_pieces.py --job 2 --set plug-tiles   # tighter plug tiles -> .../plug-tiles/
+    python -I battle-discs/make_test_pieces.py --job 2 --set job3         # job 3: new-edge bases -> .../job3/
 
 Builds every part in `job2_pieces.csv` (one row per printed part), writes one STL per part lying the way it prints,
 reads each STL back and measures it against the table and the shared numbers below, writes one Bambu Studio 3MF per
@@ -94,6 +95,13 @@ SETS = {
     "plug-tiles": dict(table=HERE / "plug_tiles_pieces.csv", rows={1: [[("TP5", "TP6", "TP7", "TP8")]]},
                        names=["plug tiles 11.85 to 12.00"], file="battle-discs-plug-tiles.3mf",
                        out=DEFAULT_OUT.parent / "plug-tiles", title="Battle discs: tighter plug tiles"),
+    # Job 3 (Allen, 2026-12-12, after flicking job 2: "the band doesnt go all the way up to the top? so a lot of times
+    # the piece just bump into each other instead of going over"): B1-B8 with the rim cut from 1.0 to 0.3 mm, so each
+    # band rises 0.7 mm higher, to just under the 0.6 x 0.6 top chamfer; same thickness and width. Every base is
+    # socketed (every piece takes a top), and one C1 has the tested 11.88 mm plug. One plate; C1b alone has supports.
+    "job3": dict(table=HERE / "job3_pieces.csv", rows={1: [["E1", "E2", "E3", "E4"], ["E5", "E6", "E7", "E8"], ["C1b"]]},
+                 names=["job 3 - new-edge bases E1-E8 and C1 with the 11.88 plug"], file="battle-discs-job3.3mf",
+                 out=DEFAULT_OUT.parent / "job3", title="Battle discs, job 3: new-edge bases"),
 }
 GAP = 10.0                # mm between pieces on a plate (5 is the least the check accepts)
 BLOCK_GAP = 6.0           # between the four fit tiles, which sit as a 2 x 2 block
@@ -905,11 +913,14 @@ def write_3mf(solids: dict[str, m3d.Manifold], parts: list[Part], path: Path, te
             mine = [dict(o, plate=1, settings={}) for o in objects if o["plate"] == k]
             BP.write_project(mine, [plate_names[k - 1]], plate_file(path, k))
         return problems
-    x, y = WIPE_TOWER                   # plate 2 is the only plate with two filaments, so with a prime tower
-    for b in boxes_on.get(2, []):
-        gap = max(x - b[3], b[0] - (x + WIPE_TOWER_SIZE), y - b[4], b[1] - (y + WIPE_TOWER_SIZE))
-        if gap < 5:
-            problems.append(f"the prime tower spot is {gap:.1f} mm from a piece (plate 2)")
+    x, y = WIPE_TOWER                   # only a plate with supports can get a second filament (PETG), so a prime tower
+    for plate, boxes in boxes_on.items():
+        if not any(o["plate"] == plate and by_name[o["name"]].print == "supports" for o in objects):
+            continue
+        for b in boxes:
+            gap = max(x - b[3], b[0] - (x + WIPE_TOWER_SIZE), y - b[4], b[1] - (y + WIPE_TOWER_SIZE))
+            if gap < 5:
+                problems.append(f"the prime tower spot is {gap:.1f} mm from a piece (plate {plate})")
     for o in objects:
         o["plate"] = plates.index(o["plate"]) + 1
     BP.write_project(objects, [plate_names[k - 1] for k in plates], path, template,
@@ -973,7 +984,7 @@ def write_plate_glb(solids: dict[str, m3d.Manifold], parts: list[Part], plate: i
     sc.export(str(path))
 
 
-def finish_pictures(out: Path, names: list[str]) -> None:
+def finish_pictures(out: Path, names: list[str], title: str = "Job 2") -> None:
     import subprocess
     from PIL import Image
     pages = [Image.open(out / "sections" / f"{n}-section.png").convert("RGB") for n in names]
@@ -994,7 +1005,7 @@ def finish_pictures(out: Path, names: list[str]) -> None:
             shots += [str(png), f"Plate {plate}, {view}"]
     if shots:
         subprocess.run([sys.executable, str(tools / "picture_sheet.py"), str(out / "plates.png"),
-                        "Job 2 plates (orange: sloped surfaces, grey: overhangs)", *shots, "--cols", "2",
+                        f"{title}: plates (orange: sloped surfaces, grey: overhangs)", *shots, "--cols", "2",
                         "--cell", "1400x1100"], check=True, capture_output=True)
 
 
@@ -1021,8 +1032,8 @@ def report(parts: list[Part], results: dict[str, dict]) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--set", default="job2", choices=sorted(SETS), help="job2 (default) or plug-tiles")
-    ap.add_argument("--out", type=Path, help="default: output/battle-discs/<job2 or plug-tiles>/")
+    ap.add_argument("--set", default="job2", choices=sorted(SETS), help="job2 (default), plug-tiles or job3")
+    ap.add_argument("--out", type=Path, help="default: output/battle-discs/<the set's name>/")
     ap.add_argument("--only", nargs="*", help="build only these parts (e.g. B9 C2)")
     ap.add_argument("--no-pictures", action="store_true")
     ap.add_argument("--template", type=Path, help="a project Allen saved in Bambu Studio for his X2D")
@@ -1054,7 +1065,7 @@ def main(argv=None) -> int:
         for k in (1, 2):
             if any(p.plate == k for p in parts):
                 write_plate_glb(solids, parts, k, out / f"plate{k}.glb", chosen["rows"])
-        finish_pictures(out, [p.part for p in parts])
+        finish_pictures(out, [p.part for p in parts], chosen["title"])
     for problem in plate:
         print("plate:", problem)
     bad = [k for k, v in results.items() if v["flags"]]

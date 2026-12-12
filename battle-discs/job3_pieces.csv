@@ -1,0 +1,10 @@
+part,label,kind,thickness_mm,plate_edge,band,extras,id_faces,dot,plate,print,expected_mass_g,tests
+E1,E1,band,2.8,0.6x0.6,1.9x5,hole 12.0,plate,yes,1,solid,,"B1 with the new edge: the band runs up to the top chamfer (rim 0.3), socketed"
+E2,E2,band,2.8,0.6x0.6,1.9x8,hole 12.0,plate,yes,1,solid,,"B2 with the new edge, socketed"
+E3,E3,band,3.4,0.6x0.6,2.5x5,hole 12.0,plate,yes,1,solid,,"B3 with the new edge, socketed"
+E4,E4,band,3.4,0.6x0.6,2.5x8,hole 12.0,plate,yes,1,solid,,"B4 with the new edge, socketed"
+E5,E5,band,3.4,0.6x0.6,2.5x11,hole 12.0,plate,yes,1,solid,,"B5 with the new edge, socketed"
+E6,E6,band,4.2,0.6x0.6,3.3x5,hole 12.0,plate,yes,1,solid,,"B6 with the new edge, socketed"
+E7,E7,band,4.2,0.6x0.6,3.3x8,hole 12.0,plate,yes,1,solid,,"B7 with the new edge, socketed"
+E8,E8,band,4.2,0.6x0.6,3.3x11,hole 12.0,plate,yes,1,solid,,"B8 with the new edge, socketed"
+C1b,88,top,2.0,,,cap 34; plug 11.88,top,no,1,supports,,"C1 with the tested 11.88 mm plug (engraved 88)"

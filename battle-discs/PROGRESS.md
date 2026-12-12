@@ -8,9 +8,12 @@ Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says wha
   (P6, P8, P9, P10, P14) lifted at all, and only a little. The narrow 45° edges did nothing." He then sent a design
   update (bases and tops, cats in costume; in `CLAUDE.md`, and it wins over the older sections) and job 2.
 - **Job 2 (band and top test pieces): printed 2026-12-12 (both plates), plus the tighter plug tiles.** Plug fit
-  locked at 11.88 mm across the flats (below). Waiting on his flick verdict by feel: band recipes for balanced /
-  glider / flyer bases and the tops. Ask him only about game design. The 3MF was one file with two plates made from
-  his X2D project, `taipei101-lamp-2-plates.3mf`; plate 2's supports had a PETG interface (2026-12-12, below).
+  locked at 11.88 mm across the flats (below). His verdict (word for word in `CLAUDE.md`): B1-B8 all work and stay as
+  a variety; B9 same as B4; drop B12, B13 and pocketed bases (sturdy under tops); bases and tops print separately (no
+  B14); tops all fine; pieces bump instead of going over, because the band stops 1.6 mm under the top.
+- **Job 3 (new-edge bases): built 2026-12-12, not printed.** E1-E8 = B1-B8 with the rim cut from 1.0 to 0.3 mm (the
+  band rises to just under the top chamfer), all socketed, plus C1b (C1 with the 11.88 plug). Waiting on: do they go
+  over each other now, and how the steeper bands flick. Ask him only about game design.
 - **How Allen wants handovers (2026-12-11): "Keep this lean."** Build and check the parts yourself, then give him
   **one 3MF with everything on as few plates as fit** (his X2D bed is 256 x 256 mm; he asked: "put them all into the same
   file and fit onto 1 or 2 plates") and a short print note. Two plates in one file only work with his template (see
@@ -25,6 +28,8 @@ pip install -r requirements.txt              # if manifold3d is missing (the rep
 python -I battle-discs/make_test_pieces.py   # job 1: STLs, checks, sections, top views -> output/battle-discs/job1/
 python -I battle-discs/make_test_pieces.py --job 2 --template output/templates/taipei101-lamp-2-plates.3mf
                                              # job 2 (job2.py, job2_pieces.csv) -> output/battle-discs/job2/
+python -I battle-discs/make_test_pieces.py --job 2 --set job3 --template output/templates/taipei101-lamp-2-plates.3mf
+                                             # job 3 (job3_pieces.csv) -> output/battle-discs/job3/
 python -m pytest -q tests/test_battle_discs.py   # about a minute
 ```
 
@@ -260,3 +265,34 @@ New test. Next: the winning size goes on every top (and S1's hole stays 12.0).
   rounded) in S1's 12.0 mm hole: `PLUG_FIT` in `job2.py`, tested. Plate 2's tops (printed) have 11.7 mm plugs, so they
   sit loose; a wrap of tape holds one for flicking. New tops get 11.88.
 
+
+## 2026-12-12: job 2 verdict; job 3 (new-edge bases) built
+
+Allen's answers to the flick questions are in `CLAUDE.md` (word for word). The main finding: "the edges r not sharp
+enough, the band doesnt go all the way up to the top? so a lot of times the piece just bump into each other instead of
+going over". In play, job 2's edge had the 1.0 mm vertical rim and the 0.6 mm top chamfer above the band: an attacker's
+lowest leading point sits at the band's top (lift), 1.0 mm under the target's chamfer, so the two rims meet
+wall to wall unless the attacker's nose is up by more than that. Also: "the top is prob at the right height, ideally it
+doesnt go taller than what we have now"; 11.88 confirmed (90 "slightly on the tight side", 85 fine).
+
+What was built: `job3_pieces.csv`, built by `job2.py --set job3` (same builder, measuring and template): E1-E8 and
+C1b on one plate. All checks pass (rims: top chamfer 0.6 x 0.6, band lift T - 0.9 and width as B1-B8, outline 40.0;
+hole 12.0; C1b's plug 11.88). Read back: one plate, every piece 0.12 mm / 100% / elephant foot 0.15, supports only on
+C1b, the prime tower spot (185, 10) 5+ mm clear of every piece (checked on any plate holding supported pieces now).
+Masses: E1 3.20, E2 2.85, E3 3.83, E4 3.37, E5 2.97, E6 4.66, E7 4.06, E8 3.53, C1b 2.60 g.
+
+Decisions (mine; told Allen the one design effect):
+- **The edge.** Only the rim changes: 1.0 -> 0.3 mm, so the band reaches the outline 0.9 mm under the top (was 1.6).
+  Thickness kept (his "not taller"; thinner bases would leave no room for the 2.5 mm plug and be less sturdy), band
+  width kept, top chamfer kept (the target's 45-degree chamfer faces up, so an attacker's band slides up it instead of
+  hitting a wall). 0.3 is the least rim on which both 0.2 mm roundings still fit (0.19-0.24 used), so the outline stays
+  40.0 and the measured lift and width are exact. The bands are steeper as a result (12.8-33.4 degrees, job 2's were
+  8.5-27.5): told him.
+- **Names.** E for edge, numbers as B1-B8; the ID on the top face in play (under the top), as S1's.
+- **Every base socketed** (every piece takes a top); no pockets, arcs, ramps or saucers (his answers 3-5).
+- **C1b** checks the 11.88 plug on a real top (the tiles were tiles); engraved 88 like the tiles.
+- **A design effect to watch, not asked:** with the tip at the top, a thicker base's edge sits higher (E1-E2 tips at
+  1.9-2.2 mm, E6-E8 at 3.3-3.6), so a thin base meeting a thick one head-on tends to go under it. If he finds that
+  unfair, every base gets one height (S1's 3.4 carried every top he tried).
+
+Not tested: nothing of job 3 printed; no Bambu Studio here.

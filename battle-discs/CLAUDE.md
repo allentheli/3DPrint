@@ -154,3 +154,23 @@ Socket and tops:
 Plates: put B1 to B13, S1 and TP1 to TP4 on plate 1, printed with supports off. Put C1 to C7 and B14 on plate 2, printed with supports on. Tell me the Bambu Studio steps for the supports.
 
 Report each part's mass. Expect about 3.7 to 3.9 g for B1 and B2, 4.0 to 4.6 g for B3 to B5, 4.7 to 5.6 g for B6 to B8, 3.6 g for B10, 4.2 g for B11 and 3.8 g for S1. Give me the STLs and only what I need to print them.
+
+## Job 2 results (Allen, 2026-12-12, word for word; my questions in brackets)
+
+the edges r not sharp enough, the band doesnt go all the way up to the top? so a lot of times the piece just bump into
+each other instead of going over?
+
+1. [your picks for glider, flyer, balanced] in terms of the band and shape, B1-8 all works
+2. [too much: rocking, sliding] the choices r above, there will be a variety
+3. [B9 vs B4] doest really matter
+4. [weight: B10, B11 vs B4, B7] doesnt really matter, but with the tops going just need more sturdy
+5. [B12, B13] drop
+6. [B14 vs B4, supports] it was still kind of hard to peel off, I want the peices to be modular, so it can print separate
+7. [does a top's weight reduce the hop] doesnt matter
+8. [can the band still be pressed through C2's dome edge] yeah
+9. [arms C4 to C6] its all fine
+10. [C3's wall, C7's wings] the wall is good, C7 dont really spin, the bottom was not smooth enough, which is fine,
+11. [push the 85 or 90 tile out by hand] yeah both can be pushed out, but 90 is just slightly on the tihgt side, I thought
+    we settled at 11.88
+
+the top is prob at the right height, ideally it doesnt go taller than what we have now

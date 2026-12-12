@@ -1,4 +1,14 @@
-# Battle discs, job 2: printing the band and top test pieces
+# Battle discs, job 3: new-edge bases
+
+`battle-discs-job3.3mf`: one plate, made from your X2D project. Every piece already carries 0.12 mm layers, 100%
+infill and elephant foot 0.15 mm, and C1b alone has supports. **File > Open Project**, **Slice plate**, **Print plate**.
+- E1 to E8: B1 to B8 with the new edge (the band runs up to the small top chamfer), all with the hex hole. Same
+  thickness and band width as before, so the bands are steeper. Printed band-up; the ID is on the top in play.
+- C1b: C1 with the 11.88 mm plug, engraved 88. Prints plug-down on supports.
+
+(Built with `--set job3`, to `output/battle-discs/job3/`; table `job3_pieces.csv`.)
+
+# Job 2: printing the band and top test pieces (printed 2026-12-12)
 
 `battle-discs-job2.3mf`: one file with two plates, made from your X2D project (the Taipei lamp file). Every piece
 already carries 0.12 mm layers, 100% infill (rectilinear) and elephant foot 0.15 mm, so there is no preset to change.

@@ -1,5 +1,12 @@
 # Changelog
 
+## Battle disc game: job 3, new-edge bases (2026-12-12)
+
+- Job 2's verdict (Allen): every band works, but pieces bump instead of going over. `job3_pieces.csv`
+  (`make_test_pieces.py --job 2 --set job3`): E1-E8 are B1-B8 with the rim cut from 1.0 to 0.3 mm, so the band rises
+  to just under the top chamfer, all with the hex socket; C1b is C1 with the tested 11.88 mm plug. One plate. The prime
+  tower check now covers any plate with supported pieces.
+
 ## Battle disc game: job 2, band and top test pieces (2026-12-12)
 
 - Allen's job 1 results and his design update are in `battle-discs/CLAUDE.md`. `battle-discs/job2.py` builds job 2's

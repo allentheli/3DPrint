@@ -102,6 +102,22 @@ def test_plug_tiles_build_and_measure(tmp_path):
     assert sorted(f.name for f in tmp_path.glob("*.3mf")) == ["battle-discs-plug-tiles-plate1.3mf"]
 
 
+def test_job3_new_edge_bases(tmp_path):
+    """Job 3 (Allen, 2026-12-12: job 2's pieces "bump into each other instead of going over"): B1-B8 with the rim cut
+    to 0.3 mm, so the band rises to just under the 0.6 x 0.6 top chamfer; same thickness and width; all socketed; one
+    C1 with the tested plug. The run measures every rim, hole and plug against the table (exit 0: nothing off)."""
+    assert TP.main(["--job", "2", "--set", "job3", "--out", str(tmp_path), "--no-pictures"]) == 0
+    old = {p.part: p for p in J2.read_table()}
+    new = {p.part: p for p in J2.read_table(J2.SETS["job3"]["table"])}
+    for k in range(1, 9):
+        b, e = old[f"B{k}"], new[f"E{k}"]
+        assert (e.T, e.band[2], e.plate_edge) == (b.T, b.band[2], b.plate_edge)      # same thickness, width, top chamfer
+        assert abs(e.T - e.plate_edge[0] - e.band[1] - 0.3) < 1e-9                    # rim 0.3 (was 1.0)
+        assert float(e.extras["hole"]) == 12.0 and e.print == "solid"
+    assert float(new["C1b"].extras["plug"]) == J2.PLUG_FIT and new["C1b"].print == "supports"
+    assert sorted(f.name for f in tmp_path.glob("*.3mf")) == ["battle-discs-job3-plate1.3mf"]
+
+
 def _mass(p):
     return J2.J.to_trimesh(J2.print_solid(J2.build(p), p)).volume / 1000 * J2.DENSITY
 
