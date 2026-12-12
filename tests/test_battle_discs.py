@@ -111,7 +111,7 @@ def test_job3_builds_and_measures(tmp_path):
     assert TP.main(["--job", "2", "--set", "job3", "--out", str(tmp_path), "--no-pictures"]) == 0
     old = {p.part: p for p in J2.read_table()}
     new = {p.part: p for p in J2.read_table(J2.SETS["job3"]["table"])}
-    assert set(new) == {"R7", "H6", "S7", "F8", "C1b"}
+    assert set(new) == {"R7", "H6", "S7", "F8", "C1b", "C5b"}
     bases = [p for p in new.values() if p.kind == "outline"]
     assert {p.extras["outline"] for p in bases} == set(J2.OB.KINDS)
     tested = {(b.band[1], b.band[2]) for b in old.values() if b.part in [f"B{k}" for k in range(1, 9)]}
@@ -125,7 +125,9 @@ def test_job3_builds_and_measures(tmp_path):
     res = json.loads((tmp_path / "checks.json").read_text())
     for p in bases:
         assert res[p.part]["narrowest_band_mm"] >= J2.MIN_BAND - 1e-6
-    assert float(new["C1b"].extras["plug"]) == J2.PLUG_FIT and new["C1b"].print == "supports"
+    for top in ("C1b", "C5b"):
+        assert float(new[top].extras["plug"]) == J2.PLUG_FIT and new[top].print == "supports"
+    assert new["C5b"].extras["arms"] == "28"                                         # C5's arm, 8 mm past the base
     assert sorted(f.name for f in tmp_path.glob("*.3mf")) == ["battle-discs-job3-plate1.3mf"]
 
 

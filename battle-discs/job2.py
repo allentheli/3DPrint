@@ -97,13 +97,14 @@ SETS = {
                        names=["plug tiles 11.85 to 12.00"], file="battle-discs-plug-tiles.3mf",
                        out=DEFAULT_OUT.parent / "plug-tiles", title="Battle discs: tighter plug tiles"),
     # Job 3 (Allen, 2026-12-12). The four outline bases (round, hexagon, flower, star; outline_bases.py), each with a
-    # tested band, all one height, and C1b, C1 with the tested 11.88 mm plug. One plate; C1b alone has supports.
+    # tested band, all one height, and C1b and C5b, C1 and C5 with the tested 11.88 mm plug (C5b: Allen, 2026-12-12).
+    # One plate; the two tops alone have supports.
     # From the talk after job 2 ("the band doesnt go all the way up to the top? so a lot of times the piece just bump
     # into each other instead of going over") every base has the 0.3 mm rim (Allen, 2026-12-12: "Let's just do no
     # wall"), so all take the 2.6 mm lift (B6-B8) at 3.5 mm. E1-E8 (B1-B8 with that rim, three heights) were dropped.
     "job3": dict(table=HERE / "job3_pieces.csv",
-                 rows={1: [["R7", "H6", "S7", "F8"], ["C1b"]]},   # C1b alone in front: the prime tower's corner clear
-                 names=["job 3 - outline bases, C1 with the 11.88 plug"], file="battle-discs-job3.3mf",
+                 rows={1: [["R7", "H6", "S7", "F8"], ["C1b", "C5b"]]},   # the tops in front, clear of the prime tower
+                 names=["job 3 - outline bases, C1 and C5 with the 11.88 plug"], file="battle-discs-job3.3mf",
                  out=DEFAULT_OUT.parent / "job3", title="Battle discs, job 3: outline bases"),
 }
 MIN_BAND = 3.0            # outline bases (Allen, 2026-12-12): at least this much band everywhere,

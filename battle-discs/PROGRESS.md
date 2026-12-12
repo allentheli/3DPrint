@@ -15,7 +15,8 @@ Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says wha
   four outlines with ports, one height, toppers are the cats. **No walls** (Allen, 2026-12-12: "Let's just do no
   wall"): every base has the 0.3 mm rim, so every base has the 2.6 mm lift and is 3.5 mm tall; bands differ by width
   (5, 8, 11) and outline. Job 3 = the four outline bases R7 (round, B7), H6 (hexagon, B6), S7 (star, B7), F8 (flower,
-  B8), and C1b (11.88 plug) to try on them; E1-E8 dropped (Allen). Waiting on: do pieces go over each other now.
+  B8), and C1b and C5b (C1 and C5 with the 11.88 plug) to try on them; E1-E8 dropped. Waiting on: do pieces go
+  over each other now.
   Next after that: the cat toppers (his concept sheet; not started). Ask him only about game design.
 - **How Allen wants handovers (2026-12-11): "Keep this lean."** Build and check the parts yourself, then give him
   **one 3MF with everything on as few plates as fit** (his X2D bed is 256 x 256 mm; he asked: "put them all into the same
@@ -395,4 +396,8 @@ head-on; the band's slope, which sets the tilt, still runs 13-27.5 degrees by wi
 (his rule: a wall or dome flush to the edge), the base is the engine. Costs: the gentlest glider (9 degrees) goes, and
 a nose that is lower than the other's can now go under (out), so the nose-high flick matters more. Untested: job 3
 shows whether the thin edges go over.
+
+C5b added (Allen: "print a top like C5 before but with 11.88 too, add to the plate please"): C5 (cap 34, one arm to
+28 mm, 6 mm wide, dropping 1.0 mm from 20.4 mm, pointing at a hole corner) with the 11.88 plug, engraved 88 like C1b,
+on supports. 2.80 g; all checks pass. The two tops share the front row, clear of the prime tower.
 

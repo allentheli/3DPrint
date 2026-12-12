@@ -1,10 +1,11 @@
 # Battle discs, job 3: outline bases
 
 `battle-discs-job3.3mf`: one plate, made from your X2D project. Every piece already carries 0.12 mm layers, 100%
-infill and elephant foot 0.15 mm, and C1b alone has supports. **File > Open Project**, **Slice plate**, **Print plate**.
+infill and elephant foot 0.15 mm, and only the two tops have supports. **File > Open Project**, **Slice plate**, **Print plate**.
 - R7, H6, S7, F8: the four outline bases (round, hexagon, star, flower), each with the tested band its number says, all
   3.5 mm tall, no wall (the band runs up to the top on every one). Printed band-up; the ID is on the deck.
-- C1b: C1 with the 11.88 mm plug, engraved 88. Prints plug-down on supports.
+- C1b and C5b: C1 and C5 (one arm, 8 mm past the base) with the 11.88 mm plug, engraved 88. Print plug-down on
+  supports.
 
 (Built with `--set job3`, to `output/battle-discs/job3/`; table `job3_pieces.csv`, outlines in `outline_bases.py`.)
 
