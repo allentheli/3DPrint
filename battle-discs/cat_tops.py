@@ -403,6 +403,13 @@ def edit_mermaid(im, cat):
     stem = sg.Polygon(np.r_[[(xl * 0.8, cut_hi + 1.2)], left, [(-2.5, yb), (2.5, yb)], right[::-1],
                             [(xr * 0.8, cut_hi + 1.2)]]).buffer(0)
     stem_l = part(stem, (61, 191, 183))
+    # "the mermaid's half should be a complete line": his thin line along the top of her gold band, drawn again
+    # whole and as wide as his outline, from side to side (a curve fitted to his).
+    thin = cat & (im.sum(2) < 420) & (im[..., 1] < 120) & (Y > -9.3) & (Y < -5.8) & (np.abs(X) < 8.0)
+    coef = np.polyfit(X[thin], Y[thin], 2)
+    xs = np.linspace(-11.0, 11.0, 120)
+    waist = mask_of(sg.LineString(np.c_[xs, np.polyval(coef, xs)]).buffer(0.32))
+    art.rgb[waist & cat] = PLUM
     # Scales (Allen: "give some scales to the mermaid tail"): rows of half circles in his plum, in place of his
     # white waves, from his gold band down the stem to the fin.
     teal = art.alpha & ~is_plum(im) & (im[..., 1] - im[..., 0] > 40) & (Y < -7.0)
@@ -459,12 +466,16 @@ def edit_fairy(im, cat):
             ax = (e - r0) / np.linalg.norm(e - r0)
             nx = np.array([-ax[1], ax[0]])
             inner = mask_of(g) & ~rim(mask_of(g), INK + 0.5)
-            veins = [(0.0, 0.25)] if w1 < 11 else [(-0.22, 0.3), (0.2, 0.35)]
-            for off, bend in veins:      # his white veins: long curves along the wing
-                a = r0 + ax * 3.5 + nx * off * w1 * 0.4
-                z = e + nx * off * w1 * 0.9 - ax * 0.8
-                m = (a + z) / 2 + nx * bend * (1 if off >= 0 else -1)
-                lay.paint(mask_of(sg.LineString(bezier(a, m, z, 30)[1]).buffer(0.28)) & inner, (255, 255, 255))
+            # A slight pattern in plum so they read as wings (Allen: "the the wing some slight patter so its clear
+            # that those r wings"): a line round the inside of the wide end, and a vein down the middle to it.
+            L = float(np.linalg.norm(e - r0))
+            inset = 1.6 if w1 < 11 else 1.9
+            ring_ = sg.LineString(np.asarray(g.buffer(-inset, quad_segs=24).exterior.coords))
+            far_half = sg.Polygon([tuple(r0 + ax * L * 0.55 + nx * 20), tuple(r0 + ax * L * 0.55 - nx * 20),
+                                   tuple(r0 + ax * (L + 20) - nx * 20), tuple(r0 + ax * (L + 20) + nx * 20)])
+            vein = sg.LineString([tuple(r0 + ax * 4.5), tuple(e + ax * (w1 / 2 - inset))])
+            lines = unary_union([ring_.intersection(far_half), vein]).buffer(0.25, quad_segs=8)
+            lay.paint(mask_of(lines) & inner, PLUM)
             back.append(lay)
         info[f"wing_{deg}"] = {"reach": far}
     return back + [art], info
@@ -570,8 +581,30 @@ def build(img: np.ndarray, key: str):
         dots = (R > 15.0) & (np.abs(im - np.float32([252, 179, 208])).sum(2) > 40) & ~is_plum(im, 160)
         im = im.copy()
         im[dots] = (252, 179, 208)
+        # "complete the circle on the princess": the ring round her (his stitches broke it) drawn again whole, a
+        # circle fitted to his, behind the bow; his stitches take the dress's pink.
+        plum = is_plum(im)
+        bow = fill_holes(cv2.dilate(u8((np.abs(X) < 5) & (Y < -9.0) & (Y > -15.5) & (
+            (np.abs(im - np.float32([232, 104, 160])).sum(2) < 90) | (np.abs(im - np.float32([249, 216, 127])).sum(2) < 90))),
+            disk(INK * PX + 2)).astype(bool))
+        pts = plum & (R > 10.0) & (R < 15.0) & (Y < 3.0) & ~bow
+        A = np.c_[X[pts], Y[pts], np.ones(pts.sum())]
+        sol = np.linalg.lstsq(A, X[pts] ** 2 + Y[pts] ** 2, rcond=None)[0]
+        c0 = sol[:2] / 2
+        rr = math.sqrt(sol[2] + c0 @ c0)
+        d = np.hypot(X - c0[0], Y - c0[1])
+        stitches = (np.abs(d - rr) < 2.6) & ~plum & ~bow & (im.sum(2) > 690)
+        inside = d < rr
+        im[stitches & inside] = np.median(im[inside & (np.abs(d - rr + 2.0) < 0.3) & ~plum & ~stitches], axis=0)
+        im[stitches & ~inside] = np.median(im[~inside & (np.abs(d - rr - 2.0) < 0.3) & ~plum & ~stitches & (R < 15)],
+                                           axis=0)
+        im[(np.abs(d - rr) < 0.33) & ~bow] = PLUM
+        info0 = {"ring": {"centre": [round(float(c0[0]), 2), round(float(c0[1]), 2)], "r": round(rr, 2)}}
+    else:
+        info0 = {}
     extra = {"sheet": img} if key == "wizard" else {}
     layers, info = EDITS[key](im, cat, **extra) if key in EDITS else ([Layer(im.copy(), cat.copy())], {})
+    info = {**info0, **info}
     rgb = np.zeros((N, N, 3), np.float32)
     alpha = np.zeros((N, N), bool)
     kinds = np.zeros((N, N), np.uint8)

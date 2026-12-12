@@ -541,3 +541,10 @@ were 2.0 mm above the base (C5b's arm the same, its underside 1.0 lower past 20.
 all, their weapons flat at 2.0; the exceptions stay: princess dome 4.0, wizard hat 5.0 falling to 2.0, shield wall
 5.0. Masses now: cat-cat 1.6 g, unicorn 1.9, princess 4.8, wizard 2.8, mermaid 2.0, fairy 3.7, shield 3.1. Plug
 measured 11.85 across the flats on the STL. Handed over again; not printed.
+
+Allen: "complete the circle on the princess, and the mermaid's half should be a complete line instead of dotted lines,
+and the the wing some slight patter so its clear that those r wings". Princess: the ring round her, broken by his
+stitches, is a circle fitted to his (centre (0, -0.74)) drawn whole behind the bow, his stitches in the dress's pink.
+Mermaid: his thin line along the top of her gold band is a curve fitted to it, drawn whole from side to side, as wide
+as his outline. Fairy: each wing has a plum line round the inside of its wide end (1.9 mm in, 1.6 on the back pair)
+and a vein down the middle to it, in place of his white veins. All checks pass; handed over again.
