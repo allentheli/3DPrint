@@ -47,6 +47,8 @@ HEX_CORNER = 0.6          # corner radius of the socket hole and of every plug
 HEX_CHAMFER = 0.3         # at both ends of the hole and on the plug's end
 PLUG_LENGTH = 2.5         # out of the tile or cap
 PLUG_BURIED = 0.5         # the plug also runs this far into its tile or cap, so the two are one solid
+PLUG_FIT = 11.88          # tested (Allen, 2026-12-12): the plug across the flats for S1's 12.0 mm hole, between tiles
+                          # 85 and 90; job 2's tops were printed with the brief's 11.7 (loose). Use on new tops.
 ARM_WIDTH = 6.0
 ARM_DROP = 1.0            # the arm's underside, past ARM_DROP_FROM, below the cap's underside
 ARM_DROP_FROM = 20.4      # mm from the centre (the base's rim is at 20.0)

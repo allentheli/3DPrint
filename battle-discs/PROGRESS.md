@@ -9,7 +9,7 @@ Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says wha
   update (bases and tops, cats in costume; in `CLAUDE.md`, and it wins over the older sections) and job 2.
 - **Job 2 (band and top test pieces): built and checked, handed over 2026-12-12, not printed yet.** Waiting on Allen's
   print and verdict by feel. Next: whatever he decides from it (band recipes for balanced / glider / flyer bases, the
-  plug fit). Ask him only about game design. Plate 2's supports: PETG interface; the 3MF is one file with two plates
+  plug fit: locked at 11.88 mm across the flats, 2026-12-12). Ask him only about game design. Plate 2's supports: PETG interface; the 3MF is one file with two plates
   made from his X2D project, `taipei101-lamp-2-plates.3mf` (2026-12-12, below).
 - **How Allen wants handovers (2026-12-11): "Keep this lean."** Build and check the parts yourself, then give him
   **one 3MF with everything on as few plates as fit** (his X2D bed is 256 x 256 mm; he asked: "put them all into the same
@@ -256,4 +256,7 @@ plate names, file, folder and title; job 2 is the default set) to `output/battle
 `battle-discs-plug-tiles.3mf`, one plate, the brief's print settings on each tile. All checks pass (plug across the
 flats and the corners, end chamfer, tile size and thickness); the engraved numbers read right side up seen from below.
 New test. Next: the winning size goes on every top (and S1's hole stays 12.0).
+- **Result (Allen, 2026-12-12): "its between 85 and 90".** Plug locked at **11.88 mm** across the flats (halfway,
+  rounded) in S1's 12.0 mm hole: `PLUG_FIT` in `job2.py`, tested. Plate 2's tops (printed) have 11.7 mm plugs, so they
+  sit loose; a wrap of tape holds one for flicking. New tops get 11.88.
 
