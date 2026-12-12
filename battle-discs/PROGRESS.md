@@ -246,3 +246,14 @@ a low rounded mound 1 to 5 mm tall. Cat-cat (pawn), unicorn (horn forward: reach
 defence), wizard (sloped hat, staff as a lever), mermaid (tail fin behind: launcher), fairy (wings both sides: spin),
 shield (wall across the front).
 
+## 2026-12-12: tighter plug tiles
+
+Allen ("I am ok with testing it again") said yes to a second tile plate before the tops get their final plug. TP5 to
+TP8, the same 20 mm tiles with plugs of 11.85, 11.90, 11.95 and 12.00 mm across the flats (12.00 is S1's hole size,
+the top of the bracket), engraved 85, 90, 95 and 12 on the flat underside (the plug's hundredths; 12 for the full
+12.00). Table `plug_tiles_pieces.csv`; `job2.py --set plug-tiles` builds them (`SETS`: each set's table, plate rows,
+plate names, file, folder and title; job 2 is the default set) to `output/battle-discs/plug-tiles/`, with his template:
+`battle-discs-plug-tiles.3mf`, one plate, the brief's print settings on each tile. All checks pass (plug across the
+flats and the corners, end chamfer, tile size and thickness); the engraved numbers read right side up seen from below.
+New test. Next: the winning size goes on every top (and S1's hole stays 12.0).
+

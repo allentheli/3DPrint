@@ -93,6 +93,15 @@ def test_job2_with_his_template_one_file_two_plates(tmp_path):
     assert "enable_support" in objs["C1"] and "enable_support" not in objs["B1"]
 
 
+def test_plug_tiles_build_and_measure(tmp_path):
+    """The tighter plug tiles (Allen, 2026-12-12: tile 8, 11.8 mm, fit best and could be a little tighter)."""
+    assert TP.main(["--job", "2", "--set", "plug-tiles", "--out", str(tmp_path), "--no-pictures"]) == 0
+    parts = J2.read_table(J2.SETS["plug-tiles"]["table"])
+    assert [(p.part, p.label, float(p.extras["plug"])) for p in parts] == [
+        ("TP5", "85", 11.85), ("TP6", "90", 11.90), ("TP7", "95", 11.95), ("TP8", "12", 12.00)]
+    assert sorted(f.name for f in tmp_path.glob("*.3mf")) == ["battle-discs-plug-tiles-plate1.3mf"]
+
+
 def _mass(p):
     return J2.J.to_trimesh(J2.print_solid(J2.build(p), p)).volume / 1000 * J2.DENSITY
 

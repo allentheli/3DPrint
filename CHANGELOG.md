@@ -14,6 +14,8 @@
   plates again, the brief's print settings on every piece and the prime tower clear of plate 2's pieces.
   `tools/bambu_project.write_project` can replace the template's title (`metadata`) and place the prime tower
   (`wipe_tower`).
+- Tighter plug tiles TP5-TP8 (11.85-12.00 mm), after tile 8 (11.8) fit best but a little loose:
+  `make_test_pieces.py --job 2 --set plug-tiles`.
 
 ## Battle disc game: job 1, fifteen flick-test pieces (2026-12-11)
 

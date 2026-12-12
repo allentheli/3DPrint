@@ -30,6 +30,13 @@ Don't press **Auto orient**.
 **Without PETG:** skip step 3. Plate 2's pieces already have a wider gap above their supports (**Top Z distance**
 0.24 mm, two layers instead of one): easier to lift off, a little rougher underneath.
 
+## Tighter plug tiles
+
+`battle-discs-plug-tiles.3mf`: four fit tiles, one plate, settings already on each tile (0.12 mm, 100% infill,
+elephant foot 0.15). **File > Open Project**, **Slice plate**, **Print plate**. Each tile's number is its plug size:
+85 = 11.85 mm, 90 = 11.90, 95 = 11.95, 12 = 12.00 (the hole's own size), cut into the tile's flat underside. Press
+each into the S1 you already have. (Built with `--set plug-tiles`, to `output/battle-discs/plug-tiles/`.)
+
 Built by `make_test_pieces.py --job 2 --template <his X2D project>` (code in `job2.py`, table in `job2_pieces.csv`);
 files go to `output/battle-discs/job2/`. Without a template it writes one file per plate instead, because Bambu Studio
 opened a two-plate file without his settings as one plate (that version's note is in git history, like job 1's).

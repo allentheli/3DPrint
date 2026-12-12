@@ -5,6 +5,7 @@ Run it through the job-1 script (same methods, same rules):
 
     python -I battle-discs/make_test_pieces.py --job 2                  # writes output/battle-discs/job2/
     python -I battle-discs/make_test_pieces.py --job 2 --only B9 C2    # some parts only
+    python -I battle-discs/make_test_pieces.py --job 2 --set plug-tiles   # tighter plug tiles -> .../plug-tiles/
 
 Builds every part in `job2_pieces.csv` (one row per printed part), writes one STL per part lying the way it prints,
 reads each STL back and measures it against the table and the shared numbers below, writes one Bambu Studio 3MF per
@@ -82,6 +83,16 @@ PLATE_NAMES = ["job 2 plate 1 - bases (no supports)", "job 2 plate 2 - tops and 
 PLATE_ROWS = {1: [["B1", "B2", "B3", "B4"], ["B5", "B6", "B7", "B8"], ["B9", "B10", "B11", "B12"],
                   ["B13", "S1", ("TP1", "TP2", "TP3", "TP4")]],
               2: [["C7", "C6", "C5"], ["C4", "C1", "C2"], ["C3", "B14"]]}
+# What `--set` builds: job 2 itself, or the tighter plug tiles (Allen, 2026-12-12: tile 8, 11.8 mm, fit best of TP1-TP4
+# "and even then it feels like it can still be a little tighter"). Each tile's number is its plug's hundredths (85 is
+# 11.85); 12 is the full 12.00 mm, the hole's own size. They go into the S1 he already printed.
+SETS = {
+    "job2": dict(table=TABLE, rows=PLATE_ROWS, names=PLATE_NAMES, file="battle-discs-job2.3mf", out=DEFAULT_OUT,
+                 title="Battle discs, job 2: band and top test pieces"),
+    "plug-tiles": dict(table=HERE / "plug_tiles_pieces.csv", rows={1: [[("TP5", "TP6", "TP7", "TP8")]]},
+                       names=["plug tiles 11.85 to 12.00"], file="battle-discs-plug-tiles.3mf",
+                       out=DEFAULT_OUT.parent / "plug-tiles", title="Battle discs: tighter plug tiles"),
+}
 GAP = 10.0                # mm between pieces on a plate (5 is the least the check accepts)
 BLOCK_GAP = 6.0           # between the four fit tiles, which sit as a 2 x 2 block
 PLATE_CENTRE = J.PLATE_CENTRE
@@ -845,14 +856,15 @@ def layout(rows, boxes: dict[str, tuple[float, float]]) -> dict[str, tuple[float
     return pos
 
 
-def write_3mf(solids: dict[str, m3d.Manifold], parts: list[Part], path: Path, template: Path | None) -> list[str]:
+def write_3mf(solids: dict[str, m3d.Manifold], parts: list[Part], path: Path, template: Path | None,
+              rows_by_plate=PLATE_ROWS, plate_names=PLATE_NAMES, title: str | None = None) -> list[str]:
     sys.path.insert(0, str(HERE.parent / "tools"))
     import bambu_project as BP
     by_name = {p.part: p for p in parts}
     problems, objects, boxes_on = [], [], {}
     for plate in (1, 2):
         rows = [[it for it in row if (all(n in by_name for n in it) if isinstance(it, tuple) else it in by_name)]
-                for row in PLATE_ROWS[plate]]
+                for row in rows_by_plate.get(plate, [])]
         rows = [r for r in rows if r]
         if not rows:
             continue
@@ -889,7 +901,7 @@ def write_3mf(solids: dict[str, m3d.Manifold], parts: list[Part], path: Path, te
         # with no settings on the objects: plate 2's supports are set for its whole file (see README.md).
         for k in plates:
             mine = [dict(o, plate=1, settings={}) for o in objects if o["plate"] == k]
-            BP.write_project(mine, [PLATE_NAMES[k - 1]], plate_file(path, k))
+            BP.write_project(mine, [plate_names[k - 1]], plate_file(path, k))
         return problems
     x, y = WIPE_TOWER                   # plate 2 is the only plate with two filaments, so with a prime tower
     for b in boxes_on.get(2, []):
@@ -898,8 +910,8 @@ def write_3mf(solids: dict[str, m3d.Manifold], parts: list[Part], path: Path, te
             problems.append(f"the prime tower spot is {gap:.1f} mm from a piece (plate 2)")
     for o in objects:
         o["plate"] = plates.index(o["plate"]) + 1
-    BP.write_project(objects, [PLATE_NAMES[k - 1] for k in plates], path, template,
-                     metadata=PROJECT_METADATA, wipe_tower=[WIPE_TOWER] * len(plates))
+    BP.write_project(objects, [plate_names[k - 1] for k in plates], path, template,
+                     metadata={**PROJECT_METADATA, "Title": title or PROJECT_METADATA["Title"]}, wipe_tower=[WIPE_TOWER] * len(plates))
     return problems
 
 
@@ -929,14 +941,15 @@ def draw_sections(p: Part, mesh: trimesh.Trimesh, path: Path) -> None:
     plt.close(fig)
 
 
-def write_plate_glb(solids: dict[str, m3d.Manifold], parts: list[Part], plate: int, path: Path) -> None:
+def write_plate_glb(solids: dict[str, m3d.Manifold], parts: list[Part], plate: int, path: Path,
+                    rows_by_plate=PLATE_ROWS) -> None:
     names = [p.part for p in parts if p.plate == plate]
     boxes = {}
     for n in names:
         b = solids[n].bounding_box()
         boxes[n] = (b[3] - b[0], b[4] - b[1])
     rows = [[it for it in row if (all(n in boxes for n in it) if isinstance(it, tuple) else it in boxes)]
-            for row in PLATE_ROWS[plate]]
+            for row in rows_by_plate.get(plate, [])]
     pos = layout([r for r in rows if r], boxes)
     sc = trimesh.Scene()
     for n in names:
@@ -1006,13 +1019,15 @@ def report(parts: list[Part], results: dict[str, dict]) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    ap.add_argument("--set", default="job2", choices=sorted(SETS), help="job2 (default) or plug-tiles")
+    ap.add_argument("--out", type=Path, help="default: output/battle-discs/<job2 or plug-tiles>/")
     ap.add_argument("--only", nargs="*", help="build only these parts (e.g. B9 C2)")
     ap.add_argument("--no-pictures", action="store_true")
     ap.add_argument("--template", type=Path, help="a project Allen saved in Bambu Studio for his X2D")
     args = ap.parse_args(argv)
-    parts = [p for p in read_table() if not args.only or p.part in args.only]
-    out = args.out
+    chosen = SETS[args.set]
+    parts = [p for p in read_table(chosen["table"]) if not args.only or p.part in args.only]
+    out = args.out or chosen["out"]
     (out / "stl").mkdir(parents=True, exist_ok=True)
     (out / "sections").mkdir(parents=True, exist_ok=True)
     results, solids = {}, {}
@@ -1031,11 +1046,12 @@ def main(argv=None) -> int:
             draw_sections(p, mesh, out / "sections" / f"{p.part}-section.png")
     (out / "CHECKS.md").write_text(report(parts, results), encoding="utf-8")
     (out / "checks.json").write_text(json.dumps(results, indent=1, default=float), encoding="utf-8")
-    plate = write_3mf(solids, parts, out / "battle-discs-job2.3mf", args.template)
+    plate = write_3mf(solids, parts, out / chosen["file"], args.template, chosen["rows"], chosen["names"],
+                      chosen["title"])
     if not args.no_pictures:
         for k in (1, 2):
             if any(p.plate == k for p in parts):
-                write_plate_glb(solids, parts, k, out / f"plate{k}.glb")
+                write_plate_glb(solids, parts, k, out / f"plate{k}.glb", chosen["rows"])
         finish_pictures(out, [p.part for p in parts])
     for problem in plate:
         print("plate:", problem)
