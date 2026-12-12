@@ -76,6 +76,10 @@ FINE = 3                    # the pixel maps are traced 3 times finer than his p
 SMOOTH = 0.12               # ... after a Gaussian vote this wide (mm), so lines come out smooth (Allen: "I want the
                             # lines to be smoother, like the scales, cat tails, wizard")
 DENSITY = J2.DENSITY
+# Every top prints on PLA supports (no PETG), set on each top and as the file's Global settings too, so the Support tab
+# shows them on whichever way it is looked at (Allen, 2026-12-12: "it doesnt have the support on"). The 0.24 mm gap
+# (two 0.12 layers) is what lets PLA supports lift off; on the build plate only, since every overhang is over the plate.
+SUPPORTS = {**J2.OBJECT_SETTINGS["supports"], "support_on_build_plate_only": "1", "support_threshold_angle": "30"}
 
 PLUM = (58, 46, 76)
 # Each cat's colours: (part name, colour shown, his colours that go into it). His shading tones go into their colour.
@@ -535,7 +539,7 @@ def write_3mf(tops: dict, path: Path, template: Path | None) -> list[str]:
         placed_boxes.append(bb)
         if bb[0] < 5 or bb[1] < 5 or bb[3] > BP.BED - 5 or bb[4] > BP.BED - 5:
             problems.append(f"{k} is within 5 mm of the bed's edge")
-        objects.append(dict(name=f"{TITLES[k]} top", plate=1, settings=J2.OBJECT_SETTINGS["supports"],
+        objects.append(dict(name=f"{TITLES[k]} top", plate=1, settings=SUPPORTS,
                             parts=[(name, p.translate(mv), nearest_filament(rgb, fils)) for name, rgb, p in parts]))
     for i, a in enumerate(placed_boxes):
         for b in placed_boxes[i + 1:]:
@@ -549,7 +553,7 @@ def write_3mf(tops: dict, path: Path, template: Path | None) -> list[str]:
             problems.append(f"the prime tower spot is {gap:.1f} mm from a top")
     meta = {**J2.PROJECT_METADATA, "Title": "Battle discs: cat tops"}
     BP.write_project(objects, ["cat tops (supports)"], path, template, metadata=meta,
-                     wipe_tower=[J2.WIPE_TOWER] if template else None)
+                     wipe_tower=[J2.WIPE_TOWER] if template else None, project_settings=SUPPORTS)
     return problems
 
 

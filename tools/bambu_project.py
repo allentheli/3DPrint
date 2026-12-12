@@ -49,11 +49,13 @@ def _mesh(m: M, off: np.ndarray) -> tuple[str, int]:
 
 def write_project(objects: list[dict], plate_names: list[str], path: Path, template: Path | None = None,
                   metadata: dict[str, str] | None = None,
-                  wipe_tower: list[tuple[float, float]] | None = None) -> Path:
+                  wipe_tower: list[tuple[float, float]] | None = None,
+                  project_settings: dict[str, str] | None = None) -> Path:
     """objects: dicts with name, plate (1-based), parts [(part name, mesh on that plate's bed, filament number)] and
     optional settings {Bambu key: value} set on the object. The meshes are moved to their plate here. With a template:
     `metadata` replaces the template's project metadata by name (its Title, ProfileTitle, ... belong to the model it
-    was saved from), and `wipe_tower` gives the prime tower's corner on each plate (default: the template's spot)."""
+    was saved from), `wipe_tower` gives the prime tower's corner on each plate (default: the template's spot), and
+    `project_settings` sets the template's own (Global) settings by key, for a file where every piece shares them."""
     tpl = {}
     if template:
         with zipfile.ZipFile(template) as z:
@@ -145,6 +147,9 @@ def write_project(objects: list[dict], plate_names: list[str], path: Path, templ
                 values = ([f'"{w[axis]:g}"' for w in wipe_tower] if wipe_tower else [m.group(3)] * len(plate_names))
                 assert len(values) == len(plate_names), "one prime tower spot per plate"
                 ps = ps.replace(m.group(0), m.group(1) + m.group(2) + ("," + m.group(2)).join(values) + m.group(5))
+        for k, v in (project_settings or {}).items():
+            ps, n = re.subn(rf'("{re.escape(k)}": )"[^"]*"', lambda m: m.group(1) + json.dumps(v), ps)
+            assert n == 1, f"{k}: not a plain setting in the template"
         json.loads(ps)
         files["Metadata/project_settings.config"] = ps.encode()
         empty = {"nozzle_sequence": [], "optimal_assignment": [], "sequence": []}

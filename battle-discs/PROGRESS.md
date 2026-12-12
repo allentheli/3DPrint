@@ -561,3 +561,11 @@ vertical part of the shield should be one solid color, there is some pattern on 
   wall's or arm's side and took the colour of the cat beside it (the light marks on the shield wall's inner face). It
   takes the outline's colour now, so a side is one colour all the way up.
 Masses: cat-cat 1.3 g, unicorn 1.5, princess 4.8, wizard 2.5, mermaid 1.7, fairy 3.1, shield 2.8. All checks pass.
+
+Allen: "r we using the PETG support?" No: the file had PLA supports set on each top (Objects), with PETG as his own
+pick in Bambu Studio (steps now in `README.md`). Then: "ok it doesnt have the support on, I'll try without PETG, what
+setting should I use with just normal PLA support". The template's Global settings had supports off, so the Support
+tab showed them off. The tops' supports are now also the file's Global settings (`bambu_project.write_project`'s new
+`project_settings`, used by `cat_tops_3d.SUPPORTS`): Enable support on, normal(auto), On build plate only, threshold
+30, Top Z distance 0.24 (two 0.12 layers), and the 0.12 mm / 100% / elephant foot 0.15 the tops carry. Read back from
+the file. Not sliced here (no Bambu Studio).

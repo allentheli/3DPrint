@@ -274,3 +274,9 @@ do u think we can go lower than 2mm?
 
 ok lets do 1.6, and I want the lines to be smoother, like the scales, cat tails, wizard, etc. the inner side vertical
 part of the shield should be one solid color, there is some pattern on them
+
+## Supports (Allen, 2026-12-12, word for word)
+
+r we using the PETG support?
+
+ok it doesnt have the support on, I'll try without PETG, what setting should I use with just normal PLA support
