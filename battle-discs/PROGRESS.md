@@ -14,7 +14,8 @@ Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says wha
 - **Job 3: built 2026-12-12, not printed.** Allen's rules for bases and toppers (word for word in `CLAUDE.md`):
   four outlines with ports, one height, toppers are the cats. Job 3 = the four outline bases R4 (round, B4), H6
   (hexagon, B6), S7 (star, B7), F5 (flower, B5), all 3.5 mm; plus E1-E8 (B1-B8 with the 0.3 mm rim) and C1b (11.88
-  plug). Waiting on: do pieces go over each other now; do R4 and F5 (1.1 mm rim) bump where H6 and S7 (0.3) don't.
+  plug); plus R7 and F8, R4 and F5 with no wall (Allen "torn on what to do with the walls"). Waiting on: do pieces go
+  over each other now; wall or no wall (R4 against R7, F5 against F8).
   Next after that: the cat toppers (his concept sheet; not started). Ask him only about game design.
 - **How Allen wants handovers (2026-12-11): "Keep this lean."** Build and check the parts yourself, then give him
   **one 3MF with everything on as few plates as fit** (his X2D bed is 256 x 256 mm; he asked: "put them all into the same
@@ -348,3 +349,31 @@ Review I gave him (his call; nothing changed for it):
   from 16 to 20.4 mm; from above those bases look round, only the band differs.
 
 Not tested: nothing of job 3 printed; no Bambu Studio here.
+
+
+## 2026-12-12: the walls (thick rims): R7 and F8 added to job 3
+
+Allen: "I am torn on what to do with the walls" (the 1.1 mm rim that one height gives R4 and F5, the low-lift bands).
+
+What I told him (my recommendation, his call): no walls. At one height every base with the thin edge has the 2.6 mm
+lift, so bands differ by width (5, 8, 11) and outline; the tilt a press on the band gives is set by the band's slope
+(lift over width): 2.6 x 5 is 27.5 degrees, 2.6 x 11 is 13.3, about B4's 12.7. Only the gentlest glider (1.8 x 11,
+9.3 degrees) has no thin-edged twin: wider than 11.165 the footprint no longer clears the hole by 2 mm. A wall gives
+a base nothing head-on: at the same height a walled base bumps a walled one (job 2) and against a thin edge its wall
+meets the other's band and slides under it (out); a thin-edged attacker can't go under a walled target, only bump or
+go over. That is reasoning on the measured shapes (`walls-head-on.png`), not flicked.
+
+What was built, so he can decide by feel on the same plate: R7 (round, B7: R4's outline and width, 2.6 lift, rim 0.3)
+and F8 (flower, B8: F5's, likewise). Job 3 is now 15 pieces, still one plate, in rows of five with C1b alone in front
+(a three-piece front row sat on the prime tower's corner). Masses: R7 3.46 g, F8 2.71 g; all checks pass.
+
+Fixes on the way (mine):
+- The outline check sliced at mid-rim; on F8 (a 0.3 mm rim under the gentlest band) the 0.2 mm roundings leave only
+  0.06 mm straight and mid-rim fell in the band's rounding, so the port arcs read empty. It now slices halfway up the
+  straight stretch.
+- `measure_rim` sorted edge segments to the plate or upper side by height; F8's band reaches below mid-thickness
+  between petals, so part of it was read as the top chamfer (0.9 for 0.6). It now sorts by slope: a plate-side cut
+  rises towards the rim, an upper-side one falls. Every earlier piece measures the same.
+
+Not tested: nothing of job 3 printed; no Bambu Studio here.
+

@@ -100,9 +100,11 @@ SETS = {
     # tested band, all one height. Plus, from the talk after job 2 ("the band doesnt go all the way up to the top? so a
     # lot of times the piece just bump into each other instead of going over"): E1-E8, B1-B8 with the rim cut from 1.0
     # to 0.3 mm so each band rises to just under the 0.6 x 0.6 top chamfer (same thickness and width), all socketed;
-    # and C1b, C1 with the tested 11.88 mm plug. One plate; C1b alone has supports.
+    # and C1b, C1 with the tested 11.88 mm plug. One plate; C1b alone has supports. R7 and F8 (Allen torn on the walls,
+    # 2026-12-12): R4 and F5 again with a 2.6 mm lift, so the same outline and width with the thin edge, no wall.
     "job3": dict(table=HERE / "job3_pieces.csv",
-                 rows={1: [["R4", "H6", "S7", "F5"], ["E1", "E2", "E3", "E4"], ["E5", "E6", "E7", "E8"], ["C1b"]]},
+                 rows={1: [["R4", "R7", "F5", "F8"], ["H6", "S7", "E1", "E2", "E3"], ["E4", "E5", "E6", "E7", "E8"],
+                           ["C1b"]]},             # C1b alone in front: the prime tower's corner stays clear
                  names=["job 3 - outline bases, new-edge bases E1-E8, C1 with the 11.88 plug"], file="battle-discs-job3.3mf",
                  out=DEFAULT_OUT.parent / "job3", title="Battle discs, job 3: outline bases and new-edge bases"),
 }
@@ -771,7 +773,11 @@ def measure_outline(c: Checks, p: Part, b: Built, mesh, res):
     c.add("thickness (all outline bases share it)", T, hi[2] - lo[2])
     r_all = np.hypot(mesh.vertices[:, 0], mesh.vertices[:, 1])
     c.add("furthest from the centre (nothing past the 40 mm circle)", OB.PORT_RADIUS, float(r_all.max()), tol=0.001)
-    zr = lb + e["rim"] / 2                                   # halfway up the rim: the outline itself
+    # halfway up the rim's straight stretch (the outline itself), between the 0.2 mm roundings at its ends; the band's
+    # rounding is longest at the ports, where the band is gentlest (a 0.3 mm rim under a 2.6 x 11 band keeps 0.06 mm)
+    t_top = FILLET * math.tan(math.atan2(p.plate_edge[1], lb) / 2)
+    t_band = FILLET * math.tan((math.pi / 2 - math.atan2(lift, p.band[2])) / 2)
+    zr = lb + (t_top + e["rim"] - t_band) / 2
     rim_loop = max(slice_loops(mesh, zr), key=lambda q: sg.Polygon(q).area)
     th = np.degrees(np.arctan2(rim_loop[:, 1], rim_loop[:, 0]))
     rr = np.hypot(rim_loop[:, 0], rim_loop[:, 1])

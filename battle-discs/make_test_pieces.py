@@ -451,7 +451,9 @@ def measure_rim(loop: np.ndarray, window: float = 9.0) -> dict:
             sloped.append((p0, p1))
     out = {"rim": s_rim, "thickness": z1 - z0}
     for face, zf, below in (("plate", z0, True), ("upper", z1, False)):
-        segs = [sg for sg in sloped if ((sg[0][1] + sg[1][1]) / 2 < mid) == below]
+        # a plate-side cut rises as it runs out to the rim, an upper-side one falls (by height alone, a band that
+        # reaches down past the middle, as on a 0.3 mm rim, was read as part of the plate-side edge)
+        segs = [sg for sg in sloped if ((sg[1][1] - sg[0][1]) * (sg[1][0] - sg[0][0]) > 0) == below]
         if not segs:
             out[face] = (0.0, 0.0)
             continue

@@ -556,4 +556,4 @@ per model and points here. Read a model's entry before changing it, and add to i
   since a two-plate file without his settings opened as one plate) to `output/battle-discs/job2/`; printed
   2026-12-12: every band works, plug 11.88 mm, but pieces bumped instead of going over. Job 3 (`--set job3`): his four
   outline bases (round, hexagon, star, flower) at one height, B1-B8 with the band up to the top chamfer, and a top with
-  the 11.88 plug; not printed.
+  the 11.88 plug, and R7/F8 (R4/F5 with no wall, for his wall-or-no-wall call); not printed.

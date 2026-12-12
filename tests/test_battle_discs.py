@@ -117,9 +117,13 @@ def test_job3_builds_and_measures(tmp_path):
         assert abs(e.T - e.plate_edge[0] - e.band[1] - 0.3) < 1e-9                    # rim 0.3 (was 1.0)
         assert float(e.extras["hole"]) == 12.0 and e.print == "solid"
     bases = [p for p in new.values() if p.kind == "outline"]
-    assert sorted(p.extras["outline"] for p in bases) == sorted(J2.OB.KINDS)
+    assert {p.extras["outline"] for p in bases} == set(J2.OB.KINDS)
     tested = {(b.band[1], b.band[2]) for b in old.values() if b.part in [f"B{k}" for k in range(1, 9)]}
     tallest = max(p.band[1] for p in bases)
+    for wall, twin in (("R4", "R7"), ("F5", "F8")):                                  # wall or no wall, same outline
+        a, b = new[wall], new[twin]
+        assert (a.extras, a.T, a.band[2]) == (b.extras, b.T, b.band[2]) and b.band[1] == tallest
+        assert abs(a.T - a.plate_edge[0] - a.band[1] - 1.1) < 1e-9
     for p in bases:
         assert (p.band[1], p.band[2]) in tested                                       # a band he flicked
         assert abs(p.T - (tallest + J2.RIM_MIN + p.plate_edge[0])) < 1e-9             # one height: the tallest band's

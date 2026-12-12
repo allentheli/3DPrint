@@ -9,6 +9,9 @@
   (`make_test_pieces.py --job 2 --set job3`): E1-E8 are B1-B8 with the rim cut from 1.0 to 0.3 mm, so the band rises
   to just under the top chamfer, all with the hex socket; C1b is C1 with the tested 11.88 mm plug. One plate. The prime
   tower check now covers any plate with supported pieces.
+- Wall or no wall (Allen torn on the thick rims): R7 and F8, R4 and F5 with the 2.6 mm lift and the 0.3 mm rim, on the
+  same plate (15 pieces, rows of five). The rim check slices halfway up the rim's straight stretch, and `measure_rim`
+  sorts edge cuts by slope instead of height (a band reaching below mid-thickness was read as the top chamfer).
 
 ## Battle disc game: job 2, band and top test pieces (2026-12-12)
 
