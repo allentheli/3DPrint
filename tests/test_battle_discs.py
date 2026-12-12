@@ -53,7 +53,9 @@ def test_job2_every_part_builds_and_measures_as_the_table(tmp_path):
     names = sorted(p.stem for p in (tmp_path / "stl").glob("*.stl"))
     assert names == sorted([f"B{i}" for i in range(1, 15)] + ["S1"] + [f"TP{i}" for i in range(1, 5)]
                            + [f"C{i}" for i in range(1, 8)])
-    assert (tmp_path / "battle-discs-job2.3mf").exists()
+    # Without Allen's template, one file per plate: Bambu Studio put everything on one plate otherwise.
+    assert sorted(p.name for p in tmp_path.glob("*.3mf")) == ["battle-discs-job2-plate1.3mf",
+                                                               "battle-discs-job2-plate2.3mf"]
 
 
 def _mass(p):

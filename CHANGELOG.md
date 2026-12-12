@@ -8,7 +8,9 @@
   within 0.05 mm) and writes `battle-discs-job2.3mf` with two plates (no supports / supports set on the tops and B14).
   `README.md` is now job 2's print note. Job 1's helpers gained per-corner rounding and a general `loft`.
 - Plate 2's supports: PETG as the support interface with Bambu Studio's own X2D recipe (zero gap, peels off clean),
-  applied per object in Bambu Studio; the file itself carries a PLA-only 0.24 mm gap.
+  applied in Bambu Studio; without PETG, a 0.24 mm gap above the supports.
+- One 3MF per plate without Allen's template (`battle-discs-job2-plate1.3mf`, `-plate2.3mf`): the two-plate file
+  opened as one plate. Plate 2's supports are set for its whole file.
 
 ## Battle disc game: job 1, fifteen flick-test pieces (2026-12-11)
 

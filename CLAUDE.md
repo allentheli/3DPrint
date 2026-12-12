@@ -133,9 +133,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   - Paint palette for a friend (`tools/paint_palette.py`, twist-lock lid): not printed.
   - Battle disc game (`battle-discs/`, a flicking game; its own `CLAUDE.md` brief and `PROGRESS.md` log, read those
     first): job 1 printed 2026-12-12 (all far too flat; his design update is in the brief); job 2, band and top test
-    pieces (`make_test_pieces.py --job 2`, code in `job2.py`), one 3MF on two plates plus the STLs, handed over
-    2026-12-12; not printed. Plate 2's supports: PETG interface with Bambu Studio's own X2D recipe, picked per object
-    (how and why in its `PROGRESS.md`; untested). Allen wants lean handovers: the files and a short note, only
+    pieces (`make_test_pieces.py --job 2`, code in `job2.py`), one 3MF per plate plus the STLs, handed over
+    2026-12-12; not printed. Plate 2's supports: PETG interface with Bambu Studio's own X2D recipe, set in plate 2's own
+    file (how and why in its `PROGRESS.md`; untested). Allen wants lean handovers: the files and a short note, only
     failing checks mentioned.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
@@ -153,6 +153,8 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     for anything thin.
   - Hollow lamp shells: ceilings at 45 degrees, 8 walls so no infill shows in the ledges, windows to a 0.45 mm skin in
     white PLA, the floor open in the middle.
+  - Two plates in one 3MF need his template: without its project settings Bambu Studio opened everything on one
+    plate (battle discs job 2, 2026-12-12). No template: one file per plate.
   - My print-time guesses run low (Cathedral tower: I guessed 8-10 h, Bambu Studio said 22 h). Slice with PrusaSlicer
     here (`apt install prusa-slicer`, Bambu-like speeds) or say "my guess" and let Bambu Studio give the real number.
   - Downloaded models keep their license (MakerWorld's Standard license is personal printing only), never in git.

@@ -9,10 +9,12 @@ Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says wha
   update (bases and tops, cats in costume; in `CLAUDE.md`, and it wins over the older sections) and job 2.
 - **Job 2 (band and top test pieces): built and checked, handed over 2026-12-12, not printed yet.** Waiting on Allen's
   print and verdict by feel. Next: whatever he decides from it (band recipes for balanced / glider / flyer bases, the
-  plug fit). Ask him only about game design. Plate 2's supports: PETG interface (2026-12-12, below).
+  plug fit). Ask him only about game design. Plate 2's supports: PETG interface; the 3MF is now one file per plate
+  (2026-12-12, below).
 - **How Allen wants handovers (2026-12-11): "Keep this lean."** Build and check the parts yourself, then give him
   **one 3MF with everything on as few plates as fit** (his X2D bed is 256 x 256 mm; he asked: "put them all into the same
-  file and fit onto 1 or 2 plates") and a short print note. No tally sheet, no flick-test write-up, no long README. Tell him only about checks
+  file and fit onto 1 or 2 plates") and a short print note. Two plates in one file only work with his template (see
+  2026-12-12 below); without it, one file per plate. No tally sheet, no flick-test write-up, no long README. Tell him only about checks
   that fail. He judges the pieces by feel.
 
 ## How to rebuild
@@ -27,9 +29,10 @@ python -m pytest -q tests/test_battle_discs.py   # about a minute
 
 The run prints a flag for any check that fails (exit code 1), including a piece off the plate. `CHECKS.md`,
 `sections/` and `top-views.png` are for your own look; don't hand them over. Hand over `battle-discs-job1.3mf` and
-the short print note (`battle-discs/README.md`, in the reply). Job 2 the same: `battle-discs-job2.3mf` (two plates)
-and, since he asked for them, a zip of the STLs. With his X2D project uploaded again (the Taipei stand
-one, `taipei101-2-plinth_1.3mf`), add `--template <it>` so the file opens with his printer, filaments and settings.
+the short print note (`battle-discs/README.md`, in the reply). Job 2 the same: `battle-discs-job2-plate1.3mf` and
+`-plate2.3mf` and, since he asked for them, a zip of the STLs. With his X2D project uploaded again (the Taipei stand
+one, `taipei101-2-plinth_1.3mf`), add `--template <it>`: one `battle-discs-job2.3mf` with both plates that opens with
+his printer, filaments and settings (the README then needs the per-object support steps again, in git history).
 Outputs are not in git (`.gitignore`: STL, PDF, PNG).
 
 ## 2026-12-11: job 1 built
@@ -172,3 +175,20 @@ removed as possible. I can do PETG too".
 
 Not tested: no Bambu Studio here, so the steps and the Suggestion box are from the source, not clicked through;
 nothing printed with PETG yet.
+
+## 2026-12-12: one file per plate
+
+Allen opened the job 2 file: "hey it only showed up as one plate in bambu". Bambu Studio's `Plater.cpp` applies a
+3MF's plates only when it also loads the file's project settings, and a 3MF made without his template has none (it
+opens as "not from Bambu Lab, load geometry data and color data only"). Job 1 had one plate, so it never showed.
+Fix: without `--template`, `job2.py` writes `battle-discs-job2-plate1.3mf` and `-plate2.3mf`, each centred on the
+bed, with no object settings; he opens each with File > Open Project. Plate 2's supports are now set for the whole
+file (Global), which is safe since that file holds only supported pieces and keeps the Suggestion box simple; the
+PLA-only fallback is one setting by hand (Top Z distance 0.24). With `--template`, one file with two plates as
+before (that worked for the Taipei files). Read back: 18 and 8 objects, one plate each, every centre on the bed.
+
+Infill (Allen asked "do we really need to do 100% fill? why"): PrusaSlicer, every job 2 piece at 100% and at Bambu's
+0.12 X2D default (15% grid, 2 walls, 5 top and 5 bottom layers): 15% takes 20-45% of the mass off (thick bases the
+most: B6 -45%, B1 -32%, B13 only -3%, caps about -23%) and the weight left sits more at the rim; 92 g and about 4 h in
+all at 100% against 62 g and about 3 h 10 min (PrusaSlicer's times; Bambu Studio's run longer). Kept at 100%: his
+brief says solid, his expected masses are solid ones, and uneven losses would mix weight into the band comparison.

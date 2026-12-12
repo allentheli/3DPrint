@@ -7,9 +7,9 @@ Run it through the job-1 script (same methods, same rules):
     python -I battle-discs/make_test_pieces.py --job 2 --only B9 C2    # some parts only
 
 Builds every part in `job2_pieces.csv` (one row per printed part), writes one STL per part lying the way it prints,
-reads each STL back and measures it against the table and the shared numbers below, writes one Bambu Studio 3MF with
-two plates (plate 1 without supports, plate 2 with supports set on its objects) and, for a look before handing over,
-cross-sections and pictures of both plates.
+reads each STL back and measures it against the table and the shared numbers below, writes one Bambu Studio 3MF per
+plate (plate 1 without supports, plate 2 for supports; with `--template`, one 3MF with both plates and the supports set
+on plate 2's objects) and, for a look before handing over, cross-sections and pictures of both plates.
 
 How the parts are built (job 1's method, `make_test_pieces.py`): a disc with edge cuts is the outline moved in by
 d(z), stacked ring by ring (`loft`), with every corner of the d(z) drawing rounded 0.2 mm. Turned shapes (pockets, the
@@ -60,8 +60,9 @@ TOLERANCE = J.TOLERANCE
 DENSITY = J.DENSITY
 DEPTH = J.ENGRAVE_DEPTH
 
-# Plate 2 carries a PLA-only fallback: a 0.24 mm gap (two layers) above the supports, so they lift off more easily
-# than the preset's 0.12. With PETG, Allen picks it as the support interface in Bambu Studio and accepts its own
+# Only in a one-file project made with Allen's template (--template); without one each plate is its own file with no
+# object settings. Plate 2 carries a PLA-only fallback: a 0.24 mm gap (two layers) above the supports, easier to lift
+# off than the preset's 0.12. With PETG, Allen picks it as the support interface in Bambu Studio and accepts its own
 # X2D recommendation (zero gap, tree hybrid); a stored zero gap would weld PLA supports on if PETG were missed.
 OBJECT_SETTINGS = {"solid": {}, "supports": {"enable_support": "1", "support_type": "normal(auto)",
                                              "support_top_z_distance": "0.24"}}
@@ -869,10 +870,23 @@ def write_3mf(solids: dict[str, m3d.Manifold], parts: list[Part], path: Path, te
         if any(by_name[n].plate != plate for n in names):
             problems.append(f"plate {plate} holds a part the table puts on another plate")
     plates = sorted({o["plate"] for o in objects})
+    if template is None:
+        # Bambu Studio sets up plates only from a 3MF that carries its project settings; without Allen's template
+        # everything opened on one plate (Allen, 2026-12-12). So one file per plate, each opened as its own project,
+        # with no settings on the objects: plate 2's supports are set for its whole file (see README.md).
+        for k in plates:
+            mine = [dict(o, plate=1, settings={}) for o in objects if o["plate"] == k]
+            BP.write_project(mine, [PLATE_NAMES[k - 1]], plate_file(path, k))
+        return problems
     for o in objects:
         o["plate"] = plates.index(o["plate"]) + 1
     BP.write_project(objects, [PLATE_NAMES[k - 1] for k in plates], path, template)
     return problems
+
+
+def plate_file(path: Path, plate: int) -> Path:
+    """battle-discs-job2.3mf -> battle-discs-job2-plate1.3mf: one plate's file, made without a template."""
+    return path.with_name(f"{path.stem}-plate{plate}{path.suffix}")
 
 
 # ---------------------------------------------------------------- pictures (for a look before handing over)
