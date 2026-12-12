@@ -385,7 +385,14 @@ the outline bases are R7 (round, B7), H6 (hexagon, B6), S7 (star, B7) and F8 (fl
 on one plate (rows of four, C1b alone in front); E1-E8 stay (he can delete them in Bambu Studio). The test now holds
 every outline base to the 0.3 mm rim.
 
-Then E1-E8 dropped too (Allen, on my note that they are at three heights: "I think that would be best?"): with one
-height and no wall they test lifts no base will have, and the outline bases carry the thin edge themselves. Job 3 is
-now R7, H6, S7, F8 and C1b, one plate (bases in a row, C1b in front, clear of the prime tower).
+Then E1-E8 dropped (my misreading: his "I think that would be best?" asked whether I think no wall is best, not
+about my note that E1-E8 are at three heights). Left out all the same, told him so: with one height and no wall they
+test lifts no base will have, and the outline bases carry the thin edge themselves; back if he asks. Job 3 is now R7,
+H6, S7, F8 and C1b, one plate (bases in a row, C1b in front, clear of the prime tower).
+
+My answer on no wall (yes): it is what he asked for after job 2 (go over, not bump); every edge at one height is fair
+head-on; the band's slope, which sets the tilt, still runs 13-27.5 degrees by width; defence belongs to the toppers
+(his rule: a wall or dome flush to the edge), the base is the engine. Costs: the gentlest glider (9 degrees) goes, and
+a nose that is lower than the other's can now go under (out), so the nose-high flick matters more. Untested: job 3
+shows whether the thin edges go over.
 

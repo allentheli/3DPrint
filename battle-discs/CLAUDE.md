@@ -202,4 +202,6 @@ I am torn on what to do with the walls
 
 Let's just do no wall
 
-On dropping E1-E8 (the new-edge bases at three heights) from job 3: I think that would be best?
+I think that would be best?
+
+What was asking is whether u think no wall would be best
