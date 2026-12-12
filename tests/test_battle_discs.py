@@ -1,0 +1,140 @@
+"""Battle disc test pieces (battle-discs/make_test_pieces.py): every part in the table builds as one watertight
+solid, the exported STL measures as its row says (size, thickness, lift and width of each edge, engravings), and a
+part built wrong is caught."""
+import dataclasses
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "battle-discs"))
+
+import make_test_pieces as TP  # noqa: E402
+
+
+def test_every_part_builds_and_measures_as_the_table(tmp_path):
+    assert TP.main(["--out", str(tmp_path), "--no-pictures"]) == 0
+    names = sorted(p.name for p in (tmp_path / "stl").glob("*.stl"))
+    assert names == sorted([f"P{i}.stl" for i in range(1, 15)] + ["P15_base.stl", "P15_foot.stl"])
+    assert (tmp_path / "battle-discs-job1.3mf").exists()          # main() returns 1 if a piece is off the plate
+
+
+def test_everything_fits_on_one_plate():
+    parts = TP.read_table()
+    pos = TP.plate_layout([p.part for p in parts])
+    xs = [x for x, _ in pos.values()]
+    ys = [y for _, y in pos.values()]
+    assert min(xs) - 23 > 5 and max(xs) + 23 < 251 and min(ys) - 20 > 5 and max(ys) + 20 < 251
+
+
+def test_masses_match_the_brief():
+    parts = {p.part: p for p in TP.read_table()}
+    masses = {k: TP.to_trimesh(TP.build(parts[k])).volume / 1000 * TP.DENSITY for k in ("P1", "P4")}
+    assert masses["P1"] == pytest.approx(2.4, abs=0.1)      # brief: solid discs from about 2.4 g (P1)
+    assert masses["P4"] == pytest.approx(4.6, abs=0.1)      # to 4.6 g (P4)
+
+
+@pytest.mark.parametrize("name, change", [("P2", dict(upper_edge=(0.6, 0.67))),
+                                          ("P14", dict(upper_edge=(0.66, 5.0))),
+                                          ("P13", dict(corner_radius=2.5))])
+def test_a_wrong_part_is_flagged(name, change):
+    good = {p.part: p for p in TP.read_table()}[name]
+    bad = dataclasses.replace(good, notes=[], **change)
+    assert TP.measure(good, TP.to_trimesh(TP.build(bad)))["flags"]
+
+
+# ---------------------------------------------------------------- job 2 (battle-discs/job2.py)
+
+import job2 as J2  # noqa: E402
+
+
+def test_job2_every_part_builds_and_measures_as_the_table(tmp_path):
+    assert TP.main(["--job", "2", "--out", str(tmp_path), "--no-pictures"]) == 0     # 1 if any check or plate fails
+    names = sorted(p.stem for p in (tmp_path / "stl").glob("*.stl"))
+    assert names == sorted([f"B{i}" for i in range(1, 15)] + ["S1"] + [f"TP{i}" for i in range(1, 5)]
+                           + [f"C{i}" for i in range(1, 8)])
+    # Without Allen's template, one file per plate: Bambu Studio put everything on one plate otherwise.
+    assert sorted(p.name for p in tmp_path.glob("*.3mf")) == ["battle-discs-job2-plate1.3mf",
+                                                               "battle-discs-job2-plate2.3mf"]
+
+
+def test_job2_with_his_template_one_file_two_plates(tmp_path):
+    """With Allen's X2D project as the template: one file, two plates, the brief's settings on every piece, supports
+    only on plate 2, job 2's own title (not his template's) and the prime tower off plate 2's pieces."""
+    import json
+    import re
+    import zipfile
+    tpl = tmp_path / "template.3mf"
+    with zipfile.ZipFile(tpl, "w") as z:      # a stand-in for his file (which stays out of git)
+        z.writestr("[Content_Types].xml", "<Types/>")
+        z.writestr("3D/3dmodel.model", '<?xml version="1.0" encoding="UTF-8"?>\n<model>\n'
+                   ' <metadata name="Application">BambuStudio-02.09.02.62</metadata>\n'
+                   ' <metadata name="Title">Taipei 101 lamp</metadata>\n <resources>\n </resources>\n</model>\n')
+        z.writestr("Metadata/model_settings.config", '<config>\n  <plate>\n    <metadata key="plater_id" value="1"/>\n'
+                   '    <metadata key="locked" value="false"/>\n  </plate>\n</config>\n')
+        z.writestr("Metadata/project_settings.config", json.dumps(
+            {"wipe_tower_x": ["137.695"], "wipe_tower_y": ["181.54"], "enable_support": "0"}, indent=4))
+    parts = [p for p in J2.read_table() if p.part in ("B1", "C1")]
+    solids = {p.part: J2.print_solid(J2.build(p), p) for p in parts}
+    path = tmp_path / "job2.3mf"
+    assert J2.write_3mf(solids, parts, path, tpl) == []
+    assert sorted(f.name for f in tmp_path.glob("*.3mf")) == ["job2.3mf", "template.3mf"]
+    with zipfile.ZipFile(path) as z:
+        top = z.read("3D/3dmodel.model").decode()
+        cfg = z.read("Metadata/model_settings.config").decode()
+        ps = json.loads(z.read("Metadata/project_settings.config"))
+    assert re.search(r'name="Title">([^<]*)', top).group(1) == J2.PROJECT_METADATA["Title"]
+    assert ps["wipe_tower_x"] == ["185", "185"] and ps["wipe_tower_y"] == ["10", "10"]
+    assert len(re.findall("<plate>", cfg)) == 2
+    objs = {re.search(r'key="name" value="([^"]+)"', o).group(1): o.split("<part")[0]
+            for o in re.findall(r'<object id="\d+">(.*?)</object>', cfg, re.S)}
+    for name, o in objs.items():
+        assert 'key="layer_height" value="0.12"' in o and 'key="sparse_infill_density" value="100%"' in o
+    assert "enable_support" in objs["C1"] and "enable_support" not in objs["B1"]
+
+
+def test_plug_tiles_build_and_measure(tmp_path):
+    """The tighter plug tiles (Allen, 2026-12-12: tile 8, 11.8 mm, fit best and could be a little tighter)."""
+    assert TP.main(["--job", "2", "--set", "plug-tiles", "--out", str(tmp_path), "--no-pictures"]) == 0
+    parts = J2.read_table(J2.SETS["plug-tiles"]["table"])
+    assert [(p.part, p.label, float(p.extras["plug"])) for p in parts] == [
+        ("TP5", "85", 11.85), ("TP6", "90", 11.90), ("TP7", "95", 11.95), ("TP8", "12", 12.00)]
+    assert sorted(f.name for f in tmp_path.glob("*.3mf")) == ["battle-discs-plug-tiles-plate1.3mf"]
+
+
+def _mass(p):
+    return J2.J.to_trimesh(J2.print_solid(J2.build(p), p)).volume / 1000 * J2.DENSITY
+
+
+def test_job2_masses_match_the_brief():
+    parts = {p.part: p for p in J2.read_table()}
+    for name, (lo, hi) in (("B1", (3.7, 3.9)), ("B4", (4.0, 4.6)), ("B6", (4.7, 5.6)), ("B10", (3.6, 3.6)),
+                           ("B11", (4.2, 4.2)), ("S1", (3.8, 3.8))):
+        assert lo - 0.1 <= _mass(parts[name]) <= hi + 0.1, name
+
+
+def test_job2_plates_hold_what_the_brief_says():
+    parts = J2.read_table()
+    assert {p.part for p in parts if p.plate == 2} == {f"C{i}" for i in range(1, 8)} | {"B14"}
+    assert all((p.print == "supports") == (p.plate == 2) for p in parts)
+    rows = {n for plate in J2.PLATE_ROWS.values() for row in plate for it in row
+            for n in (it if isinstance(it, tuple) else (it,))}
+    assert rows == {p.part for p in parts}
+
+
+@pytest.mark.parametrize("name, change", [
+    ("B4", dict(band=("straight", 1.8, 8.07))),
+    ("B9", dict(band=("arc", 1.86, 8.0))),
+    ("B12", dict(band=("ramp", 1.8, 10.1))),
+    ("B13", dict(extras={"flat": "17.56", "rim-lift": "2.44"})),
+    ("S1", dict(extras={"hole": "12.07"})),
+    ("TP2", dict(extras={"size": "20", "plug": "11.76"})),
+    ("C3", dict(extras={"cap": "40", "wall": "2.5x5.0x124", "plug": "11.7"})),
+    ("C5", dict(extras={"cap": "34", "arms": "28.07", "plug": "11.7"})),
+])
+def test_job2_a_wrong_part_is_flagged(name, change):
+    good = {p.part: p for p in J2.read_table()}[name]
+    bad = dataclasses.replace(good, notes=[], **change)
+    b_good, b_bad = J2.build(good), J2.build(bad)
+    mesh = J2.J.to_trimesh(J2.print_solid(b_bad, bad))
+    assert J2.measure(good, b_good, mesh)["flags"]

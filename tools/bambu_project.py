@@ -47,9 +47,13 @@ def _mesh(m: M, off: np.ndarray) -> tuple[str, int]:
     return f"   <mesh>\n    <vertices>\n{vs}    </vertices>\n    <triangles>\n{ts}    </triangles>\n   </mesh>\n", len(t)
 
 
-def write_project(objects: list[dict], plate_names: list[str], path: Path, template: Path | None = None) -> Path:
+def write_project(objects: list[dict], plate_names: list[str], path: Path, template: Path | None = None,
+                  metadata: dict[str, str] | None = None,
+                  wipe_tower: list[tuple[float, float]] | None = None) -> Path:
     """objects: dicts with name, plate (1-based), parts [(part name, mesh on that plate's bed, filament number)] and
-    optional settings {Bambu key: value} set on the object. The meshes are moved to their plate here."""
+    optional settings {Bambu key: value} set on the object. The meshes are moved to their plate here. With a template:
+    `metadata` replaces the template's project metadata by name (its Title, ProfileTitle, ... belong to the model it
+    was saved from), and `wipe_tower` gives the prime tower's corner on each plate (default: the template's spot)."""
     tpl = {}
     if template:
         with zipfile.ZipFile(template) as z:
@@ -60,6 +64,8 @@ def write_project(objects: list[dict], plate_names: list[str], path: Path, templ
         top_tpl = tpl["3D/3dmodel.model"].decode()
         head = re.search(r"(<\?xml.*?)\s*<resources>", top_tpl, re.S).group(1)
         head = re.sub(r'(<metadata name="(?:CreationDate|ModificationDate)">)[^<]*', rf"\g<1>{today}", head)
+        for k, v in (metadata or {}).items():
+            head = re.sub(rf'(<metadata name="{re.escape(k)}">)[^<]*', lambda m: m.group(1) + _q(v), head)
         files["[Content_Types].xml"] = tpl["[Content_Types].xml"]
     else:
         head = (f'<?xml version="1.0" encoding="UTF-8"?>\n{NS_HEAD}\n <metadata name="Application">CharmMaker</metadata>\n'
@@ -131,13 +137,14 @@ def write_project(objects: list[dict], plate_names: list[str], path: Path, templ
     files["Metadata/model_settings.config"] = (f'<?xml version="1.0" encoding="UTF-8"?>\n<config>\n{"".join(cfg_objs)}{plates}'
                                                f'  <assemble>\n{"".join(assemble)}  </assemble>\n</config>\n').encode()
     if tpl:
-        # His prime tower spot, once per plate (Bambu Studio keeps one per plate).
+        # His prime tower spot (or the one given), once per plate (Bambu Studio keeps one per plate).
         ps = tpl["Metadata/project_settings.config"].decode()
-        for k in ("wipe_tower_x", "wipe_tower_y"):
+        for axis, k in enumerate(("wipe_tower_x", "wipe_tower_y")):
             m = re.search(rf'("{k}": \[)(\s*)("[^"]*")(.*?)(\s*\])', ps, re.S)
             if m:
-                ps = ps.replace(m.group(0), m.group(1) + m.group(2) +
-                                ("," + m.group(2)).join([m.group(3)] * len(plate_names)) + m.group(5))
+                values = ([f'"{w[axis]:g}"' for w in wipe_tower] if wipe_tower else [m.group(3)] * len(plate_names))
+                assert len(values) == len(plate_names), "one prime tower spot per plate"
+                ps = ps.replace(m.group(0), m.group(1) + m.group(2) + ("," + m.group(2)).join(values) + m.group(5))
         json.loads(ps)
         files["Metadata/project_settings.config"] = ps.encode()
         empty = {"nozzle_sequence": [], "optimal_assignment": [], "sequence": []}

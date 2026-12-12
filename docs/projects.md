@@ -545,3 +545,13 @@ per model and points here. Read a model's entry before changing it, and add to i
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
   11 mm), a raised heart in the middle, a raised border; raised parts are separate parts (one color change). A cone
   mount (tree tips 9-26 mm) prints standing beside it; the star's tab is glued into its slot. Not printed yet.
+- **Battle disc game (2026-12-11, Allen's brief):** a two-player flicking game after the Taiwanese 鬥片 / 拼拼. It
+  lives in `battle-discs/` with its own brief (`battle-discs/CLAUDE.md`) and log (`battle-discs/PROGRESS.md`); the full
+  story is kept there, not here. Job 1: `python -I battle-discs/make_test_pieces.py` writes fifteen test pieces (16
+  STLs and one 3MF with all of them on one plate) to `output/battle-discs/job1/` and checks them; handed over as the
+  3MF with a short print note. Printed 2026-12-12: all far too flat (only the wide bands lifted, a little), followed by
+  his design update (a base with the band plus a plug-in top; cats in costume). Job 2: `python -I
+  battle-discs/make_test_pieces.py --job 2 --template <his X2D project>` (code in `job2.py`) writes 26 band and top
+  test pieces (STLs and one 3MF with two plates, the second with supports; without a template one file per plate,
+  since a two-plate file without his settings opened as one plate) to `output/battle-discs/job2/`; handed over
+  2026-12-12, not printed.

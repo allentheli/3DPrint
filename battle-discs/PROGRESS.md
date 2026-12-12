@@ -1,0 +1,259 @@
+# Battle discs: progress log
+
+Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says what comes next.
+
+## Where things stand (update this when it changes)
+
+- **Job 1 (fifteen test pieces): printed 2026-12-12.** Allen: "They are all far too flat. Only the wide-band pieces
+  (P6, P8, P9, P10, P14) lifted at all, and only a little. The narrow 45° edges did nothing." He then sent a design
+  update (bases and tops, cats in costume; in `CLAUDE.md`, and it wins over the older sections) and job 2.
+- **Job 2 (band and top test pieces): built and checked, handed over 2026-12-12, not printed yet.** Waiting on Allen's
+  print and verdict by feel. Next: whatever he decides from it (band recipes for balanced / glider / flyer bases, the
+  plug fit). Ask him only about game design. Plate 2's supports: PETG interface; the 3MF is one file with two plates
+  made from his X2D project, `taipei101-lamp-2-plates.3mf` (2026-12-12, below).
+- **How Allen wants handovers (2026-12-11): "Keep this lean."** Build and check the parts yourself, then give him
+  **one 3MF with everything on as few plates as fit** (his X2D bed is 256 x 256 mm; he asked: "put them all into the same
+  file and fit onto 1 or 2 plates") and a short print note. Two plates in one file only work with his template (see
+  2026-12-12 below); without it, one file per plate. No tally sheet, no flick-test write-up, no long README. Tell him only about checks
+  that fail. He judges the pieces by feel.
+
+## How to rebuild
+
+```bash
+pip install -r requirements.txt              # if manifold3d is missing (the repo's usual packages)
+(cd tools/render3d && npm install)           # once per session, for the top-view pictures
+python -I battle-discs/make_test_pieces.py   # job 1: STLs, checks, sections, top views -> output/battle-discs/job1/
+python -I battle-discs/make_test_pieces.py --job 2 --template output/templates/taipei101-lamp-2-plates.3mf
+                                             # job 2 (job2.py, job2_pieces.csv) -> output/battle-discs/job2/
+python -m pytest -q tests/test_battle_discs.py   # about a minute
+```
+
+The run prints a flag for any check that fails (exit code 1), including a piece off the plate. `CHECKS.md`,
+`sections/` and `top-views.png` are for your own look; don't hand them over. Hand over `battle-discs-job1.3mf` and
+the short print note (`battle-discs/README.md`, in the reply). Job 2 the same: `battle-discs-job2.3mf` (two plates,
+made with `--template`) and, since he asked for them, a zip of the STLs. The template is his X2D project
+`taipei101-lamp-2-plates.3mf` (uploaded 2026-12-12, kept in `output/templates/`, not in git): a new session asks him
+to upload it again. Without a template the run writes one file per plate (`-plate1.3mf`, `-plate2.3mf`), with no
+settings on the pieces; that version's README is in git history.
+Outputs are not in git (`.gitignore`: STL, PDF, PNG).
+
+## 2026-12-11: job 1 built
+
+What was built: `make_test_pieces.py` builds every part from `test_pieces.csv` (one row per printed part), writes
+one STL per part plate-side face down, reads each STL back and measures it, draws a cross-section per part and the
+top-view sheet. `README.md` is the short print note (P5 light, P10 supports, gluing P15). Tests:
+`tests/test_battle_discs.py`. (A tally sheet and a flick-test write-up were made first, then dropped at Allen's
+request the same day.)
+
+Results: all 16 parts are single watertight solids; every size, thickness, lift and width matches the table within
+0.001 mm (tolerance 0.05); IDs 8.00 mm tall, engravings 0.30 mm deep. Masses at 1.24 g/cm3: P1 2.40 g, P4 4.58 g
+(the brief expected about 2.4 and 4.6), P15 base + foot 2.56 g. The checker catches planted errors of 0.06 mm.
+
+Decisions (mine, implementation only):
+- **Folder.** The repository's root `CLAUDE.md` is the Charm Maker's runbook, so the brief became
+  `battle-discs/CLAUDE.md` and the game lives in `battle-discs/`; the root `CLAUDE.md` points here.
+- **Tool.** Python with manifold3d and trimesh (the repository's own 3D stack, already installed and tested here)
+  instead of CadQuery or OpenSCAD (the brief: "whichever you can run and verify"; CadQuery was not installed). The
+  parameter table is a CSV so it opens in a spreadsheet.
+- **Geometry.** Every outline is convex, so the cross-section at height z is the outline moved in by d(z); the edge
+  profile d(z) is the table's lift x width drawing with every corner rounded. Rings of the moved-in outline are
+  stacked and joined, which gives the exact solid; on the hexagon the cut runs square to each side and follows the
+  rounded corners (a cone there; past the 2 mm corner radius the corner turns sharp, so P14's 5 mm band reaches
+  5.46 mm in along a corner line).
+- **Rounding.** 0.2 mm on every corner of the edge profile, the plate-side edges included (also square edges: P11,
+  P12, P15). Engraving edges are not rounded.
+- **Hexagon orientation.** Flats along x (corners point along x): the "middle of a side" section is along y, the
+  corner section along x.
+- **IDs.** Liberation Sans Bold (DejaVu Sans Bold if missing), the P and digits exactly 8.0 mm tall, centred by
+  their outline. Plate-side ID mirrored, so it reads correctly with the piece turned over left to right. Dot 2 mm,
+  1.5 mm after the ID's end, level with its middle (on the plate side only, none on P15).
+- **P15.** Locating ring: centre line 32.4 mm, 0.4 wide, so it runs from 32.0 to 32.8 mm across and its inner edge is
+  the foot's edge. The foot's both edges are rounded 0.2 mm. Glue the foot's upper face to the base, so its
+  plate-side face touches the table like the other pieces' plate-side faces.
+- **Bambu Studio facts** (checked in Bambu Studio's source and X2D profiles on GitHub, master 02.09; the Bambu wiki is
+  blocked from the cloud session): the X2D's 0.12 mm preset is "0.12mm High Quality @BBL X2D" (Gyroid infill, so
+  100% density pops up "Switch to rectilinear pattern?"); per-object settings via the Global/Objects switch or
+  right-click > Edit Process Settings ("Edit in Parameter Table" refuses multi-extruder printers like the X2D);
+  the preset's Top shell thickness 0.6 mm would turn P5's 3 top layers into 5, so it is set to 0; support Threshold
+  angle is 20 degrees in the 0.12 presets (P10's 8.5-degree band gets support, P7's 31-degree edge does not); I chose
+  normal(auto) supports for P10 (only 0.6 mm of height); Bambu Studio shows no grams per object.
+- **Estimates** (PrusaSlicer 2.7 here, Bambu-like speeds, each piece alone): P5 light 2.19 g (P4 solid 4.59 g), P10
+  with supports 3.13 g, all pieces about 48 g and 2 hours (my guess; Bambu Studio's time is the real one). PrusaSlicer
+  warns "loose extrusions" on P10 without supports (gone with supports) and "long bridging" on P3, P8, P13 (the
+  plate-side ID is bridged over; at most 8 mm).
+
+Not tested: nothing is printed; the Bambu Studio steps were not clicked through (no Bambu Studio here).
+
+## 2026-12-11: one 3MF on one plate
+
+Allen: "Give me 3mf files ... put them all into the same file and fit onto 1 or 2 plates." `make_test_pieces.py`
+now also writes `battle-discs-job1.3mf` with `tools/bambu_project.py`: all 16 parts on one plate in a 4 x 4 grid
+(52 x 50 mm pitch, at least 6.4 mm apart, the front 40 mm of the bed clear), each its own object named after its row.
+P5's light settings and P10's supports are stored on those objects (`OBJECT_SETTINGS`; keys and the support type
+value checked in Bambu Studio's PrintConfig.cpp). Read back: 16 watertight objects, each identical in volume to its
+STL. Made without his template (not uploaded in this session); Bambu Studio's source suggests a non-Bambu 3MF opened
+with File > Open Project keeps per-object settings, but that is not confirmed, so the note says how to check for the
+settings icon and set them by hand if missing.
+
+## 2026-12-12: job 1 printed; job 2 built
+
+Allen's job 1 results, his design update and the job 2 brief are in `CLAUDE.md`, word for word.
+
+What was built: `job2.py` builds the 26 printed parts of job 2 from `job2_pieces.csv`, run through the job-1 script
+(`make_test_pieces.py --job 2`; Allen: "Same script and rules as Job 1"), with job 1's methods (`loft`, rounded
+profiles, IDs, measuring). It writes one STL per part lying the way it prints, measures each file back, writes
+`battle-discs-job2.3mf` (plate 1: B1-B13, S1, TP1-TP4, no supports; plate 2: C1-C7 and B14, supports set on those eight
+objects) and, for a look, sections and plate pictures. `README.md` is now the job 2 print note.
+
+Results: all 26 parts single watertight solids; every checked number within 0.05 mm (most within 0.005): sizes,
+thicknesses, rim lift and width both sides of two cuts, B9's arc (radius 18.68, leaves the face 8.0 in, lift 1.8),
+pockets, the hole and plugs (flats, corners, chamfers), B12's ramp (starts at x = 10 on a straight line, lift 1.8 at
+the tip), B13's saucer (flat to 17.5, 45 degrees, 2.5 at the rim, shell 1.4), the caps, C2's dome, C3's wall, the arms
+(reach, width, 1.0 drop from 20.4, top level with the cap), IDs 0.3 deep where drawn. Planted errors of 0.06-0.07 mm
+are caught (tests). Masses at 1.24 g/cm3: B1 3.86, B2 3.64, B3 4.58, B4 4.25, B5 3.96, B6 5.54, B7 5.07, B8 4.65,
+B9 4.56, B10 3.57, B11 4.13, B12 4.94, B13 2.35, S1 3.75, TP1-TP4 0.81-0.83, C1 2.59, C2 4.40, C3 3.80, C4 2.70,
+C5 2.79, C6 2.92, C7 3.00, B14 4.27 (every brief estimate within 0.1 g; B2, B5, B8 and B11 a touch under).
+PrusaSlicer (each part alone): all slice; "long bridging" only over the plate-side IDs, as in job 1; about 64 g for
+plate 1 and 38 g for plate 2 with supports; my guess 2.5 h and 1.7 h (Bambu Studio's number is the real one).
+
+Decisions (mine, implementation only):
+- **Which face is "top".** Bases are played band-down, so the face that prints on the plate (the flat one with the
+  0.6 x 0.6 edge) is the top in play: the caps sit on it and the plug goes in from that side. A base's "plate-side"
+  ID is therefore the one seen in play, mirrored in the file so it reads from above.
+- **Hexagons.** Hole and plugs have their corners on +-x (like job 1's hexagons), so arms along +x (C4-C6) and +-x (C7)
+  point at corners. The hole is chamfered both ends; the plug only at its free end (the brief), corners rounded 0.6.
+  Each plug runs 0.5 mm into its tile or cap so the two are one solid.
+- **Roundings.** 0.2 mm on every corner of the turned and lofted shapes (bands, rims, pocket edge and floor corner, tile
+  edges, cap undersides, the arm drop's lower edge); 0.6 on the tops' top edges (caps, dome edge, wall, arms). Not
+  rounded: hole and plug chamfer edges, engraving edges, and the arms' underside edges between the cap and 20.4 mm.
+- **B9.** The arc is the circle tangent to the face 8.0 mm in and through the rim at a lift of 1.8: radius 18.68 mm.
+- **B12.** Tail on +x. The edges, the ramp's included, are rounded 0.2 by shrinking the sharp shape 0.2 and rolling a
+  0.2 ball over it (exact, since the shape is convex). ID and a 12 mm arrow pointing to -x on both faces, plus the dot.
+- **B13.** "1.4 mm thick" is measured square to the surface, so the shell's top meets the vertical rim 4.48 mm up. Its
+  45-degree tip is rounded 0.2 mm, which takes the height to 4.20 mm (any rounding of that corner costs height; told
+  Allen in one line).
+- **B14.** B4 turned over, ID and dot only on the flat face (up while printing): on the band face, which lies on the
+  supports, the letters would fill with support.
+- **S1's ID.** On the plate-side face 12.2 mm toward -y (between the hole and the rim, where it fits), dot beside it.
+- **Tiles.** The digit is on the tile's plate-side face (the plug fills most of the other), mirrored like the IDs, no
+  dot.
+- **Tops.** ID on the cap's top; on C2 it follows the dome, 0.3 mm deep. C3's wall is centred on +y, its ends round in
+  plan (radius 1.25), end centres at whole degrees, 119.6 degrees tip to tip. The arm's drop starts on a circle of
+  20.4 mm round the centre (0.4 mm clear of the base's rim everywhere).
+- **Supports.** normal(auto) on the plate-2 objects (an even, flat finish under the caps, which sit on the base); the
+  plate's own setting stays off, because supports on plate 1 would grow inside the plate-side IDs.
+- **Layout.** Plate 1: rows of four 10 mm apart, the tiles as a 2 x 2 block 6 mm apart. Plate 2: rows C7 C6 C5 / C4 C1
+  C2 / C3 B14, 10 mm apart. Both centred on (128, 136); the 3MF was read back (26 watertight objects, volumes equal to
+  the STLs, at least 6 mm apart, all on the bed).
+
+Not tested: nothing printed; the Bambu Studio steps not clicked through (no Bambu Studio here); made without his X2D
+template (same as job 1, which he printed).
+
+## 2026-12-12: easy-release supports for job 2's plate 2
+
+Allen: "I won't be sanding much, research to see how we can have the right setting to make the support to be easily
+removed as possible. I can do PETG too".
+
+- **Found in Bambu Studio's source** (bambulab/BambuStudio master): `resources/profiles/BBL/filament/
+  support_recommended_params.json` has an X2D entry for PLA pieces with PETG as the support interface (Bambu's own
+  "Support For PLA/PETG" ranks higher, PETG next). Its settings: Enable support, tree(auto), style tree_hybrid,
+  threshold 35, branch diameter 3, Top Z distance 0, Top interface spacing 0, Interface pattern rectilinear
+  interlaced, Independent support layer height off, interface speed 50 (thick bridges off as well, because of the zero
+  gap). Picking a PETG filament for **Support/raft interface** makes Bambu Studio offer exactly these in a
+  "Suggestion" box (`SupportComboAdvisor.cpp`). In **Objects** mode it applies to the selected objects only; done in
+  **Global** it would also turn supports on for plate 1 (its recipe sets Enable support), where they would grow in the
+  plate-side IDs. **Avoid interface filament for base** is on by default, so only the interface layers are PETG.
+- **X2D:** two 0.4 nozzles, so PLA and PETG each get their own nozzle; the second filament adds a prime tower and a
+  nozzle switch on the layers with PETG (the bottom 2 mm of plate 2 only: under the caps, the arms and B14's band).
+- **What the file carries:** plate 2's eight objects keep normal(auto) supports and now have **Top Z distance 0.24**
+  (two layers; the 0.12 preset's own is 0.12): a PLA-only fallback that lifts off more easily. The PETG recipe is not
+  stored in the file, because a zero gap with PLA supports (if PETG were not picked, or the filament number pointed at
+  another spool) would weld the supports on; Allen applies it in Bambu Studio with the Suggestion box (README step 5).
+- **Ctrl+A** in Bambu Studio selects every object on every plate (`Selection::add_all`), so the note has him
+  Ctrl-click the eight.
+- A 3MF not saved by Bambu Studio (ours: no project settings, made without his template) opens with "not from Bambu
+  Lab, load geometry data and color data only"; reading `Plater.cpp`, the object settings are kept in that case (the
+  reset only runs on another branch). The note still tells him to tick **Enable support** if it is not ticked.
+
+Not tested: no Bambu Studio here, so the steps and the Suggestion box are from the source, not clicked through;
+nothing printed with PETG yet.
+
+## 2026-12-12: one file per plate
+
+Allen opened the job 2 file: "hey it only showed up as one plate in bambu". Bambu Studio's `Plater.cpp` applies a
+3MF's plates only when it also loads the file's project settings, and a 3MF made without his template has none (it
+opens as "not from Bambu Lab, load geometry data and color data only"). Job 1 had one plate, so it never showed.
+Fix: without `--template`, `job2.py` writes `battle-discs-job2-plate1.3mf` and `-plate2.3mf`, each centred on the
+bed, with no object settings; he opens each with File > Open Project. Plate 2's supports are now set for the whole
+file (Global), which is safe since that file holds only supported pieces and keeps the Suggestion box simple; the
+PLA-only fallback is one setting by hand (Top Z distance 0.24). With `--template`, one file with two plates as
+before (that worked for the Taipei files). Read back: 18 and 8 objects, one plate each, every centre on the bed.
+
+Infill (Allen asked "do we really need to do 100% fill? why"): PrusaSlicer, every job 2 piece at 100% and at Bambu's
+0.12 X2D default (15% grid, 2 walls, 5 top and 5 bottom layers): 15% takes 20-45% of the mass off (thick bases the
+most: B6 -45%, B1 -32%, B13 only -3%, caps about -23%) and the weight left sits more at the rim; 92 g and about 4 h in
+all at 100% against 62 g and about 3 h 10 min (PrusaSlicer's times; Bambu Studio's run longer). Kept at 100%: his
+brief says solid, his expected masses are solid ones, and uneven losses would mix weight into the band comparison.
+
+## 2026-12-12: one file again, from his X2D project
+
+Allen uploaded `taipei101-lamp-2-plates.3mf` (the Taipei lamp's two-plate project, saved by Bambu Studio 02.09.02.62:
+X2D 0.4, preset 0.16mm High Quality, 15% gyroid, Enable support off, nine PLA filaments, prime tower 60 mm wide at
+(138, 182)). With it as `--template`, `job2.py` writes one `battle-discs-job2.3mf` with both plates, as the Taipei
+files did (those opened with their two plates). Since his preset is not the brief's, every piece carries the brief's
+print settings (`PRINT_SETTINGS`: layer height 0.12, 100% infill, Rectilinear (`zig-zag`), elephant foot 0.15; all
+per-object keys in Bambu Studio's PrintConfig.hpp, and his own tower used a per-object 0.12); plate 2's pieces add the
+supports (normal(auto), Top Z distance 0.24) and the PETG steps are per object again (README step 3).
+`tools/bambu_project.write_project` gained `metadata` (his file's Title and profile text are the Taipei lamp's:
+replaced with job 2's) and `wipe_tower` (the prime tower's corner per plate). The tower goes to (185, 10), the empty
+front right of plate 2, the only plate with two filaments; `write_3mf` checks it stays 5 mm clear of plate 2's pieces
+(taking its depth as at most 60 mm). Read back: two plates (18 and 8), settings on all 26 pieces, supports only on
+plate 2, job 2's title, tower spot (185, 10) on both plates, every centre on its plate. New test with a stand-in
+template (his file stays out of git).
+
+## 2026-12-12: his research and design brief, reviewed
+
+Allen sent his big-picture document ("this is the bigger picture, review that please and discuss"), dated 2026-12-10:
+saved as `research-brief.md`. What I raised (game design is his call; nothing built from it yet):
+- **Out of date against the base-and-top design:** "plays the same either way up" (pieces are now one-sided, so a flip
+  lands a cat on its top); "Art as a stat" still names the old five classes and the 3 mm relief budget; "classes are
+  small changes" against 14 mm arms and a 5 mm wall; its print rules (round every edge 0.5 mm, bottom chamfer 0.3-0.4)
+  against the job briefs' 0.2 mm rounding and 0.6 x 0.6 chamfer (a 0.5 mm round takes half of a 1 mm rim).
+- **For job 2's flick test:** assembled pieces weigh about 6-10 g (bases 3.6-5.6 g, tops 2.6-4.4 g), 3-5 times an
+  original, and only S1 takes tops: flick S1 bare, with C1 and with C2. Whether a rim-covering top (C2's sloped dome
+  edge) still ollies. The tops all have the 11.7 mm plug, so if the tiles pick 11.6 or 11.8 the tops feel tight or
+  loose; the next print uses the winner (the Taipei crush ribs are the fallback if none holds).
+- **Risks:** long arms as levers (bend-test C6 before the full set; a broken arm is a small sharp piece); flips more
+  likely with a top's higher centre of mass; the arena's 5.5 mm slit is below most cats with a top (S1 + C1 is 5.4 mm,
+  C2 7.4, C3 8.4), so only plain cats could leave through slits.
+- **Suggested for his open rules:** a leader cat per side (from Chinese chess: capture it to win); a cat on its back is
+  righted where it lies as its owner's next move (free in the kids' duel); start with the six special cats and three
+  cat-cats a side.
+- **Offered:** the kids draw the cats on charm cards and the drawings become flush colour inlay on the tops (his table:
+  flush inlay is pure decoration).
+
+## 2026-12-12: plug fit from the tiles; cat concepts
+
+Allen printed plate 1: "for the hex, the size 8 fits the best and even then it feels like it can still be a little
+tighter". So TP1 (11.8 mm across the flats, in S1's 12.0 mm hole) is the best of the four, at the tight end of the
+range: the right plug is probably 11.9 or tighter. Plate 2's tops (printing now) have the brief's 11.7 mm plug, one
+step looser than TP1, so they will sit loose; for flicking, a wrap of tape on the plug tightens one. Next print:
+tighter tiles (11.85 to 12.0) or tops with an 11.9 mm plug, whichever he picks.
+
+He also sent his second concept pass for the cat tops (PDF, not kept in git): seven cats seen from above, the top of
+each drawing is the front; one plum outline, a coat per cat, coral and mint rings mark the teams; each shape becomes
+a low rounded mound 1 to 5 mm tall. Cat-cat (pawn), unicorn (horn forward: reach), princess (dress domes to the edge:
+defence), wizard (sloped hat, staff as a lever), mermaid (tail fin behind: launcher), fairy (wings both sides: spin),
+shield (wall across the front).
+
+## 2026-12-12: tighter plug tiles
+
+Allen ("I am ok with testing it again") said yes to a second tile plate before the tops get their final plug. TP5 to
+TP8, the same 20 mm tiles with plugs of 11.85, 11.90, 11.95 and 12.00 mm across the flats (12.00 is S1's hole size,
+the top of the bracket), engraved 85, 90, 95 and 12 on the flat underside (the plug's hundredths; 12 for the full
+12.00). Table `plug_tiles_pieces.csv`; `job2.py --set plug-tiles` builds them (`SETS`: each set's table, plate rows,
+plate names, file, folder and title; job 2 is the default set) to `output/battle-discs/plug-tiles/`, with his template:
+`battle-discs-plug-tiles.3mf`, one plate, the brief's print settings on each tile. All checks pass (plug across the
+flats and the corners, end chamfer, tile size and thickness); the engraved numbers read right side up seen from below.
+New test. Next: the winning size goes on every top (and S1's hole stays 12.0).
+

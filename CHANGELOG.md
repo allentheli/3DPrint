@@ -1,5 +1,32 @@
 # Changelog
 
+## Battle disc game: job 2, band and top test pieces (2026-12-12)
+
+- Allen's job 1 results and his design update are in `battle-discs/CLAUDE.md`. `battle-discs/job2.py` builds job 2's
+  26 parts (band grid B1-B8, arc band, pockets, tail ramp, saucer, B4 turned over, the socketed base S1, four plug fit
+  tiles and seven tops) from `job2_pieces.csv`, through `make_test_pieces.py --job 2`; measures every file back (all
+  within 0.05 mm) and writes `battle-discs-job2.3mf` with two plates (no supports / supports set on the tops and B14).
+  `README.md` is now job 2's print note. Job 1's helpers gained per-corner rounding and a general `loft`.
+- Plate 2's supports: PETG as the support interface with Bambu Studio's own X2D recipe (zero gap, peels off clean),
+  applied in Bambu Studio; without PETG, a 0.24 mm gap above the supports.
+- One 3MF per plate without Allen's template (`battle-discs-job2-plate1.3mf`, `-plate2.3mf`): the two-plate file
+  opened as one plate. With his X2D project as `--template` (`taipei101-lamp-2-plates.3mf`), one file with both
+  plates again, the brief's print settings on every piece and the prime tower clear of plate 2's pieces.
+  `tools/bambu_project.write_project` can replace the template's title (`metadata`) and place the prime tower
+  (`wipe_tower`).
+- Tighter plug tiles TP5-TP8 (11.85-12.00 mm), after tile 8 (11.8) fit best but a little loose:
+  `make_test_pieces.py --job 2 --set plug-tiles`.
+
+## Battle disc game: job 1, fifteen flick-test pieces (2026-12-11)
+
+- New project in `battle-discs/` (brief in its `CLAUDE.md`, log in `PROGRESS.md`). `make_test_pieces.py` builds the
+  16 printed parts of the fifteen test pieces from `test_pieces.csv`, writes one STL each, measures the files against
+  the table (all within 0.001 mm), and draws sections and top views for checking; `README.md` is a short print note
+  (P5 light, P10 supports, gluing P15). Tests in `tests/test_battle_discs.py`.
+- One Bambu Studio file for the whole print (Allen: "put them all into the same file and fit onto 1 or 2 plates"):
+  `battle-discs-job1.3mf`, all 16 parts on one plate of the X2D, with P5's light settings and P10's supports stored on
+  those pieces.
+
 ## Housekeeping: shorter notes, picture helpers saved (2026-12-08)
 
 - `CLAUDE.md` is down from 96 KB to about 40 KB: the long histories of the models that are not cards moved word for word to `docs/projects.md`; `CLAUDE.md` keeps a one-line status for each, the shared lamp numbers and the lessons from the printed models.

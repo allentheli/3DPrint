@@ -104,8 +104,10 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
 - **Other models (not from cards):** one line each here; the full story of each (Allen's words, sizes, fixes, what
   printed) is in `docs/projects.md`. Read a model's entry there before changing it, and add to it when it changes.
   Each tool writes `output/<name>/`. Print files for Allen's Bambu Lab X2D need `--template <his X2D project .3mf>`
-  (his Taipei stand upload, `taipei101-2-plinth_1.3mf`; a new session asks him to upload it again) and are written by
-  `tools/bambu_project.py` (2 plates in one file, settings set on the objects; he opens them with File > Open Project).
+  (his Taipei stand upload, `taipei101-2-plinth_1.3mf`, or the Taipei lamp project `taipei101-lamp-2-plates.3mf`, sent
+  2026-12-12, which carries the lamp's title: pass `metadata=` for a new model's own; a new session asks him to upload
+  one again) and are written by `tools/bambu_project.py` (2 plates in one file, settings set on the objects; he opens
+  them with File > Open Project).
   - Treasure chest (`tools/treasure_chest.py`, his daughter's design): Allen started printing it 2026-11-21.
   - Second treasure box (`tools/treasure_box.py`): box printed fine; the lid came loose overnight, now a 45-degree foot
     and a brim; not reprinted.
@@ -131,6 +133,12 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     (`docs/makerworld/`), to publish after his print.
   - Trimmer tip drying stand (`tools/trimmer_stand.py`): not printed.
   - Paint palette for a friend (`tools/paint_palette.py`, twist-lock lid): not printed.
+  - Battle disc game (`battle-discs/`, a flicking game; its own `CLAUDE.md` brief and `PROGRESS.md` log, read those
+    first): job 1 printed 2026-12-12 (all far too flat; his design update is in the brief); job 2, band and top test
+    pieces (`make_test_pieces.py --job 2 --template ...`, code in `job2.py`), one 3MF with two plates plus the STLs,
+    handed over 2026-12-12; not printed. Plate 2's supports: PETG interface with Bambu Studio's own X2D recipe,
+    picked per object (how and why in its `PROGRESS.md`; untested). Allen wants lean handovers: the files and a short
+    note, only failing checks mentioned.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
   (tested on the Taipei stand). His LED tea lights: 35.7 mm across, 33.3 mm tall to the flame tip. His remote: 84.4 x
@@ -147,6 +155,8 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     for anything thin.
   - Hollow lamp shells: ceilings at 45 degrees, 8 walls so no infill shows in the ledges, windows to a 0.45 mm skin in
     white PLA, the floor open in the middle.
+  - Two plates in one 3MF need his template: without its project settings Bambu Studio opened everything on one
+    plate (battle discs job 2, 2026-12-12). No template: one file per plate.
   - My print-time guesses run low (Cathedral tower: I guessed 8-10 h, Bambu Studio said 22 h). Slice with PrusaSlicer
     here (`apt install prusa-slicer`, Bambu-like speeds) or say "my guess" and let Bambu Studio give the real number.
   - Downloaded models keep their license (MakerWorld's Standard license is personal printing only), never in git.
