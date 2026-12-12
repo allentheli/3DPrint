@@ -474,3 +474,9 @@ Changed parts, drawn in his style (plum outline 0.74 mm, his colours):
 - Cat-cat, princess, shield: as drawn (the shield's wall ends already sit on the front-diagonal ports).
 Measured on the pictures: every part past the circle crosses it within 2.5 degrees of a port (the staff 1.5); reaches
 34.0 (horn, orb, fin), 28.0 (hat), 32.0 and 28.0 (wings). Sheet: `output/battle-discs/cat-tops/cat-tops-proposal.png`.
+
+Allen: "mermaid cat is missing one ear". Her left ear is orange, within a few shades of the coral ring band, so the
+pocket test took it for ring (her pink star too). A pocket is now ring only when its pixels have the ring's colour
+for their distance from the centre: the band's colour out in the band, the inner disc's colour or its shadow (a darker
+tint, only below y = 4 mm, since the unicorn's mint mane is a darker mint too) further in, and never within 7 mm of
+the centre. That also opened the bits of ring left between tail and body on the cat-cat, unicorn and shield cat.

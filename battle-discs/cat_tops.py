@@ -114,7 +114,6 @@ def cutout(im: np.ndarray, key: str) -> np.ndarray:
     r_px = R * PX
     card = im[5, 5]
     band = _mode_colour(im[(r_px > 226) & (r_px < 231) & ~plum])
-    disc = _mode_colour(im[(r_px > 205) & (r_px < 218) & ~plum])
     ang = np.arctan2(Y, X)
 
     def at(rr):
@@ -128,13 +127,27 @@ def cutout(im: np.ndarray, key: str) -> np.ndarray:
     k, lab = cv2.connectedComponents(u8(~barrier), connectivity=4)
     border = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) - {0}
     cat = ~np.isin(lab, list(border))
+    # Pockets of ring showing between the cat's parts (between tail and body, beside the helmet): a pocket is ring when
+    # its pixels have the colours the ring has at their distance from the centre. The band's colour alone is not
+    # enough: the mermaid's orange ear and pink star are within a few shades of the coral band, but sit inside it.
+    seen = ~cat & ~plum & (r_px < 232)
+    band_px = seen & (np.abs(im - band).sum(2) < 30)
+    radii = np.arange(150, 232)
+    share = np.array([band_px[(r_px >= r) & (r_px < r + 1)].mean() / max(seen[(r_px >= r) & (r_px < r + 1)].mean(),
+                                                                         1e-6) for r in radii])
+    band_in = radii[np.argmax(share > 0.5)]
+    inner = seen & (r_px < band_in - 3) & (np.abs(im - band).sum(2) > 40) & (im.min(2) < 245)
+    disc = _mode_colour(im[inner])
+    d = im - disc
+    shadow = (d.max(2) < 8) & (-d.sum(2) > 35) & (-d.sum(2) < 130)      # a darker tint of the inner disc
+    expect_band = r_px >= band_in
+    # (the shadow lies under the body, not up by the ears: the unicorn's mint mane is a darker mint too)
+    near_inner = (np.abs(d).sum(2) < 30) | (shadow & (Y < 4))
+    is_ring = np.where(expect_band, np.abs(im - band).sum(2) < 30, near_inner)
     k, hl = cv2.connectedComponents(u8(~barrier & cat), connectivity=4)
-    for i in range(1, k):                 # pockets of ring showing between the cat's parts
+    for i in range(1, k):
         comp = hl == i
-        if comp.sum() < 150:
-            continue
-        med = np.median(im[comp], axis=0)
-        if np.median(r_px[comp]) > 140 and (np.abs(med - band).sum() < 50 or np.abs(med - disc).sum() < 40):
+        if comp.sum() >= 60 and is_ring[comp].mean() > 0.6 and R[comp].mean() > 7:
             cat &= ~comp
     cat &= R < 31
     k, lab, st, _ = cv2.connectedComponentsWithStats(u8(cat), connectivity=8)
