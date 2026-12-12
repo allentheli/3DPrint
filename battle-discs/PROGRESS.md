@@ -17,6 +17,9 @@ Newest last. The brief is `CLAUDE.md` in this folder; the roadmap there says wha
   (5, 8, 11) and outline. Job 3 = the four outline bases R7 (round, B7), H6 (hexagon, B6), S7 (star, B7), F8 (flower,
   B8), and C1b and C5b (C1 and C5 with the 11.88 plug) to try on them; E1-E8 dropped. Waiting on: do pieces go
   over each other now. The hexagon and star have pointed corners (Allen: "crisper/sharper edges").
+- **Tops: two sets (Allen, 2026-12-12):** the cat army (his concept sheet) and a set inspired by Chinese chess, cats
+  first. Cat tops: proposal sheet drawn (`cat_tops.py`, top views at true scale, weapons to 34 mm), waiting on his
+  OK before the printable tops.
   Next after that: the cat toppers (his concept sheet; not started). Ask him only about game design.
 - **How Allen wants handovers (2026-12-11): "Keep this lean."** Build and check the parts yourself, then give him
   **one 3MF with everything on as few plates as fit** (his X2D bed is 256 x 256 mm; he asked: "put them all into the same
@@ -416,4 +419,24 @@ middles), as his rule says, and I told him. The star's valleys stay at 16 (S7's 
 S7 2.71 g. Checks: each corner's tip on the circle at the port's direction, the top chamfer down the corner's middle
 against the 0.6 mm chamfers of its sides (0.66 hexagon, 0.71 star). A picture of 6 mm, 3 mm and pointed corners is in
 `output/battle-discs/job3/corner-options.png` (not sent; 3 mm ports are the middle way if he finds points too much).
+
+## 2026-12-12: cat tops, first pass (top views)
+
+Job 3 is printing. Allen: two sets of tops, the cat army "as it is" and one inspired by Chinese chess; cats first, and
+"the weapons of those need to come out more". His concept sheet (one raster image, not in git) puts the weapons 3-8 mm
+past the 40 mm circle (horn ~23 mm from the centre, staff's orb ~26, fin ~28, wings ~25).
+
+`cat_tops.py` draws the seven tops from above at true scale (`python -I battle-discs/cat_tops.py <out.png>`), as
+shapely shapes with a colour and a mound height each (for the 3D tops later): one cat body (head 18 x 16 mm, body 20 x
+17, ears to 18.5 mm from the centre, tail on the right, all inside the 40 mm circle), seven costumes. Front is +y; the
+plug's corners, so the ports, at 30, 90, 150, 210, 270 and 330 degrees (front, back, four diagonals).
+
+Weapons, my proposal: every one reaches 34 mm from the centre (14 mm past the base, like C6, the longest arm he flicked
+and called fine), tips rounded. Unicorn: horn out the front port (6 mm wide at the head to 3 mm, rounded tip). Wizard:
+staff held by the right paw, between head and body as drawn, out through the front-right port (30 degrees; the staff is
+oblique to the port by 15 degrees), orb 8 mm across at the end. Mermaid: the tail out the back port, fin 18 mm wide.
+Fairy: four wings at the diagonal ports, the upper pair to 34, the lower to 31 (opposite pairs through the centre, for
+spin; her old C7 wings at 8 mm past "dont really spin"). Shield: the wall flush with the edge from 30 to 150 degrees,
+ends on ports (C3's wall, which he liked). Princess: the dress a dome to the edge all round, ending in the lip. Cat-cat:
+nothing past the base, a bare ledge (the pawn). Sheet: `output/battle-discs/cat-tops/cat-tops-proposal.png`.
 

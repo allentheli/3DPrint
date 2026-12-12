@@ -556,4 +556,6 @@ per model and points here. Read a model's entry before changing it, and add to i
   since a two-plate file without his settings opened as one plate) to `output/battle-discs/job2/`; printed
   2026-12-12: every band works, plug 11.88 mm, but pieces bumped instead of going over. Job 3 (`--set job3`): his four
   outline bases (round, hexagon, star, flower) at one height and C1 and C5 with the 11.88 plug; no walls (his call: every
-  base the 0.3 mm rim, so the 2.6 mm lift: R7, H6, S7, F8; hexagon and star with pointed corners); E1-E8 (B1-B8 with that rim) dropped; not printed.
+  base the 0.3 mm rim, so the 2.6 mm lift: R7, H6, S7, F8; hexagon and star with pointed corners); E1-E8 (B1-B8 with that rim) dropped; printing 2026-12-12. Tops: two
+  sets, the cat army and one inspired by Chinese chess; the cat tops drawn from above with the weapons out to 34 mm
+  (`cat_tops.py`), waiting on his OK.

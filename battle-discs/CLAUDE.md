@@ -209,3 +209,15 @@ What was asking is whether u think no wall would be best
 ## Crisper hexagon and star (Allen, 2026-12-12, word for word)
 
 I want the hexagon and star to have crisper/sharper edges
+
+## Tops: two sets; cat tops first (Allen, 2026-12-12, word for word)
+
+(With his concept sheet `Cat_tops_character_concepts.pdf`, "Cat tops, second concept pass": cat-cat (pawn), unicorn
+cat (reach), princess cat (defence), wizard cat (lever), mermaid cat (launcher), fairy cat (spin), shield cat (wall);
+style rules: one plum outline everywhere, every cat its own coat, one body, seven costumes, the costume does the work in
+play, coral and mint rings mark the teams; "On the printed piece, each shape becomes a low rounded mound, 1 to 5 mm
+tall." Not in git: a new session asks him to upload it again.)
+
+ok as that is printing, we can work on the top now, I want two sets of tops, one as the cat army as it is, the other one
+inspired by the chinese chess
+we will work on the cat top first, now the "weapons" of those need to come out more
