@@ -6,7 +6,7 @@ Run it through the job-1 script (same methods, same rules):
     python -I battle-discs/make_test_pieces.py --job 2                  # writes output/battle-discs/job2/
     python -I battle-discs/make_test_pieces.py --job 2 --only B9 C2    # some parts only
     python -I battle-discs/make_test_pieces.py --job 2 --set plug-tiles   # tighter plug tiles -> .../plug-tiles/
-    python -I battle-discs/make_test_pieces.py --job 2 --set job3         # job 3: outline and new-edge bases -> .../job3/
+    python -I battle-discs/make_test_pieces.py --job 2 --set job3         # job 3: the four outline bases -> .../job3/
 
 Builds every part in `job2_pieces.csv` (one row per printed part), writes one STL per part lying the way it prints,
 reads each STL back and measures it against the table and the shared numbers below, writes one Bambu Studio 3MF per
@@ -97,16 +97,14 @@ SETS = {
                        names=["plug tiles 11.85 to 12.00"], file="battle-discs-plug-tiles.3mf",
                        out=DEFAULT_OUT.parent / "plug-tiles", title="Battle discs: tighter plug tiles"),
     # Job 3 (Allen, 2026-12-12). The four outline bases (round, hexagon, flower, star; outline_bases.py), each with a
-    # tested band, all one height. Plus, from the talk after job 2 ("the band doesnt go all the way up to the top? so a
-    # lot of times the piece just bump into each other instead of going over"): E1-E8, B1-B8 with the rim cut from 1.0
-    # to 0.3 mm so each band rises to just under the 0.6 x 0.6 top chamfer (same thickness and width), all socketed;
-    # and C1b, C1 with the tested 11.88 mm plug. One plate; C1b alone has supports. The walls (Allen, 2026-12-12:
-    # "Let's just do no wall"): every outline base has the 0.3 mm rim, so all take the 2.6 mm lift (B6-B8) at 3.5 mm.
+    # tested band, all one height, and C1b, C1 with the tested 11.88 mm plug. One plate; C1b alone has supports.
+    # From the talk after job 2 ("the band doesnt go all the way up to the top? so a lot of times the piece just bump
+    # into each other instead of going over") every base has the 0.3 mm rim (Allen, 2026-12-12: "Let's just do no
+    # wall"), so all take the 2.6 mm lift (B6-B8) at 3.5 mm. E1-E8 (B1-B8 with that rim, three heights) were dropped.
     "job3": dict(table=HERE / "job3_pieces.csv",
-                 rows={1: [["R7", "H6", "S7", "F8"], ["E1", "E2", "E3", "E4"], ["E5", "E6", "E7", "E8"],
-                           ["C1b"]]},             # C1b alone in front: the prime tower's corner stays clear
-                 names=["job 3 - outline bases, new-edge bases E1-E8, C1 with the 11.88 plug"], file="battle-discs-job3.3mf",
-                 out=DEFAULT_OUT.parent / "job3", title="Battle discs, job 3: outline bases and new-edge bases"),
+                 rows={1: [["R7", "H6", "S7", "F8"], ["C1b"]]},   # C1b alone in front: the prime tower's corner clear
+                 names=["job 3 - outline bases, C1 with the 11.88 plug"], file="battle-discs-job3.3mf",
+                 out=DEFAULT_OUT.parent / "job3", title="Battle discs, job 3: outline bases"),
 }
 MIN_BAND = 3.0            # outline bases (Allen, 2026-12-12): at least this much band everywhere,
 MIN_FOOT = 2.0            # and this much footprint round the hole (from its corners)

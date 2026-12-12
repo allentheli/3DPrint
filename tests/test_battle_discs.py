@@ -105,17 +105,13 @@ def test_plug_tiles_build_and_measure(tmp_path):
 
 
 def test_job3_builds_and_measures(tmp_path):
-    """Job 3 (Allen, 2026-12-12): the four outline bases, each with a tested band and one shared height; E1-E8 (B1-B8
-    with the rim cut to 0.3 mm, so the band rises to just under the 0.6 x 0.6 top chamfer); C1 with the tested plug.
-    The run measures every outline, port, valley, band, rim, hole and plug against the table (exit 0: nothing off)."""
+    """Job 3 (Allen, 2026-12-12): the four outline bases, each with a tested band, one shared height and no wall (the
+    0.3 mm rim, so the band rises to just under the 0.6 x 0.6 top chamfer); C1 with the tested plug. The run measures
+    every outline, port, valley, band, rim, hole and plug against the table (exit 0: nothing off)."""
     assert TP.main(["--job", "2", "--set", "job3", "--out", str(tmp_path), "--no-pictures"]) == 0
     old = {p.part: p for p in J2.read_table()}
     new = {p.part: p for p in J2.read_table(J2.SETS["job3"]["table"])}
-    for k in range(1, 9):
-        b, e = old[f"B{k}"], new[f"E{k}"]
-        assert (e.T, e.band[2], e.plate_edge) == (b.T, b.band[2], b.plate_edge)      # same thickness, width, top chamfer
-        assert abs(e.T - e.plate_edge[0] - e.band[1] - 0.3) < 1e-9                    # rim 0.3 (was 1.0)
-        assert float(e.extras["hole"]) == 12.0 and e.print == "solid"
+    assert set(new) == {"R7", "H6", "S7", "F8", "C1b"}
     bases = [p for p in new.values() if p.kind == "outline"]
     assert {p.extras["outline"] for p in bases} == set(J2.OB.KINDS)
     tested = {(b.band[1], b.band[2]) for b in old.values() if b.part in [f"B{k}" for k in range(1, 9)]}
