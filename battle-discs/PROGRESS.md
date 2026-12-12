@@ -480,3 +480,10 @@ pocket test took it for ring (her pink star too). A pocket is now ring only when
 for their distance from the centre: the band's colour out in the band, the inner disc's colour or its shadow (a darker
 tint, only below y = 4 mm, since the unicorn's mint mane is a darker mint too) further in, and never within 7 mm of
 the centre. That also opened the bits of ring left between tail and body on the cat-cat, unicorn and shield cat.
+
+Allen: "the shield cat's tail has an extra piece of back ground near the 5:00". There his tail runs along the ring with
+only a hairline of band between the tail's outline and the ring's, so the ring's outline was kept and a sliver of band
+stayed enclosed. The ring's outline is now dropped where card is outside it and either band or the cat's own outline
+is just inside it (the shield's wall, a filled part, still keeps its outer outline).
+Allen also pointed at the Charm Maker (this repository's drawing-to-print tool) for the 3D tops: its colour reading and
+figurine rounding are the plan for them.

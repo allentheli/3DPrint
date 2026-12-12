@@ -121,8 +121,12 @@ def cutout(im: np.ndarray, key: str) -> np.ndarray:
         v = np.clip(np.round(C - rr * np.sin(ang)).astype(int), 0, N - 1)
         return im[v, u]
 
-    ring = (plum & (r_px > 230) & (r_px < 247) & (np.abs(at(248) - card).sum(2) < 60)
-            & (np.abs(at(229) - band).sum(2) < 90))
+    # The ring's own outline: plum with card just outside it and, just inside it, ring band or the cat's own outline
+    # (the shield cat's tail runs along the ring there: only a hairline of band between the two). Where a part of the
+    # cat fills the inside (the shield's wall), the plum is the part's outline and stays.
+    inside = np.any([np.abs(at(rr) - band).sum(2) < 90 for rr in (225, 227, 229, 231, 233)], axis=0)
+    inside |= np.abs(at(228) - PLUM).sum(2) < 100
+    ring = plum & (r_px > 231) & (r_px < 247) & (np.abs(at(248) - card).sum(2) < 60) & inside
     barrier = cv2.morphologyEx(u8(plum & ~ring), cv2.MORPH_CLOSE, disk(3)).astype(bool)
     k, lab = cv2.connectedComponents(u8(~barrier), connectivity=4)
     border = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) - {0}
