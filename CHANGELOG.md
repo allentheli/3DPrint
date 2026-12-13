@@ -1,5 +1,13 @@
 # Changelog
 
+## Knit gift: tray and pen holder print files (2026-12-13)
+
+- The cushion tray and the yarn-skein pen holder are printable, both without supports, in one file
+  (`knit-tray-and-pen-holder.3mf`, his X2D project as the template): the tray's hidden underside slopes in at 45 degrees
+  under its lower curve (`tray_solid.py`), the skein is closed as a solid with its loose strands fused on and a flat
+  48 mm foot (`skein_solid.py`). Shared voxel and knit pieces in `solidlib.py`; `mock_piece.py` renders the printed
+  meshes; `org_print_files.py` writes the file.
+
 ## Knit gift: flat bottom, prime tower fits (2026-12-13)
 
 - The knit stand's hidden middle underneath is filled flat to the table (`stand_solid.py flat_mid=25`, stand10): it stands on twice the area, needs half the supports and prints about 3 h faster in my slicer, and looks the same from the side and behind. Filling the bolster's back curl too (`flat_back`) is there as an option.

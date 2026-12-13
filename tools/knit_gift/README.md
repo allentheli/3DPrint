@@ -241,6 +241,47 @@ said: stand body 34.5 h / 569 g at 0.16 mm, 30.3 h / 594 g at 0.20 mm, 28.2 h / 
 709 g at 0.20 mm with 15% infill (not worth it: the loads are tiny); each lithophane 4.2 h / 34 g (0.12 mm, 100%
 infill, standing, 8 mm brim). Yarn color (Allen, 2026-12-13): gray; the lithophanes print in white.
 
+## The tray's and the pen holder's print models (2026-12-13)
+
+Allen: "ok lets work on the pen and tray next". Both print in the set's gray with no supports, in one file
+(`knit-tray-and-pen-holder.3mf`: plate 1 the tray, plate 2 the pen holder, both filament 1 on nozzle 1).
+`solidlib.py` holds the voxel, distance, marching-cubes and knit pieces both use (the stand keeps its own copies).
+
+Tray (`tray_solid.py`, tray2): trayC7 is midpoint-subdivided (shape unchanged, fabric coordinates carried), voxelised at
+0.5 mm (ray parity + point-to-plane), blurred by one voxel (point-to-plane leaves faint steps at the bag seam; the knit
+comes after, so it stays sharp), then made printable from the top down: each layer may reach at most 45 degrees past
+the one below (the layer above, eroded by 0.5 mm in 2D, must be inside it; the material this adds, 120 cm3, sits under
+the pillow's lower curve and is plain, no knit). Flat base 1 mm up, marching cubes, knit along the normals in fabric
+coordinates with fades at the bag seam, on added material and at the base. Marching cubes leaves near-zero slivers the
+knit can fold over (dark specks in renders): `settle` moves the corners of folds and their neighbours to their
+neighbours' mean, a few passes (5094 faces, 0 left). Result: 242 x 176 x 63 mm, 1.19 L, one closed piece, 188 cm2 on
+the plate, 4.2 cm2 past 60 degrees in specks under 2 mm2 (knit bumps); the phone (150.5 x 76 in a case) lies on the floor
+with about 3 mm spare all round. PrusaSlicer 0.20 mm, 3 walls, 10% gyroid, infill combination, 8 mm brim: 13 h 37 min,
+287 g.
+
+```bash
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/tray_solid.py src=trayC7.npz out=tray2
+```
+
+Pen holder (`skein_solid.py`, skein1): skein2's surface is already fine yarn geometry (0.25 mm grid), so it is closed as
+a mesh, not voxelised: the wrap-around seam welded, the bottom pole's tiny ring closed with a fan, the six loose plies
+fused on with manifold3d, the bottom cut flat 4 mm above the lowest point (foot 48 mm across; the ball's underside
+starts at about 41 degrees from vertical), and the 170 tiny air pockets the plies trap against the ball (0.26 mm3 in all)
+filled by keeping the outer shell. 86 x 83 x 99 mm, 305 cm3, hole 38 mm across and 80 mm deep (floor 14 mm up), tips
+past 28 degrees empty. Steepest spots: 1-2 mm ledges at the foot and the loose strands' undersides, a few mm2 each.
+PrusaSlicer: 0.12 mm 8 h 54 min / 98 g (chosen: the plies are 0.3 mm deep), 0.20 mm 5 h 42 min / 97 g.
+
+```bash
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/skein_solid.py out=skein1
+```
+
+```bash
+KNIT_WORK=<work dir>/ KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I tools/knit_gift/org_print_files.py tray=tray2 skein=skein1 template=output/knit-gift/template/taipei101-lamp-2-plates.3mf out=output/knit-gift/print
+```
+
+Renders of the printed meshes: `mock_piece.py tag=tray2 views=three,low,under phone=1 color=150,152,154` and
+`mock_piece.py tag=skein1 views=three,low,under pens=1 color=150,152,154` (close-ups: `eye=x,y,z at=x,y,z lens=60`).
+
 ## What I learned (so the next session does not repeat it)
 
 - `rest_shape_key` is ignored by this bpy build: rest lengths always come from the starting mesh, so bags are
@@ -263,3 +304,8 @@ infill, standing, 8 mm brim). Yarn color (Allen, 2026-12-13): gray; the lithopha
   at full size and the rows level.
 - Check that the puck's tunnel (and its extension backward) clears every other part, and make sideways holes
   teardrops: a round 60 mm tunnel ceiling cannot be supported from the build plate.
+- Making a voxel solid printable without supports: erode each layer's 2D shape by pitch x tan(angle) and require the
+  layer below to hold it, top down; a 3D distance field cannot do this (its value under a flat underside is the
+  distance to that face, not the depth inside the layer).
+- Marching cubes slivers fold under a knit displacement; the faces' own normals are no test (degenerate ones read as
+  zero), test against the neighbours and smooth the fold's corners by position, not by knit height.

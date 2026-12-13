@@ -623,5 +623,13 @@ per model and points here. Read a model's entry before changing it, and add to i
   infill, about 0.1 mm layers, a cool plate; failures mostly on printers whose plate slides). The photos keep standing
   up; their brim went from 8 to 15 mm (PrusaSlicer's "Low bed adhesion" flag clears at 15); the notes add plate
   washing and watching the first layers.
-  Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, a
-  "Handmade by Allen" tag, the tray and skein print files. Not printed.
+  "ok lets work on the pen and tray next": print models for both (`tray_solid.py`, `skein_solid.py`) and one file,
+  `knit-tray-and-pen-holder.3mf` (plate 1 the tray, plate 2 the pen holder, gray on nozzle 1, no supports). The tray
+  keeps its approved look; under its lower curve, where it meets the table, the underside slopes in at 45 degrees and
+  the hidden middle is flat, so it prints without supports (242 x 176 x 63 mm, phone lies flat with 3 mm spare,
+  PrusaSlicer 13.6 h / 287 g at 0.20 mm, 8 mm brim, about 10-11 h in Bambu Studio by the stand's ratio). The pen
+  holder is the approved skein closed as a solid with its loose strands fused on and a 48 mm flat foot cut 4 mm up
+  (86 x 83 x 99 mm, 8.9 h / 98 g at 0.12 mm for the plies, about 7 h in Bambu Studio; 0.20 mm would be 5.7 h). Not
+  opened in Bambu Studio here.
+  Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
+  curl (stand9), a "Handmade by Allen" tag. Not printed.
