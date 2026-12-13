@@ -576,3 +576,11 @@ outline is only the top 0.84 mm (7 layers) under his outline; everything else go
 the biggest colour). The working parts' 0.1 mm sides go with the fill too, so the shield wall's inner face is still one
 colour, now the fill. The number of colour changes per layer stays the same (two colours only in the top 0.84 mm).
 Outline per top now 0.21-0.43 g. All checks pass; the 3MF reads back outline on filament 5, fill on 1, supports on.
+
+Allen printed the cat tops (2026-12-13): "few of them few a little loose in the discs printed for job 3". The window is
+narrow: job 3's 11.88 tops were too tight in the same bases, these 11.85 ones mostly fit and a few are a little loose,
+so the copies vary by about that much. `job2.PLUG_FIT` is now 11.87, between the two; nothing else changed (the plate
+layout is the same, so each top prints where it did). He reprints only the loose ones (the others deleted from the plate
+in Bambu Studio). Measured 11.87 across the flats on the STLs; all checks pass. Not printed. If 11.87 is still loose
+or tight, the next step is crush ribs (the Taipei stand's square socket: 0.20 mm gap, ribs biting 0.10 held well),
+which forgive that print-to-print spread, but they are untested on this hexagon and with tops swapped often.

@@ -16,8 +16,8 @@ exception of their weapons if applicable". Read as the Charm Maker's "raised lin
 - From 20.4 mm out, every underside drops 1.0 mm below the top of the base (the brief's rule). The princess's dome and
   the wall run along the edge, so they end in that lip all round: carried out to 21.2 mm (a 0.8 mm lip), his outline
   moved out with them.
-- The hexagon plug (11.85 mm, tested in play) under the middle, its corners on the ports (30 + 60k degrees here: the cats'
-  front is +y), so every top fits every base.
+- The hexagon plug (11.87 mm: 11.88 too tight in play, 11.85 a little loose on a few) under the middle, its corners
+  on the ports (30 + 60k degrees here: the cats' front is +y), so every top fits every base.
 
 Two colours a top (Allen, 2026-12-12: "make the color two tone ... just like black and while or which every 2 color
 I choose for each team"): his outline, only in the top 0.84 mm ("outline should be black, but the underside doesnt need
@@ -356,7 +356,7 @@ def dome_solid() -> M:
 
 
 def plug() -> M:
-    """The tested plug (J2.PLUG_FIT, 11.85 mm), its corners on the ports (30 + 60k degrees: the hole's corners in the bases)."""
+    """The plug (J2.PLUG_FIT, 11.87 mm), its corners on the ports (30 + 60k degrees: the hole's corners in the bases)."""
     return J2.plug(J2.PLUG_FIT, -J2.PLUG_LENGTH, J2.PLUG_BURIED).rotate((0, 0, 30))
 
 

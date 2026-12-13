@@ -284,3 +284,7 @@ ok it doesnt have the support on, I'll try without PETG, what setting should I u
 ## Outline colour (Allen, 2026-12-12, word for word)
 
 outline should be black, but the underside doesnt need to be
+
+## Cat tops printed (Allen, 2026-12-13, word for word)
+
+I printed the toppers, few of them few a little loose in the discs printed for job 3
