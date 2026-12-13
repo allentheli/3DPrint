@@ -579,5 +579,14 @@ per model and points here. Read a model's entry before changing it, and add to i
   the kitchen (Thanksgiving) photos are spares Emma can swap in (plug out, puck out, push the photo out from behind
   through the light hole, press the new one in). PrusaSlicer estimates: stand about 30 h, 600 g (0.20 mm, 3 walls,
   10% infill; 15% infill would add 7 h); each lithophane about 4 h 15 min, 34 g. Untested fits: the photo recess and its bumps, the plug's crush ribs in a round tunnel (only
-  the square Taipei socket was tested). Open: his X2D template project for the 3MF, a test tile (plug grip,
-  photo recess), a "Handmade by Allen" tag. Not printed.
+  the square Taipei socket was tested).
+  Print files (2026-12-13, from his Taipei 101 and Cranbrook 3MFs as the template; both their stands measure a 59.8 mm
+  puck pocket, as ours): the light chamber's ceiling now slopes at 45 degrees (it was 57 past vertical and would sag;
+  no light lost), and the plug has a finger pocket with a 45-degree undercut so Emma can pull it out. A fit test cut
+  straight out of the stand and the photo (`knit-stand-fit-test.3mf`): plate 1 gray, a ring of the puck tunnel (wall
+  with the light hole, pocket, ribs, cable slot), the plug's first 10 mm with its pocket, the photo seat's corner with
+  both bumps (about 35 min, my guess); plate 2 white, the tram photo's matching corner (about 30 min). The stand
+  (`knit-stand.3mf`): plate 1 the stand (about 30 h, 590 g, tree supports on the build plate only, 8 mm brim, and a support blocker part `no-supports-inside` filling the tunnel and light box, since a slicer test grew supports in there), plate 2 the plug
+  (55 min; it does not fit beside the stand), plate 3 the tram photo (4 h 15 min), plate 4 the two spares (8 h 30
+  min). Filament 1 gray, 2 white. Open: his fit-test verdict (plug and photo: tight, right or loose), a
+  "Handmade by Allen" tag, the tray and skein print files. Not printed.

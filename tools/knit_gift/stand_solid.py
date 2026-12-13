@@ -16,7 +16,7 @@ W = os.environ.get('KNIT_WORK', 'output/knit-gift/work').rstrip('/') + '/'
 opt = dict(src='lounge_F4.npz', press='press_U1h.json', pitch=0.5, k=8.0, zcut=3.0, amp=0.75, out='stand1', loops=3,
            litho_t=3.0, litho_front=0.5, rec_w=152.6, rec_h=102.6, rec_r=10.0, gap_litho=0.3, litho_bite=0.1,
            ch_w=146.6, ch_h=96.6, ch_r=7.0, ch_back=-45.0, ch_wall=2.0, skin=3.0,
-           puck_d=59.8, puck_h=8.5, puck_lt=-3.0, puck_back=-53.5, puck_tilt=0.29, gap=0.2, rib_bite=0.1, win_w=146.0, win_h=96.0, win_r=9.0, extra='', cable='slot', ch_lim_t0=-10.0, ch_lim_n0=0.0, ch_lim_t1=-45.0, ch_lim_n1=-40.0)
+           puck_d=59.8, puck_h=8.5, puck_lt=-3.0, puck_back=-53.5, puck_tilt=0.29, gap=0.2, rib_bite=0.1, win_w=146.0, win_h=96.0, win_r=9.0, extra='', cable='slot', ch_lim_t0=-10.0, ch_lim_n0=0.0, ch_lim_t1=-45.0, ch_lim_n1=-40.0, ceil45=0)
 opt['ledge'] = opt['litho_front'] - opt['litho_t']
 for a in sys.argv[1:]:
     k, v = a.split('='); opt[k] = type(opt[k])(v) if k in opt else v
@@ -194,6 +194,11 @@ def cutters(P, Sb):
     if o['ch_lim_n0'] < 0:                                # keep the chamber's lower part shallow: the back cushion is
         k_ = (o['ch_lim_n1'] - o['ch_lim_n0']) / (o['ch_lim_t1'] - o['ch_lim_t0'])     # thin there (sturdy bottom)
         cham = np.maximum(cham, (o['ch_lim_n0'] + k_ * (lt - o['ch_lim_t0'])) - ln)
+    if o['ceil45']:                                      # the chamber's ceiling sloped down to the back at 45 degrees
+        # (it was 57 past vertical and would sag), through the chamber's top front edge, so no light is lost
+        tcap, ncap = o['ch_h'] / 2, o['ledge'] - lx ** 2 / (2 * RC)
+        K = (front[2] + front[1]) + tcap * (e_up[2] + e_up[1]) + ncap * (e_n[2] + e_n[1])
+        cham = np.maximum(cham, (P[:, 2] + P[:, 1] - K) / np.sqrt(2))
     r = np.hypot(lx, pu)
     hole = np.maximum.reduce([r - 27.5, pa - (wall_f + 1), (o['puck_h'] - 1) - pa])
     tun = np.maximum(tear(lx, pu, o['puck_d'] / 2), pa - o['puck_h'])

@@ -1,0 +1,325 @@
+"""Print files for Emma's knit phone stand, in Allen's Bambu Studio project (his X2D settings and filament list).
+
+Fit test (about half an hour, before the long stand print), pieces cut straight out of the stand and the photo:
+  plate 1, gray: a ring of the puck tunnel (front wall with the light hole, the puck's pocket, the four crush ribs, the
+  cable slot), a short plug with its finger pocket, and the photo seat's bottom-left corner (ledge and two bumps);
+  plate 2, white: the matching corner of the tram photo.
+The stand: plate 1 the stand (gray) with its plug (if it fits beside it), plate 2 the tram photo, plate 3 the two
+spare photos (white). Pieces are laid on the bed the way they print.
+    python print_files.py tag=stand7 template=<his .3mf> out=output/knit-gift/print"""
+import sys, os, json, numpy as np, trimesh
+import manifold3d as m3d
+from shapely.geometry import Point, Polygon, box as sbox
+from shapely.ops import unary_union
+W = os.environ.get('KNIT_WORK', 'output/knit-gift/work').rstrip('/') + '/'
+sys.path.insert(0, os.environ.get('KNIT_TOOLS', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')))
+import bambu_project as BP
+M, CS = m3d.Manifold, m3d.CrossSection
+opt = dict(tag='stand7', template='', out='output/knit-gift/print', photos='litho_fam3,litho_fam1,litho_fam2',
+           names='tram,rose-garden,kitchen', ring_len=14.0, test_plug=10.0, stage='all')
+for a in sys.argv[1:]:
+    k, v = a.split('='); opt[k] = type(opt[k])(v) if k in opt else v
+OUT = opt['out'].rstrip('/') + '/'
+os.makedirs(OUT, exist_ok=True)
+
+meta = json.load(open(W + f"{opt['tag']}_meta.json")); o = meta['opt']
+pj = json.load(open(W + o['press'])); C, e_up, e_n = map(np.array, (pj['C'], pj['e_up'], pj['e_n']))
+front = C - pj['opt']['depth'] * e_n - np.array([0, 0, o['zcut']])       # in the print frame (stand base at z = 0)
+ex = np.array([1.0, 0, 0])
+s_ = o['puck_tilt']; nr = np.hypot(1, s_)
+U = (e_up + s_ * e_n) / nr                                 # up the puck's face
+A = (e_n - s_ * e_up) / nr                                 # along its axis toward the photo
+O = front + o['puck_lt'] * e_up + o['puck_back'] * e_n     # centre of the puck's back face (pa = 0)
+R = o['puck_d'] / 2
+WALL_F = o['puck_h'] + o['ch_wall']                        # front face of the wall with the light hole
+
+STAND = {"layer_height": "0.2", "wall_loops": "3", "sparse_infill_density": "10%", "sparse_infill_pattern": "gyroid"}
+STAND_BODY = {**STAND, "brim_type": "outer_only", "brim_width": "8", "enable_support": "1", "support_type": "tree(auto)",
+              "support_on_build_plate_only": "1"}
+COUPON = {**STAND, "brim_type": "outer_only", "brim_width": "8"}
+PHOTO = {"layer_height": "0.12", "sparse_infill_density": "100%", "wall_generator": "arachne", "brim_type": "outer_only",
+         "brim_width": "8"}
+GRAY, WHITE = 1, 2                                         # filament numbers in his project's list
+
+
+def to_manifold(V, F):
+    m = M(m3d.Mesh(vert_properties=np.asarray(V, np.float32), tri_verts=np.asarray(F, np.uint32)))
+    assert m.status() == m3d.Error.NoError, m.status()
+    return m
+
+
+def from_manifold(m):
+    mm = m.to_mesh()
+    return trimesh.Trimesh(np.asarray(mm.vert_properties)[:, :3], np.asarray(mm.tri_verts), process=False)
+
+
+def load(name):
+    d = np.load(W + name)
+    return np.asarray(d['V'], float), np.asarray(d['F'], np.int64)
+
+
+def in_frame(V, axes, origin):
+    """coordinates of V along three orthonormal axes from origin"""
+    return (V - origin) @ np.stack(axes, 1)
+
+
+def teardrop_both(Rr, n=160):
+    """circle with 45-degree points above and below: prints sideways with nothing steeper than 45 degrees"""
+    c = Point(0, 0).buffer(Rr, n // 4)
+    q = Rr / np.sqrt(2)
+    up = Polygon([(0, Rr * np.sqrt(2)), (q, q), (0, 0), (-q, q)])
+    dn = Polygon([(0, -Rr * np.sqrt(2)), (q, -q), (0, 0), (-q, -q)])
+    return unary_union([c, up, dn])
+
+
+def section_to_cs(poly):
+    from shapely.geometry.polygon import orient
+    return CS([np.asarray(orient(poly, 1.0).exterior.coords)[:-1]])            # counter-clockwise
+
+
+def wedge_xyz(pu0, pu1, pa_floor, pa_u, half_w=12.0):
+    """the plug's finger pocket, in plug-print coordinates (x = lx, y = -pu, z = -pa): under the mouth's top edge an
+    undercut whose ceiling climbs at 45 degrees toward the puck (prints without support), for a fingertip to hook"""
+    top = pu1 + (pa_floor - pa_u)
+    yz = np.array([(-pu0, -pa_floor), (-top, -pa_floor), (-pu1, -pa_u), (-pu0, -pa_u)])
+    V = np.concatenate([np.c_[np.full(4, -half_w), yz], np.c_[np.full(4, half_w), yz]])
+    hull = trimesh.convex.convex_hull(V)
+    return to_manifold(hull.vertices, hull.faces)
+
+
+def pocket(pu0, pu1, pa_floor, pa_u, half_w=12.0, r=4.0):
+    """mouth pu0..pu1 tall, 2 * half_w wide, open from the floor (pa_floor) out through the back, plus the undercut"""
+    mouth = CS.square([2 * half_w - 2 * r, (pu1 - pu0) - 2 * r], center=True).offset(r, m3d.JoinType.Round, 0.2, 32)
+    mouth = mouth.extrude(80.0).translate([0, -(pu0 + pu1) / 2, -pa_floor])
+    return mouth + wedge_xyz(pu0, pu1, pa_floor, pa_u, half_w - 0.01)
+
+
+def plug_frame(V):
+    """plug print coordinates: x = lx, y = -pu, z = -pa (the face that presses on the puck flat on the bed)"""
+    q = in_frame(V, [ex, -U, -A], O)
+    return q
+
+
+# ------------------------------------------------------------------ pieces
+def stand_pieces():
+    Vb, Fb = load(f"{opt['tag']}_body.npz")
+    Vp, Fp = load(f"{opt['tag']}_plug.npz")
+    body = to_manifold(Vb, Fb)
+    plug = to_manifold(plug_frame(Vp), Fp)
+    plug = plug - pocket(0.0, 12.0, -14.0, -25.0)          # finger pocket in the middle of the plug's back
+    return body, plug
+
+
+def tunnel_ring(body):
+    """the tunnel as it is in the stand, 4 mm of stand around it, from 14 mm behind the puck to the light-hole wall;
+    printed in the stand's own direction (tunnel lying down, pointed roof up), turned 9 degrees so the foot is flat"""
+    mm = body.to_mesh()
+    Vb, Fb = np.asarray(mm.vert_properties)[:, :3], np.asarray(mm.tri_verts)
+    # ring frame: x = lx, y = -pa, z = pu (right-handed); rigid, so the body keeps its shape
+    q = in_frame(Vb, [ex, -A, U], O)
+    b = to_manifold(q, Fb)
+    foot = -(R + 4.0) - 4.0                                # 4 mm under the cable slot's floor
+    q = (R + 4.0) / np.sqrt(2)                             # where the ring's outside turns 45 degrees
+    # a 48 mm wide foot with straight sides up to that point (nothing steeper than 45 degrees, no supports)
+    sec = unary_union([teardrop_both(R + 4.0), sbox(-q, foot, q, 0)])
+    sec = sec.intersection(sbox(-60, foot, 60, 80))
+    region = section_to_cs(sec).extrude(WALL_F + opt['ring_len']).translate([0, 0, -opt['ring_len']])
+    region = region.rotate([90, 0, 0])                     # extrusion axis z -> -y, i.e. along pa
+    ring = b ^ region
+    ring = ring.translate([0, 0, -foot])
+    return ring
+
+
+def test_plug(plug_full):
+    """the plug's first test_plug mm (what sits in the ring's ribs), with a smaller finger pocket"""
+    Vp, Fp = load(f"{opt['tag']}_plug.npz")
+    p = to_manifold(plug_frame(Vp), Fp)
+    p = p.trim_by_plane([0, 0, -1], -opt['test_plug'])     # keep z <= test_plug
+    return p - pocket(0.0, 12.0, -4.0, -opt['test_plug'] + 1.0)
+
+
+def recess_corner(body):
+    """the photo seat's bottom-left corner: recess walls, the ledge behind the photo's border, the bump on the bottom
+    wall (x = -45) and on the side wall (28 mm below the middle); printed the way the stand prints it"""
+    xs = (-82.0, -34.0)
+    pts = lambda lx, lt, lnc: front + lx * ex + lt * e_up + (lnc - lx ** 2 / 500.0) * e_n
+    z_c = pts(-45.0, -o['rec_h'] / 2, o['ledge'])[2] - 6.0                 # 6 mm under the bump's foot
+    led = [pts(x, t, o['ledge']) for x in np.linspace(*xs, 25) for t in (-o['rec_h'] / 2, -16.0)]
+    y_b = max(p_[1] for p_ in led) + 4.0                                   # 4 mm behind the deepest bit of ledge
+    c = body
+    c = c.trim_by_plane([1, 0, 0], xs[0]).trim_by_plane([-1, 0, 0], -xs[1])
+    c = c.trim_by_plane(-e_up, -(front @ e_up - 16.0))                       # lt <= -16
+    c = c.trim_by_plane(-e_n, -(front @ e_n + 14.0))                         # ln <= 14 in front
+    c = c.trim_by_plane([0, 0, 1], z_c).trim_by_plane([0, -1, 0], -y_b)
+    return c.translate([0, 0, -z_c])
+
+
+def photo(name):
+    V, F = load(f'{name}.npz')
+    return to_manifold(V, F)
+
+
+def photo_corner(ph):
+    """the same corner of the photo (print frame: x = across, z = up the photo + 51), standing like the photo"""
+    c = ph.trim_by_plane([1, 0, 0], -82.0).trim_by_plane([-1, 0, 0], 34.0)
+    c = c.trim_by_plane([0, 0, -1], -(o['rec_h'] / 2 - 0.3 - 16.0))      # up the photo to 16 mm under its middle
+    return c
+
+
+# ------------------------------------------------------------------ layout and checks
+def on_bed(m, x, y, turn=0.0):
+    """centre the piece's footprint at (x, y), resting on z = 0, turned about z by `turn` degrees"""
+    m = m.rotate([0, 0, turn])
+    b = m.bounding_box()
+    return m.translate([x - (b[0] + b[3]) / 2, y - (b[1] + b[4]) / 2, -b[2]])
+
+
+def report(name, m):
+    t = from_manifold(m)
+    comps = t.split(only_watertight=False)
+    n = t.face_normals; a = t.area_faces; cz = t.triangles_center[:, 2]
+    steep = (n[:, 2] < -np.cos(np.radians(45))) & (cz > 0.5)
+    b = m.bounding_box()
+    r = dict(volume_cm3=round(m.volume() / 1000, 1), size_mm=np.round(np.array(b[3:]) - b[:3], 1).tolist(),
+             pieces=len(comps), watertight=bool(t.is_watertight),
+             steeper_than_45_cm2=round(float(a[steep].sum()) / 100, 2),
+             base_cm2=round(float(a[(n[:, 2] < -0.99) & (cz < 0.05)].sum()) / 100, 1))
+    print(f'{name:22s}', r, flush=True)
+    return r
+
+
+def footprint(m, z_max=None):
+    t = from_manifold(m)
+    from shapely.geometry import MultiPoint
+    P = t.vertices if z_max is None else t.vertices[t.vertices[:, 2] < z_max]
+    return MultiPoint(P[:, :2]).convex_hull
+
+
+def support_blocker(inset=0.6, h=1.0):
+    """the stand's hollows (the puck tunnel to 45 mm behind the puck, the light hole, the light box), `inset` mm inside
+    their walls, as a Bambu Studio support blocker: tree supports from the plate otherwise climb in through the back
+    opening and the light hole (PrusaSlicer's did) for the light hole's 2 mm top, which bridges on its own"""
+    import importlib
+    argv0 = sys.argv
+    sys.argv = ['stand_solid.py'] + [f'{k}={v}' for k, v in o.items() if k != 'ledge']
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))           # stand_solid.py sits beside this file
+    SS = importlib.import_module('stand_solid')
+    sys.argv = argv0
+    SS.SB.update(S=np.load(W + f"{opt['tag']}_S.npy"), lo=np.array(meta['lo']), h=meta['h'])
+    lift = np.array([0, 0, o['zcut']])                     # stand_solid works before the base was moved to z = 0
+    corners = [front + lift + a * ex + b * e_up + c * e_n for a in (-76, 76) for b in (-51, 51) for c in (2, -75)]
+    corners += [O + lift + a * ex + b * U + c * A for a in (-32, 32) for b in (-36, 44) for c in (-46, 13)]
+    lo = np.min(corners, 0) - 3; hi = np.max(corners, 0) + 3
+    n = np.ceil((hi - lo) / h).astype(int)
+    xs, ys = (lo[0] + (np.arange(n[0]) + 0.5) * h, lo[1] + (np.arange(n[1]) + 0.5) * h)
+    X, Y = np.meshgrid(xs, ys, indexing='ij')
+    F = np.empty(n, np.float32)
+    for kz in range(n[2]):
+        P = np.stack([X.ravel(), Y.ravel(), np.full(X.size, lo[2] + (kz + 0.5) * h)], 1)
+        _, lt_, ln_, _ = SS.frame(P)
+        _, pa_ = SS.puck_frame(lt_, ln_)
+        rec, cham_hole, tun = SS.cutters(P, SS.Sbase_at(P))
+        void = np.minimum(cham_hole, np.maximum(tun, -(pa_ + 45.0)))
+        F[:, :, kz] = (void + inset).reshape(X.shape)
+    F[0], F[-1], F[:, 0], F[:, -1], F[:, :, 0], F[:, :, -1] = 1, 1, 1, 1, 1, 1      # closed at the grid's edges
+    Vm, Fm = SS.mc(F, lo, h)
+    t = trimesh.Trimesh(Vm - lift, Fm, process=True)
+    parts = t.split(only_watertight=False)
+    t = max(parts, key=lambda c: abs(c.volume))
+    print(f'support blocker: {len(parts)} piece(s), kept {abs(t.volume) / 1000:.0f} cm3', flush=True)
+    return to_manifold(t.vertices, t.faces)
+
+
+def plug_spot(body_p, plug, margin=6.0, room=11.0):
+    """a place on the bed for the plug clear of the stand's shadow (its 8 mm brim and 3 mm more): rasters at 1 mm"""
+    from scipy import ndimage
+    from scipy.signal import fftconvolve
+    from shapely import affinity, contains_xy
+    from shapely.geometry import MultiPoint
+    Vb = np.asarray(body_p.to_mesh().vert_properties)[:, :3]
+    occ = np.zeros((256, 256), bool)
+    ij = np.clip(np.floor(Vb[:, :2]).astype(int), 0, 255)
+    occ[ij[:, 0], ij[:, 1]] = True
+    occ = ndimage.binary_fill_holes(ndimage.binary_closing(occ, iterations=3))
+    yy, xx = np.mgrid[-int(room):int(room) + 1, -int(room):int(room) + 1]
+    occ = ndimage.binary_dilation(occ, structure=(xx ** 2 + yy ** 2) <= room ** 2)
+    hull = MultiPoint(np.asarray(plug.to_mesh().vert_properties)[:, :2]).convex_hull
+    gx, gy = np.mgrid[0:256, 0:256] + 0.5
+    for turn in range(0, 360, 15):
+        h = affinity.rotate(hull, turn, origin=(0, 0))
+        x0, y0, x1, y1 = h.bounds
+        w, d = int(np.ceil(x1 - x0)) + 1, int(np.ceil(y1 - y0)) + 1
+        mx, my = np.mgrid[0:w, 0:d] + 0.5
+        mask = contains_xy(h, mx + x0, my + y0).astype(float)
+        hit = fftconvolve(occ.astype(float), mask[::-1, ::-1], mode='valid') > 0.5     # [i, j]: mask's corner at (i, j)
+        ok = ~hit
+        I, J = np.nonzero(ok)
+        keep = (I >= margin) & (J >= margin) & (I + w <= 256 - margin) & (J + d <= 256 - margin)
+        if keep.any():
+            k = np.argmax(np.hypot(I[keep] + w / 2 - 128, J[keep] + d / 2 - 128))       # into a corner
+            i, j = I[keep][k], J[keep][k]
+            # place the turned plug so its outline's corner (x0, y0) lands at cell (i, j)
+            m = plug.rotate([0, 0, turn])
+            b = m.bounding_box()
+            return m.translate([i - x0, j - y0, -b[2]])
+    return None
+
+
+if __name__ == '__main__':
+    tpl = opt['template'] or None
+    rep = {}
+    body, plug = stand_pieces()
+    rep['body'] = report('stand body', body)
+    rep['plug'] = report('plug (with pocket)', plug)
+    ring = tunnel_ring(body)
+    tplug = test_plug(plug)
+    corner = recess_corner(body)
+    photos = [photo(n) for n in opt['photos'].split(',')]
+    pcorner = photo_corner(photos[0])
+    for n_, m_ in (('test: tunnel ring', ring), ('test: plug', tplug), ('test: seat corner', corner),
+                   ('test: photo corner', pcorner)):
+        rep[n_] = report(n_, m_)
+    for n_, m_ in zip(opt['names'].split(','), photos):
+        rep['photo ' + n_] = report('photo ' + n_, m_)
+    for n_, m_ in (('tunnel-ring', ring), ('test-plug', tplug), ('seat-corner', corner), ('photo-corner', pcorner),
+                   ('plug', plug)):
+        from_manifold(m_).export(OUT + f'{n_}.stl')
+    json.dump(rep, open(OUT + 'pieces.json', 'w'), indent=1)
+    if opt['stage'] == 'pieces':
+        sys.exit()
+    if opt['stage'] != 'stand':                           # stage=stand skips the fit test file
+
+        # ---- fit test file: plate 1 gray (ring, plug, seat corner), plate 2 white (photo corner)
+        t1 = [dict(name='tunnel-ring', plate=1, settings=COUPON, parts=[('tunnel-ring', on_bed(ring, 80, 128), GRAY)]),
+              dict(name='test-plug', plate=1, settings=STAND, parts=[('test-plug', on_bed(tplug, 175, 80), GRAY)]),
+              dict(name='seat-corner', plate=1, settings=COUPON, parts=[('seat-corner', on_bed(corner, 175, 175), GRAY)]),
+              dict(name='photo-corner', plate=2, settings=PHOTO, parts=[('photo-corner', on_bed(pcorner, 128, 128), WHITE)])]
+        p = BP.write_project(t1, ['stand fit test (gray)', 'photo fit test (white)'], OUT + 'knit-stand-fit-test.3mf', tpl)
+        print('wrote', p)
+
+    # ---- the stand: body (+ plug if it fits beside it), the tram photo, the two spares
+    bb = body.bounding_box()
+    body_p = body.translate([128 - (bb[0] + bb[3]) / 2, 128 - (bb[1] + bb[4]) / 2, 0])
+    best = plug_spot(body_p, plug)
+    blocker_p = support_blocker().translate([128 - (bb[0] + bb[3]) / 2, 128 - (bb[1] + bb[4]) / 2, 0])
+    objs = [dict(name='knit-stand', plate=1, settings=STAND_BODY,
+                 parts=[('knit-stand', body_p, GRAY), ('no-supports-inside', blocker_p, GRAY, 'support_blocker')])]
+    names = ['stand (gray)']
+    if best is not None:
+        objs.append(dict(name='plug', plate=1, settings=STAND, parts=[('plug', best, GRAY)]))
+        print('plug fits beside the stand, at', np.round(best.bounding_box(), 1))
+    else:
+        objs.append(dict(name='plug', plate=2, settings=STAND, parts=[('plug', on_bed(plug, 128, 128), GRAY)]))
+        names.append('plug (gray)')
+        print('plug gets a plate of its own')
+    pn = len(names) + 1
+    pnames = opt['names'].split(',')
+    objs.append(dict(name=f'photo-{pnames[0]}', plate=pn, settings=PHOTO,
+                     parts=[(f'photo-{pnames[0]}', on_bed(photos[0], 128, 128), WHITE)]))
+    names.append(f'photo: {pnames[0]} (white)')
+    for i, (n_, m_) in enumerate(zip(pnames[1:], photos[1:])):
+        objs.append(dict(name=f'photo-{n_}', plate=pn + 1, settings=PHOTO,
+                         parts=[(f'photo-{n_}', on_bed(m_, 128, 95 + 66 * i), WHITE)]))
+    names.append('spare photos (white)')
+    p = BP.write_project(objs, names, OUT + 'knit-stand.3mf', tpl)
+    print('wrote', p, names)

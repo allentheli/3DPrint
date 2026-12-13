@@ -104,17 +104,19 @@ does, and the plug's grip (0.2 gap, ribs biting 0.1, as the Taipei tower socket)
 sits 19 mm above the photo's middle, tilted 24 degrees (`puck_search.py` found it: lower or untilted, the tunnel
 runs into the bolster; 9 mm clear), so its axis meets the photo's middle; the plug is a wedge about 12-38 mm thick.
 The chamber's lower part is kept shallow (`ch_lim_n0`): following the tilted wall it left only a 3 mm skin low on
-the back cushion (Allen: "make sure the stand is sturdy enough especially at the bottom").
+the back cushion (Allen: "make sure the stand is sturdy enough especially at the bottom"). Its ceiling slopes down to
+the back at 45 degrees (`ceil45=1`; it was 16 cm2 at 57 degrees past vertical, which sags in lamp shells), through the
+chamber's top front edge, so no light toward the photo is cut (`ceiling_check.py stand7`: 0.8 cm2 left past 45).
 
 ```bash
-/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/stand_solid.py src=lounge_U1h.npz extra=bolster_B2.npz out=stand6 puck_tilt=0.45 puck_lt=19 puck_back=-43 ch_lim_n0=-46.5
+/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/stand_solid.py src=lounge_U1h.npz extra=bolster_B2.npz out=stand7 puck_tilt=0.45 puck_lt=19 puck_back=-43 ch_lim_n0=-46.5 ceil45=1
 ```
 
 ```bash
-/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/stand_checks.py stand6 lounge_U1h.npz
+/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/stand_checks.py stand7 lounge_U1h.npz
 ```
 
-Expected: body and plug each one watertight piece (2.09 L, 216 x 221 x 171 mm; plug 65 cm3); phone on the printed
+Expected (stand7, about 3 min): body and plug each one watertight piece (2.11 L, 216 x 221 x 171 mm; plug 65 cm3); phone on the printed
 surface 58.8 deg, 6.8 mm from the photo, 26.2 above contact; 118 cm2 steeper than 60 degrees (101 of it the roll's and
 bolster's undersides by the table: tree supports, build plate only).
 
@@ -128,11 +130,33 @@ height fitted to 146 x 96; `clahe=0.45` lifts faces in shade). Allen's photos st
 ```
 
 Rose garden: `crop=400,766,1080,1213`; kitchen: `crop=415,495,1055,916`. Mock-up of the printed parts:
-`mock_stand.py tag=stand6 litho=litho_fam3 views=photo,profile,back,explode phone=phone_F14.ply color=150,152,154`
+`mock_stand.py tag=stand7 litho=litho_fam3 views=photo,profile,back,explode phone=phone_F14.ply color=150,152,154`
 (gray, Allen's yarn color). Sturdiness (thin spots under 4 mm, solid area per printed layer):
 `sturdy.py tag=stand6 src=lounge_U1h.npz extra=bolster_B2.npz puck_tilt=0.45 puck_lt=19 puck_back=-43 ch_lim_n0=-46.5`;
 what is left thin is small: the 2 mm ring around the light hole, a lip under the photo's bottom edge, the tunnel
 mouth's edges, the bolster's pinched ends.
+
+Print files (`print_files.py`, his X2D project as `template`; Bambu Studio File > Open Project). The fit test is cut
+straight out of the stand and the photo, so it tests the very geometry of the long print: a 24 mm ring of the puck
+tunnel (light-hole wall, puck pocket, crush ribs, cable slot; turned 9 degrees so its 48 mm foot is flat, 45-degree
+sides), the plug's first 10 mm with a smaller finger pocket, the photo seat's bottom-left corner (ledge, the bump on
+the bottom wall at x -45 and on the side wall at 28 mm below the middle), all gray at the stand's settings; and the
+tram photo's matching corner in white at the photo's settings. The real plug gets a finger pocket (24 x 12 mm mouth
+at the middle of its back, an undercut climbing at 45 degrees to 23 mm, floor 14 mm from the puck) so Emma can pull
+it out to swap photos.
+
+```bash
+KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/print_files.py tag=stand7 template=output/knit-gift/template/taipei101-lamp-2-plates.3mf out=output/knit-gift/print
+```
+
+Writes `knit-stand-fit-test.3mf` (plate 1 gray: tunnel ring, test plug, seat corner; plate 2 white: photo corner) and
+`knit-stand.3mf` (plate 1 the stand, tree supports on the build plate only, 8 mm brim, and a support blocker
+`no-supports-inside` filling the tunnel, light hole and light box 0.6 mm inside their walls: PrusaSlicer's organic
+supports climbed in through the back opening for the light hole's 2 mm top; plate 2 the plug: it does not
+fit beside the stand; plate 3 the tram photo; plate 4 the two spares), the STLs and `pieces.json`. Filament 1 is the
+stand's gray, filament 2 white (his project's list has no gray: he picks the slot when sending).
+`fit_pictures.py <work dir>/ output/knit-gift/print/` writes the fit-test pictures' GLBs; `check_3mf.py <file>`
+lists plates, pieces on the bed and their settings; `piece_check.py <stl>...` lists downward faces by angle.
 
 PrusaSlicer estimates (Bambu-like speeds, my guesses; Bambu Studio gives the real time), 3 walls, 10% gyroid unless
 said: stand body 34.5 h / 569 g at 0.16 mm, 30.3 h / 594 g at 0.20 mm, 28.2 h / 545 g at 0.20 mm with 2 walls, 37.2 h /

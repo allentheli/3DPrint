@@ -7,6 +7,10 @@ opens with File > Open Project; without one it is geometry with filament numbers
 
     objects = [dict(name="box", plate=1, settings={"layer_height": "0.2"},
                     parts=[("box", mesh, 5)]), ...]        # meshes placed on plate 1's bed (0..256 mm)
+
+A part may carry a fourth item, its Bambu Studio volume type: "support_blocker" (no supports inside it, e.g. in a
+hollow the tree supports would otherwise climb into), "support_enforcer", "modifier_part" or "negative_part";
+the default is "normal_part" (printed).
     write_project(objects, ["box", "lid"], out_path, template=allen_project)
 """
 
@@ -32,6 +36,8 @@ NS_HEAD = ('<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.micr
            'xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p">')
 MODEL_REL = "http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"
 PLATE_KEYS = ("locked", "filament_map_mode", "filament_maps", "filament_volume_maps")
+# Bambu Studio's volume types (ModelVolume::type_from_string in its src/libslic3r/Model.cpp)
+VOLUME_TYPES = ("normal_part", "negative_part", "modifier_part", "support_enforcer", "support_blocker")
 
 
 def _q(s: str) -> str:
@@ -87,7 +93,10 @@ def write_project(objects: list[dict], plate_names: list[str], path: Path, templ
         shift = [(o["plate"] - 1) * PLATE_STRIDE, 0, 0]
         meshes, comps, parts_cfg, vols = [], [], [], []
         total = 0
-        for vi, (pname, mesh, fil) in enumerate(o["parts"]):
+        for vi, part in enumerate(o["parts"]):
+            pname, mesh, fil = part[:3]
+            subtype = part[3] if len(part) > 3 else "normal_part"
+            assert subtype in VOLUME_TYPES, subtype
             mesh = mesh.translate(shift)
             b = mesh.bounding_box()
             off = np.array([(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2])
@@ -100,7 +109,7 @@ def write_project(objects: list[dict], plate_names: list[str], path: Path, templ
             comps.append(f'    <component p:path="/{sub}" objectid="{mid}" p:UUID="{uuid.uuid4()}" '
                          f'transform="1 0 0 0 1 0 0 0 1 {t}"/>\n')
             m4 = f"1 0 0 {off[0]:.9g} 0 1 0 {off[1]:.9g} 0 0 1 {off[2]:.9g} 0 0 0 1"
-            parts_cfg.append(f'    <part id="{mid}" subtype="normal_part">\n      <metadata key="name" value="{_q(pname)}"/>\n'
+            parts_cfg.append(f'    <part id="{mid}" subtype="{subtype}">\n      <metadata key="name" value="{_q(pname)}"/>\n'
                              f'      <metadata key="matrix" value="{m4}"/>\n      <metadata key="extruder" value="{fil}"/>\n'
                              f'      <mesh_stat face_count="{nf}" edges_fixed="0" degenerate_facets="0" facets_removed="0" '
                              'facets_reversed="0" backwards_edges="0"/>\n    </part>\n')

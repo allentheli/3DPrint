@@ -1,5 +1,11 @@
 # Changelog
 
+## Knit gift: print files and a fit test (2026-12-13)
+
+- Print files for Allen's X2D (`print_files.py`, his Taipei 101 project as the template): `knit-stand.3mf` with the stand, its plug, the tram photo and the two spare photos on four plates, each with its settings set. The stand carries a support blocker (`no-supports-inside`) that keeps tree supports out of the puck tunnel and the light box; `tools/bambu_project.py` can now write a part as a support blocker, modifier or negative part.
+- A fit test of about an hour, cut straight out of the stand and the photo (`knit-stand-fit-test.3mf`): a ring of the puck tunnel with its ribs and cable slot, the start of the plug, and the photo seat's corner in gray, plus the photo's matching corner in white.
+- The light chamber's ceiling now slopes at 45 degrees (it would have sagged); the plug has a finger pocket so Emma can pull it out to swap photos. Both Taipei and Cranbrook stands in Allen's files measure the same 59.8 mm puck pocket as ours.
+
 ## Knit gift: the stand's print model and the photos (2026-12-13)
 
 - The approved knit stand now stands on its own: a small knit bolster (a copy of its roll, made smaller) is tucked under the back cushion and fused in. The top, the front and the phone fit are unchanged; an earlier try that settled the back onto the table flattened the top and was dropped.
