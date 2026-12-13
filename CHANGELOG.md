@@ -19,6 +19,7 @@
 - The final bases: `job2.py --set bases`, job 3's four outline bases on their own plate.
 - `battle-discs/plug_test.py`: four small tops printed like the cat tops, plugs A-D, to pick the fit first. Allen
   picked C: the cat tops' plug is 11.88 x 3.2 mm (`job2.PLUG_FIT`, `cat_tops_3d.PLUG_LENGTH`).
+- `cat_tops_3d.py --bases 12`: the cat tops plate with 12 final bases in the room left, for an overnight print.
 
 ## Battle disc game: cat tops from Allen's own drawings (2026-12-12)
 

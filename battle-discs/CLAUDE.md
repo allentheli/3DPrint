@@ -313,3 +313,9 @@ didnt for some reason
 whats the point of the bit thinner one
 
 its C
+
+is there room to put more bases on there? so it can print overnight
+
+we dont need to fit 30
+
+just whats realistic is ok

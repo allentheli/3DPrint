@@ -537,7 +537,59 @@ def nearest_filament(rgb, fils) -> int:
     return fils[int(np.argmin(d))][0]
 
 
-def write_3mf(tops: dict, path: Path, template: Path | None) -> list[str]:
+def final_bases() -> list[tuple[str, M]]:
+    """The four final bases (job2 --set bases: job 3's, holes included), as they print (band up, deck on the plate),
+    centred on the hole."""
+    out = []
+    for p in J2.read_table(HERE / "bases_pieces.csv"):
+        s = J2.print_solid(J2.build(p), p)
+        b = s.bounding_box()
+        out.append((p.part, s.translate((-(b[0] + b[3]) / 2, -(b[1] + b[4]) / 2, -b[2]))))
+    return out
+
+
+def raster(cs: CS, n: int, res: float) -> np.ndarray:
+    """`cs` filled into an n x n grid of res-mm pixels (holes filled too: only ever used to keep things apart)."""
+    img = np.zeros((n, n), np.uint8)
+    polys = [np.round(np.asarray(q) / res).astype(np.int32) for q in cs.to_polygons()]
+    if polys:
+        cv2.fillPoly(img, polys, 1)
+    return img
+
+
+def place_bases(blocked: CS, want: int, bed: float, res: float = 0.5) -> list[tuple[str, M]]:
+    """Up to `want` bases (round, hexagon, star, flower in turn) where they fit round what is `blocked` (already grown
+    by the 5 mm gap), front row first, 5 mm from the bed's edge and from each other. A pixel grid finds the free spots
+    (every spot at once); each pick is then checked exactly."""
+    n = int(round(bed / res))
+    edge = CS.square((bed + 20, bed + 20)).translate((-10, -10)) - CS.square((bed - 10, bed - 10)).translate((5, 5))
+    placed, count = [], {}
+    shadows = [(name, s, s.project()) for name, s in final_bases()]
+    for i in range(want):
+        name, s, sh = shadows[i % len(shadows)]
+        x0, y0, x1, y1 = sh.bounds()
+        local = sh.translate((-x0, -y0))
+        k = raster(local, int(math.ceil(max(x1 - x0, y1 - y0) / res)) + 2, res).astype(np.float32)
+        img = cv2.dilate(raster(blocked + edge, n, res), np.ones((3, 3), np.uint8)).astype(np.float32)
+        hit = cv2.filter2D(img, -1, k, anchor=(0, 0), borderType=cv2.BORDER_CONSTANT)
+        free = hit < 0.5
+        free[n - k.shape[0]:, :] = False
+        free[:, n - k.shape[1]:] = False
+        spot = None
+        for yy, xx in zip(*np.nonzero(free)):                     # rows from the front, left to right
+            cand = local.translate((xx * res, yy * res))
+            if (cand ^ (blocked + edge)).is_empty():
+                spot = (xx * res - x0, yy * res - y0)
+                break
+        if spot is None:
+            break
+        blocked = blocked + sh.translate(spot).offset(5, m3d.JoinType.Round)
+        count[name] = count.get(name, 0) + 1
+        placed.append((f"{name} base" + (f" {count[name]}" if count[name] > 1 else ""), s.translate((*spot, 0))))
+    return placed
+
+
+def write_3mf(tops: dict, path: Path, template: Path | None, bases: int = 0) -> list[str]:
     import bambu_project as BP
     fils = filaments(template)
     rows = [[k for k in ("unicorn", "mermaid", "wizard") if k in tops],
@@ -570,7 +622,20 @@ def write_3mf(tops: dict, path: Path, template: Path | None) -> list[str]:
         gap = max(x - b[3], b[0] - (x + J2.WIPE_TOWER_SIZE), y - b[4], b[1] - (y + J2.WIPE_TOWER_SIZE))
         if gap < 5:
             problems.append(f"the prime tower spot is {gap:.1f} mm from a top")
-    meta = {**J2.PROJECT_METADATA, "Title": "Battle discs: cat tops"}
+    if bases:
+        # Bases in the room the tops leave (Allen, 2026-12-13: "is there room to put more bases on there? so it can print
+        # overnight"): one colour (the fill's filament), their own settings with supports off (the plate's are on).
+        tower = CS.square((J2.WIPE_TOWER_SIZE, J2.WIPE_TOWER_SIZE)).translate((x, y))
+        blocked = M.batch_boolean([q for o in objects for _, q, _ in o["parts"]], m3d.OpType.Add).project()
+        blocked = (blocked + tower).offset(5, m3d.JoinType.Round)
+        fill = nearest_filament(TWO_TONE[1][1], fils)
+        on = place_bases(blocked, bases, BP.BED)
+        for name, s in on:
+            objects.append(dict(name=name, plate=1, settings={**J2.OBJECT_SETTINGS["solid"], "enable_support": "0"},
+                                parts=[(name, s, fill)]))
+        if len(on) < bases:
+            problems.append(f"room for {len(on)} bases, not {bases}")
+    meta = {**J2.PROJECT_METADATA, "Title": "Battle discs: cat tops" + (" and bases" if bases else "")}
     BP.write_project(objects, ["cat tops (supports)"], path, template, metadata=meta,
                      wipe_tower=[J2.WIPE_TOWER] if template else None, project_settings=SUPPORTS)
     return problems
@@ -582,6 +647,8 @@ def main(argv=None):
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--template", type=Path, help="Allen's Bambu Studio project (his X2D settings)")
     ap.add_argument("--only", nargs="*", choices=CATS)
+    ap.add_argument("--bases", type=int, default=0,
+                    help="also this many final bases (round, hexagon, star, flower in turn) in the room the tops leave")
     ap.add_argument("--colours", choices=["two", "full"], default="two",
                     help="two: his outline and one fill (Allen picks the two per team); full: his colours")
     a = ap.parse_args(argv)
@@ -602,7 +669,8 @@ def main(argv=None):
               f"reach {res['reach_mm']} mm, {len(parts)} parts" + ("; " + "; ".join(res["problems"]) if res["problems"]
                                                                      else ""))
     if a.only is None or len(a.only) == len(CATS):
-        problems = write_3mf(tops, a.out / "battle-discs-cat-tops.3mf", a.template)
+        name = "battle-discs-cat-tops" + (f"-and-{a.bases}-bases" if a.bases else "") + ".3mf"
+        problems = write_3mf(tops, a.out / name, a.template, a.bases)
         report["plate"] = problems
         print("plate:", "; ".join(problems) if problems else "ok")
     (a.out / "checks.json").write_text(json.dumps(report, indent=1))

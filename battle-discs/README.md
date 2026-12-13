@@ -21,7 +21,9 @@ the sides below the top and the plug are the fill colour. Every top already carr
 elephant foot 0.15 and PLA supports, also as the file's Global settings: **Enable support** on, **Type** normal(auto),
 **On build plate only** on, **Threshold angle** 30, **Top Z distance** 0.24 mm (two layers: the gap that lets PLA
 supports lift off). They print plug-down. The plug is 11.88 mm and 3.2 mm long (longer than job 3's, so it reaches the tighter band end of
-the hole): C on the plug test, which held best. **File > Open Project**, **Slice plate**, **Print plate**.
+the hole): C on the plug test, which held best.
+`battle-discs-cat-tops-and-12-bases.3mf` (`--bases 12`): the same seven tops plus 12 final bases (three of each) in the
+room they leave, for an overnight print; the bases in the fill's filament with supports off (up to 15 fit). **File > Open Project**, **Slice plate**, **Print plate**.
 
 PETG where the supports touch (peels off clean, smoother underside), not stored in the file (a zero gap with PLA
 supports would weld them on): put PETG in a free AMS slot and add it to the **Filament** list with **+**; in the

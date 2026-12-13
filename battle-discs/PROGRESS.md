@@ -621,3 +621,11 @@ the coupon does not reproduce the problem (then suspect the tops' arms and weigh
 Plug test result (Allen, 2026-12-13): "its C", 11.88 mm across the flats on a 3.2 mm plug, printed upright on supports
 like the tops. `job2.PLUG_FIT` is 11.88 (tested), `cat_tops_3d.PLUG_LENGTH` 3.2. Cat tops rebuilt: plugs measured 11.88
 on the STLs, all checks pass, supports on in the file. Not printed as tops yet.
+
+Allen: "is there room to put more bases on there? so it can print overnight" ("we dont need to fit 30", "just whats
+realistic is ok": 30 was only my upper limit to find the room). `cat_tops_3d.py --bases N` adds the final bases
+(round, hexagon, star, flower in turn, built from `bases_pieces.csv`) in the room the tops leave: a pixel grid finds
+every free spot at once, each pick checked exactly; 5 mm from the tops, each other, the bed's edge and the prime
+tower. Up to 15 fit; the file has 12 (three of each): `battle-discs-cat-tops-and-12-bases.3mf`. The bases print in the
+fill's filament (filament 1), with their own settings and supports off (read back from the file); the tops keep theirs.
+Print time not known here (Bambu Studio shows it); if it is too long for a night, delete some bases.
