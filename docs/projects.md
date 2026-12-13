@@ -545,3 +545,20 @@ per model and points here. Read a model's entry before changing it, and add to i
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
   11 mm), a raised heart in the middle, a raised border; raised parts are separate parts (one color change). A cone
   mount (tree tips 9-26 mm) prints standing beside it; the star's tab is glued into its slot. Not printed yet.
+- **Knit gift set for Emma (2026-12-13, Christmas, deadline Dec 25; she crochets and just started a new job):** a
+  knit pillow phone stand with a backlit 6 x 4 in landscape family lithophane, a yarn-skein pen holder and a cushion
+  catch-all tray, all in one matte yarn-color PLA (color not chosen). Code in `tools/knit_gift/` (how to run: its
+  README). Allen found the v4 pillows (an earlier session's procedural shapes) too regular and CG-like, with the
+  roll passing through the back; he wanted the Phone Pillow (form) and AirPods pillow (fabric around a pressed-in
+  object) MakerWorld models as references only (Standard license: never reuse or modify their meshes, never in git).
+  The Phone Pillow turned out to be one fat bean-bag solid, so the new stand is one long knit bag stitched across
+  and folded (front chamber = roll, back chamber leans on a hidden support), simulated in Blender cloth with
+  pressure; the photo plate is pressed in (pinned patch on a shape key) with extra fabric in a ring so the knit
+  puffs around it; the knit is a displacement tile in the fabric's own coordinates, so stitches stretch and bunch.
+  Allen (2026-12-13): "pretty good", then asked for the phone tilted up a little: now 58.8 degrees (was 50), gap to
+  the photo 6.7 mm, 21.5 mm of phone above the top contact (his rules: 6 and 15), about 214 x 219 x 184 mm. His LED
+  puck fits behind the photo (56-66 mm of room); its pocket size is the Taipei stand's tested one, so no fit ring.
+  Tray: a small bag inflated, a rounded dish pressed in with the underside held on the table (a gas bag turned into
+  a basket), about 140 x 117 x 47 mm. Skein: v4's bands plus an uneven top and three loose plied strands, 82 x
+  107 mm. Open on his side: yarn color, the landscape photo, a "Handmade by Allen" tag. Not printed; print
+  engineering waits on his approval of the look.
