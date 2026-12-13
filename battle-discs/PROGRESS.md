@@ -648,3 +648,10 @@ black outline on white and coloured in by hand with markers, one team in pinks a
 greens. Cat-cats, shields and princesses on round bases, unicorns on hexagons, fairies on flowers, wizards on stars and
 hexagons, mermaids on round. Every piece sits inside the footprint used for the box size (top's shadow plus the 40 mm
 circle), so 215 x 185 x 10 mm inside still holds.
+
+Allen (2026-12-13): "its ok if the pieces are laying on top of each otehr". So each team is stored in two layers:
+the four big pieces (fairy, princess, mermaid, wizard) flat on the floor, the three small ones (unicorn, shield,
+cat-cat) on top of them. Same footprints and packing as above: the bottom layer fits in 105 x 120 mm (also 90 x 135,
+100 x 125). New size: inside 215 x 120 mm (two 105 mm halves and 3 mm for the partition, rounded up), 20 mm from the
+floor to the lid's underside (two layers of 8.5 mm and 3 mm to spare). Lid still at least 2 mm thick for the inlaid
+name. The layout picture (both layers, both teams) was sent with the reply; scratchpad script, not in git.

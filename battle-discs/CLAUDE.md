@@ -332,3 +332,5 @@ I found https://makerworld.com/en/models/1613400-customizable-box-with-slide-lid
 give me the dimension that you think we need, and I can come up with it
 
 then once we have it then you can design the top, and add a partition so the team can be stored separately
+
+its ok if the pieces are laying on top of each otehr
