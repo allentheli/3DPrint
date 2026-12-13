@@ -1,5 +1,11 @@
 # Changelog
 
+## Knit gift: the stand's print model and the photos (2026-12-13)
+
+- The approved knit stand now stands on its own: a small knit bolster (a copy of its roll, made smaller) is tucked under the back cushion and fused in. The top, the front and the phone fit are unchanged; an earlier try that settled the back onto the table flattened the top and was dropped.
+- One solid with the knit baked in: the lithophane presses into a recess from the front, a light chamber behind it, and the LED puck behind that in a teardrop tunnel closed by a knit plug from the back (`stand_solid.py`, `stand_checks.py`, `make_bolster.py`, `puck_search.py`, `stability.py`, `mock_stand.py`).
+- Lithophanes from Allen's photos (`litho.py`, with a crop box and gentle face brightening): the aerial tram photo goes in the stand, the rose garden and kitchen photos are swap spares. The photos stay out of git.
+
 ## Housekeeping: shorter notes, picture helpers saved (2026-12-08)
 
 - `CLAUDE.md` is down from 96 KB to about 40 KB: the long histories of the models that are not cards moved word for word to `docs/projects.md`; `CLAUDE.md` keeps a one-line status for each, the shared lamp numbers and the lessons from the printed models.

@@ -1,0 +1,333 @@
+"""Printable stand from the simulated cloth (lounge_F4): one solid with the knit baked in, the photo window, the
+lithophane seat and the tunnel behind it, plus the parts that close it: the white light tube and the knit back plug
+that holds the LED puck.
+
+Pipeline: the bag is split into its two chambers (roll, back cushion), each Loop-subdivided (uv carried along),
+voxelised by ray parity, given an exact signed distance near its surface (nearest dense vertex, point-to-plane),
+then joined with a smooth union (radius k: the stitch becomes a solid neck), cut (window, seat + tunnel, flat base),
+meshed by marching cubes and displaced along the normals by the knit tile in the fabric's own coordinates.
+    python stand_solid.py [src=lounge_F4.npz] [pitch=0.5] [k=8] [stage=all]"""
+import sys, os, json, time, numpy as np, trimesh
+from scipy.spatial import cKDTree
+from scipy import ndimage
+from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+W = os.environ.get('KNIT_WORK', 'output/knit-gift/work').rstrip('/') + '/'
+opt = dict(src='lounge_F4.npz', press='press_U1h.json', pitch=0.5, k=8.0, zcut=3.0, amp=0.75, out='stand1', loops=3,
+           litho_t=3.0, litho_front=0.5, rec_w=152.6, rec_h=102.6, rec_r=10.0, gap_litho=0.3, litho_bite=0.1,
+           ch_w=146.6, ch_h=96.6, ch_r=7.0, ch_back=-45.0, ch_wall=2.0, skin=3.0,
+           puck_d=59.8, puck_h=8.5, puck_lt=-3.0, puck_back=-53.5, puck_tilt=0.29, gap=0.2, rib_bite=0.1, win_w=146.0, win_h=96.0, win_r=9.0, extra='')
+opt['ledge'] = opt['litho_front'] - opt['litho_t']
+for a in sys.argv[1:]:
+    k, v = a.split('='); opt[k] = type(opt[k])(v) if k in opt else v
+T0 = time.time()
+def log(*a):
+    print('[%5.0f s]' % (time.time() - T0), *a, flush=True)
+
+NX, NY, SW, SH = 8, 10, 4.2, 3.4                            # knit tile (stitches, mm) as in knit_tile.py / renders
+RC = 250.0
+
+d = np.load(W + opt['src']); V0, F0, uv0, panel0 = d['V'], d['F'], d['uv'], d['panel']
+cfg = json.loads(str(d['cfg'])); RL, BL, BW = cfg['RL'], cfg['BL'], cfg['BW']; L = RL + BL
+pj = json.load(open(W + opt['press'])); C, e_up, e_n = map(np.array, (pj['C'], pj['e_up'], pj['e_n'])); po = pj['opt']
+front = C - po['depth'] * e_n; ex = np.array([1.0, 0, 0])
+
+
+def frame(P):
+    """plate frame: across, up the photo, out of the photo; lnc = height above the curved plate front"""
+    rel = P - front
+    lx, lt, ln = rel @ ex, rel @ e_up, rel @ e_n
+    return lx, lt, ln, ln + lx ** 2 / (2 * RC)
+
+
+def puck_frame(lt, ln):
+    """the puck's own frame, tilted to follow the sloping back (top edge forward by puck_tilt per mm up):
+    pu = up its face, pa = along its axis toward the photo, 0 at its back face (the plug's face)"""
+    s = opt['puck_tilt']; nr = np.hypot(1.0, s)
+    du, dn = lt - opt['puck_lt'], ln - opt['puck_back']
+    return (du + s * dn) / nr, (-s * du + dn) / nr
+
+
+def sd_rr(x, y, w, h, r):
+    qx, qy = np.abs(x) - (w / 2 - r), np.abs(y) - (h / 2 - r)
+    return np.hypot(np.clip(qx, 0, None), np.clip(qy, 0, None)) + np.minimum(np.maximum(qx, qy), 0) - r
+
+
+# ---------------------------------------------------------------- dense chambers
+def chambers():
+    vm = uv0[F0][:, :, 1].mean(1)
+    out = []
+    for name, sel in (('roll', vm < RL), ('back', vm > RL)):
+        Fs = F0[sel]; used = np.unique(Fs); remap = -np.ones(len(V0), int); remap[used] = np.arange(len(used))
+        Fs = remap[Fs]; Vs = V0[used]; As = np.c_[uv0[used], panel0[used].astype(float)]
+        Vd, Fd = Vs, Fs; Ad = As
+        for _ in range(opt['loops']):
+            Vd2, Fd2 = trimesh.remesh.subdivide_loop(Vd, Fd, iterations=1)
+            Ad2, Fd3 = trimesh.remesh.subdivide_loop(Ad, Fd, iterations=1)
+            assert (Fd2 == Fd3).all()
+            Vd, Fd, Ad = Vd2, Fd2, Ad2
+        m = trimesh.Trimesh(Vd, Fd, process=False)
+        log(name, 'dense', len(Vd), 'verts', len(Fd), 'faces', 'watertight', m.is_watertight, 'vol %.2f L' % (m.volume / 1e6))
+        lim = (BW / 2, 0.0, RL) if name == 'roll' else (BW / 2, RL, L)     # seams in the flat pattern
+        out.append(dict(name=name, V=Vd, F=Fd, uv=Ad[:, :2], panel=Ad[:, 2], N=m.vertex_normals.copy(),
+                        lim=np.tile(lim, (len(Vd), 1))))
+    if opt['extra']:                                      # the back bolster (make_bolster.py): a scaled copy of the roll
+        e = np.load(W + opt['extra'], allow_pickle=True); eo = json.loads(str(e['cfg']))['opt']
+        Vd, Fd, Ad = e['V'].astype(float), e['F'], np.c_[e['uv'], e['panel'].astype(float)]
+        for _ in range(opt['loops']):
+            Vd2, Fd2 = trimesh.remesh.subdivide_loop(Vd, Fd, iterations=1)
+            Ad2, _ = trimesh.remesh.subdivide_loop(Ad, Fd, iterations=1)
+            Vd, Fd, Ad = Vd2, Fd2, Ad2
+        m = trimesh.Trimesh(Vd, Fd, process=False)
+        log('bolster dense', len(Vd), 'verts, watertight', m.is_watertight, 'vol %.2f L' % (m.volume / 1e6))
+        lim = (BW / 2 * eo['sx'], 0.0, RL * eo['s'])
+        out.append(dict(name='bolster', V=Vd, F=Fd, uv=Ad[:, :2], panel=Ad[:, 2], N=m.vertex_normals.copy(),
+                        lim=np.tile(lim, (len(Vd), 1))))
+    return out
+
+
+# ---------------------------------------------------------------- voxels
+def grid_setup(Vall):
+    h = opt['pitch']
+    lo = Vall.min(0) - 3 * h - opt['k']; hi = Vall.max(0) + 3 * h + opt['k']
+    lo[2] = max(lo[2], opt['zcut'] - 2 * h)
+    n = np.ceil((hi - lo) / h).astype(int)
+    return lo, h, n
+
+
+def occupancy(V, F, lo, h, n):
+    """inside test at voxel centres by ray parity along +z (winding sum, robust at the stitch)"""
+    tri = V[F]; a = tri[:, :, :2]
+    e1, e2 = a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]
+    det = e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]
+    ok = np.abs(det) > 1e-12
+    tri, a, e1, e2, det = tri[ok], a[ok], e1[ok], e2[ok], det[ok]
+    ox, oy = lo[0] + 1.2345e-4 * h, lo[1] + 2.3456e-4 * h
+    i0 = np.ceil((a[:, :, 0].min(1) - ox) / h - 0.5).astype(int); i1 = np.floor((a[:, :, 0].max(1) - ox) / h - 0.5).astype(int)
+    j0 = np.ceil((a[:, :, 1].min(1) - oy) / h - 0.5).astype(int); j1 = np.floor((a[:, :, 1].max(1) - oy) / h - 0.5).astype(int)
+    D = np.zeros((n[0], n[1], n[2] + 1), np.int16)
+    K = int(max((i1 - i0).max(), (j1 - j0).max())) + 1
+    sgn = np.where(det < 0, 1, -1).astype(np.int16)      # outward normal down: entering the solid going up
+    for di in range(K):
+        for dj in range(K):
+            i, j = i0 + di, j0 + dj
+            s = (i <= i1) & (j <= j1)
+            if not s.any():
+                continue
+            px = ox + (i[s] + 0.5) * h; py = oy + (j[s] + 0.5) * h
+            A0 = a[s, 0]; E1, E2, De = e1[s], e2[s], det[s]
+            l1 = ((px - A0[:, 0]) * E2[:, 1] - (py - A0[:, 1]) * E2[:, 0]) / De
+            l2 = ((py - A0[:, 1]) * E1[:, 0] - (px - A0[:, 0]) * E1[:, 1]) / De
+            inside = (l1 >= 0) & (l2 >= 0) & (l1 + l2 <= 1)
+            if not inside.any():
+                continue
+            Tz = tri[s][:, :, 2]
+            z = Tz[:, 0] + l1 * (Tz[:, 1] - Tz[:, 0]) + l2 * (Tz[:, 2] - Tz[:, 0])
+            k = np.floor((z - lo[2]) / h - 0.5).astype(int) + 1
+            ii, jj, kk = i[s][inside], j[s][inside], np.clip(k[inside], 0, n[2])
+            good = (ii >= 0) & (ii < n[0]) & (jj >= 0) & (jj < n[1])
+            np.add.at(D, (ii[good], jj[good], kk[good]), sgn[s][inside][good])
+    occ = np.cumsum(D, axis=2, dtype=np.int16)[:, :, :n[2]] > 0
+    return occ
+
+
+def sdf_chamber(ch, lo, h, n, band):
+    occ = occupancy(ch['V'], ch['F'], lo, h, n)
+    log(ch['name'], 'occupancy', int(occ.sum()) * h ** 3 / 1e6, 'L')
+    # band: voxels near the surface (from the occupancy boundary)
+    edge = occ ^ ndimage.binary_erosion(occ)
+    nb = ndimage.distance_transform_edt(~edge, return_distances=True).astype(np.float32) * h <= band + h
+    idx = np.nonzero(nb)
+    P = lo + (np.stack(idx, 1) + 0.5) * h
+    tree = cKDTree(ch['V'])
+    dist = np.empty(len(P), np.float32)
+    for c0 in range(0, len(P), 4_000_000):
+        Pc = P[c0:c0 + 4_000_000]
+        dd, ii = tree.query(Pc, workers=4)
+        pp = np.abs(np.einsum('ij,ij->i', Pc - ch['V'][ii], ch['N'][ii]))
+        dist[c0:c0 + 4_000_000] = np.minimum(dd, pp)        # point-to-plane near the surface
+    S = np.full(n, band, np.float32)
+    S[idx] = np.minimum(dist, band)
+    S[occ] *= -1
+    log(ch['name'], 'sdf band voxels', len(P))
+    return S
+
+
+def smin(a, b, k):
+    hh = np.clip(k - np.abs(a - b), 0, None) / k
+    return np.minimum(a, b) - hh * hh * k * 0.25
+
+
+# ---------------------------------------------------------------- cutters (analytic, evaluated per voxel / vertex)
+# The lithophane goes in from the front: a recess the photo plate sits in (front 0.3 mm under the pressed cloth), a
+# 3 mm ledge behind its border, the light chamber behind it (stopping 3 mm short of the outer skin), and the LED puck
+# from the back through a round tunnel, held against the chamber's back wall by a round knit plug.
+def tear(lx, pu, R):
+    """teardrop: the circle's top closed by a 45-degree roof (a printable sideways hole), apex at pu = R*sqrt2"""
+    return np.minimum(np.hypot(lx, pu) - R, np.maximum((pu + np.abs(lx)) / np.sqrt(2) - R, R / np.sqrt(2) - pu))
+
+
+def ribs_on(depth, lat, stand):
+    """crush rib cross-section: stands `stand` in from the wall, 1.6 mm wide at the wall, 0.4 at the tip"""
+    hw = 0.8 - 0.6 * np.clip(depth / stand, 0, 1)
+    return np.maximum(depth - stand, lat - hw)
+
+
+def cutters(P, Sb):
+    """fields (negative inside) of everything removed from the stand body: recess, chamber + light hole, puck tunnel"""
+    lx, lt, ln, lnc = frame(P)
+    o = opt
+    rec2d = sd_rr(lx, lt, o['rec_w'], o['rec_h'], o['rec_r'])
+    rec = np.maximum.reduce([rec2d, o['ledge'] - lnc, lnc - 40.0])
+    # bumps on the recess's side walls and bottom so the plate stays put (stand gap + bite in from the wall)
+    st = o['gap_litho'] + o['litho_bite']; dep = -rec2d
+    bump = np.full(len(P), 1e3)
+    for t_i in (-28.0, 28.0):
+        bump = np.minimum(bump, np.where(np.abs(lx) > o['rec_w'] / 2 - 2, ribs_on(dep, np.abs(lt - t_i), st), 1e3))
+    for x_i in (-45.0, 45.0):
+        bump = np.minimum(bump, np.where(lt < -(o['rec_h'] / 2 - 2), ribs_on(dep, np.abs(lx - x_i), st), 1e3))
+    rec = np.maximum(rec, -bump)
+    pu, pa = puck_frame(lt, ln)
+    wall_f = o['puck_h'] + o['ch_wall']                   # chamber's back wall front face, in the puck frame
+    cham = np.maximum.reduce([sd_rr(lx, lt, o['ch_w'], o['ch_h'], o['ch_r']), lnc - o['ledge'] - 0.01,
+                              -(pa - wall_f), Sb + o['skin']])
+    r = np.hypot(lx, pu)
+    hole = np.maximum.reduce([r - 27.5, pa - (wall_f + 1), (o['puck_h'] - 1) - pa])
+    tun = np.maximum(tear(lx, pu, o['puck_d'] / 2), pa - o['puck_h'])
+    # four crush ribs on the tunnel's round part (below the roof) where the plug sits
+    dep = -(r - o['puck_d'] / 2); ang = np.arctan2(pu, lx)
+    rib = np.full(len(P), 1e3)
+    for a0 in np.radians([20, 160, 235, 305]):        # clear of the roof and of the cable groove at the bottom
+        lat = np.abs((ang - a0 + np.pi) % (2 * np.pi) - np.pi) * o['puck_d'] / 2
+        rib = np.minimum(rib, ribs_on(dep, lat, o['gap'] + o['rib_bite']))
+    rib = np.maximum(rib, pa + 2.0)
+    tun = np.maximum(tun, -rib)
+    return rec, np.minimum(cham, hole), tun
+
+
+def plug_shape(P, Sb):
+    """the round back plug behind the puck, with a cable groove along its bottom"""
+    lx, lt, ln, lnc = frame(P)
+    o = opt
+    pu, pa = puck_frame(lt, ln)
+    r = np.hypot(lx, pu)
+    cyl = np.maximum(tear(lx, pu, o['puck_d'] / 2 - o['gap']), pa)
+    groove = np.maximum.reduce([np.abs(lx) - 3.0, pu - (-o['puck_d'] / 2 + 6.0), pa - 2.0])
+    return np.maximum(cyl, -groove)
+
+
+# ---------------------------------------------------------------- knit
+def knit_tile():
+    im = np.asarray(Image.open(W + 'knit_tile.png')).astype(np.float32) / 65535.0
+    return im[::-1]                                       # row 0 = bottom, as Blender reads UVs
+
+
+def sample_tile(tile, u, v):
+    Hp, Wp = tile.shape
+    x = (u / (NX * SW)) % 1.0 * Wp - 0.5; y = (v / (NY * SH)) % 1.0 * Hp - 0.5
+    x0 = np.floor(x).astype(int); y0 = np.floor(y).astype(int); fx = x - x0; fy = y - y0
+    x0 %= Wp; y0 %= Hp; x1 = (x0 + 1) % Wp; y1 = (y0 + 1) % Hp
+    return (tile[y0, x0] * (1 - fx) * (1 - fy) + tile[y0, x1] * fx * (1 - fy) + tile[y1, x0] * (1 - fx) * fy
+            + tile[y1, x1] * fx * fy)
+
+
+def uv_jacobians(ch):
+    V, F, uv = ch['V'], ch['F'], ch['uv']
+    E1, E2 = V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]
+    D1, D2 = uv[F[:, 1]] - uv[F[:, 0]], uv[F[:, 2]] - uv[F[:, 0]]
+    E = np.stack([E1, E2], 2)                             # (m,3,2)
+    Dm = np.stack([D1, D2], 2)                            # (m,2,2)
+    G = np.einsum('mji,mjk->mik', E, E)                   # E^T E
+    Gi = np.linalg.inv(G + np.eye(2) * 1e-12)
+    Jf = np.einsum('mab,mbc,mdc->mad', Dm, Gi, E)         # D (E^T E)^-1 E^T : (m,2,3)
+    J = np.zeros((len(V), 2, 3)); cnt = np.zeros(len(V))
+    for c in range(3):
+        np.add.at(J, F[:, c], Jf); np.add.at(cnt, F[:, c], 1)
+    return J / cnt[:, None, None]
+
+
+def knit_displace(Vm, Fm, chs, Sfields, tile):
+    """displace marching-cubes vertices along their normals by the knit, in the fabric's own coordinates"""
+    m = trimesh.Trimesh(Vm, Fm, process=False); Nm = m.vertex_normals
+    allV = np.concatenate([c['V'] for c in chs]); allUV = np.concatenate([c['uv'] for c in chs])
+    allJ = np.concatenate([c['J'] for c in chs]); allP = np.concatenate([c['panel'] for c in chs])
+    allL = np.concatenate([c['lim'] for c in chs])
+    tree = cKDTree(allV)
+    dd, ii = tree.query(Vm, workers=4)
+    uv = allUV[ii] + np.einsum('mij,mj->mi', allJ[ii], Vm - allV[ii])
+    # fades: seams in the flat pattern, the photo window, cut faces and the stitch neck (off the cloth surface)
+    lim = allL[ii]
+    ds = np.minimum.reduce([lim[:, 0] - np.abs(uv[:, 0]), uv[:, 1] - lim[:, 1], lim[:, 2] - uv[:, 1]])
+    fade = np.clip((ds - 1.5) / 3.5, 0, 1)
+    lx, lt, ln, lnc = frame(Vm)
+    dwin = sd_rr(lx, lt, opt['rec_w'], opt['rec_h'], opt['rec_r'])
+    near = (allP[ii] >= -0.5) & (lnc < 14) & (lnc > -10) & (dwin < 10)
+    fade *= np.where(near, np.clip(dwin / 4.0, 0, 1) ** 1.5, 1.0)
+    fade *= np.clip(1 - (dd - 0.3) / 1.0, 0, 1)           # only on the cloth surface (not on cut faces, not the neck)
+    Sv = Sbase_at(Vm)
+    rec, cham, tun = cutters(Vm, Sv)
+    dcut = np.minimum.reduce([np.abs(rec), np.abs(tun), np.abs(plug_shape(Vm, Sv))])
+    fade *= np.clip((dcut - 0.4) / 1.5, 0, 1)
+    fade *= np.clip((Vm[:, 2] - opt['zcut'] - 0.3) / 2.0, 0, 1)
+    hgt = sample_tile(tile, uv[:, 0], uv[:, 1]) * fade * opt['amp']
+    return Vm + Nm * hgt[:, None], fade, uv
+
+
+SB = {}
+def Sbase_at(P):
+    from scipy.ndimage import map_coordinates
+    g = ((P - SB['lo']) / SB['h'] - 0.5).T
+    return map_coordinates(SB['S'], g, order=1, mode='nearest')
+
+
+def mc(S, lo, h, level=0.0):
+    from skimage.measure import marching_cubes
+    Vm, Fm, _, _ = marching_cubes(S, level=level, spacing=(h, h, h), allow_degenerate=False)
+    Vm += lo + 0.5 * h
+    pass                                                   # skimage winding is outward for negative-inside fields
+    return Vm, Fm
+
+
+if __name__ == '__main__':
+    tag = opt['out']
+    chs = chambers()
+    for c in chs:
+        c['J'] = uv_jacobians(c)
+    lo, h, n = grid_setup(np.concatenate([c['V'] for c in chs]))
+    log('grid', n, 'voxels %.0f M' % (n.prod() / 1e6))
+    band = opt['k'] + 2.0
+    S = sdf_chamber(chs[0], lo, h, n, band)
+    for c in chs[1:]:
+        S = smin(S, sdf_chamber(c, lo, h, n, band), opt['k'])
+    log('union done')
+    # analytic cutters, evaluated slab by slab in z
+    Sbody = np.empty_like(S); Splug = np.empty_like(S)
+    xs = lo[0] + (np.arange(n[0]) + 0.5) * h; ys = lo[1] + (np.arange(n[1]) + 0.5) * h
+    X, Y = np.meshgrid(xs, ys, indexing='ij')
+    for kz in range(n[2]):
+        z = lo[2] + (kz + 0.5) * h
+        P = np.stack([X.ravel(), Y.ravel(), np.full(X.size, z)], 1)
+        s = S[:, :, kz].ravel()
+        rec, cham, tun = cutters(P, s)
+        base = opt['zcut'] - z
+        Sbody[:, :, kz] = np.maximum.reduce([s, -rec, -cham, -tun, np.full_like(s, base)]).reshape(X.shape)
+        Splug[:, :, kz] = np.maximum.reduce([s, plug_shape(P, s), np.full_like(s, base)]).reshape(X.shape)
+    log('cuts done')
+    np.save(W + f'{tag}_S.npy', S)
+    SB.update(S=S, lo=lo, h=h)
+    tile = knit_tile()
+    meta = dict(lo=lo.tolist(), h=h, n=n.tolist(), opt=opt)
+    for name, F_ in (('body', Sbody), ('plug', Splug)):
+        Vm, Fm = mc(F_, lo, h)
+        log(name, 'marching cubes', len(Vm), 'verts', len(Fm), 'faces')
+        Vk, fade, uv = knit_displace(Vm, Fm, chs, None, tile)
+        Vk[:, 2] -= opt['zcut']                            # stand on z = 0
+        mk = trimesh.Trimesh(Vk, Fm, process=False)
+        comps = mk.split(only_watertight=False)                # drop dust-sized specks marching cubes leaves
+        mk = max(comps, key=lambda c: abs(c.volume)); Vk, Fm = mk.vertices, mk.faces
+        log(name, 'kept the main piece of', len(comps))
+        log(name, 'watertight', mk.is_watertight, 'winding', mk.is_winding_consistent, 'vol %.3f L' % (mk.volume / 1e6),
+            'bounds', np.round(mk.bounds, 1).tolist())
+        np.savez_compressed(W + f'{tag}_{name}.npz', V=Vk.astype(np.float32), F=Fm.astype(np.int32), fade=fade.astype(np.float16))
+    json.dump(meta, open(W + f'{tag}_meta.json', 'w'))
+    log('done')

@@ -563,5 +563,17 @@ per model and points here. Read a model's entry before changing it, and add to i
   hollow out the tray area and make the edges smooth": now a big inflated pillow with the hollow carved into its top,
   floor 160 x 84 mm, opening about 174 x 98, about 22 mm deep at the rim's low points, 244 x 180 x 64 mm overall.
   Skein: v4's bands plus an uneven top and three loose plied strands; the pens looked outside their hole, so it has a
-  real open centre-pull hole now (38 mm across, floor 80 mm down, the yarn rolls over its edge), 82 x 102 mm. Open on his side: yarn color, the landscape photo, a "Handmade by Allen" tag. Not printed; print
-  engineering waits on his approval of the look.
+  real open centre-pull hole now (38 mm across, floor 80 mm down, the yarn rolls over its edge), 82 x 102 mm.
+  Stand print model (2026-12-13): the approved shape alone tips over backward (it leaned on a hidden wall in the sim).
+  Settling its back onto the table made it stand but flattened the top ("the top of the pillow should be thicker"),
+  so Allen's idea won: "add a stand of sort on the back": a small knit bolster (a scaled copy of the roll, 184 x 53 mm)
+  tucked under the back cushion, fused in; same front, top and phone fit, and it now takes about a 5.8 N tap to tip.
+  One solid with the photo recess in front (the lithophane presses in from the front on small bumps), a light chamber
+  behind it, and the LED puck behind that, reached from the back by a teardrop tunnel and closed with a knit plug
+  (cable groove at its bottom). Puck 16 mm above the photo's middle, tilted 24 degrees so the tunnel clears the
+  bolster. Photos (Allen, 2026-12-13): the aerial tram photo (Mt. Hood behind) goes in the stand; the rose garden and
+  the kitchen (Thanksgiving) photos are spares Emma can swap in (plug out, puck out, push the photo out from behind
+  through the light hole, press the new one in). PrusaSlicer estimates: stand 28-34 h, 545-595 g; each lithophane
+  about 4 h 15 min, 34 g. Untested fits: the photo recess and its bumps, the plug's crush ribs in a round tunnel (only
+  the square Taipei socket was tested). Open: yarn color, his X2D template project for the 3MF, a test tile, a
+  "Handmade by Allen" tag. Not printed.

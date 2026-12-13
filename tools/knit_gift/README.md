@@ -9,7 +9,7 @@ Allen approves the look.
 Blender as a Python module needs Python 3.13:
 
 ```bash
-python3.13 -m venv /tmp/bl && /tmp/bl/bin/pip install bpy==5.3.1 trimesh shapely rtree networkx matplotlib pillow scipy
+python3.13 -m venv /tmp/bl && /tmp/bl/bin/pip install bpy==5.3.1 trimesh shapely rtree networkx matplotlib pillow scipy scikit-image manifold3d
 ```
 
 Run everything from the work folder (sim results, renders and the knit tile land there; never commit it):
@@ -76,6 +76,59 @@ pens lie flat; walls 72 degrees; a puffy ring around the opening; the rim blende
 Add `phone_in=1` for the phone lying in it. The skein alone, no pens (open centre-pull hole 38 mm across, floor 80 mm
 down): `render_org.py show=skein pens=0 views=skein,skeintop out=skein_nopens`.
 
+## The stand's print model (2026-12-13)
+
+The approved shape (`lounge_U1h.npz`) leans on a hidden wall in the sim, so alone it tips over backward. Allen:
+"we can just add a stand of sort on the back": a small knit bolster (a scaled copy of the stand's own roll, 184 x 79 x
+53 mm) tucked under the back cushion, pressing 2.5 mm in. Settling the back cushion onto the table instead
+(`floor_press.py`, runs F1-F19) flattened the top into a thin wedge ("the top of the pillow should be thicker"): dropped.
+
+```bash
+/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/make_bolster.py src=lounge_U1h.npz sx=0.85 s=0.8 press=2.5 out=B1
+```
+
+```bash
+/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/stability.py lounge_U1hB1.npz
+```
+
+Expected: margin 46 mm, a 5.8 N tap on the screen to tip (the approved shape alone: -46 mm, it tips). Phone check on
+`lounge_U1hB1.npz` gives the same 58.8 deg / 6.7 / 21.5 as U1h.
+
+The solid (about 4.5 min, 81 M voxels at 0.5 mm): the three cushions (roll, back, bolster) as distance fields joined
+with a smooth minimum, then cut: the photo recess from the front (lithophane front 0.3 mm below the fabric, on a 3 mm
+ledge, small bumps hold it), the light chamber behind it (3 mm skin), and the puck pocket behind the chamber, reached
+by a teardrop tunnel from the back and closed by a knit plug (cable groove along its bottom, 4 crush ribs). The puck
+sits 16 mm above the photo's middle, tilted 24 degrees (`puck_search.py` found it: lower or untilted, the tunnel
+runs into the bolster), so its axis meets the photo's middle; the plug is a wedge 12-39 mm thick.
+
+```bash
+/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/stand_solid.py src=lounge_U1h.npz extra=bolster_B1.npz out=stand4 puck_tilt=0.45 puck_lt=16 puck_back=-43
+```
+
+```bash
+/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/stand_checks.py stand4 lounge_U1h.npz
+```
+
+Expected: body and plug each one watertight piece (2.09 L, 216 x 221 x 171 mm; plug 65 cm3); phone on the printed
+surface 58.8 deg, 6.8 mm from the photo, 26.2 above contact; 118 cm2 steeper than 60 degrees (101 of it the roll's and
+bolster's undersides by the table: tree supports, build plate only).
+
+Lithophanes (`litho.py`: curved like the plate, 152 x 102 mm, 0.8-3.0 mm, `crop=x0,y0,x1,y1` in photo pixels, the
+height fitted to 146 x 96; `clahe=0.45` lifts faces in shade). Allen's photos stay in `output/knit-gift/photo/`
+(private, never in git): `family3.jpg` (aerial tram, in the stand), `family.jpg` (rose garden) and `family2.jpg`
+(kitchen) as spares Emma can swap in.
+
+```bash
+/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/litho.py photo=output/knit-gift/photo/family3.jpg crop=240,715,1460,1517 clahe=0.45 out=litho_fam3
+```
+
+Rose garden: `crop=400,766,1080,1213`; kitchen: `crop=415,495,1055,916`. Mock-up of the printed parts:
+`mock_stand.py tag=stand4 litho=litho_fam3 views=photo,profile,back,explode phone=phone_F14.ply`.
+
+PrusaSlicer estimates (Bambu-like speeds, my guesses; Bambu Studio gives the real time): stand body 34.5 h / 569 g
+at 0.16 mm, 30.3 h / 594 g at 0.20 mm, 28.2 h / 545 g at 0.20 mm with 2 walls; each lithophane 4.2 h / 34 g (0.12 mm,
+100% infill, standing, 8 mm brim).
+
 ## What I learned (so the next session does not repeat it)
 
 - `rest_shape_key` is ignored by this bpy build: rest lengths always come from the starting mesh, so bags are
@@ -90,3 +143,7 @@ down): `render_org.py show=skein pens=0 views=skein,skeintop out=skein_nopens`.
   "fluffy with a smooth hollow" carving the inflated pillow geometrically works better. Hold the seam vertices fixed
   while smoothing, or the footprint grows about 16 mm.
 - Clearance: the photo must sit parallel to the phone; tilting it too far back makes its bottom edge the tight spot.
+- A cloth start mesh keeps its wrinkles as its rest shape: shrinking the bunched band pulls it smooth but also pulls
+  the cushion tight (the top went flat). Supporting the approved shape (the bolster) beat re-simulating it.
+- Check that the puck's tunnel (and its extension backward) clears every other part, and make sideways holes
+  teardrops: a round 60 mm tunnel ceiling cannot be supported from the build plate.
