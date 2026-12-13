@@ -135,7 +135,7 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     Christmas): stand print model built 2026-12-13 (approved shape plus a knit bolster behind so it stands, puck light
     behind a plug, tram photo lithophane plus two swap spares; gray; back above the plug ironed flush); print files and a
     1-hour fit test handed over (his Taipei file as template; PETG support interface set in the file, on his second
-    nozzle; hidden settings sped up: Bambu Studio said 28-30 h, expect about 20-21 h); waiting on his fit-test verdict,
+    nozzle; infill combination only: Bambu Studio said 28-30 h, expect about 24-25 h; Allen: quality before speed); waiting on his fit-test verdict,
     then the stand print.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
@@ -153,9 +153,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     for anything thin.
   - Hollow lamp shells: ceilings at 45 degrees, 8 walls so no infill shows in the ledges, windows to a 0.45 mm skin in
     white PLA, the floor open in the middle.
-  - Long prints of textured or big pieces: speed up only what never shows, on the object (inner walls and infill at
-    Bambu's Standard speeds, infill combination, adaptive cubic; `tools/knit_gift/print_files.py` `FAST_INSIDE`); a
-    knit surface is millions of tiny moves, so acceleration, not top speed, sets the time (knit stand: 29% off).
+  - Long prints of textured pieces: a knit surface is millions of tiny moves, so acceleration, not top speed, sets the
+    time; faster speeds save almost nothing (knit stand: 0.2 h of 37). Infill combination on the object saves time with
+    no visible or strength cost (16%); Allen puts quality before speed (2026-12-13).
   - My print-time guesses run low (Cathedral tower: I guessed 8-10 h, Bambu Studio said 22 h). Slice with PrusaSlicer
     here (`apt install prusa-slicer`, Bambu-like speeds) or say "my guess" and let Bambu Studio give the real number.
   - Downloaded models keep their license (MakerWorld's Standard license is personal printing only), never in git.

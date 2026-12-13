@@ -603,9 +603,9 @@ per model and points here. Read a model's entry before changing it, and add to i
   spacing 0). PETG lands on about 86 of 855 layers, nearly all in the first 20 mm. Not opened in Bambu Studio here.
   He said Bambu Studio gave 28-30 h for the stand and asked why and whether it can drop "without compromizing
   quality": the knit makes every wall a chain of tiny moves the printer never gets up to speed on, on top of his High
-  Quality process and the stand's 600 g. Only hidden things changed on the stand object (inner walls and infill at
-  Standard speeds, infill every second layer, adaptive cubic for gyroid, 5 top layers = his 1.0 mm): PrusaSlicer
-  37.3 -> 26.4 h, 603 -> 500 g, so about 20-21 h expected in Bambu Studio. Outer wall, top surfaces, layers and walls
-  unchanged; 2 walls, 0.24 mm layers and a faster outer wall offered, not applied.
+  Quality process and the stand's 600 g. Then "speed is not of the upmost important ... would it effect the quality or
+  strength?": the stand keeps only infill combination (same gyroid, every second layer, behind 3 walls; PrusaSlicer
+  37.3 -> 31.2 h, so about 24-25 h); faster inner speeds (0.2 h), adaptive cubic (3.8 h, 60 g less inside) and 5 top
+  layers (0.8 h) were tried and put back.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, a
   "Handmade by Allen" tag, the tray and skein print files. Not printed.

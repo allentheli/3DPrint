@@ -19,7 +19,7 @@ M, CS = m3d.Manifold, m3d.CrossSection
 opt = dict(tag='stand8', template='', out='output/knit-gift/print', photos='litho_fam3,litho_fam1,litho_fam2',
            names='tram,rose-garden,kitchen', ring_len=14.0, test_plug=10.0, stage='all', shift_x=6.0,
            interface='Bambu PETG Basic @BBL X2D 0.4 nozzle', interface_slot=9, interface_colour='#000000',
-           inside='fast')
+           inside='combine')
 for a in sys.argv[1:]:
     k, v = a.split('='); opt[k] = type(opt[k])(v) if k in opt else v
 OUT = opt['out'].rstrip('/') + '/'
@@ -47,17 +47,19 @@ PETG_IF = {"support_interface_filament": str(opt['interface_slot']), "support_to
 if opt['interface'] not in ('', 'none'):
     STAND_BODY.update(PETG_IF)
 # Allen (2026-12-13): "the print time is about 28-30 hrs for the stand alone ... is there way to reduce it without
-# compromizing quality?" Only what never shows: inner walls and infill at Bambu's own 0.20 Standard X2D speeds (six
-# values, one per nozzle variant; his gray runs on the first, Direct Drive Standard), sparse infill printed every second
-# layer, adaptive cubic instead of gyroid (straight lines, denser under top surfaces), and 5 top layers (1.0 mm, his
-# process's own top shell thickness). The outer wall (60 mm/s), top surfaces, accelerations, layer height and the
-# 3 walls stay as they were. PrusaSlicer, stand8: 37.3 h -> 27.2 h (-27%), 26.4 h with the 5 top layers (-29%;
-# 603 -> 500 g). inside=hq: as before.
-FAST_INSIDE = {"inner_wall_speed": "300,600,600,200,200,200", "sparse_infill_speed": "270,600,600,200,200,200",
-               "internal_solid_infill_speed": "250,600,600,200,200,200", "infill_combination": "1",
-               "sparse_infill_pattern": "adaptivecubic", "top_shell_layers": "5"}
-if opt['inside'] == 'fast':
-    STAND_BODY.update(FAST_INSIDE)
+# compromizing quality?", then "speed is not of the upmost important, ... would it effect the quality or strength?".
+# PrusaSlicer, stand8, his 0.16 High Quality speeds: 37.3 h / 603 g. Sparse infill every second layer (infill
+# combination): 31.2 h / 575 g, the same gyroid printed in thicker passes behind 3 walls: nothing shows, strength about
+# the same. Kept (inside=combine, the default). Tried and put back, since quality and strength come first:
+# Bambu's Standard inner wall / infill speeds (only 0.2 h more: the knit's tiny moves never reach even the old speeds,
+# and the gray would run near the hotend's flow limit), adaptive cubic for gyroid (3.8 h, 60 g less plastic inside),
+# 5 top layers (0.8 h, a thinner skin over the domed tops). inside=fast: all of them (26.4 h / 500 g); inside=hq: none.
+INSIDE = {'hq': {}, 'combine': {"infill_combination": "1"},
+          'fast': {"infill_combination": "1", "inner_wall_speed": "300,600,600,200,200,200",
+                   "sparse_infill_speed": "270,600,600,200,200,200",
+                   "internal_solid_infill_speed": "250,600,600,200,200,200",
+                   "sparse_infill_pattern": "adaptivecubic", "top_shell_layers": "5"}}
+STAND_BODY.update(INSIDE[opt['inside']])
 COUPON = {**STAND, "brim_type": "outer_only", "brim_width": "8"}
 PHOTO = {"layer_height": "0.12", "sparse_infill_density": "100%", "wall_generator": "arachne", "brim_type": "outer_only",
          "brim_width": "8"}
