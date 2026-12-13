@@ -53,9 +53,12 @@ def _mesh(m: M, off: np.ndarray) -> tuple[str, int]:
     return f"   <mesh>\n    <vertices>\n{vs}    </vertices>\n    <triangles>\n{ts}    </triangles>\n   </mesh>\n", len(t)
 
 
-def write_project(objects: list[dict], plate_names: list[str], path: Path, template: Path | None = None) -> Path:
+def write_project(objects: list[dict], plate_names: list[str], path: Path, template: Path | None = None,
+                  wipe_tower: dict[int, tuple[float, float]] | None = None) -> Path:
     """objects: dicts with name, plate (1-based), parts [(part name, mesh on that plate's bed, filament number)] and
-    optional settings {Bambu key: value} set on the object. The meshes are moved to their plate here."""
+    optional settings {Bambu key: value} set on the object. The meshes are moved to their plate here.
+    wipe_tower: {plate: (x, y)} puts that plate's prime tower (its front-left corner) there instead of the template's
+    spot, for a plate the pieces fill (it only prints when the plate uses more than one filament)."""
     tpl = {}
     if template:
         with zipfile.ZipFile(template) as z:
@@ -140,13 +143,14 @@ def write_project(objects: list[dict], plate_names: list[str], path: Path, templ
     files["Metadata/model_settings.config"] = (f'<?xml version="1.0" encoding="UTF-8"?>\n<config>\n{"".join(cfg_objs)}{plates}'
                                                f'  <assemble>\n{"".join(assemble)}  </assemble>\n</config>\n').encode()
     if tpl:
-        # His prime tower spot, once per plate (Bambu Studio keeps one per plate).
+        # His prime tower spot, once per plate (Bambu Studio keeps one per plate), or the spot given for a plate.
         ps = tpl["Metadata/project_settings.config"].decode()
-        for k in ("wipe_tower_x", "wipe_tower_y"):
+        for i, k in enumerate(("wipe_tower_x", "wipe_tower_y")):
             m = re.search(rf'("{k}": \[)(\s*)("[^"]*")(.*?)(\s*\])', ps, re.S)
             if m:
-                ps = ps.replace(m.group(0), m.group(1) + m.group(2) +
-                                ("," + m.group(2)).join([m.group(3)] * len(plate_names)) + m.group(5))
+                vals = [f'"{(wipe_tower or {})[n][i]:.3f}"' if n in (wipe_tower or {}) else m.group(3)
+                        for n in range(1, len(plate_names) + 1)]
+                ps = ps.replace(m.group(0), m.group(1) + m.group(2) + ("," + m.group(2)).join(vals) + m.group(5))
         json.loads(ps)
         files["Metadata/project_settings.config"] = ps.encode()
         empty = {"nozzle_sequence": [], "optimal_assignment": [], "sequence": []}

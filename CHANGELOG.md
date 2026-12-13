@@ -1,5 +1,10 @@
 # Changelog
 
+## Knit gift: smoother back, PETG supports (2026-12-13)
+
+- The bunched strip of fabric above the plug on the stand's back is ironed flush with the rest of the back, knit kept at its normal stitch size (`iron.py`; `stand_solid.py` reads the ironed knit coordinates). Phone fit, base and plug unchanged.
+- PETG support interface (Allen asked): the print notes say how to set it on his X2D's second nozzle. The stand sits 6 mm right of the plate's middle so that nozzle reaches all of it, and the stand plate's prime tower is placed clear of the stand (`bambu_project.write_project` takes a prime tower spot per plate).
+
 ## Knit gift: print files and a fit test (2026-12-13)
 
 - Print files for Allen's X2D (`print_files.py`, his Taipei 101 project as the template): `knit-stand.3mf` with the stand, its plug, the tram photo and the two spare photos on four plates, each with its settings set. The stand carries a support blocker (`no-supports-inside`) that keeps tree supports out of the puck tunnel and the light box; `tools/bambu_project.py` can now write a part as a support blocker, modifier or negative part.

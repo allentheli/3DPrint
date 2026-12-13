@@ -15,8 +15,8 @@ W = os.environ.get('KNIT_WORK', 'output/knit-gift/work').rstrip('/') + '/'
 sys.path.insert(0, os.environ.get('KNIT_TOOLS', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')))
 import bambu_project as BP
 M, CS = m3d.Manifold, m3d.CrossSection
-opt = dict(tag='stand7', template='', out='output/knit-gift/print', photos='litho_fam3,litho_fam1,litho_fam2',
-           names='tram,rose-garden,kitchen', ring_len=14.0, test_plug=10.0, stage='all')
+opt = dict(tag='stand8', template='', out='output/knit-gift/print', photos='litho_fam3,litho_fam1,litho_fam2',
+           names='tram,rose-garden,kitchen', ring_len=14.0, test_plug=10.0, stage='all', shift_x=6.0)
 for a in sys.argv[1:]:
     k, v = a.split('='); opt[k] = type(opt[k])(v) if k in opt else v
 OUT = opt['out'].rstrip('/') + '/'
@@ -265,6 +265,29 @@ def plug_spot(body_p, plug, margin=6.0, room=11.0):
     return None
 
 
+def tower_spot(body_p, w=60.0, room=11.0, margin=3.0):
+    """a spot for the prime tower (Bambu Studio's is 60 mm wide on his X2D) clear of the stand's shadow, its 8 mm brim
+    and 3 mm more: the front-left corner (x, y) of the deepest free 60 mm wide strip, and that depth"""
+    from scipy import ndimage
+    from scipy.signal import fftconvolve
+    Vb = np.asarray(body_p.to_mesh().vert_properties)[:, :3]
+    occ = np.zeros((256, 256), bool)
+    ij = np.clip(np.floor(Vb[:, :2]).astype(int), 0, 255)
+    occ[ij[:, 0], ij[:, 1]] = True
+    occ = ndimage.binary_fill_holes(ndimage.binary_closing(occ, iterations=3))
+    yy, xx = np.mgrid[-int(room):int(room) + 1, -int(room):int(room) + 1]
+    occ = ndimage.binary_dilation(occ, structure=(xx ** 2 + yy ** 2) <= room ** 2)
+    occ[:int(20.5) + 1, :] = True                         # his second nozzle cannot reach x < 20.5
+    for d in range(60, 19, -1):
+        hit = fftconvolve(occ.astype(float), np.ones((int(w), d)), mode='valid') > 0.5
+        I, J = np.nonzero(~hit)
+        keep = (I >= margin) & (J >= margin) & (I + w <= 256 - margin) & (J + d <= 256 - margin)
+        if keep.any():
+            k = np.argmin(np.abs(I[keep] + w / 2 - 128))  # nearest the middle of that edge
+            return (float(I[keep][k]), float(J[keep][k])), d
+    return None, 0
+
+
 if __name__ == '__main__':
     tpl = opt['template'] or None
     rep = {}
@@ -299,9 +322,12 @@ if __name__ == '__main__':
 
     # ---- the stand: body (+ plug if it fits beside it), the tram photo, the two spares
     bb = body.bounding_box()
-    body_p = body.translate([128 - (bb[0] + bb[3]) / 2, 128 - (bb[1] + bb[4]) / 2, 0])
+    # 6 mm right of the middle: his X2D's second nozzle cannot reach x < 20.5, so a support interface filament on it
+    # (PETG, if he uses it) can reach everything under the stand
+    off = [128 + opt['shift_x'] - (bb[0] + bb[3]) / 2, 128 - (bb[1] + bb[4]) / 2, 0]
+    body_p = body.translate(off)
     best = plug_spot(body_p, plug)
-    blocker_p = support_blocker().translate([128 - (bb[0] + bb[3]) / 2, 128 - (bb[1] + bb[4]) / 2, 0])
+    blocker_p = support_blocker().translate(off)
     objs = [dict(name='knit-stand', plate=1, settings=STAND_BODY,
                  parts=[('knit-stand', body_p, GRAY), ('no-supports-inside', blocker_p, GRAY, 'support_blocker')])]
     names = ['stand (gray)']
@@ -321,5 +347,8 @@ if __name__ == '__main__':
         objs.append(dict(name=f'photo-{n_}', plate=pn + 1, settings=PHOTO,
                          parts=[(f'photo-{n_}', on_bed(m_, 128, 95 + 66 * i), WHITE)]))
     names.append('spare photos (white)')
-    p = BP.write_project(objs, names, OUT + 'knit-stand.3mf', tpl)
+    spot, depth = tower_spot(body_p)
+    if spot:
+        print('prime tower spot on plate 1 (if a second filament is used): corner at', spot, f'room for {depth} mm deep')
+    p = BP.write_project(objs, names, OUT + 'knit-stand.3mf', tpl, wipe_tower={1: spot} if spot else None)
     print('wrote', p, names)

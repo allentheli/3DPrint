@@ -108,17 +108,30 @@ the back cushion (Allen: "make sure the stand is sturdy enough especially at the
 the back at 45 degrees (`ceil45=1`; it was 16 cm2 at 57 degrees past vertical, which sags in lamp shells), through the
 chamber's top front edge, so no light toward the photo is cut (`ceiling_check.py stand7`: 0.8 cm2 left past 45).
 
+The back above the plug is ironed first (Allen, 2026-12-13: the fabric there "is kind of bunched up ... make it flush
+with the mid back finger hole area but keeping the knitted fabric"). The sim left an accordion fold along the top edge
+of the flat area behind the photo: between 45 and 68 mm up the photo, each column of the back sheet holds 15-20 mm
+more fabric than the straight distance and stands 5-7 mm proud. `iron.py` lays each column's rows evenly along a smooth
+surface filled in from the cloth below and above (thin-plate spline), and writes knit coordinates `uvk` with the
+fold's extra fabric taken out (stitches 96-104% of their height; the rows above shift down, smoothed across the
+columns), which `stand_solid.py` uses for the knit when present (seams still fade by `uv`).
+
 ```bash
-/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/stand_solid.py src=lounge_U1h.npz extra=bolster_B2.npz out=stand7 puck_tilt=0.45 puck_lt=19 puck_back=-43 ch_lim_n0=-46.5 ceil45=1
+KNIT_WORK=output/knit-gift/work /tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/iron.py u_full=108 out=lounge_U1h_iron2.npz
 ```
 
 ```bash
-/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/stand_checks.py stand7 lounge_U1h.npz
+/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/stand_solid.py src=lounge_U1h_iron2.npz extra=bolster_B2.npz out=stand8 puck_tilt=0.45 puck_lt=19 puck_back=-43 ch_lim_n0=-46.5 ceil45=1
 ```
 
-Expected (stand7, about 3 min): body and plug each one watertight piece (2.11 L, 216 x 221 x 171 mm; plug 65 cm3); phone on the printed
-surface 58.8 deg, 6.8 mm from the photo, 26.2 above contact; 118 cm2 steeper than 60 degrees (101 of it the roll's and
-bolster's undersides by the table: tree supports, build plate only).
+```bash
+/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/stand_checks.py stand8 lounge_U1h_iron2.npz
+```
+
+Expected (stand8, about 3 min): body and plug each one watertight piece (2.108 L, 216 x 221 x 171 mm; plug 63 cm3); phone on the
+printed surface 58.8 deg, 6.8 mm from the photo, 26.2 above contact; 108 cm2 steeper than 60 degrees (most of it the
+roll's and bolster's undersides by the table: tree supports, build plate only); base 85.5 cm2. (stand7, before the
+ironing: 2.110 L, plug 65 cm3, 117 cm2.)
 
 Lithophanes (`litho.py`: curved like the plate, 152 x 102 mm, 0.8-3.0 mm, `crop=x0,y0,x1,y1` in photo pixels, the
 height fitted to 146 x 96; `clahe=0.45` lifts faces in shade). Allen's photos stay in `output/knit-gift/photo/`
@@ -130,7 +143,7 @@ height fitted to 146 x 96; `clahe=0.45` lifts faces in shade). Allen's photos st
 ```
 
 Rose garden: `crop=400,766,1080,1213`; kitchen: `crop=415,495,1055,916`. Mock-up of the printed parts:
-`mock_stand.py tag=stand7 litho=litho_fam3 views=photo,profile,back,explode phone=phone_F14.ply color=150,152,154`
+`mock_stand.py tag=stand8 litho=litho_fam3 views=photo,profile,back,explode phone=phone_F14.ply color=150,152,154`
 (gray, Allen's yarn color). Sturdiness (thin spots under 4 mm, solid area per printed layer):
 `sturdy.py tag=stand6 src=lounge_U1h.npz extra=bolster_B2.npz puck_tilt=0.45 puck_lt=19 puck_back=-43 ch_lim_n0=-46.5`;
 what is left thin is small: the 2 mm ring around the light hole, a lip under the photo's bottom edge, the tunnel
@@ -146,7 +159,7 @@ at the middle of its back, an undercut climbing at 45 degrees to 23 mm, floor 14
 it out to swap photos.
 
 ```bash
-KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/print_files.py tag=stand7 template=output/knit-gift/template/taipei101-lamp-2-plates.3mf out=output/knit-gift/print
+KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/print_files.py tag=stand8 template=output/knit-gift/template/taipei101-lamp-2-plates.3mf out=output/knit-gift/print
 ```
 
 Writes `knit-stand-fit-test.3mf` (plate 1 gray: tunnel ring, test plug, seat corner; plate 2 white: photo corner) and
@@ -154,7 +167,13 @@ Writes `knit-stand-fit-test.3mf` (plate 1 gray: tunnel ring, test plug, seat cor
 `no-supports-inside` filling the tunnel, light hole and light box 0.6 mm inside their walls: PrusaSlicer's organic
 supports climbed in through the back opening for the light hole's 2 mm top; plate 2 the plug: it does not
 fit beside the stand; plate 3 the tram photo; plate 4 the two spares), the STLs and `pieces.json`. Filament 1 is the
-stand's gray, filament 2 white (his project's list has no gray: he picks the slot when sending).
+stand's gray, filament 2 white (his project's list has no gray: he picks the slot when sending). The stand sits 6 mm
+right of the plate's middle (`shift_x`): his X2D has two nozzles and the second cannot reach x < 20.5 (the template's
+`extruder_printable_area`), so a PETG support interface on it (Allen asked, 2026-12-13; recommended in the notes) reaches
+everything under the stand. Plate 1's prime tower is set at the plate's front edge clear of the stand and its brim
+(`tower_spot`: 60 mm wide, room for 22 mm deep; `bambu_project.write_project(wipe_tower=...)`); it only prints if a
+second filament is used. The interface would land on about 135 of 855 layers (PrusaSlicer: 82 in the first 20 mm,
+where the pillows curl down to the plate; 53 between 90 and 122 mm).
 `fit_pictures.py <work dir>/ output/knit-gift/print/` writes the fit-test pictures' GLBs; `check_3mf.py <file>`
 lists plates, pieces on the bed and their settings; `piece_check.py <stl>...` lists downward faces by angle.
 
@@ -179,5 +198,9 @@ infill, standing, 8 mm brim). Yarn color (Allen, 2026-12-13): gray; the lithopha
 - Clearance: the photo must sit parallel to the phone; tilting it too far back makes its bottom edge the tight spot.
 - A cloth start mesh keeps its wrinkles as its rest shape: shrinking the bunched band pulls it smooth but also pulls
   the cushion tight (the top went flat). Supporting the approved shape (the bolster) beat re-simulating it.
+- Ironing a sim fold flat: pushing each vertex onto a smooth surface along the normal left folded-over triangles and
+  squashed the stitches to 66% (the accordion holds twice the fabric). Laying each pattern column's rows evenly by
+  their pattern coordinate (never folds) and taking the extra out of separate knit coordinates keeps the stitches
+  at full size and the rows level.
 - Check that the puck's tunnel (and its extension backward) clears every other part, and make sideways holes
   teardrops: a round 60 mm tunnel ceiling cannot be supported from the build plate.

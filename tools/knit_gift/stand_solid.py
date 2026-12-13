@@ -28,6 +28,7 @@ NX, NY, SW, SH = 8, 10, 4.2, 3.4                            # knit tile (stitche
 RC = 250.0
 
 d = np.load(W + opt['src']); V0, F0, uv0, panel0 = d['V'], d['F'], d['uv'], d['panel']
+uvk0 = d['uvk'] if 'uvk' in d.files else uv0                # knit coordinates (iron.py takes a fold's extra fabric out)
 cfg = json.loads(str(d['cfg'])); RL, BL, BW = cfg['RL'], cfg['BL'], cfg['BW']; L = RL + BL
 pj = json.load(open(W + opt['press'])); C, e_up, e_n = map(np.array, (pj['C'], pj['e_up'], pj['e_n'])); po = pj['opt']
 front = C - po['depth'] * e_n; ex = np.array([1.0, 0, 0])
@@ -60,17 +61,18 @@ def chambers():
     for name, sel in (('roll', vm < RL), ('back', vm > RL)):
         Fs = F0[sel]; used = np.unique(Fs); remap = -np.ones(len(V0), int); remap[used] = np.arange(len(used))
         Fs = remap[Fs]; Vs = V0[used]; As = np.c_[uv0[used], panel0[used].astype(float)]
-        Vd, Fd = Vs, Fs; Ad = As
+        Vd, Fd = Vs, Fs; Ad = As; Kd = np.c_[uvk0[used], np.zeros(len(used))]   # (subdivision takes 3 columns)
         for _ in range(opt['loops']):
             Vd2, Fd2 = trimesh.remesh.subdivide_loop(Vd, Fd, iterations=1)
             Ad2, Fd3 = trimesh.remesh.subdivide_loop(Ad, Fd, iterations=1)
-            assert (Fd2 == Fd3).all()
-            Vd, Fd, Ad = Vd2, Fd2, Ad2
+            Kd2, Fd4 = trimesh.remesh.subdivide_loop(Kd, Fd, iterations=1)
+            assert (Fd2 == Fd3).all() and (Fd2 == Fd4).all()
+            Vd, Fd, Ad, Kd = Vd2, Fd2, Ad2, Kd2
         m = trimesh.Trimesh(Vd, Fd, process=False)
         log(name, 'dense', len(Vd), 'verts', len(Fd), 'faces', 'watertight', m.is_watertight, 'vol %.2f L' % (m.volume / 1e6))
         lim = (BW / 2, 0.0, RL) if name == 'roll' else (BW / 2, RL, L)     # seams in the flat pattern
-        out.append(dict(name=name, V=Vd, F=Fd, uv=Ad[:, :2], panel=Ad[:, 2], N=m.vertex_normals.copy(),
-                        lim=np.tile(lim, (len(Vd), 1))))
+        out.append(dict(name=name, V=Vd, F=Fd, uv=Kd[:, :2], uvs=Ad[:, :2], panel=Ad[:, 2], N=m.vertex_normals.copy(),
+                        lim=np.tile(lim, (len(Vd), 1))))       # uv: knit texture, uvs: the flat pattern (seam fades)
     if opt['extra']:                                      # the back bolster (make_bolster.py): a scaled copy of the roll
         e = np.load(W + opt['extra'], allow_pickle=True); eo = json.loads(str(e['cfg']))['opt']
         Vd, Fd, Ad = e['V'].astype(float), e['F'], np.c_[e['uv'], e['panel'].astype(float)]
@@ -81,7 +83,7 @@ def chambers():
         m = trimesh.Trimesh(Vd, Fd, process=False)
         log('bolster dense', len(Vd), 'verts, watertight', m.is_watertight, 'vol %.2f L' % (m.volume / 1e6))
         lim = (BW / 2 * eo['sx'], 0.0, RL * eo['s'])
-        out.append(dict(name='bolster', V=Vd, F=Fd, uv=Ad[:, :2], panel=Ad[:, 2], N=m.vertex_normals.copy(),
+        out.append(dict(name='bolster', V=Vd, F=Fd, uv=Ad[:, :2], uvs=Ad[:, :2], panel=Ad[:, 2], N=m.vertex_normals.copy(),
                         lim=np.tile(lim, (len(Vd), 1))))
     return out
 
@@ -265,13 +267,13 @@ def knit_displace(Vm, Fm, chs, Sfields, tile):
     m = trimesh.Trimesh(Vm, Fm, process=False); Nm = m.vertex_normals
     allV = np.concatenate([c['V'] for c in chs]); allUV = np.concatenate([c['uv'] for c in chs])
     allJ = np.concatenate([c['J'] for c in chs]); allP = np.concatenate([c['panel'] for c in chs])
-    allL = np.concatenate([c['lim'] for c in chs])
+    allL = np.concatenate([c['lim'] for c in chs]); allS = np.concatenate([c['uvs'] - c['uv'] for c in chs])
     tree = cKDTree(allV)
     dd, ii = tree.query(Vm, workers=4)
     uv = allUV[ii] + np.einsum('mij,mj->mi', allJ[ii], Vm - allV[ii])
     # fades: seams in the flat pattern, the photo window, cut faces and the stitch neck (off the cloth surface)
-    lim = allL[ii]
-    ds = np.minimum.reduce([lim[:, 0] - np.abs(uv[:, 0]), uv[:, 1] - lim[:, 1], lim[:, 2] - uv[:, 1]])
+    lim = allL[ii]; us = uv + allS[ii]                    # seams fade by the flat pattern's coordinates
+    ds = np.minimum.reduce([lim[:, 0] - np.abs(us[:, 0]), us[:, 1] - lim[:, 1], lim[:, 2] - us[:, 1]])
     fade = np.clip((ds - 1.5) / 3.5, 0, 1)
     lx, lt, ln, lnc = frame(Vm)
     dwin = sd_rr(lx, lt, opt['rec_w'], opt['rec_h'], opt['rec_r'])

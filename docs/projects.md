@@ -588,5 +588,15 @@ per model and points here. Read a model's entry before changing it, and add to i
   both bumps (about 35 min, my guess); plate 2 white, the tram photo's matching corner (about 30 min). The stand
   (`knit-stand.3mf`): plate 1 the stand (about 30 h, 590 g, tree supports on the build plate only, 8 mm brim, and a support blocker part `no-supports-inside` filling the tunnel and light box, since a slicer test grew supports in there), plate 2 the plug
   (55 min; it does not fit beside the stand), plate 3 the tram photo (4 h 15 min), plate 4 the two spares (8 h 30
-  min). Filament 1 gray, 2 white. Open: his fit-test verdict (plug and photo: tight, right or loose), a
+  min). Filament 1 gray, 2 white.
+  Back smoothed (2026-12-13, Allen on the back render: "the back just above the finger hole area ... the 'fabric' is
+  kind of bunched up, maybe dont do it protruding area and just make it flush with the mid back finger hole area but
+  keeping the knitted fabric"): the sim had left an accordion fold there, 5-7 mm proud with 15-20 mm of extra fabric
+  per column; `iron.py` lays that strip of cloth flat on a surface filled in from around it and takes the extra out
+  of the knit pattern, so the knit runs straight through at its normal size (stand8; phone fit, base and plug
+  unchanged; the fit test is unaffected). He asked whether to use PETG for the support interface: yes, on his X2D's
+  second nozzle (it has two; the second cannot reach the bed's first 20.5 mm, so the stand now sits 6 mm right of the
+  middle, and plate 1's prime tower is set at the plate's front edge). The print notes give the settings (interface
+  PETG, top Z distance 0, 3 interface layers, spacing 0) and say to compare the sliced time with the gray-only one.
+  Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, a
   "Handmade by Allen" tag, the tray and skein print files. Not printed.
