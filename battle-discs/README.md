@@ -5,7 +5,8 @@ and fill (they start on black and white: pick your team's two). The outline is o
 the sides below the top and the plug are the fill colour. Every top already carries 0.12 mm layers, 100% infill,
 elephant foot 0.15 and PLA supports, also as the file's Global settings: **Enable support** on, **Type** normal(auto),
 **On build plate only** on, **Threshold angle** 30, **Top Z distance** 0.24 mm (two layers: the gap that lets PLA
-supports lift off). They print plug-down. **File > Open Project**, **Slice plate**, **Print plate**.
+supports lift off). They print plug-down. The plug is 11.85 mm and 3.2 mm long (longer than job 3's), so it reaches the tighter band end of
+the hole. **File > Open Project**, **Slice plate**, **Print plate**.
 
 PETG where the supports touch (peels off clean, smoother underside), not stored in the file (a zero gap with PLA
 supports would weld them on): put PETG in a free AMS slot and add it to the **Filament** list with **+**; in the

@@ -591,3 +591,14 @@ C5b) were too tight and at 11.85 (the cat tops) a little loose on a few, so an u
 0.01-0.03 mm smaller than the same plug on a tile. 11.87 allows for it. The cause is not known (the tops must print
 upright: their faces and domes cannot go on the plate). Calipers across two flats of a loose top's plug and of tile 85
 would show it.
+
+Allen measured (2026-12-13): tile 85's plug and the cat tops' plugs both read 11.3-11.5 mm across the flats with his
+calipers (so printing upright does not make them smaller; the reading is low, likely the jaws on the plug's 0.3 mm
+bevel, where it is 11.25-11.85). Pushed into a job 3 base from the band side, a top "fits good"; the right way, from
+the deck, it is too loose. The hole is drawn the same all through (12.0 straight, a 0.3 mm bevel at each end), so the
+printing makes the deck end wider: that end was on the plate (elephant foot compensation 0.15 widens a hole's first
+layer, and the bottom of a hole can come out wider). A 2.5 mm plug from the deck only meets that wider bottom part.
+Fix: the cat tops' plug is 3.2 mm long (`cat_tops_3d.PLUG_LENGTH`), so it runs on to where the band-end bevel starts
+(0.3 mm short of the band face of job 3's 3.5 mm bases; 0.2 on S1's 3.4), into the part that grips; the size is back
+to 11.85 (`job2.PLUG_FIT`), the size that fits well there. Nothing above the base changed; masses +0.1 g. All checks
+pass; not printed. For new bases later: the hole's bottom layers could be drawn a little smaller instead.

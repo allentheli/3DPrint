@@ -16,7 +16,7 @@ exception of their weapons if applicable". Read as the Charm Maker's "raised lin
 - From 20.4 mm out, every underside drops 1.0 mm below the top of the base (the brief's rule). The princess's dome and
   the wall run along the edge, so they end in that lip all round: carried out to 21.2 mm (a 0.8 mm lip), his outline
   moved out with them.
-- The hexagon plug (11.87 mm: 11.88 too tight in play, 11.85 a little loose on a few) under the middle, its corners
+- The hexagon plug (11.85 mm, 3.2 mm long so it reaches the hole's tighter band end) under the middle, its corners
   on the ports (30 + 60k degrees here: the cats' front is +y), so every top fits every base.
 
 Two colours a top (Allen, 2026-12-12: "make the color two tone ... just like black and while or which every 2 color
@@ -57,6 +57,10 @@ TITLES = {"catcat": "Cat-cat", "unicorn": "Unicorn cat", "princess": "Princess c
           "mermaid": "Mermaid cat", "fairy": "Fairy cat", "shield": "Shield cat"}
 KIND = {"cat": 1, "arm": 2, "hat": 3, "wall": 4, "dome": 5}           # cat_tops.KINDS
 
+# The plug: 3.2 mm long, not the brief's 2.5 (Allen, 2026-12-13: a few tops "a little loose" pushed in the right way,
+# but from the band side "it fits good"): the hole grips better towards the band end, so the plug runs on to where the
+# hole's bevel starts at that end (0.3 mm short of the band face: job 3's bases are 3.5 mm, S1 3.4).
+PLUG_LENGTH = 3.2
 SLAB = 1.0                  # the flat cats' cap under the colours: with the ridge 1.6 mm (Allen: "ok lets do 1.6")
 RAISE = 0.6                 # the outline ridge above the colours (Charm Maker relief.outline_raise)
 RIDGE_ROUND = 0.3           # its rounded shoulders (half his 0.6 mm thinnest line: a full round top there)
@@ -356,8 +360,9 @@ def dome_solid() -> M:
 
 
 def plug() -> M:
-    """The plug (J2.PLUG_FIT, 11.87 mm), its corners on the ports (30 + 60k degrees: the hole's corners in the bases)."""
-    return J2.plug(J2.PLUG_FIT, -J2.PLUG_LENGTH, J2.PLUG_BURIED).rotate((0, 0, 30))
+    """The plug (J2.PLUG_FIT, 11.85 mm, PLUG_LENGTH long), its corners on the ports (30 + 60k degrees: the hole's
+    corners in the bases)."""
+    return J2.plug(J2.PLUG_FIT, -PLUG_LENGTH, J2.PLUG_BURIED).rotate((0, 0, 30))
 
 
 # ---------------------------------------------------------------- one top
@@ -447,8 +452,8 @@ def measure(key: str, solid: M, parts, info) -> dict:
     want_top = {"princess": DOME_TOP, "wizard": max(z for _, z in HAT), "shield": WALL_TOP}.get(key, TOP)
     if abs(b[5] - want_top) > 0.05:
         probs.append(f"top at {b[5]:.2f} mm, want {want_top}")
-    if abs(b[2] + J2.PLUG_LENGTH) > 0.01:
-        probs.append(f"plug end at {b[2]:.2f}, want {-J2.PLUG_LENGTH}")
+    if abs(b[2] + PLUG_LENGTH) > 0.01:
+        probs.append(f"plug end at {b[2]:.2f}, want {-PLUG_LENGTH}")
     # every part a closed solid; colour volumes
     res["parts"] = {}
     total = 0.0
@@ -585,7 +590,7 @@ def main(argv=None):
         solid, parts, info = build(a.cutouts, key, a.colours)
         res = measure(key, solid, parts, info)
         report[key] = res
-        lift = (0, 0, J2.PLUG_LENGTH)                     # prints plug-down: the plug's end on the plate
+        lift = (0, 0, PLUG_LENGTH)                     # prints plug-down: the plug's end on the plate
         solid, parts = solid.translate(lift), [(n, c, p.translate(lift)) for n, c, p in parts]
         tops[key] = (solid, parts)
         mm = solid.to_mesh()

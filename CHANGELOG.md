@@ -14,7 +14,8 @@
   0.12 mm Gaussian vote (smooth lines); a working part's sides one colour; princess ring whole, mermaid waist line,
   wing pattern; the outline colour only in the top 0.84 mm, the underside, lower sides and plug in the fill colour
   (Allen: "the underside doesnt need to be" black).
-- The plug is 11.87 (2026-12-13: a few of the printed cat tops at 11.85 were a little loose in job 3's bases).
+- The cat tops' plug is 3.2 mm long, still 11.85 (2026-12-13: a few printed tops were a little loose in job 3's
+  bases, but pushed in from the band side they fit well: the hole is a little wider at the deck end).
 
 ## Battle disc game: cat tops from Allen's own drawings (2026-12-12)
 

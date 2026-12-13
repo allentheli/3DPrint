@@ -293,3 +293,8 @@ what size r they in the last plate
 
 I wonder if the printed printed it smaller somehow when we use the support and did it right side up, because the prior
 test plate when we did 11.85 it was fine
+
+ok I measured it, 11.85 plug measured at 11.3-11.4-11.5 from parallel sides to parallel sides, and the printed tops are
+similar, but when I try to put the top through the base from the other end (the side of the band, it fits good, but
+the right way it is too loose, is the base thing not a cylinder? or is it something with printing? the elephant foot?)
+how can we fix
