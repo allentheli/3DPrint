@@ -183,6 +183,18 @@ plate temperatures are copied from the gray (55, not PETG's 70: his printer heat
 it, `bed_temperature_formula: by_highest_temp`, and the interface never touches the plate). Plate 1's filament grouping
 is Manual, gray on nozzle 1 and PETG on nozzle 2 (`write_project(plate_settings=...)`); the stand object gets Support/raft
 interface 9, Top Z distance 0, 3 top interface layers, spacing 0. Not opened in Bambu Studio here.
+
+Faster inside (Allen, 2026-12-13: Bambu Studio said 28-30 h for the stand; "is there way to reduce it without
+compromizing quality?"; `inside=hq` turns it off). PrusaSlicer with his 0.16 High Quality speeds and accelerations
+(outer 60, inner 150, infill 180, accel 4000, outer 2000) on stand8: 37.3 h, 603 g. A move-by-move estimate
+(`feature_time.py` in the session's scratch, not kept) put the moves at full speed at about a third of that: the walls are
+2.9 million moves averaging 0.6 mm (the knit) and gyroid's curves 0.8 mm, so acceleration, not top speed, sets the time.
+Sliced variants: Standard inner and infill speeds plus infill every second layer 31.0 h / 575 g; plus 2 walls 28.9 h
+(not used: sturdiness); adaptive cubic instead of gyroid 27.2 h / 512 g; plus 5 top layers (1.0 mm, his process's
+`top_shell_thickness`) 26.4 h / 500 g, which the stand object now carries (`FAST_INSIDE`: speeds as Bambu's 0.20
+Standard X2D six-variant lists; Bambu Studio reads an object's per-variant list by nozzle, `update_static_print_config_
+from_dynamic`). Outer wall, top surfaces, accelerations (project-wide, not per object), layer height and walls unchanged.
+Expected in Bambu Studio: about 20-21 h (his 28-30 h x 0.71), before the PETG nozzle switches.
 `fit_pictures.py <work dir>/ output/knit-gift/print/` writes the fit-test pictures' GLBs; `check_3mf.py <file>`
 lists plates, pieces on the bed and their settings; `piece_check.py <stl>...` lists downward faces by angle.
 

@@ -49,9 +49,10 @@ if opt['interface'] not in ('', 'none'):
 # Allen (2026-12-13): "the print time is about 28-30 hrs for the stand alone ... is there way to reduce it without
 # compromizing quality?" Only what never shows: inner walls and infill at Bambu's own 0.20 Standard X2D speeds (six
 # values, one per nozzle variant; his gray runs on the first, Direct Drive Standard), sparse infill printed every second
-# layer, adaptive cubic instead of gyroid (straight lines, denser near the surfaces), and 5 top layers (1.0 mm, his
+# layer, adaptive cubic instead of gyroid (straight lines, denser under top surfaces), and 5 top layers (1.0 mm, his
 # process's own top shell thickness). The outer wall (60 mm/s), top surfaces, accelerations, layer height and the
-# 3 walls stay as they were. PrusaSlicer, stand8: 37.3 h -> 27.2 h (-27%) before the top layers. inside=hq: as before.
+# 3 walls stay as they were. PrusaSlicer, stand8: 37.3 h -> 27.2 h (-27%), 26.4 h with the 5 top layers (-29%;
+# 603 -> 500 g). inside=hq: as before.
 FAST_INSIDE = {"inner_wall_speed": "300,600,600,200,200,200", "sparse_infill_speed": "270,600,600,200,200,200",
                "internal_solid_infill_speed": "250,600,600,200,200,200", "infill_combination": "1",
                "sparse_infill_pattern": "adaptivecubic", "top_shell_layers": "5"}

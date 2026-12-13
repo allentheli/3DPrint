@@ -601,5 +601,11 @@ per model and points here. Read a model's entry before changing it, and add to i
   Silk+ slot on nozzle 2, with the gray's 55-degree plate so the plate is not heated to PETG's 70; plate 1 grouped by
   hand, gray on nozzle 1 and PETG on nozzle 2; the stand's support interface is filament 9, top Z distance 0, 3 layers,
   spacing 0). PETG lands on about 86 of 855 layers, nearly all in the first 20 mm. Not opened in Bambu Studio here.
+  He said Bambu Studio gave 28-30 h for the stand and asked why and whether it can drop "without compromizing
+  quality": the knit makes every wall a chain of tiny moves the printer never gets up to speed on, on top of his High
+  Quality process and the stand's 600 g. Only hidden things changed on the stand object (inner walls and infill at
+  Standard speeds, infill every second layer, adaptive cubic for gyroid, 5 top layers = his 1.0 mm): PrusaSlicer
+  37.3 -> 26.4 h, 603 -> 500 g, so about 20-21 h expected in Bambu Studio. Outer wall, top surfaces, layers and walls
+  unchanged; 2 walls, 0.24 mm layers and a faster outer wall offered, not applied.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, a
   "Handmade by Allen" tag, the tray and skein print files. Not printed.
