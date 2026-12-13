@@ -63,6 +63,10 @@ STAND_BODY.update(INSIDE[opt['inside']])
 COUPON = {**STAND, "brim_type": "outer_only", "brim_width": "8"}
 PHOTO = {"layer_height": "0.12", "sparse_infill_density": "100%", "wall_generator": "arachne", "brim_type": "outer_only",
          "brim_width": "8"}
+# the full photos stand 102 mm tall on 4 cm2 (Allen, 2026-12-13: "it seems very dangerous printing it straight up"):
+# PrusaSlicer flags "Low bed adhesion" with an 8 mm brim and not with 15 (2.5 min, 0.6 g more); the 35 mm fit-test corner
+# keeps 8
+PHOTO_TALL = {**PHOTO, "brim_width": "15"}
 GRAY, WHITE = 1, 2                                         # filament numbers in his project's list
 
 
@@ -414,11 +418,11 @@ if __name__ == '__main__':
         print('plug gets a plate of its own')
     pn = len(names) + 1
     pnames = opt['names'].split(',')
-    objs.append(dict(name=f'photo-{pnames[0]}', plate=pn, settings=PHOTO,
+    objs.append(dict(name=f'photo-{pnames[0]}', plate=pn, settings=PHOTO_TALL,
                      parts=[(f'photo-{pnames[0]}', on_bed(photos[0], 128, 128), WHITE)]))
     names.append(f'photo: {pnames[0]} (white)')
     for i, (n_, m_) in enumerate(zip(pnames[1:], photos[1:])):
-        objs.append(dict(name=f'photo-{n_}', plate=pn + 1, settings=PHOTO,
+        objs.append(dict(name=f'photo-{n_}', plate=pn + 1, settings=PHOTO_TALL,
                          parts=[(f'photo-{n_}', on_bed(m_, 128, 95 + 66 * i), WHITE)]))
     names.append('spare photos (white)')
     print(f'stand turned {turn} degrees, on plate 1 at', np.round(body_p.bounding_box(), 1), '; prime tower corner at',

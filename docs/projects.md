@@ -618,5 +618,10 @@ per model and points here. Read a model's entry before changing it, and add to i
   real rib outline with its 8 mm brim, about 52 mm), and no corner was that big with the stand square to the plate. It
   is now turned 83 degrees with the tower in the front-left corner (54.5 mm free; his `prime_tower_width` 60 kept, it
   does not size a rib tower). Checked against Bambu's rules from its source, not in Bambu Studio.
+  "how should the photo be printed, it seems very dangerous printing it straight up like that?" and "can also
+  research how other people print theirs": upright is the common advice (guides and forums: upright, brim, 100%
+  infill, about 0.1 mm layers, a cool plate; failures mostly on printers whose plate slides). The photos keep standing
+  up; their brim went from 8 to 15 mm (PrusaSlicer's "Low bed adhesion" flag clears at 15); the notes add plate
+  washing and watching the first layers.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, a
   "Handmade by Allen" tag, the tray and skein print files. Not printed.

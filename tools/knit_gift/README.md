@@ -205,6 +205,12 @@ Checked with Bambu's rules ported to shapely: the pre-slice square (29.5-38.5 mm
 after-slice outline (tower 28-33 mm) by 4-8 mm, both brims 40 mm apart, all on the bed and at x >= 21.8. Not seen in
 Bambu Studio here. `stand-plate-1-tower.png` is plate 1 from above.
 
+Photos (Allen, 2026-12-13: "how should the photo be printed, it seems very dangerous printing it straight up like
+that?"): they stay upright (the usual way for lithophanes and the only one for a curved one without supports on the
+picture; thickness comes from the nozzle's XY position, not 0.12 mm layer steps), 102 mm tall on 4.1 cm2 of contact,
+33 g, tips past 5.6 degrees of lean. PrusaSlicer's stability check flags "Low bed adhesion" with brims of 0 and 8 mm,
+not with 15 or 20, so the full photos get 15 mm (`PHOTO_TALL`; +2.5 min, +0.6 g); the 35 mm fit-test corner keeps 8.
+
 PETG interface set in the file (Allen, 2026-12-13: "can u set up the PETG interphase from ur end?"; `interface=none`
 leaves supports all gray): `bambu_filament.py` puts Bambu's own "Bambu PETG Basic @BBL X2D 0.4 nozzle" preset into
 filament 9 (his Silk+ slot, already on nozzle 2 in his file), fetched once from Bambu Studio's public profiles on GitHub
