@@ -602,3 +602,9 @@ Fix: the cat tops' plug is 3.2 mm long (`cat_tops_3d.PLUG_LENGTH`), so it runs o
 (0.3 mm short of the band face of job 3's 3.5 mm bases; 0.2 on S1's 3.4), into the part that grips; the size is back
 to 11.85 (`job2.PLUG_FIT`), the size that fits well there. Nothing above the base changed; masses +0.1 g. All checks
 pass; not printed. For new bases later: the hole's bottom layers could be drawn a little smaller instead.
+
+Allen: "how long is the hexagon hole": the base's full 3.5 mm (job 3; S1 3.4): a 0.3 mm bevel at each end, 2.9 mm
+straight at 12.0. Then "and give me the final bases": `job2.py --set bases` (`bases_pieces.csv`) builds job 3's four
+outline bases exactly as printed (same masses and sizes; the hole unchanged, so the 3.2 mm plug meets the same grip in
+every base), without C1b and C5b, one of each on one plate: `output/battle-discs/bases/battle-discs-bases.3mf`. All
+checks pass. IDs still engraved on the deck (they name the band). He adds copies with Clone in Bambu Studio.

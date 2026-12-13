@@ -298,3 +298,7 @@ ok I measured it, 11.85 plug measured at 11.3-11.4-11.5 from parallel sides to p
 similar, but when I try to put the top through the base from the other end (the side of the band, it fits good, but
 the right way it is too loose, is the base thing not a cylinder? or is it something with printing? the elephant foot?)
 how can we fix
+
+how long is the hexagon hole
+
+and give me the final bases

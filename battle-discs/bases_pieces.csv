@@ -1,0 +1,5 @@
+part,label,kind,thickness_mm,plate_edge,band,extras,id_faces,dot,plate,print,expected_mass_g,tests
+R7,R7,outline,3.5,0.6x0.6,2.6x8,outline round; hole 12.0,plate,no,1,solid,,"Final round base (job 3 R7): band B7, rim 0.3"
+H6,H6,outline,3.5,0.6x0.6,2.6x5,outline hexagon; port 0; hole 12.0,plate,no,1,solid,,"Final hexagon base (job 3 H6): pointed corners, band B6 (flyer), rim 0.3"
+S7,S7,outline,3.5,0.6x0.6,2.6x8,outline star; port 0; hole 12.0,plate,no,1,solid,,"Final star base (job 3 S7): pointed corners, band B7, rim 0.3"
+F8,F8,outline,3.5,0.6x0.6,2.6x11,outline flower; hole 12.0,plate,no,1,solid,,"Final flower base (job 3 F8): band B8 (the gentlest at 2.6), rim 0.3"

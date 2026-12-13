@@ -110,6 +110,12 @@ SETS = {
                  rows={1: [["R7", "H6", "S7", "F8"], ["C1b", "C5b"]]},   # the tops in front, clear of the prime tower
                  names=["job 3 - outline bases, C1 and C5 with the 11.88 plug"], file="battle-discs-job3.3mf",
                  out=DEFAULT_OUT.parent / "job3", title="Battle discs, job 3: outline bases"),
+    # The final bases (Allen, 2026-12-13: "and give me the final bases"): job 3's four exactly as printed (the hole
+    # too, so the cat tops' 3.2 mm plug grips them all the same), without the two test tops. One of each; he adds
+    # copies in Bambu Studio.
+    "bases": dict(table=HERE / "bases_pieces.csv", rows={1: [["R7", "H6"], ["S7", "F8"]]},
+                  names=["battle disc bases - round, hexagon, star, flower"], file="battle-discs-bases.3mf",
+                  out=DEFAULT_OUT.parent / "bases", title="Battle discs: the bases"),
 }
 MIN_BAND = 3.0            # outline bases (Allen, 2026-12-12): at least this much band everywhere,
 MIN_FOOT = 2.0            # and this much footprint round the hole (from its corners)
@@ -1169,7 +1175,7 @@ def report(parts: list[Part], results: dict[str, dict]) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--set", default="job2", choices=sorted(SETS), help="job2 (default), plug-tiles or job3")
+    ap.add_argument("--set", default="job2", choices=sorted(SETS), help="job2 (default), plug-tiles, job3 or bases")
     ap.add_argument("--out", type=Path, help="default: output/battle-discs/<the set's name>/")
     ap.add_argument("--only", nargs="*", help="build only these parts (e.g. B9 C2)")
     ap.add_argument("--no-pictures", action="store_true")

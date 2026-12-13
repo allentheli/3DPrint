@@ -1,3 +1,10 @@
+# Battle discs: the bases
+
+`battle-discs-bases.3mf` (`python battle-discs/job2.py --set bases --template <his X2D project>`): the four final
+bases, round (R7), hexagon (H6), star (S7) and flower (F8), exactly job 3's (holes included, so every cat top fits every
+base). Settings on each base: 0.12 mm layers, 100% infill, elephant foot 0.15; no supports; they print band-up.
+**File > Open Project**, **Slice plate**, **Print plate**. For more copies: right-click a base, **Clone**, type how many.
+
 # Battle discs: cat tops
 
 `battle-discs-cat-tops.3mf`: one plate, the seven cat tops, made from your X2D project. Each top has two parts, outline
