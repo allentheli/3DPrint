@@ -571,9 +571,13 @@ per model and points here. Read a model's entry before changing it, and add to i
   One solid with the photo recess in front (the lithophane presses in from the front on small bumps), a light chamber
   behind it, and the LED puck behind that, reached from the back by a teardrop tunnel and closed with a knit plug
   (cable groove at its bottom). Puck 16 mm above the photo's middle, tilted 24 degrees so the tunnel clears the
-  bolster. Photos (Allen, 2026-12-13): the aerial tram photo (Mt. Hood behind) goes in the stand; the rose garden and
+  bolster. Allen: "make sure the stand is sturdy enough especially at the bottom": the light chamber followed the
+  puck's tilt down to a 3 mm skin low on the back cushion; it is now kept shallow there (at least 10 mm solid), the
+  bolster presses 4 mm in (bigger joint), the puck sits 19 mm up. Allen: check the Taipei 101 and Cranbrook puck fits:
+  the pocket is theirs (59.8 x 8.5 mm round) and so is the 6 x 5 mm cable slot; there the table holds the puck in,
+  here the plug does (its grip is the untested part). Yarn color: gray (lithophanes in white). Photos (Allen, 2026-12-13): the aerial tram photo (Mt. Hood behind) goes in the stand; the rose garden and
   the kitchen (Thanksgiving) photos are spares Emma can swap in (plug out, puck out, push the photo out from behind
-  through the light hole, press the new one in). PrusaSlicer estimates: stand 28-34 h, 545-595 g; each lithophane
-  about 4 h 15 min, 34 g. Untested fits: the photo recess and its bumps, the plug's crush ribs in a round tunnel (only
-  the square Taipei socket was tested). Open: yarn color, his X2D template project for the 3MF, a test tile, a
-  "Handmade by Allen" tag. Not printed.
+  through the light hole, press the new one in). PrusaSlicer estimates: stand about 30 h, 600 g (0.20 mm, 3 walls,
+  10% infill; 15% infill would add 7 h); each lithophane about 4 h 15 min, 34 g. Untested fits: the photo recess and its bumps, the plug's crush ribs in a round tunnel (only
+  the square Taipei socket was tested). Open: his X2D template project for the 3MF, a test tile (plug grip,
+  photo recess), a "Handmade by Allen" tag. Not printed.

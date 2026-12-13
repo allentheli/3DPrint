@@ -16,7 +16,7 @@ W = os.environ.get('KNIT_WORK', 'output/knit-gift/work').rstrip('/') + '/'
 opt = dict(src='lounge_F4.npz', press='press_U1h.json', pitch=0.5, k=8.0, zcut=3.0, amp=0.75, out='stand1', loops=3,
            litho_t=3.0, litho_front=0.5, rec_w=152.6, rec_h=102.6, rec_r=10.0, gap_litho=0.3, litho_bite=0.1,
            ch_w=146.6, ch_h=96.6, ch_r=7.0, ch_back=-45.0, ch_wall=2.0, skin=3.0,
-           puck_d=59.8, puck_h=8.5, puck_lt=-3.0, puck_back=-53.5, puck_tilt=0.29, gap=0.2, rib_bite=0.1, win_w=146.0, win_h=96.0, win_r=9.0, extra='')
+           puck_d=59.8, puck_h=8.5, puck_lt=-3.0, puck_back=-53.5, puck_tilt=0.29, gap=0.2, rib_bite=0.1, win_w=146.0, win_h=96.0, win_r=9.0, extra='', cable='slot', ch_lim_t0=-10.0, ch_lim_n0=0.0, ch_lim_t1=-45.0, ch_lim_n1=-40.0)
 opt['ledge'] = opt['litho_front'] - opt['litho_t']
 for a in sys.argv[1:]:
     k, v = a.split('='); opt[k] = type(opt[k])(v) if k in opt else v
@@ -191,6 +191,9 @@ def cutters(P, Sb):
     wall_f = o['puck_h'] + o['ch_wall']                   # chamber's back wall front face, in the puck frame
     cham = np.maximum.reduce([sd_rr(lx, lt, o['ch_w'], o['ch_h'], o['ch_r']), lnc - o['ledge'] - 0.01,
                               -(pa - wall_f), Sb + o['skin']])
+    if o['ch_lim_n0'] < 0:                                # keep the chamber's lower part shallow: the back cushion is
+        k_ = (o['ch_lim_n1'] - o['ch_lim_n0']) / (o['ch_lim_t1'] - o['ch_lim_t0'])     # thin there (sturdy bottom)
+        cham = np.maximum(cham, (o['ch_lim_n0'] + k_ * (lt - o['ch_lim_t0'])) - ln)
     r = np.hypot(lx, pu)
     hole = np.maximum.reduce([r - 27.5, pa - (wall_f + 1), (o['puck_h'] - 1) - pa])
     tun = np.maximum(tear(lx, pu, o['puck_d'] / 2), pa - o['puck_h'])
@@ -202,6 +205,10 @@ def cutters(P, Sb):
         rib = np.minimum(rib, ribs_on(dep, lat, o['gap'] + o['rib_bite']))
     rib = np.maximum(rib, pa + 2.0)
     tun = np.maximum(tun, -rib)
+    if o['cable'] == 'slot':                              # the Taipei/Cranbrook lamps' cable slot (6 x 5 mm, tested):
+        R = o['puck_d'] / 2                               # along the tunnel's bottom from the puck's back face out
+        slot = np.maximum.reduce([np.abs(lx) - 3.0, -(pu + R + 4.0), pu + R - 1.0, pa - 4.0])
+        tun = np.minimum(tun, slot)
     return rec, np.minimum(cham, hole), tun
 
 
@@ -212,6 +219,8 @@ def plug_shape(P, Sb):
     pu, pa = puck_frame(lt, ln)
     r = np.hypot(lx, pu)
     cyl = np.maximum(tear(lx, pu, o['puck_d'] / 2 - o['gap']), pa)
+    if o['cable'] == 'slot':                              # the cable runs in the stand's slot under the plug
+        return cyl
     groove = np.maximum.reduce([np.abs(lx) - 3.0, pu - (-o['puck_d'] / 2 + 6.0), pa - 2.0])
     return np.maximum(cyl, -groove)
 

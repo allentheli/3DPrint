@@ -4,6 +4,8 @@
 
 - The approved knit stand now stands on its own: a small knit bolster (a copy of its roll, made smaller) is tucked under the back cushion and fused in. The top, the front and the phone fit are unchanged; an earlier try that settled the back onto the table flattened the top and was dropped.
 - One solid with the knit baked in: the lithophane presses into a recess from the front, a light chamber behind it, and the LED puck behind that in a teardrop tunnel closed by a knit plug from the back (`stand_solid.py`, `stand_checks.py`, `make_bolster.py`, `puck_search.py`, `stability.py`, `mock_stand.py`).
+- Sturdier bottom (Allen: "make sure the stand is sturdy enough especially at the bottom"): the light chamber no longer thins the lower back cushion to a 3 mm skin, and the bolster joint is bigger. `sturdy.py` measures thin spots and the solid area of each printed layer.
+- The puck pocket and cable slot copy the printed Taipei 101 and Cranbrook lamps (59.8 x 8.5 mm pocket, 6 x 5 mm slot); the plug is a full piece.
 - Lithophanes from Allen's photos (`litho.py`, with a crop box and gentle face brightening): the aerial tram photo goes in the stand, the rose garden and kitchen photos are swap spares. The photos stay out of git.
 
 ## Housekeeping: shorter notes, picture helpers saved (2026-12-08)

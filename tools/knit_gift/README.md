@@ -80,33 +80,38 @@ down): `render_org.py show=skein pens=0 views=skein,skeintop out=skein_nopens`.
 
 The approved shape (`lounge_U1h.npz`) leans on a hidden wall in the sim, so alone it tips over backward. Allen:
 "we can just add a stand of sort on the back": a small knit bolster (a scaled copy of the stand's own roll, 184 x 79 x
-53 mm) tucked under the back cushion, pressing 2.5 mm in. Settling the back cushion onto the table instead
+53 mm) tucked under the back cushion, pressing 4 mm in (2.5 at first; deeper makes a bigger joint). Settling the back cushion onto the table instead
 (`floor_press.py`, runs F1-F19) flattened the top into a thin wedge ("the top of the pillow should be thicker"): dropped.
 
 ```bash
-/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/make_bolster.py src=lounge_U1h.npz sx=0.85 s=0.8 press=2.5 out=B1
+/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/make_bolster.py src=lounge_U1h.npz sx=0.85 s=0.8 press=4 out=B2
 ```
 
 ```bash
-/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/stability.py lounge_U1hB1.npz
+/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/stability.py lounge_U1hB2.npz
 ```
 
-Expected: margin 46 mm, a 5.8 N tap on the screen to tip (the approved shape alone: -46 mm, it tips). Phone check on
-`lounge_U1hB1.npz` gives the same 58.8 deg / 6.7 / 21.5 as U1h.
+Run `phonecheck.py lounge_U1hB2.npz press_U1h.json` first (the tap number needs it). Expected: margin 44 mm, a 5.4 N
+tap on the screen to tip (the approved shape alone: -46 mm, it tips); the phone check gives U1h's 58.8 deg / 6.7 / 21.5.
 
 The solid (about 4.5 min, 81 M voxels at 0.5 mm): the three cushions (roll, back, bolster) as distance fields joined
 with a smooth minimum, then cut: the photo recess from the front (lithophane front 0.3 mm below the fabric, on a 3 mm
 ledge, small bumps hold it), the light chamber behind it (3 mm skin), and the puck pocket behind the chamber, reached
-by a teardrop tunnel from the back and closed by a knit plug (cable groove along its bottom, 4 crush ribs). The puck
-sits 16 mm above the photo's middle, tilted 24 degrees (`puck_search.py` found it: lower or untilted, the tunnel
-runs into the bolster), so its axis meets the photo's middle; the plug is a wedge 12-39 mm thick.
+by a teardrop tunnel from the back and closed by a knit plug (4 crush ribs). The puck pocket copies the Taipei and
+Cranbrook lamps' tested one (59.8 mm round, 8.5 deep: the puck plus 0.4 all round, 0.6 deeper) and their cable slot
+(6 x 5 mm, along the tunnel's bottom, out the back under the plug); there the table holds the puck in, here the plug
+does, and the plug's grip (0.2 gap, ribs biting 0.1, as the Taipei tower socket) is the untested part. The puck
+sits 19 mm above the photo's middle, tilted 24 degrees (`puck_search.py` found it: lower or untilted, the tunnel
+runs into the bolster; 9 mm clear), so its axis meets the photo's middle; the plug is a wedge about 12-38 mm thick.
+The chamber's lower part is kept shallow (`ch_lim_n0`): following the tilted wall it left only a 3 mm skin low on
+the back cushion (Allen: "make sure the stand is sturdy enough especially at the bottom").
 
 ```bash
-/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/stand_solid.py src=lounge_U1h.npz extra=bolster_B1.npz out=stand4 puck_tilt=0.45 puck_lt=16 puck_back=-43
+/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/stand_solid.py src=lounge_U1h.npz extra=bolster_B2.npz out=stand6 puck_tilt=0.45 puck_lt=19 puck_back=-43 ch_lim_n0=-46.5
 ```
 
 ```bash
-/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/stand_checks.py stand4 lounge_U1h.npz
+/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/stand_checks.py stand6 lounge_U1h.npz
 ```
 
 Expected: body and plug each one watertight piece (2.09 L, 216 x 221 x 171 mm; plug 65 cm3); phone on the printed
@@ -123,11 +128,16 @@ height fitted to 146 x 96; `clahe=0.45` lifts faces in shade). Allen's photos st
 ```
 
 Rose garden: `crop=400,766,1080,1213`; kitchen: `crop=415,495,1055,916`. Mock-up of the printed parts:
-`mock_stand.py tag=stand4 litho=litho_fam3 views=photo,profile,back,explode phone=phone_F14.ply`.
+`mock_stand.py tag=stand6 litho=litho_fam3 views=photo,profile,back,explode phone=phone_F14.ply color=150,152,154`
+(gray, Allen's yarn color). Sturdiness (thin spots under 4 mm, solid area per printed layer):
+`sturdy.py tag=stand6 src=lounge_U1h.npz extra=bolster_B2.npz puck_tilt=0.45 puck_lt=19 puck_back=-43 ch_lim_n0=-46.5`;
+what is left thin is small: the 2 mm ring around the light hole, a lip under the photo's bottom edge, the tunnel
+mouth's edges, the bolster's pinched ends.
 
-PrusaSlicer estimates (Bambu-like speeds, my guesses; Bambu Studio gives the real time): stand body 34.5 h / 569 g
-at 0.16 mm, 30.3 h / 594 g at 0.20 mm, 28.2 h / 545 g at 0.20 mm with 2 walls; each lithophane 4.2 h / 34 g (0.12 mm,
-100% infill, standing, 8 mm brim).
+PrusaSlicer estimates (Bambu-like speeds, my guesses; Bambu Studio gives the real time), 3 walls, 10% gyroid unless
+said: stand body 34.5 h / 569 g at 0.16 mm, 30.3 h / 594 g at 0.20 mm, 28.2 h / 545 g at 0.20 mm with 2 walls, 37.2 h /
+709 g at 0.20 mm with 15% infill (not worth it: the loads are tiny); each lithophane 4.2 h / 34 g (0.12 mm, 100%
+infill, standing, 8 mm brim). Yarn color (Allen, 2026-12-13): gray; the lithophanes print in white.
 
 ## What I learned (so the next session does not repeat it)
 
