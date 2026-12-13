@@ -14,9 +14,11 @@ from shapely.ops import unary_union
 W = os.environ.get('KNIT_WORK', 'output/knit-gift/work').rstrip('/') + '/'
 sys.path.insert(0, os.environ.get('KNIT_TOOLS', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')))
 import bambu_project as BP
+from knit_gift import bambu_filament as BF
 M, CS = m3d.Manifold, m3d.CrossSection
 opt = dict(tag='stand8', template='', out='output/knit-gift/print', photos='litho_fam3,litho_fam1,litho_fam2',
-           names='tram,rose-garden,kitchen', ring_len=14.0, test_plug=10.0, stage='all', shift_x=6.0)
+           names='tram,rose-garden,kitchen', ring_len=14.0, test_plug=10.0, stage='all', shift_x=6.0,
+           interface='Bambu PETG Basic @BBL X2D 0.4 nozzle', interface_slot=9, interface_colour='#000000')
 for a in sys.argv[1:]:
     k, v = a.split('='); opt[k] = type(opt[k])(v) if k in opt else v
 OUT = opt['out'].rstrip('/') + '/'
@@ -36,6 +38,13 @@ WALL_F = o['puck_h'] + o['ch_wall']                        # front face of the w
 STAND = {"layer_height": "0.2", "wall_loops": "3", "sparse_infill_density": "10%", "sparse_infill_pattern": "gyroid"}
 STAND_BODY = {**STAND, "brim_type": "outer_only", "brim_width": "8", "enable_support": "1", "support_type": "tree(auto)",
               "support_on_build_plate_only": "1"}
+# the support's top layers (the ones touching the stand) in PETG from the second nozzle: PLA does not stick to PETG,
+# so the supports come off cleanly. Top Z distance 0 is right for a different material (Bambu's own advice).
+# interface=none leaves supports all gray.
+PETG_IF = {"support_interface_filament": str(opt['interface_slot']), "support_top_z_distance": "0",
+           "support_interface_top_layers": "3", "support_interface_spacing": "0"}
+if opt['interface'] not in ('', 'none'):
+    STAND_BODY.update(PETG_IF)
 COUPON = {**STAND, "brim_type": "outer_only", "brim_width": "8"}
 PHOTO = {"layer_height": "0.12", "sparse_infill_density": "100%", "wall_generator": "arachne", "brim_type": "outer_only",
          "brim_width": "8"}
@@ -350,5 +359,19 @@ if __name__ == '__main__':
     spot, depth = tower_spot(body_p)
     if spot:
         print('prime tower spot on plate 1 (if a second filament is used): corner at', spot, f'room for {depth} mm deep')
-    p = BP.write_project(objs, names, OUT + 'knit-stand.3mf', tpl, wipe_tower={1: spot} if spot else None)
+    edit = plates = None
+    if opt['interface'] not in ('', 'none') and tpl:
+        k = opt['interface_slot']
+
+        def edit(cfg):
+            assert len(cfg['filament_map']) == len(maps), 'his template has 9 filaments; this one differs'
+            n = BF.set_slot(cfg, k, opt['interface'], opt['interface_colour'], plate_temps_from=GRAY)
+            cfg['filament_map'][k - 1] = '2'
+            print(f'filament {k} is now {opt["interface"]} on nozzle 2 ({n} settings; plate temperatures from '
+                  f'filament {GRAY}, so the plate stays at PLA heat)')
+        maps = ['1'] * 9
+        maps[k - 1] = '2'
+        plates = {1: {'filament_map_mode': 'Manual', 'filament_maps': ' '.join(maps)}}
+    p = BP.write_project(objs, names, OUT + 'knit-stand.3mf', tpl, wipe_tower={1: spot} if spot else None,
+                         plate_settings=plates, project_edit=edit)
     print('wrote', p, names)

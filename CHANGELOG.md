@@ -3,7 +3,7 @@
 ## Knit gift: smoother back, PETG supports (2026-12-13)
 
 - The bunched strip of fabric above the plug on the stand's back is ironed flush with the rest of the back, knit kept at its normal stitch size (`iron.py`; `stand_solid.py` reads the ironed knit coordinates). Phone fit, base and plug unchanged.
-- PETG support interface (Allen asked): the print notes say how to set it on his X2D's second nozzle. The stand sits 6 mm right of the plate's middle so that nozzle reaches all of it, and the stand plate's prime tower is placed clear of the stand (`bambu_project.write_project` takes a prime tower spot per plate).
+- PETG support interface (Allen asked), set in the stand file itself: Bambu's PETG Basic preset in filament 9 on the X2D's second nozzle (`tools/knit_gift/bambu_filament.py`, from Bambu Studio's public profiles), the plate kept at the PLA's 55 degrees, plate 1's filaments pinned to their nozzles and the stand's support interface settings filled in (`bambu_project.write_project` takes plate settings and a project-settings edit). The stand sits 6 mm right of the plate's middle so that nozzle reaches all of it, and the stand plate's prime tower is placed clear of the stand (`bambu_project.write_project` takes a prime tower spot per plate).
 
 ## Knit gift: print files and a fit test (2026-12-13)
 

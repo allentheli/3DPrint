@@ -596,7 +596,10 @@ per model and points here. Read a model's entry before changing it, and add to i
   of the knit pattern, so the knit runs straight through at its normal size (stand8; phone fit, base and plug
   unchanged; the fit test is unaffected). He asked whether to use PETG for the support interface: yes, on his X2D's
   second nozzle (it has two; the second cannot reach the bed's first 20.5 mm, so the stand now sits 6 mm right of the
-  middle, and plate 1's prime tower is set at the plate's front edge). The print notes give the settings (interface
-  PETG, top Z distance 0, 3 interface layers, spacing 0) and say to compare the sliced time with the gray-only one.
+  middle, and plate 1's prime tower is set at the plate's front edge). Then "can u set up the PETG interphase from ur
+  end?": the file now has it set (`bambu_filament.py` puts Bambu's own PETG Basic X2D preset into filament 9, his
+  Silk+ slot on nozzle 2, with the gray's 55-degree plate so the plate is not heated to PETG's 70; plate 1 grouped by
+  hand, gray on nozzle 1 and PETG on nozzle 2; the stand's support interface is filament 9, top Z distance 0, 3 layers,
+  spacing 0). PETG lands on about 86 of 855 layers, nearly all in the first 20 mm. Not opened in Bambu Studio here.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, a
   "Handmade by Allen" tag, the tray and skein print files. Not printed.

@@ -169,11 +169,20 @@ supports climbed in through the back opening for the light hole's 2 mm top; plat
 fit beside the stand; plate 3 the tram photo; plate 4 the two spares), the STLs and `pieces.json`. Filament 1 is the
 stand's gray, filament 2 white (his project's list has no gray: he picks the slot when sending). The stand sits 6 mm
 right of the plate's middle (`shift_x`): his X2D has two nozzles and the second cannot reach x < 20.5 (the template's
-`extruder_printable_area`), so a PETG support interface on it (Allen asked, 2026-12-13; recommended in the notes) reaches
-everything under the stand. Plate 1's prime tower is set at the plate's front edge clear of the stand and its brim
-(`tower_spot`: 60 mm wide, room for 22 mm deep; `bambu_project.write_project(wipe_tower=...)`); it only prints if a
-second filament is used. The interface would land on about 135 of 855 layers (PrusaSlicer: 82 in the first 20 mm,
-where the pillows curl down to the plate; 53 between 90 and 122 mm).
+`extruder_printable_area`), so the PETG support interface on it reaches everything under the stand. Plate 1's prime
+tower is set at the plate's front edge clear of the stand and its brim (`tower_spot`: 60 mm wide, room for 22 mm deep;
+`bambu_project.write_project(wipe_tower=...)`). The interface lands on about 86 of 855 layers (PrusaSlicer, stand8: 82
+in the first 20 mm, where the pillows curl down to the plate; 4 at 110-120 mm; the stand7 back needed 53 more).
+
+PETG interface set in the file (Allen, 2026-12-13: "can u set up the PETG interphase from ur end?"; `interface=none`
+leaves supports all gray): `bambu_filament.py` puts Bambu's own "Bambu PETG Basic @BBL X2D 0.4 nozzle" preset into
+filament 9 (his Silk+ slot, already on nozzle 2 in his file), fetched once from Bambu Studio's public profiles on GitHub
+into `output/knit-gift/template/bambu-profiles/` (outside git) and merged along its `inherits` chain; rebuilding his PLA
+Basic that way matches 130 of the 135 per-filament values in his file (the rest are labels and a number format). Its
+plate temperatures are copied from the gray (55, not PETG's 70: his printer heats the plate for the hottest filament on
+it, `bed_temperature_formula: by_highest_temp`, and the interface never touches the plate). Plate 1's filament grouping
+is Manual, gray on nozzle 1 and PETG on nozzle 2 (`write_project(plate_settings=...)`); the stand object gets Support/raft
+interface 9, Top Z distance 0, 3 top interface layers, spacing 0. Not opened in Bambu Studio here.
 `fit_pictures.py <work dir>/ output/knit-gift/print/` writes the fit-test pictures' GLBs; `check_3mf.py <file>`
 lists plates, pieces on the bed and their settings; `piece_check.py <stl>...` lists downward faces by angle.
 

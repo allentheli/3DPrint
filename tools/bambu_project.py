@@ -54,11 +54,16 @@ def _mesh(m: M, off: np.ndarray) -> tuple[str, int]:
 
 
 def write_project(objects: list[dict], plate_names: list[str], path: Path, template: Path | None = None,
-                  wipe_tower: dict[int, tuple[float, float]] | None = None) -> Path:
+                  wipe_tower: dict[int, tuple[float, float]] | None = None,
+                  plate_settings: dict[int, dict[str, str]] | None = None, project_edit=None) -> Path:
     """objects: dicts with name, plate (1-based), parts [(part name, mesh on that plate's bed, filament number)] and
     optional settings {Bambu key: value} set on the object. The meshes are moved to their plate here.
     wipe_tower: {plate: (x, y)} puts that plate's prime tower (its front-left corner) there instead of the template's
-    spot, for a plate the pieces fill (it only prints when the plate uses more than one filament)."""
+    spot, for a plate the pieces fill (it only prints when the plate uses more than one filament).
+    plate_settings: {plate: {key: value}} replaces the template's plate keys (PLATE_KEYS) on that plate, e.g.
+    {"filament_map_mode": "Manual", "filament_maps": "1 1 1 1 1 1 1 1 2"} to pin filaments to his X2D's nozzles.
+    project_edit: a function given the template's project settings (parsed JSON) to change in place, e.g.
+    bambu_filament.set_slot to put a PETG preset in a slot."""
     tpl = {}
     if template:
         with zipfile.ZipFile(template) as z:
@@ -138,8 +143,17 @@ def write_project(objects: list[dict], plate_names: list[str], path: Path, templ
                                  f' <build p:UUID="{uuid.uuid4()}">\n{"".join(items)} </build>\n</model>\n').encode()
     files["3D/_rels/3dmodel.model.rels"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.'
                                             f'openxmlformats.org/package/2006/relationships">\n{"".join(rels)}</Relationships>\n').encode()
+    def meta_for(n):
+        meta = plate_meta
+        for k, v in (plate_settings or {}).get(n, {}).items():
+            assert k in PLATE_KEYS, k
+            line = f'<metadata key="{k}" value="{_q(v)}"/>'
+            meta, hit = re.subn(rf'<metadata key="{k}" value="[^"]*"/>', lambda _m: line, meta)
+            if not hit:
+                meta += f"\n    {line}"
+        return meta
     plates = "".join(f'  <plate>\n    <metadata key="plater_id" value="{n}"/>\n    <metadata key="plater_name" value="{_q(nm)}"/>'
-                     f'{plate_meta}\n{"".join(instances[n])}  </plate>\n' for n, nm in enumerate(plate_names, start=1))
+                     f'{meta_for(n)}\n{"".join(instances[n])}  </plate>\n' for n, nm in enumerate(plate_names, start=1))
     files["Metadata/model_settings.config"] = (f'<?xml version="1.0" encoding="UTF-8"?>\n<config>\n{"".join(cfg_objs)}{plates}'
                                                f'  <assemble>\n{"".join(assemble)}  </assemble>\n</config>\n').encode()
     if tpl:
@@ -151,6 +165,10 @@ def write_project(objects: list[dict], plate_names: list[str], path: Path, templ
                 vals = [f'"{(wipe_tower or {})[n][i]:.3f}"' if n in (wipe_tower or {}) else m.group(3)
                         for n in range(1, len(plate_names) + 1)]
                 ps = ps.replace(m.group(0), m.group(1) + m.group(2) + ("," + m.group(2)).join(vals) + m.group(5))
+        if project_edit:
+            cfg = json.loads(ps)
+            project_edit(cfg)
+            ps = json.dumps(cfg, indent=4, ensure_ascii=False)
         json.loads(ps)
         files["Metadata/project_settings.config"] = ps.encode()
         empty = {"nozzle_sequence": [], "optimal_assignment": [], "sequence": []}
