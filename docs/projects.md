@@ -568,4 +568,5 @@ per model and points here. Read a model's entry before changing it, and add to i
   face (the underside, lower sides and plug in the fill colour, his ask). Printed 2026-12-13: a few a little loose in job
   3's bases at 11.85, but from the band side they fit well (the hole is wider at the deck end, printed on the plate),
   so the plug stays 11.85 and is 3.2 mm long, reaching the tighter end; he reprints only the loose ones. The final
-  bases (`job2.py --set bases`, 2026-12-13) are job 3's four, exactly as printed, on their own plate.
+  bases (`job2.py --set bases`, 2026-12-13) are job 3's four, exactly as printed, on their own plate. Before the next
+  topper plate, a plug test (`plug_test.py`): four small tops printed like them, plugs A-D; his pick sets the plug.

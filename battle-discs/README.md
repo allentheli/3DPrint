@@ -1,3 +1,10 @@
+# Battle discs: plug test
+
+`battle-discs-plug-test.3mf` (`python battle-discs/plug_test.py --template <his X2D project>`): four small round tops,
+printed exactly like the cat tops (upright, plug-down, the same supports and settings), letter on top:
+A 11.85 x 2.5 mm (the plug of the tops he printed), B 11.85 x 3.2 (the new tops), C 11.88 x 3.2, D 11.82 x 3.2. Push
+each into the deck side of a job 3 base (the way the tops go in), in two or three bases; the best letter goes on the tops.
+
 # Battle discs: the bases
 
 `battle-discs-bases.3mf` (`python battle-discs/job2.py --set bases --template <his X2D project>`): the four final

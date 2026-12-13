@@ -302,3 +302,10 @@ how can we fix
 how long is the hexagon hole
 
 and give me the final bases
+
+## Worried about the next plate (Allen, 2026-12-13, word for word)
+
+was the test peg length in the prior plates longer than the topper plate before the mod?
+
+I am worried about printing another plate of the topper set and it wont fit, since the test plug fits but the topper
+didnt for some reason

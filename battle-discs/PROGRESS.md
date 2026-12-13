@@ -608,3 +608,12 @@ straight at 12.0. Then "and give me the final bases": `job2.py --set bases` (`ba
 outline bases exactly as printed (same masses and sizes; the hole unchanged, so the 3.2 mm plug meets the same grip in
 every base), without C1b and C5b, one of each on one plate: `output/battle-discs/bases/battle-discs-bases.3mf`. All
 checks pass. IDs still engraved on the deck (they name the band). He adds copies with Clone in Bambu Studio.
+
+Allen: "was the test peg length in the prior plates longer than the topper plate before the mod?" No: every plug
+before (tiles TP1-TP8, tops C1-C7, C1b and C5b, the cat tops) was 2.5 mm, measured on the files. Then he worried the
+next topper plate would not fit, since the tile fit and the tops did not. So a plug test plate first
+(`plug_test.py`, `output/battle-discs/plug-test/`): four 26 mm round tops, 1.6 mm thick, printed exactly as the cat tops
+(upright, plug-down, `cat_tops_3d.SUPPORTS` per piece and as Global), engraved A-D: A 11.85 x 2.5 (the printed tops:
+the control, should feel like the loose ones), B 11.85 x 3.2 (the new tops), C 11.88 x 3.2, D 11.82 x 3.2. About 1.5 g
+each. He pushes them into the deck side of job 3 bases and names a letter; the tops get that plug. If A is not loose,
+the coupon does not reproduce the problem (then suspect the tops' arms and weight levering them, not the plug).
