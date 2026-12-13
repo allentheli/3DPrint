@@ -319,3 +319,16 @@ is there room to put more bases on there? so it can print overnight
 we dont need to fit 30
 
 just whats realistic is ok
+
+## Name and storage box (Allen, 2026-12-13, word for word)
+
+I want a name for the game in English and Chinese and make a storage box for it
+I ended up gluing the top and the bottom since even with the changes it still prints loose
+So the storage box should have two compartments that would fit the 14 pieces (two identical teams)
+I need a few name suggestions, the working name is rune clash: battle disc game
+Chinese would be xx之鬥： 現代鬥片
+
+I found https://makerworld.com/en/models/1613400-customizable-box-with-slide-lid-parametric-box?from=search#profileId-1702185
+give me the dimension that you think we need, and I can come up with it
+
+then once we have it then you can design the top, and add a partition so the team can be stored separately

@@ -629,3 +629,16 @@ every free spot at once, each pick checked exactly; 5 mm from the tops, each oth
 tower. Up to 15 fit; the file has 12 (three of each): `battle-discs-cat-tops-and-12-bases.3mf`. The bases print in the
 fill's filament (filament 1), with their own settings and supports off (read back from the file); the tops keep theirs.
 Print time not known here (Bambu Studio shows it); if it is too long for a night, delete some bases.
+
+Allen (2026-12-13): he glued each top to its base, "since even with the changes it still prints loose" (plug C
+included), so a piece is now one glued part; no more plug work. He wants a game name in English and Chinese (working
+name "Rune Clash: Battle Disc Game", Chinese "xx之鬥：現代鬥片") and a storage box with two compartments for the 14
+pieces (two identical teams of 7). He found a customizable slide-lid box on MakerWorld (model 1613400; I cannot open
+MakerWorld) and makes the box himself from the size I give; then I design the lid's top and a partition.
+
+The size: each piece's footprint is its top's shadow plus the 40 mm base circle (any of the four bases fits inside it),
+grown 1 mm; laid flat, one layer, 3 mm more between pieces and turned in 30-degree steps, seven fit in 105 x 185 mm
+(also 100 x 190, 115 x 175, 120 x 170). Two such halves and 3 mm for the partition: inside 215 x 185 mm (rounded up from
+213), and 10 mm from the floor to the lid's underside (the tallest pieces, wizard and shield, are 3.5 + 5.0 = 8.5 mm).
+A lid at least 2 mm thick takes the name inlaid 0.6 mm in a second colour. The packing was a scratchpad script (the
+footprints from `output/battle-discs/cat-tops-3d/*.stl`); the layout picture was sent with the reply.
