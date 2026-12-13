@@ -56,19 +56,25 @@ Renders (Cycles, about 2 min a view):
 /tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/render_stand.py src=lounge_U1h.npz out=U1h views=photo,phone,profile size=1000 samples=96 glow=2.0 cut=2 phone=phone_U1h.ply
 ```
 
-Tray (small bag inflated, then the dish pressed in with the underside held on the table) and the skein:
+Tray, current look (2026-12-13, "like a fluffy pillow, just hollow out the tray area, edges smooth"): a big pillow
+inflated by cloth sim, then the phone-sized hollow carved into its top (floor 160 x 84 mm, so an iPhone in a case and
+pens lie flat; walls 72 degrees; a puffy ring around the opening; the rim blended with a smooth minimum). About
+244 x 180 x 64 mm. An earlier small tray (`tray_press.py src=tray_b.npz out=trayP_q1.npz pinbot=1 k=0`) is superseded.
 
 ```bash
-/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/tray_sim.py tag=b P=14
+/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/tray_sim.py tag=Y1 TW=259 TL=188 P=12 res=3.5
 ```
 
 ```bash
-/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/tray_press.py src=tray_b.npz out=trayP_q1.npz pinbot=1 k=0
+/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/tray_carve.py src=tray_Y1.npz out=trayC7.npz zs=0.72 FW=160 FL=84 FR=20 wall_deg=72 depth=22 puff=13 puff_w=13 puff_off=12 k=10
 ```
 
 ```bash
-/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/render_org.py views=set,tray,skein size=1000 samples=96
+/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/render_org.py tray=trayC7.npz scale=1.0 show=tray views=tray out=tray_fluffy
 ```
+
+Add `phone_in=1` for the phone lying in it. The skein alone, no pens (open centre-pull hole 38 mm across, floor 80 mm
+down): `render_org.py show=skein pens=0 views=skein,skeintop out=skein_nopens`.
 
 ## What I learned (so the next session does not repeat it)
 
@@ -80,4 +86,7 @@ Tray (small bag inflated, then the dish pressed in with the underside held on th
   plate with a shape key takes a minute.
 - A gas-filled bag pressed in the middle turns into a donut; holding the underside on the table (stuffing, not gas)
   gives the cushion-tray look.
+- Pressing a dish into a pillow by sim either balloons it into a basket (gas) or makes it tall (stuffing); for
+  "fluffy with a smooth hollow" carving the inflated pillow geometrically works better. Hold the seam vertices fixed
+  while smoothing, or the footprint grows about 16 mm.
 - Clearance: the photo must sit parallel to the phone; tilting it too far back makes its bottom edge the tight spot.

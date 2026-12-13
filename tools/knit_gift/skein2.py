@@ -30,9 +30,9 @@ def tube(path, rad, nseg=10):
                               ring[(np.arange(nseg) + (0 if sgn < 0 else 1)) % nseg]], 1))
     return V, np.concatenate([F] + caps)
 
-def build(a=38.0, c=62.0, center=(0, 0), seed=11, wobble=2.2, loose=3, NT=900, NP=560):
+def build(a=38.0, c=62.0, center=(0, 0), seed=11, wobble=2.2, loose=3, NT=900, NP=560, floor_z=18.0, PH_H=0.66):
     rng = np.random.default_rng(seed)
-    PH_H = 0.55
+
     th = np.linspace(0, 2 * np.pi, NT); ph = np.linspace(PH_H, np.pi - 0.01, NP)
     TH, PHg = np.meshgrid(th, ph)
     p = np.stack([np.sin(PHg) * np.cos(TH), np.sin(PHg) * np.sin(TH), np.cos(PHg)], -1)
@@ -56,6 +56,9 @@ def build(a=38.0, c=62.0, center=(0, 0), seed=11, wobble=2.2, loose=3, NT=900, N
         edge = np.clip((w - np.abs(lat)) / 0.025, 0, 1)
         hk = 0.6 + 0.9 * (k + 1) / K + strands(lat, lon, k) * edge
         h = np.where(inb, hk, h)
+    # the yarn rolls smoothly over the edge of the opening (no cut strand ends showing)
+    wl = np.clip(1 - (PHg - PH_H) / 0.09, 0, 1) ** 1.5
+    h = h * (1 - wl) + 1.4 * wl
     lip = np.clip((PHg - PH_H) / 0.16, 0, 1)
     rscale = 0.86 + 0.14 * np.sqrt(lip)
     # uneven top: the shoulder and lip rise and dip a little around the opening (hand-wound, not machine-flat)
@@ -68,7 +71,22 @@ def build(a=38.0, c=62.0, center=(0, 0), seed=11, wobble=2.2, loose=3, NT=900, N
     cut = -c * 0.88
     P[..., 2] = smax0(P[..., 2] - cut, 1.0)
     P0[..., 2] = smax0(P0[..., 2] - cut, 1.0)
-    parts = [dict(name='skein', V=P.reshape(-1, 3), F=grid_faces(NP, NT), kind='yarn')]
+    # open centre-pull hole: a tube from the rim straight down to a flat floor, part of the same surface
+    rim = P[0]; rr = np.hypot(rim[:, 0], rim[:, 1]); r_in = float(rr.mean() - 2.0); z_rim = float(rim[:, 2].mean())
+    ang = np.arctan2(rim[:, 1], rim[:, 0])
+    zs = np.concatenate([rim[:, 2].mean() - np.array([1.2, 3.0]), np.linspace(z_rim - 6, floor_z, 40)])
+    rows = []
+    for k, z in enumerate(zs[::-1]):                 # bottom of the hole first, up to just under the rim
+        r = np.full(NT, r_in) if k < len(zs) - 2 else r_in + (rr - r_in) * (0.35 if k == len(zs) - 1 else 0.1)
+        zz = np.full(NT, z) if k < len(zs) - 2 else rim[:, 2] - (zs[0] - z_rim) * 0 - (1.2 if k == len(zs) - 1 else 3.0)
+        rows.append(np.stack([r * np.cos(ang), r * np.sin(ang), zz], -1))
+    G = np.concatenate([np.array(rows), P], 0)
+    nr = G.shape[0]
+    Vg = G.reshape(-1, 3); Fg = grid_faces(nr, NT)
+    ctr_i = len(Vg); Vg = np.vstack([Vg, [0, 0, floor_z]])
+    j = np.arange(NT - 1)
+    Ffloor = np.stack([np.full(NT - 1, ctr_i), j, j + 1], 1)   # faces up
+    parts = [dict(name='skein', V=Vg, F=np.concatenate([Fg, Ffloor]), kind='yarn')]
     # loose plied strands over the shoulder, just outside the opening (they do not cross the opening)
     def surf(thq, phq):
         fi = np.clip((phq - PH_H) / (np.pi - 0.01 - PH_H) * (NP - 1), 0, NP - 1.001)
@@ -82,7 +100,7 @@ def build(a=38.0, c=62.0, center=(0, 0), seed=11, wobble=2.2, loose=3, NT=900, N
     r_y = 1.55
     for m in range(loose):
         al = rng.uniform(0, np.pi) + m * np.pi / loose
-        be = rng.uniform(0.66, 0.78) * (1 if m % 2 == 0 else -1)
+        be = rng.uniform(0.76, 0.86) * (1 if m % 2 == 0 else -1)
         n = np.array([np.cos(al) * np.cos(be), np.sin(al) * np.cos(be), np.sin(be)])
         e1 = np.cross(n, [0, 0, 1.0]); e1 /= np.linalg.norm(e1); e2 = np.cross(n, e1)
         top = e2 if e2[2] > 0 else -e2
@@ -102,7 +120,6 @@ def build(a=38.0, c=62.0, center=(0, 0), seed=11, wobble=2.2, loose=3, NT=900, N
             V, F = tube(Cp, 0.62 * r_y * np.maximum(taper, 0.15))
             parts.append(dict(name=f'loose{m}_{ply}', V=V, F=F, kind='yarn'))
     # rim info for the cavity and pens
-    rim = P[0]; r_in = float(np.mean(np.hypot(rim[:, 0], rim[:, 1])) - 1.5); z_rim = float(rim[:, 2].mean())
     for prt in parts:
         prt['V'] = prt['V'] + np.array([center[0], center[1], 0])
-    return parts, dict(r_in=r_in, z_rim=z_rim, center=center, height=float(P[..., 2].max()), width=float(2 * np.abs(P[..., 0]).max()))
+    return parts, dict(r_in=r_in, z_rim=z_rim, floor_z=floor_z, center=center, height=float(P[..., 2].max()), width=float(2 * np.abs(P[..., 0]).max()))

@@ -558,7 +558,10 @@ per model and points here. Read a model's entry before changing it, and add to i
   Allen (2026-12-13): "pretty good", then asked for the phone tilted up a little: now 58.8 degrees (was 50), gap to
   the photo 6.7 mm, 21.5 mm of phone above the top contact (his rules: 6 and 15), about 214 x 219 x 184 mm. His LED
   puck fits behind the photo (56-66 mm of room); its pocket size is the Taipei stand's tested one, so no fit ring.
-  Tray: a small bag inflated, a rounded dish pressed in with the underside held on the table (a gas bag turned into
-  a basket), about 140 x 117 x 47 mm. Skein: v4's bands plus an uneven top and three loose plied strands, 82 x
-  107 mm. Open on his side: yarn color, the landscape photo, a "Handmade by Allen" tag. Not printed; print
+  Tray: first a small bag inflated with a rounded dish pressed in (about 140 x 117 x 47 mm, floor only 60 x 36);
+  Allen asked for a bigger area, room for the phone lying in it and for pens, then "like a fluffy pillow but just
+  hollow out the tray area and make the edges smooth": now a big inflated pillow with the hollow carved into its top,
+  floor 160 x 84 mm, opening about 174 x 98, about 22 mm deep at the rim's low points, 244 x 180 x 64 mm overall.
+  Skein: v4's bands plus an uneven top and three loose plied strands; the pens looked outside their hole, so it has a
+  real open centre-pull hole now (38 mm across, floor 80 mm down, the yarn rolls over its edge), 82 x 102 mm. Open on his side: yarn color, the landscape photo, a "Handmade by Allen" tag. Not printed; print
   engineering waits on his approval of the look.

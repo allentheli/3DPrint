@@ -132,7 +132,8 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   - Trimmer tip drying stand (`tools/trimmer_stand.py`): not printed.
   - Paint palette for a friend (`tools/paint_palette.py`, twist-lock lid): not printed.
   - Knit gift set for Emma (`tools/knit_gift/`, cloth-simulated phone stand with lithophane, tray, skein pen holder;
-    Christmas): look pass shown 2026-12-13 (stand tilted up to 59 degrees); waiting on his approval, yarn color and photo.
+    Christmas): stand tilted up to 59 degrees, fluffy carved tray and open skein hole shown 2026-12-13; now fitting the
+    puck light and lithophane into the stand; waiting on yarn color and photo.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
   (tested on the Taipei stand). His LED tea lights: 35.7 mm across, 33.3 mm tall to the flame tip. His remote: 84.4 x
