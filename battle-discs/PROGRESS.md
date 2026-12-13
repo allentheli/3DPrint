@@ -655,3 +655,32 @@ cat-cat) on top of them. Same footprints and packing as above: the bottom layer 
 100 x 125). New size: inside 215 x 120 mm (two 105 mm halves and 3 mm for the partition, rounded up), 20 mm from the
 floor to the lid's underside (two layers of 8.5 mm and 3 mm to spare). Lid still at least 2 mm thick for the inlaid
 name. The layout picture (both layers, both teams) was sent with the reply; scratchpad script, not in git.
+
+Allen (2026-12-13): "they can be stacked even more, kind of just thrown in there", then the name: "lets go with Flick
+Clash 彈指之鬥" (with 現代鬥片 under it on the lid, from his "xx之鬥：現代鬥片"). He made the box himself and sent the file
+(MakerWorld customizer, model 1613400; not in git): 120 x 105 x 30 mm outside, 4 mm walls, a 2 mm floor, a dovetail slide
+lid (a 3.5 mm tongue in the box's top track, a 1 mm plate, a 2 mm rim round a recess another box stacks in) and the
+customizer's own 2 mm divider across the middle, so the partition is his already. Each side: 55 x 97 mm, 24 mm from the
+floor to the lid's tongue.
+
+Does a team fit one side ("would it fit?")? Checked with each glued piece as a height map (round base, 3.5 mm, his top
+on it; the underside counted flat, so it errs tall): laid in, the best of 12 greedy layouts stands 23.1 mm, under the
+24 mm: it fits, tightly, in two piles. Tossed in it does not close (a random drop that lets nothing slide piles 44 mm;
+that model is far too pessimistic, but even the neat piles leave 1 mm). For tossing, a taller box (40 mm outside is my
+guess, untested); the lid fits any height of his box as long as it stays 120 x 105. A drop simulation (MuJoCo) was
+started and stopped by Allen; the packing scripts were scratchpad only.
+
+The lid (`box_lid.py <his box .3mf> --template <his X2D project>`, to `output/battle-discs/box/`): his box, divider and
+lid untouched, the art inlaid flush 0.6 mm in the recess floor (the lid prints tongue down, so the art is its top three
+0.2 mm layers): FLICK CLASH (Inter Bold), 彈指之鬥 and 現代鬥片 (Noto Sans CJK TC Bold), and two cat-cats facing each
+other along the bottom (the cat-cat top's own outline, 1.3 times its size, 34 x 42 mm; strokes under 0.45 mm widened,
+as on the tops: none left). One plate: the box with its divider (filament 1), the lid (1) with the art (5), his object
+settings kept (supports on: the lid's plate overhangs its tongue by 4 mm; no brim; zig-zag infill) plus 0.2 mm layers
+and Arachne. Checks: every part a good solid, lid one piece, lid plus art equals his lid, art inside the recess, clear
+of the prime tower. Lid 66 g, art 1.2 g, box 91 g at full density (the slicer's numbers will be lower). Pictures:
+`lid.png` (top view), `mockup-open.png` (the lid slid half out). Not sliced here.
+
+Note for later sessions: this container has manifold3d 4.0, which dropped `m3d.FillRule` (now `CrossSection.even_odd`
+and friends); `taipei101_gift_box.text_cs` and several lamp and landmark tools still use `FillRule`, so they fail here.
+`box_lid.py` has its own copy of `text_cs` that works with both.
+

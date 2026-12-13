@@ -570,4 +570,7 @@ per model and points here. Read a model's entry before changing it, and add to i
   so the plug stays 11.85 and is 3.2 mm long, reaching the tighter end; he reprints only the loose ones. The final
   bases (`job2.py --set bases`, 2026-12-13) are job 3's four, exactly as printed, on their own plate. Before the next
   topper plate, a plug test (`plug_test.py`): four small tops printed like them, plugs A-D; he picked C, so the tops'
-  plug is 11.88 x 3.2 mm. For an overnight print, `--bases 12` adds 12 final bases (three of each) round the tops.
+  plug is 11.88 x 3.2 mm. For an overnight print, `--bases 12` adds 12 final bases (three of each) round the tops. Named Flick Clash
+  彈指之鬥 (2026-12-13). Storage box: Allen made a MakerWorld slide-lid box (120 x 105 x 30 mm outside, divider built in;
+  his file not in git) and `box_lid.py` inlays the name and two cat-cats flush in its lid; a team fits one side laid in
+  (23 of 24 mm), not tossed.

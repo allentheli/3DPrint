@@ -1,3 +1,11 @@
+# Flick Clash 彈指之鬥: the storage box
+
+`flick-clash-box.3mf` (`python battle-discs/box_lid.py <his box .3mf> --template <his X2D project>`): his slide-lid box
+(divider included) and its lid with FLICK CLASH, 彈指之鬥, 現代鬥片 and two cat-cats inlaid flush in a second colour,
+on one plate. **File > Open Project**. The box and lid start on filament 1, the art on filament 5: pick the colours in
+the object list (the lid's **art** part). Settings are on the objects (his: supports on, no brim; plus 0.2 mm layers
+and Arachne). **Slice plate**, **Print plate**. Each side holds a team laid in two piles (not tossed in).
+
 # Battle discs: plug test
 
 `battle-discs-plug-test.3mf` (`python battle-discs/plug_test.py --template <his X2D project>`): four small round tops,

@@ -334,3 +334,11 @@ give me the dimension that you think we need, and I can come up with it
 then once we have it then you can design the top, and add a partition so the team can be stored separately
 
 its ok if the pieces are laying on top of each otehr
+they can be stacked even more, kind of just thrown in there
+
+lets go with Flick Clash 彈指之鬥
+
+(With his box file `Box_with_Slide_Lid.3mf`, made with MakerWorld's customizer from model 1613400: 120 x 105 x 30 mm
+outside, a divider across the middle. Not in git: a new session asks him to upload it again.)
+
+would it fit?

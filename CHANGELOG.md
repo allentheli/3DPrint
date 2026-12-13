@@ -1,5 +1,11 @@
 # Changelog
 
+## Battle disc game: Flick Clash 彈指之鬥 and its storage box (2026-12-13)
+
+- The game's name: Flick Clash 彈指之鬥 (Allen's pick).
+- `battle-discs/box_lid.py`: Allen's own slide-lid box (MakerWorld customizer, divider built in) with the name,
+  現代鬥片 and two cat-cats inlaid flush in its lid in a second colour; box and lid on one plate with his settings.
+
 ## Battle disc game: printable cat tops in two colours (2026-12-12)
 
 - `battle-discs/cat_tops_3d.py` turns the cut-outs into tops: the princess C2's dome with a plain rim, the others a
