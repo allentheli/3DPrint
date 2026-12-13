@@ -18,7 +18,8 @@ from knit_gift import bambu_filament as BF
 M, CS = m3d.Manifold, m3d.CrossSection
 opt = dict(tag='stand8', template='', out='output/knit-gift/print', photos='litho_fam3,litho_fam1,litho_fam2',
            names='tram,rose-garden,kitchen', ring_len=14.0, test_plug=10.0, stage='all', shift_x=6.0,
-           interface='Bambu PETG Basic @BBL X2D 0.4 nozzle', interface_slot=9, interface_colour='#000000')
+           interface='Bambu PETG Basic @BBL X2D 0.4 nozzle', interface_slot=9, interface_colour='#000000',
+           inside='fast')
 for a in sys.argv[1:]:
     k, v = a.split('='); opt[k] = type(opt[k])(v) if k in opt else v
 OUT = opt['out'].rstrip('/') + '/'
@@ -45,6 +46,17 @@ PETG_IF = {"support_interface_filament": str(opt['interface_slot']), "support_to
            "support_interface_top_layers": "3", "support_interface_spacing": "0"}
 if opt['interface'] not in ('', 'none'):
     STAND_BODY.update(PETG_IF)
+# Allen (2026-12-13): "the print time is about 28-30 hrs for the stand alone ... is there way to reduce it without
+# compromizing quality?" Only what never shows: inner walls and infill at Bambu's own 0.20 Standard X2D speeds (six
+# values, one per nozzle variant; his gray runs on the first, Direct Drive Standard), sparse infill printed every second
+# layer, adaptive cubic instead of gyroid (straight lines, denser near the surfaces), and 5 top layers (1.0 mm, his
+# process's own top shell thickness). The outer wall (60 mm/s), top surfaces, accelerations, layer height and the
+# 3 walls stay as they were. PrusaSlicer, stand8: 37.3 h -> 27.2 h (-27%) before the top layers. inside=hq: as before.
+FAST_INSIDE = {"inner_wall_speed": "300,600,600,200,200,200", "sparse_infill_speed": "270,600,600,200,200,200",
+               "internal_solid_infill_speed": "250,600,600,200,200,200", "infill_combination": "1",
+               "sparse_infill_pattern": "adaptivecubic", "top_shell_layers": "5"}
+if opt['inside'] == 'fast':
+    STAND_BODY.update(FAST_INSIDE)
 COUPON = {**STAND, "brim_type": "outer_only", "brim_width": "8"}
 PHOTO = {"layer_height": "0.12", "sparse_infill_density": "100%", "wall_generator": "arachne", "brim_type": "outer_only",
          "brim_width": "8"}
