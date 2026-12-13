@@ -584,3 +584,10 @@ layout is the same, so each top prints where it did). He reprints only the loose
 in Bambu Studio). Measured 11.87 across the flats on the STLs; all checks pass. Not printed. If 11.87 is still loose
 or tight, the next step is crush ribs (the Taipei stand's square socket: 0.20 mm gap, ribs biting 0.10 held well),
 which forgive that print-to-print spread, but they are untested on this hexagon and with tops swapped often.
+
+Allen wondered whether printing a top upright on supports makes the plug smaller, since the 11.85 tile (printed
+tile-down, plug up) was fine. The numbers agree with that: the tile at 11.85 fit; upright tops at 11.88 (job 3's C1b,
+C5b) were too tight and at 11.85 (the cat tops) a little loose on a few, so an upright plug seems to come out about
+0.01-0.03 mm smaller than the same plug on a tile. 11.87 allows for it. The cause is not known (the tops must print
+upright: their faces and domes cannot go on the plate). Calipers across two flats of a loose top's plug and of tile 85
+would show it.

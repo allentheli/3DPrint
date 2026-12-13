@@ -288,3 +288,8 @@ outline should be black, but the underside doesnt need to be
 ## Cat tops printed (Allen, 2026-12-13, word for word)
 
 I printed the toppers, few of them few a little loose in the discs printed for job 3
+
+what size r they in the last plate
+
+I wonder if the printed printed it smaller somehow when we use the support and did it right side up, because the prior
+test plate when we did 11.85 it was fine
