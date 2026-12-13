@@ -17,7 +17,8 @@
 - The cat tops' plug is 3.2 mm long, still 11.85 (2026-12-13: a few printed tops were a little loose in job 3's
   bases, but pushed in from the band side they fit well: the hole is a little wider at the deck end).
 - The final bases: `job2.py --set bases`, job 3's four outline bases on their own plate.
-- `battle-discs/plug_test.py`: four small tops printed like the cat tops, plugs A-D, to pick the fit first.
+- `battle-discs/plug_test.py`: four small tops printed like the cat tops, plugs A-D, to pick the fit first. Allen
+  picked C: the cat tops' plug is 11.88 x 3.2 mm (`job2.PLUG_FIT`, `cat_tops_3d.PLUG_LENGTH`).
 
 ## Battle disc game: cat tops from Allen's own drawings (2026-12-12)
 

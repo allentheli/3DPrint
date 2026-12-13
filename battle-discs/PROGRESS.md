@@ -617,3 +617,7 @@ next topper plate would not fit, since the tile fit and the tops did not. So a p
 the control, should feel like the loose ones), B 11.85 x 3.2 (the new tops), C 11.88 x 3.2, D 11.82 x 3.2. About 1.5 g
 each. He pushes them into the deck side of job 3 bases and names a letter; the tops get that plug. If A is not loose,
 the coupon does not reproduce the problem (then suspect the tops' arms and weight levering them, not the plug).
+
+Plug test result (Allen, 2026-12-13): "its C", 11.88 mm across the flats on a 3.2 mm plug, printed upright on supports
+like the tops. `job2.PLUG_FIT` is 11.88 (tested), `cat_tops_3d.PLUG_LENGTH` 3.2. Cat tops rebuilt: plugs measured 11.88
+on the STLs, all checks pass, supports on in the file. Not printed as tops yet.

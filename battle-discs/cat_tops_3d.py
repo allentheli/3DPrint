@@ -16,7 +16,7 @@ exception of their weapons if applicable". Read as the Charm Maker's "raised lin
 - From 20.4 mm out, every underside drops 1.0 mm below the top of the base (the brief's rule). The princess's dome and
   the wall run along the edge, so they end in that lip all round: carried out to 21.2 mm (a 0.8 mm lip), his outline
   moved out with them.
-- The hexagon plug (11.85 mm, 3.2 mm long so it reaches the hole's tighter band end) under the middle, its corners
+- The hexagon plug (11.88 mm, 3.2 mm long: the plug test's C, printed like the tops) under the middle, its corners
   on the ports (30 + 60k degrees here: the cats' front is +y), so every top fits every base.
 
 Two colours a top (Allen, 2026-12-12: "make the color two tone ... just like black and while or which every 2 color
@@ -59,7 +59,8 @@ KIND = {"cat": 1, "arm": 2, "hat": 3, "wall": 4, "dome": 5}           # cat_tops
 
 # The plug: 3.2 mm long, not the brief's 2.5 (Allen, 2026-12-13: a few tops "a little loose" pushed in the right way,
 # but from the band side "it fits good"): the hole grips better towards the band end, so the plug runs on to where the
-# hole's bevel starts at that end (0.3 mm short of the band face: job 3's bases are 3.5 mm, S1 3.4).
+# hole's bevel starts at that end (0.3 mm short of the band face: job 3's bases are 3.5 mm, S1 3.4). 11.88 across the
+# flats (J2.PLUG_FIT), from the plug test plate printed like the tops ("its C").
 PLUG_LENGTH = 3.2
 SLAB = 1.0                  # the flat cats' cap under the colours: with the ridge 1.6 mm (Allen: "ok lets do 1.6")
 RAISE = 0.6                 # the outline ridge above the colours (Charm Maker relief.outline_raise)
@@ -360,7 +361,7 @@ def dome_solid() -> M:
 
 
 def plug() -> M:
-    """The plug (J2.PLUG_FIT, 11.85 mm, PLUG_LENGTH long), its corners on the ports (30 + 60k degrees: the hole's
+    """The plug (J2.PLUG_FIT, 11.88 mm, PLUG_LENGTH long), its corners on the ports (30 + 60k degrees: the hole's
     corners in the bases)."""
     return J2.plug(J2.PLUG_FIT, -PLUG_LENGTH, J2.PLUG_BURIED).rotate((0, 0, 30))
 

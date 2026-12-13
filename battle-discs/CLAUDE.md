@@ -309,3 +309,7 @@ was the test peg length in the prior plates longer than the topper plate before 
 
 I am worried about printing another plate of the topper set and it wont fit, since the test plug fits but the topper
 didnt for some reason
+
+whats the point of the bit thinner one
+
+its C

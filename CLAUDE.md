@@ -136,7 +136,7 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   - Battle disc game (`battle-discs/`, a flicking game; its own `CLAUDE.md` brief and `PROGRESS.md` log, read those
     first): job 1 printed 2026-12-12 (all far too flat; his design update is in the brief); job 2, band and top test
     pieces (`make_test_pieces.py --job 2 --template ...`, code in `job2.py`), one 3MF with two plates plus the STLs,
-    printed 2026-12-12; plug 11.88 mm from the tiles, 11.85 after play (11.88 too tight), cat tops 11.85 with a 3.2 mm plug (the hole grips better at its band end); final bases (`--set bases`): job 3's four; a plug test plate (`plug_test.py`, A-D) waits on his pick; pieces bumped instead of going over. Job 3 (`--set job3`): his four
+    printed 2026-12-12; plug 11.88 mm from the tiles, 11.85 after play (11.88 too tight), cat tops' plug 11.88 x 3.2 mm (tested: the plug test plate `plug_test.py`, printed upright like the tops, his pick C; a 3.2 mm plug reaches the hole's tighter band end); final bases (`--set bases`): job 3's four; pieces bumped instead of going over. Job 3 (`--set job3`): his four
     outline bases (round, hexagon, star, flower; `outline_bases.py`), one height, no walls (every base the 0.3 mm
     rim, so the 2.6 mm lift: R7, H6, S7, F8; hexagon and star pointed), and C1 and C5 with the 11.88 plug; printing 2026-12-12. Tops: two sets (the cat army, one inspired by
     Chinese chess); cat tops cut out of his own concept art (`cat_tops.py`, the PDF not in git), weapons moved out; printable tops in two colours (`cat_tops_3d.py`, one 3MF plate, after his notes: staff in the

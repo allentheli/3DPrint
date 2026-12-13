@@ -49,12 +49,13 @@ HEX_CORNER = 0.6          # corner radius of the socket hole and of every plug
 HEX_CHAMFER = 0.3         # at both ends of the hole and on the plug's end
 PLUG_LENGTH = 2.5         # out of the tile or cap
 PLUG_BURIED = 0.5         # the plug also runs this far into its tile or cap, so the two are one solid
-PLUG_FIT = 11.85          # the plug across the flats for the 12.0 mm hole. Tiles first gave 11.88 (between 85 and 90),
-                          # but in play job 3's 11.88 tops were "too tight somehow on the job 3 plate" (Allen,
-                          # 2026-12-12): 11.85. Of the seven cat tops at 11.85 a few were a little loose, but pushed in
-                          # from the band side "it fits good" (2026-12-13): the hole is a little wider at the deck end
-                          # (printed on the plate), so new tops keep 11.85 with a longer plug (cat_tops_3d.PLUG_LENGTH)
-                          # that reaches the tighter end. Job 2's tops had the brief's 11.7 (loose). Use on new tops.
+PLUG_FIT = 11.88          # tested (Allen, 2026-12-13, the plug test plate: "its C"): the plug across the flats for the
+                          # 12.0 mm hole, on a 3.2 mm plug (cat_tops_3d.PLUG_LENGTH) printed upright like the tops.
+                          # Before: tiles gave 11.88 (between 85 and 90); job 3's 11.88 tops (2.5 mm plug) were "too
+                          # tight somehow on the job 3 plate": 11.85; of the cat tops at 11.85 x 2.5 a few were a
+                          # little loose, but from the band side "it fits good" (the hole is wider at the deck end,
+                          # printed on the plate). Plug test (plug_test.py, upright on supports): A 11.85 x 2.5,
+                          # B 11.85 x 3.2, C 11.88 x 3.2, D 11.82 x 3.2; C held best. Use on new tops, 3.2 mm long.
 ARM_WIDTH = 6.0
 ARM_DROP = 1.0            # the arm's underside, past ARM_DROP_FROM, below the cap's underside
 ARM_DROP_FROM = 20.4      # mm from the centre (the base's rim is at 20.0)

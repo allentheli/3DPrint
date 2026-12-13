@@ -4,6 +4,7 @@
 printed exactly like the cat tops (upright, plug-down, the same supports and settings), letter on top:
 A 11.85 x 2.5 mm (the plug of the tops he printed), B 11.85 x 3.2 (the new tops), C 11.88 x 3.2, D 11.82 x 3.2. Push
 each into the deck side of a job 3 base (the way the tops go in), in two or three bases; the best letter goes on the tops.
+Result (2026-12-13): C.
 
 # Battle discs: the bases
 
@@ -19,8 +20,8 @@ and fill (they start on black and white: pick your team's two). The outline is o
 the sides below the top and the plug are the fill colour. Every top already carries 0.12 mm layers, 100% infill,
 elephant foot 0.15 and PLA supports, also as the file's Global settings: **Enable support** on, **Type** normal(auto),
 **On build plate only** on, **Threshold angle** 30, **Top Z distance** 0.24 mm (two layers: the gap that lets PLA
-supports lift off). They print plug-down. The plug is 11.85 mm and 3.2 mm long (longer than job 3's), so it reaches the tighter band end of
-the hole. **File > Open Project**, **Slice plate**, **Print plate**.
+supports lift off). They print plug-down. The plug is 11.88 mm and 3.2 mm long (longer than job 3's, so it reaches the tighter band end of
+the hole): C on the plug test, which held best. **File > Open Project**, **Slice plate**, **Print plate**.
 
 PETG where the supports touch (peels off clean, smoother underside), not stored in the file (a zero gap with PLA
 supports would weld them on): put PETG in a free AMS slot and add it to the **Filament** list with **+**; in the
