@@ -642,3 +642,9 @@ grown 1 mm; laid flat, one layer, 3 mm more between pieces and turned in 30-degr
 213), and 10 mm from the floor to the lid's underside (the tallest pieces, wizard and shield, are 3.5 + 5.0 = 8.5 mm).
 A lid at least 2 mm thick takes the name inlaid 0.6 mm in a second colour. The packing was a scratchpad script (the
 footprints from `output/battle-discs/cat-tops-3d/*.stl`); the layout picture was sent with the reply.
+
+Allen sent a photo of the finished set (2026-12-13, not in git): all 14 pieces, tops glued on their bases, printed
+black outline on white and coloured in by hand with markers, one team in pinks and reds, the other in blues and
+greens. Cat-cats, shields and princesses on round bases, unicorns on hexagons, fairies on flowers, wizards on stars and
+hexagons, mermaids on round. Every piece sits inside the footprint used for the box size (top's shadow plus the 40 mm
+circle), so 215 x 185 x 10 mm inside still holds.
