@@ -133,6 +133,25 @@ printed surface 58.8 deg, 6.8 mm from the photo, 26.2 above contact; 108 cm2 ste
 roll's and bolster's undersides by the table: tree supports, build plate only); base 85.5 cm2. (stand7, before the
 ironing: 2.110 L, plug 65 cm3, 117 cm2.)
 
+Flat bottom (Allen, 2026-12-13: "the bottom can be completely flat actually since we wont see that anyway and could be
+more stable?"): stand10 is stand8 plus `flat_mid=25`. Underneath, the hollow between the front roll's and the
+bolster's contact strips (a 40 mm closing of the strips, where the cloth is at most 25 mm up, kept 12 mm in from the
+strips' ends and rounded 4 mm so no corner shows) is filled straight down to the table (`flat_fill`, smooth-min `flat_k`
+2 mm into the body only; plain faces, the knit lives on the cloth). From the side and from behind it looks as before.
+The front roll keeps its round bottom (filling it shows a plain band at the front) and so does the bolster's back curl:
+the stand tips backward, over the bolster's rear edge, and the middle does not move that edge, so the tap to tip it
+stays 5.1 N (stand alone, shell and 10% infill, 200 g phone; computed from the footprint). `flat_back=15` also fills
+the back curl up to 15 mm (stand9): 7.6 N (8.0 at 20 mm), but a plain band shows low on the back from behind; offered,
+not chosen.
+
+```bash
+/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/stand_solid.py src=lounge_U1h_iron2.npz extra=bolster_B2.npz out=stand10 puck_tilt=0.45 puck_lt=19 puck_back=-43 ch_lim_n0=-46.5 ceil45=1 flat_mid=25
+```
+
+Expected (stand10): 2.183 L, one piece; phone unchanged (58.8 deg / 6.8 / 26.2); flat on the table 182 cm2 (was 85.5;
+184 by a section at 0.1 mm); 57 cm2 steeper than 60 degrees (was 108; 51 below 20 mm). PrusaSlicer with his 0.16 High
+Quality speeds plus infill combination: 28.5 h, 557 g, 77 interface layers (stand8: 31.2 h, 575 g).
+
 Lithophanes (`litho.py`: curved like the plate, 152 x 102 mm, 0.8-3.0 mm, `crop=x0,y0,x1,y1` in photo pixels, the
 height fitted to 146 x 96; `clahe=0.45` lifts faces in shade). Allen's photos stay in `output/knit-gift/photo/`
 (private, never in git): `family3.jpg` (aerial tram, in the stand), `family.jpg` (rose garden) and `family2.jpg`
@@ -159,7 +178,7 @@ at the middle of its back, an undercut climbing at 45 degrees to 23 mm, floor 14
 it out to swap photos.
 
 ```bash
-KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/print_files.py tag=stand8 template=output/knit-gift/template/taipei101-lamp-2-plates.3mf out=output/knit-gift/print
+KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/print_files.py tag=stand10 template=output/knit-gift/template/taipei101-lamp-2-plates.3mf out=output/knit-gift/print
 ```
 
 Writes `knit-stand-fit-test.3mf` (plate 1 gray: tunnel ring, test plug, seat corner; plate 2 white: photo corner) and
@@ -167,12 +186,24 @@ Writes `knit-stand-fit-test.3mf` (plate 1 gray: tunnel ring, test plug, seat cor
 `no-supports-inside` filling the tunnel, light hole and light box 0.6 mm inside their walls: PrusaSlicer's organic
 supports climbed in through the back opening for the light hole's 2 mm top; plate 2 the plug: it does not
 fit beside the stand; plate 3 the tram photo; plate 4 the two spares), the STLs and `pieces.json`. Filament 1 is the
-stand's gray, filament 2 white (his project's list has no gray: he picks the slot when sending). The stand sits 6 mm
-right of the plate's middle (`shift_x`): his X2D has two nozzles and the second cannot reach x < 20.5 (the template's
-`extruder_printable_area`), so the PETG support interface on it reaches everything under the stand. Plate 1's prime
-tower is set at the plate's front edge clear of the stand and its brim (`tower_spot`: 60 mm wide, room for 22 mm deep;
-`bambu_project.write_project(wipe_tower=...)`). The interface lands on about 86 of 855 layers (PrusaSlicer, stand8: 82
-in the first 20 mm, where the pillows curl down to the plate; 4 at 110-120 mm; the stand7 back needed 53 more).
+stand's gray, filament 2 white (his project's list has no gray: he picks the slot when sending). The stand stays
+clear of the bed's left 20.5 mm: his X2D has two nozzles and the second cannot reach x < 20.5 (the template's
+`extruder_printable_area`), so the PETG support interface on it reaches everything under the stand. Prime tower:
+Allen's Bambu Studio warned "Prime Tower is too close to others, and collisions may be caused" wherever he dragged it.
+Bambu checks the tower against each part's 2D convex hull (`Print.cpp`), and the stand's hull nearly fills the plate.
+His tower has rib walls. Before slicing, Bambu checks a square of max(depth limit by height, sqrt(purge / layer x
+infill gap)) + rib width / sqrt(2) = 29.5 + 5.7 = 35.1 mm for the 171 mm stand (`Print::wipe_tower_data`). After
+slicing it checks the real outline (`WipeTowerData::construct_mesh`): the square (about 30 mm: 60 mm3
+`filament_prime_volume_nc` per nozzle switch, two per PETG layer), the rib ends (`rib_section`, filleted), and the
+auto brim (8 mm above 100 mm tall, offset with miter joins), about 50-53 mm in all, its rib outline's corner at
+`wipe_tower_x/y`. `prime_tower_width` does not change a rib-wall tower: side = sqrt(depth x width) with depth
+~ 1/width, so his 60 stays. `tower_place` turns the stand (quarter turns first, then each degree within 10 of them),
+pushes it into each corner and measures the biggest square clear of the hull (+0.5), the stand's brim and x < 20.5.
+No quarter turn has room for 36 + 2 x 8 + 1 mm (0 and 180: 45.5; 90 and 270: 49.5), so the stand is turned 83 degrees,
+at x 29.6-255, y 36.4-255. The tower (corner 29.8, 9.2) sits in the front-left corner in a 54.5 mm free square.
+Checked with Bambu's rules ported to shapely: the pre-slice square (29.5-38.5 mm) clears the hull by 8-19 mm, the
+after-slice outline (tower 28-33 mm) by 4-8 mm, both brims 40 mm apart, all on the bed and at x >= 21.8. Not seen in
+Bambu Studio here. `stand-plate-1-tower.png` is plate 1 from above.
 
 PETG interface set in the file (Allen, 2026-12-13: "can u set up the PETG interphase from ur end?"; `interface=none`
 leaves supports all gray): `bambu_filament.py` puts Bambu's own "Bambu PETG Basic @BBL X2D 0.4 nozzle" preset into

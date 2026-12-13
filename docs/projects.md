@@ -607,5 +607,16 @@ per model and points here. Read a model's entry before changing it, and add to i
   strength?": the stand keeps only infill combination (same gyroid, every second layer, behind 3 walls; PrusaSlicer
   37.3 -> 31.2 h, so about 24-25 h); faster inner speeds (0.2 h), adaptive cubic (3.8 h, 60 g less inside) and 5 top
   layers (0.8 h) were tried and put back.
+  "the bottom can be completely flat actually since we wont see that anyway and could be more stable?": the hidden
+  middle underneath (between the front roll's and the bolster's contact strips) is filled down to the table (stand10):
+  flat area 91 -> 184 cm2, no change from the side or behind, half the steep underside (108 -> 57 cm2), PrusaSlicer
+  28.5 h / 557 g (about 21-23 h in Bambu Studio by his number). The front roll stays round (filling it shows at the
+  front). The stand tips backward over the bolster's rear edge, which the middle does not move (5.1 N tap, as before);
+  filling the back curl too (stand9, `flat_back=15`) gives 7.6 N but shows a plain band low on the back: offered.
+  "it also warned me that prime too tower is too close to others ... cant get rid of that message, not a lot of room":
+  Bambu checks the tower against the stand's convex hull (pre-slice a 35 mm square for this height; after slicing the
+  real rib outline with its 8 mm brim, about 52 mm), and no corner was that big with the stand square to the plate. It
+  is now turned 83 degrees with the tower in the front-left corner (54.5 mm free; his `prime_tower_width` 60 kept, it
+  does not size a rib tower). Checked against Bambu's rules from its source, not in Bambu Studio.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, a
   "Handmade by Allen" tag, the tray and skein print files. Not printed.

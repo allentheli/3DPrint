@@ -1,5 +1,10 @@
 # Changelog
 
+## Knit gift: flat bottom, prime tower fits (2026-12-13)
+
+- The knit stand's hidden middle underneath is filled flat to the table (`stand_solid.py flat_mid=25`, stand10): it stands on twice the area, needs half the supports and prints about 3 h faster in my slicer, and looks the same from the side and behind. Filling the bolster's back curl too (`flat_back`) is there as an option.
+- Plate 1's prime tower no longer touches the stand's outline in Bambu Studio's check: `print_files.tower_place` turns the stand (83 degrees here) and puts the tower in the corner that opens, sized by Bambu's own rules for a rib-wall tower with its brim; `plug_spot` keeps out of the tower; his tower width setting is left alone.
+
 ## Knit gift: smoother back, PETG supports (2026-12-13)
 
 - The stand prints about 16% faster with its look and strength unchanged (Allen: 28-30 h in Bambu Studio, quality first): only its hidden infill is combined, printed every second layer. Faster inside speeds, adaptive cubic infill and fewer top layers were tried and left out (`print_files.py inside=fast` has them).

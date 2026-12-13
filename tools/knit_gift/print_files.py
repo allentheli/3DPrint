@@ -16,8 +16,8 @@ sys.path.insert(0, os.environ.get('KNIT_TOOLS', os.path.join(os.path.dirname(os.
 import bambu_project as BP
 from knit_gift import bambu_filament as BF
 M, CS = m3d.Manifold, m3d.CrossSection
-opt = dict(tag='stand8', template='', out='output/knit-gift/print', photos='litho_fam3,litho_fam1,litho_fam2',
-           names='tram,rose-garden,kitchen', ring_len=14.0, test_plug=10.0, stage='all', shift_x=6.0,
+opt = dict(tag='stand10', template='', out='output/knit-gift/print', photos='litho_fam3,litho_fam1,litho_fam2',
+           names='tram,rose-garden,kitchen', ring_len=14.0, test_plug=10.0, stage='all',
            interface='Bambu PETG Basic @BBL X2D 0.4 nozzle', interface_slot=9, interface_colour='#000000',
            inside='combine')
 for a in sys.argv[1:]:
@@ -254,8 +254,9 @@ def support_blocker(inset=0.6, h=1.0):
     return to_manifold(t.vertices, t.faces)
 
 
-def plug_spot(body_p, plug, margin=6.0, room=11.0):
-    """a place on the bed for the plug clear of the stand's shadow (its 8 mm brim and 3 mm more): rasters at 1 mm"""
+def plug_spot(body_p, plug, margin=6.0, room=11.0, keep_out=None):
+    """a place on the bed for the plug clear of the stand's shadow (its 8 mm brim and 3 mm more) and of `keep_out`
+    (x0, y0, x1, y1: the prime tower and its brim): rasters at 1 mm"""
     from scipy import ndimage
     from scipy.signal import fftconvolve
     from shapely import affinity, contains_xy
@@ -267,6 +268,9 @@ def plug_spot(body_p, plug, margin=6.0, room=11.0):
     occ = ndimage.binary_fill_holes(ndimage.binary_closing(occ, iterations=3))
     yy, xx = np.mgrid[-int(room):int(room) + 1, -int(room):int(room) + 1]
     occ = ndimage.binary_dilation(occ, structure=(xx ** 2 + yy ** 2) <= room ** 2)
+    if keep_out is not None:
+        x0, y0, x1, y1 = (int(np.clip(v, 0, 256)) for v in keep_out)
+        occ[max(x0 - int(room), 0):x1 + int(room), max(y0 - int(room), 0):y1 + int(room)] = True
     hull = MultiPoint(np.asarray(plug.to_mesh().vert_properties)[:, :2]).convex_hull
     gx, gy = np.mgrid[0:256, 0:256] + 0.5
     for turn in range(0, 360, 15):
@@ -289,27 +293,72 @@ def plug_spot(body_p, plug, margin=6.0, room=11.0):
     return None
 
 
-def tower_spot(body_p, w=60.0, room=11.0, margin=3.0):
-    """a spot for the prime tower (Bambu Studio's is 60 mm wide on his X2D) clear of the stand's shadow, its 8 mm brim
-    and 3 mm more: the front-left corner (x, y) of the deepest free 60 mm wide strip, and that depth"""
+def tower_place(body, brim=8.0, tower_brim=8.0, gap=0.5, tower=36.0, res=0.5):
+    """How the stand is turned and where it and its prime tower go on plate 1. Bambu Studio warns "Prime Tower is too
+    close to others, and collisions may be caused" when the tower's outline touches the stand's convex hull (its
+    outline from above with every dent filled in; Print.cpp), and Allen got it wherever he dragged the tower
+    (2026-12-13). His tower has rib walls: before slicing Bambu checks a square of max(depth limit by height,
+    sqrt(purge / layer x infill gap)) + rib width / sqrt(2) = 29.5 + 5.7 = 35.1 mm here (171 mm tall; up to 38.5 in
+    other versions), and after slicing the real outline: the square (about 30 mm: 60 mm3 per nozzle switch, two per
+    PETG layer) with its rib ends, about `tower` mm, plus its auto brim (8 mm all round, `tower_brim`), about 52 mm.
+    prime_tower_width does not change a rib-wall tower (WipeTower.cpp: side = sqrt(depth x width), depth ~ 1/width).
+    So the stand is turned (quarter turns first, then each degree within 10 of them) and pushed into each corner of
+    the bed, and the biggest free square is measured: clear of the hull (+`gap`) and of the stand's brim (`brim` + 1
+    from its footprint), on the bed and where his second nozzle reaches (x >= 20.5; the stand's hull too, for the
+    PETG). The first quarter turn with room for tower + 2 x tower_brim + 1 wins, else the biggest square; the tower
+    is centred in it. Returns the turn (degrees about z), the offset after turning, the tower's front-left corner
+    (wipe_tower_x/y: the rib outline's corner; its brim reaches tower_brim further) and the square's side."""
     from scipy import ndimage
-    from scipy.signal import fftconvolve
-    Vb = np.asarray(body_p.to_mesh().vert_properties)[:, :3]
-    occ = np.zeros((256, 256), bool)
-    ij = np.clip(np.floor(Vb[:, :2]).astype(int), 0, 255)
-    occ[ij[:, 0], ij[:, 1]] = True
-    occ = ndimage.binary_fill_holes(ndimage.binary_closing(occ, iterations=3))
-    yy, xx = np.mgrid[-int(room):int(room) + 1, -int(room):int(room) + 1]
-    occ = ndimage.binary_dilation(occ, structure=(xx ** 2 + yy ** 2) <= room ** 2)
-    occ[:int(20.5) + 1, :] = True                         # his second nozzle cannot reach x < 20.5
-    for d in range(60, 19, -1):
-        hit = fftconvolve(occ.astype(float), np.ones((int(w), d)), mode='valid') > 0.5
-        I, J = np.nonzero(~hit)
-        keep = (I >= margin) & (J >= margin) & (I + w <= 256 - margin) & (J + d <= 256 - margin)
-        if keep.any():
-            k = np.argmin(np.abs(I[keep] + w / 2 - 128))  # nearest the middle of that edge
-            return (float(I[keep][k]), float(J[keep][k])), d
-    return None, 0
+    from scipy.spatial import ConvexHull
+    from shapely.geometry import MultiPoint
+    from shapely import affinity
+    from skimage.draw import polygon as fill_poly
+    V = np.asarray(body.to_mesh().vert_properties)[:, :3]
+    P2 = V[:, :2]
+    hull0 = MultiPoint(P2[ConvexHull(P2).vertices]).convex_hull
+    foot0 = MultiPoint(V[V[:, 2] < 0.3][::3, :2])
+    n = int(256 / res)
+    r = int((brim + 1) / res)
+    yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
+    disk = (xx ** 2 + yy ** 2) <= r * r
+    want = tower + 2 * tower_brim + 1
+
+    def measure(turn):
+        hull = affinity.rotate(hull0, turn, origin=(0, 0))
+        foot = np.asarray([(p.x, p.y) for p in affinity.rotate(foot0, turn, origin=(0, 0)).geoms])
+        hx0, hy0, hx1, hy1 = hull.bounds
+        fx0, fy0, fx1, fy1 = foot[:, 0].min(), foot[:, 1].min(), foot[:, 0].max(), foot[:, 1].max()
+        xlo, xhi = max(21.5 - hx0, brim - fx0), min(255 - hx1, 256 - brim - fx1)        # 1 mm inside the bed
+        ylo, yhi = max(1 - hy0, brim - fy0), min(255 - hy1, 256 - brim - fy1)
+        if xlo > xhi or ylo > yhi:
+            return None
+        best = None
+        hx, hy = np.asarray(hull.buffer(gap).exterior.coords).T
+        for ox in (xlo, xhi):
+            for oy in (ylo, yhi):
+                blk = np.zeros((n, n), bool)
+                rr, cc = fill_poly((hx + ox) / res, (hy + oy) / res, (n, n))
+                blk[rr, cc] = True
+                fb = np.zeros((n, n), bool)
+                ij = np.clip(((foot + [ox, oy]) / res).astype(int), 0, n - 1)
+                fb[ij[:, 0], ij[:, 1]] = True
+                blk |= ndimage.binary_dilation(fb, structure=disk)
+                blk[:int(np.ceil(20.5 / res)), :] = True
+                cd = ndimage.distance_transform_cdt(np.pad(~blk, 1), metric='chessboard')[1:-1, 1:-1]
+                k = np.unravel_index(np.argmax(cd), cd.shape)
+                side = (2 * cd[k] - 1) * res
+                if best is None or side > best[0]:
+                    c = ((k[0] + 0.5) * res - tower / 2, (k[1] + 0.5) * res - tower / 2)
+                    best = (side, turn, np.array([ox, oy, 0.0]), c)
+        return best
+
+    found = [f for f in map(measure, (0, 90, 270, 180)) if f is not None]
+    fit = [f for f in found if f[0] >= want]
+    if not fit:
+        found += [f for f in map(measure, [q + d for q in (0, 90, 270, 180) for d in range(-10, 11) if d])
+                  if f is not None]
+    side, turn, off, corner = fit[0] if fit else max(found, key=lambda f: (f[0], -abs((f[1] + 45) % 90 - 45)))
+    return turn, off, (round(float(corner[0]), 1), round(float(corner[1]), 1)), round(float(side), 1)
 
 
 if __name__ == '__main__':
@@ -346,12 +395,13 @@ if __name__ == '__main__':
 
     # ---- the stand: body (+ plug if it fits beside it), the tram photo, the two spares
     bb = body.bounding_box()
-    # 6 mm right of the middle: his X2D's second nozzle cannot reach x < 20.5, so a support interface filament on it
-    # (PETG, if he uses it) can reach everything under the stand
-    off = [128 + opt['shift_x'] - (bb[0] + bb[3]) / 2, 128 - (bb[1] + bb[4]) / 2, 0]
-    body_p = body.translate(off)
-    best = plug_spot(body_p, plug)
-    blocker_p = support_blocker().translate(off)
+    # turned and placed so the prime tower gets a free corner (tower_place); the whole stand stays where his X2D's
+    # second nozzle reaches (x >= 20.5), so the PETG interface on it reaches everything under the stand
+    turn, off, spot, side = tower_place(body)
+    body_p = body.rotate([0, 0, turn]).translate(off)
+    tw = (spot[0] - 8.0, spot[1] - 8.0, spot[0] + 36.0 + 8.0, spot[1] + 36.0 + 8.0)       # tower with its brim
+    best = plug_spot(body_p, plug, keep_out=tw)
+    blocker_p = support_blocker().rotate([0, 0, turn]).translate(off)
     objs = [dict(name='knit-stand', plate=1, settings=STAND_BODY,
                  parts=[('knit-stand', body_p, GRAY), ('no-supports-inside', blocker_p, GRAY, 'support_blocker')])]
     names = ['stand (gray)']
@@ -371,9 +421,8 @@ if __name__ == '__main__':
         objs.append(dict(name=f'photo-{n_}', plate=pn + 1, settings=PHOTO,
                          parts=[(f'photo-{n_}', on_bed(m_, 128, 95 + 66 * i), WHITE)]))
     names.append('spare photos (white)')
-    spot, depth = tower_spot(body_p)
-    if spot:
-        print('prime tower spot on plate 1 (if a second filament is used): corner at', spot, f'room for {depth} mm deep')
+    print(f'stand turned {turn} degrees, on plate 1 at', np.round(body_p.bounding_box(), 1), '; prime tower corner at',
+          spot, f'(36 mm, 52 with its brim) in a free {side} mm square clear of the stand\'s hull')
     edit = plates = None
     if opt['interface'] not in ('', 'none') and tpl:
         k = opt['interface_slot']

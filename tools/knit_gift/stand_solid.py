@@ -16,7 +16,8 @@ W = os.environ.get('KNIT_WORK', 'output/knit-gift/work').rstrip('/') + '/'
 opt = dict(src='lounge_F4.npz', press='press_U1h.json', pitch=0.5, k=8.0, zcut=3.0, amp=0.75, out='stand1', loops=3,
            litho_t=3.0, litho_front=0.5, rec_w=152.6, rec_h=102.6, rec_r=10.0, gap_litho=0.3, litho_bite=0.1,
            ch_w=146.6, ch_h=96.6, ch_r=7.0, ch_back=-45.0, ch_wall=2.0, skin=3.0,
-           puck_d=59.8, puck_h=8.5, puck_lt=-3.0, puck_back=-53.5, puck_tilt=0.29, gap=0.2, rib_bite=0.1, win_w=146.0, win_h=96.0, win_r=9.0, extra='', cable='slot', ch_lim_t0=-10.0, ch_lim_n0=0.0, ch_lim_t1=-45.0, ch_lim_n1=-40.0, ceil45=0)
+           puck_d=59.8, puck_h=8.5, puck_lt=-3.0, puck_back=-53.5, puck_tilt=0.29, gap=0.2, rib_bite=0.1, win_w=146.0, win_h=96.0, win_r=9.0, extra='', cable='slot', ch_lim_t0=-10.0, ch_lim_n0=0.0, ch_lim_t1=-45.0, ch_lim_n1=-40.0, ceil45=0,
+           flat_mid=0.0, flat_back=0.0, flat_r=40.0, flat_k=2.0, flat_inset=12.0, flat_round=4.0)
 opt['ledge'] = opt['litho_front'] - opt['litho_t']
 for a in sys.argv[1:]:
     k, v = a.split('='); opt[k] = type(opt[k])(v) if k in opt else v
@@ -296,6 +297,40 @@ def Sbase_at(P):
     return map_coordinates(SB['S'], g, order=1, mode='nearest')
 
 
+def flat_fill(S, lo, h, X, Y):
+    """Allen (2026-12-13): "the bottom can be completely flat actually since we wont see that anyway and could be more
+    stable?" Fill the hollows under the stand straight down to the table where nobody sees them: between the front roll's
+    and the back bolster's contact strips (a closing of radius flat_r over the strips, where the cloth is at most
+    flat_mid mm up), and, with flat_back, under the bolster's back curl up to flat_back mm (it moves the edge it would
+    tip over backward, but shows as a plain band from behind; the front roll keeps its round look). Returns the fill as (2D signed distance, top z): the fill reaches
+    1.5 mm into the cloth above it, so the smooth union leaves no seam; its faces are plain (no knit, off the cloth)."""
+    zc = opt['zcut']
+    z = lo[2] + (np.arange(S.shape[2]) + 0.5) * h
+    k0 = int(np.searchsorted(z, zc)); nz = int(60 / h)
+    occ = S[:, :, k0:k0 + nz] < 0
+    anyo = occ.any(2)
+    gap = np.where(anyo, occ.argmax(2) * h, 1e9)
+    base = anyo & (gap == 0)
+    r = int(round(opt['flat_r'] / h)); disk = np.hypot(*np.mgrid[-r:r + 1, -r:r + 1]) <= r
+    closed = ndimage.binary_closing(np.pad(base, r), structure=disk)[r:-r, r:-r]
+    yb = Y[base]; ymid = np.median(yb[yb > np.median(yb)])          # the middle of the bolster's contact strip
+    # kept flat_inset mm in from the ends of the contact strips: the rolls' ends keep their curl (a fill there shows as a
+    # plain block from the side: stand9's renders), and the middle fill's end faces stay in the shadow under the neck
+    front_x, back_x = X[base & (Y < np.median(yb))], X[base & (Y > np.median(yb))]
+    xin = (X > max(front_x.min(), back_x.min()) + opt['flat_inset']) & (X < min(front_x.max(), back_x.max()) - opt['flat_inset'])
+    xb = (X > back_x.min() + opt['flat_inset']) & (X < back_x.max() - opt['flat_inset'])
+    fill = (closed & (gap <= opt['flat_mid']) & xin) | ((gap <= opt['flat_back']) & (Y > ymid) & xb)
+    rr = int(round(opt['flat_round'] / h)); dk = np.hypot(*np.mgrid[-rr:rr + 1, -rr:rr + 1]) <= rr
+    fill = ndimage.binary_opening(ndimage.binary_closing(np.pad(fill, rr), structure=dk), structure=dk)[rr:-rr, rr:-rr]
+    region = base | (fill & (gap <= max(opt['flat_mid'], opt['flat_back'])))   # rounded outline, still under the cloth
+    region = ndimage.binary_opening(region, structure=np.ones((3, 3)))   # no single-voxel slivers
+    sd = (ndimage.distance_transform_edt(~region) - ndimage.distance_transform_edt(region)) * h
+    top = zc + np.where(region, gap, 0) + 1.5
+    log('flat bottom: %.0f cm2 on the table (was %.0f), bolster strip middle y %.1f' % (region.sum() * h * h / 100,
+                                                                                         base.sum() * h * h / 100, ymid))
+    return sd, top
+
+
 def mc(S, lo, h, level=0.0):
     from skimage.measure import marching_cubes
     Vm, Fm, _, _ = marching_cubes(S, level=level, spacing=(h, h, h), allow_degenerate=False)
@@ -320,13 +355,15 @@ if __name__ == '__main__':
     Sbody = np.empty_like(S); Splug = np.empty_like(S)
     xs = lo[0] + (np.arange(n[0]) + 0.5) * h; ys = lo[1] + (np.arange(n[1]) + 0.5) * h
     X, Y = np.meshgrid(xs, ys, indexing='ij')
+    flat = flat_fill(S, lo, h, X, Y) if (opt['flat_mid'] > 0 or opt['flat_back'] > 0) else None
     for kz in range(n[2]):
         z = lo[2] + (kz + 0.5) * h
         P = np.stack([X.ravel(), Y.ravel(), np.full(X.size, z)], 1)
         s = S[:, :, kz].ravel()
         rec, cham, tun = cutters(P, s)
         base = opt['zcut'] - z
-        Sbody[:, :, kz] = np.maximum.reduce([s, -rec, -cham, -tun, np.full_like(s, base)]).reshape(X.shape)
+        sb = s if flat is None else smin(s, np.maximum(flat[0], z - flat[1]).ravel(), opt['flat_k'])
+        Sbody[:, :, kz] = np.maximum.reduce([sb, -rec, -cham, -tun, np.full_like(s, base)]).reshape(X.shape)
         Splug[:, :, kz] = np.maximum.reduce([s, plug_shape(P, s), np.full_like(s, base)]).reshape(X.shape)
     log('cuts done')
     np.save(W + f'{tag}_S.npy', S)
