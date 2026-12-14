@@ -400,3 +400,9 @@ out of the printer so people know what the printer looks like
 
 keep working at it
 I am thinking whether we should share the box, I am concern about the license on it
+
+## Compare with the print files; our own box (Allen, 2026-12-14, word for word)
+
+u need to compare it to the print files, some of them are off
+
+ok design it so it looks similar enough that I dont need to print another box

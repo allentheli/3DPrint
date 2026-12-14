@@ -96,7 +96,7 @@ In the schoolyard every game of 鬥片 came with its own rules, argued out befor
 WHAT IS IN THE FILE
 • Plate 1: one team's seven cat tops, in two colours (black outline, white for colouring in).
 • Plate 2: one team's seven bases (four round, a hexagon, a star and a flower), each named after the cat it goes under.
-• Plate 3: the storage box, with a divider down the middle: one side per team.
+• Plate 3: the storage box (120 x 105 x 30 mm), with a divider down the middle: one side per team.
 • Plate 4: the box's sliding lid, with FLICK CLASH, 彈指之鬥 and 現代鬥片 and two cats inlaid flush in a second colour.
 Print plates 1 and 2 once for each team, so twice for a full game, plus plates 3 and 4 once.
 
@@ -107,7 +107,7 @@ Plate 1, the cat tops
 Plate 2, the bases
 • PLA in one colour (ours are white). 0.12 mm layers, 100% infill, elephant foot compensation 0.15 mm. They print upside down, the sloped side up. No supports.
 Plate 3, the box
-• PLA in one colour. 0.2 mm layers. No supports.
+• PLA in one colour. 0.2 mm layers. No supports. The lid slides in a dovetail track along the top of the box (0.3 mm of play each side).
 Plate 4, the lid
 • PLA in two colours, one for the lid and one for the writing and the cats. 0.2 mm layers, Arachne walls for the small letters. It needs supports under its edge, where the lid overhangs the tongue that slides in the box (set in the file).
 
@@ -129,7 +129,6 @@ BILL OF MATERIALS (if you tick the option to add one; "list other parts")
 • Acrylic paint markers, any colours, for colouring the cats.
 
 CREDITS (paste at the end of the description)
-• The storage box was made with MakerWorld's parametric "Customizable Box with Slide Lid" (model 1613400); the lid's lettering and cats are added on it.
 • The history comes from the Taiwan Toy Museum, the National Museum of Taiwan History and players' own memories of 鬥片 and 拼拼.
 • Lettering in Inter and Noto Sans CJK (SIL Open Font License).
 

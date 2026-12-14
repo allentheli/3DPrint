@@ -246,3 +246,71 @@ def test_as_printed_photo_takes_out_marker_and_keeps_lines_and_table():
     assert (out[same] == img[same]).all()                              # nothing else touched
     assert not changed[:, :80].any() and not changed[20:27, 40:47].any()   # the table and its speck untouched
     assert not changed[150, 300:315].any()                             # the white base untouched
+
+
+def test_own_box_is_his_size_and_the_lid_slides_but_does_not_lift():
+    """Our own storage box (own_box.py, for MakerWorld): 120 x 105 x 30 mm like his, the lid 6.5 mm tall, the lid in
+    place overlaps nothing, slides out of the open end, and the dovetail holds it down."""
+    import own_box as OB
+
+    box = OB.box()
+    lid, floor, floor_z = OB.lid()
+    bb, lb = box.bounding_box(), lid.bounding_box()
+    assert np.allclose(np.subtract(bb[3:], bb[:3]), (120, 105, 30), atol=0.01)
+    assert np.allclose(np.subtract(lb[3:], lb[:3]), (120, 105, 6.5), atol=0.01)
+    assert len(box.decompose()) == 1 and len(lid.decompose()) == 1
+    assert (box ^ lid).volume() < 1e-3
+    t = OB.tongue()
+    assert all((t.translate((dx, 0, 0)) ^ box).volume() < 1e-3 for dx in (1, 30, 60, 90, 121))
+    assert (t.translate((0, 0, 1.0)) ^ box).volume() > 1.0
+    fb = floor.bounds()
+    assert abs((fb[2] - fb[0]) - 114.2) < 0.01 and abs((fb[3] - fb[1]) - 99.2) < 0.01   # his recess: the same art
+
+
+def test_as_printed_photo_takes_black_and_white_from_the_print_file():
+    """A made-up top (a round cat with an outline and a ring eye) photographed turned 10 degrees on a white base,
+    with the kids' paint over part of its outline and black paint filling its eye: matched to its print file, the
+    outline comes back black and the eye's inside white, as printed."""
+    import cv2
+    import as_printed_photo as AP
+
+    px_mm = 36.45
+    n = 1100
+    yy, xx = np.mgrid[0:n, 0:n]
+    r = np.hypot(xx - n / 2, yy - n / 2) / px_mm
+    re = np.hypot(xx - n / 2 - 5 * px_mm, yy - n / 2 + 4 * px_mm) / px_mm
+    labels = np.full((n, n), -1, np.int8)
+    labels[r <= 13] = 1
+    labels[(r <= 13) & (r > 12)] = 0                                    # the outline
+    labels[(re <= 2.2) & (re > 1.4)] = 0                                # a ring eye
+    labels[(np.abs(xx - n / 2) < 0.5 * px_mm) & (yy > n / 2) & (r < 12)] = 0   # a line down the middle
+    view = dict(labels=labels, kinds=np.ones((n, n), np.uint8), px_mm=px_mm)
+
+    # the photo: 8 px a mm, turned 10 degrees, on a white base on wood
+    s = 8.0
+    A = cv2.getRotationMatrix2D((n / 2, n / 2), 10, s / px_mm)
+    A[:, 2] += np.array([300, 250]) - np.array([n / 2, n / 2])
+    img = np.zeros((500, 600, 3), np.uint8)
+    img[:] = (70, 150, 200)
+    cv2.circle(img, (300, 250), int(20 * s), (238, 240, 236), -1)
+    top = cv2.warpAffine((labels >= 0).astype(np.float32), A, (600, 500)) > 0.5
+    line = cv2.warpAffine((labels == 0).astype(np.float32), A, (600, 500)) > 0.5
+    img[top] = (238, 240, 236)
+    img[line] = (20, 20, 22)
+    printed_line = line.copy()
+    eye = cv2.warpAffine((re <= 1.4).astype(np.float32), A, (600, 500)) > 0.5
+    painted = line & (np.arange(600)[None, :] < 230)                    # red paint over the outline's left side
+    img[painted] = (40, 40, 200)
+    img[eye] = (20, 20, 22)                                             # the eye filled in with black paint
+    rng = np.random.default_rng(2)
+    img = np.clip(img + rng.normal(0, 2, img.shape), 0, 255).astype(np.uint8)
+
+    out, _, _ = AP.as_printed(img)
+    report = []
+    out, on_tops, fb = AP.paint_tops(img, out, {"cat": view}, report)
+    assert report and report[0].startswith("cat: matched")
+    core = cv2.erode(painted.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+    assert out[core].max(axis=1).mean() < 70                           # the painted-over outline is black again
+    inner = cv2.erode(eye.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+    assert out[inner].min(axis=1).mean() > 200                          # the filled-in eye is white again
+    assert (out[:, :100] == img[:, :100]).all()                         # the table untouched

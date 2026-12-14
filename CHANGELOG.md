@@ -13,6 +13,9 @@
 - `battle-discs/as_printed_photo.py`: turns a photo of hand-coloured pieces back into how they came off the printer
   (plain image processing: marker becomes the white plastic around it; lines, bases and table untouched), for a
   before-and-after picture on the page.
+  Each top is matched to its print file, so lines the paint covered come back and paint added in black goes.
+- `battle-discs/own_box.py`: our own storage box and lid for the MakerWorld file, the same size and look as Allen's
+  printed box (his came from a MakerWorld customizer, so it is not ours to share).
 - The lid stays as printed (Allen); `cat_tops_3d.tops_objects` shared by the tops plate and the MakerWorld file.
 
 ## Battle disc game: Flick Clash 彈指之鬥 and its storage box (2026-12-13)

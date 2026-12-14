@@ -781,3 +781,30 @@ suggests swapping in a real photo of an uncoloured set. Test: `test_as_printed_p
 
 Allen also asked whether to share the box at all, worried about its licence (it was made with MakerWorld's customizer
 from model 1613400, so it is a derivative of that model; I cannot open MakerWorld to see the licence).
+
+Allen: "u need to compare it to the print files, some of them are off". Right: acrylic markers are opaque, so the kids'
+paint covered printed lines (the wizard's hat outline, the shield's arc dots and helmet line, some of the unicorn's tail
+lines) and added black of its own (the wizard's eyes filled in), and the photo-only edit kept what it saw. Now
+`as_printed_photo.py` also matches every top in the photo to its print file (`top_views`: the top seen from above as
+`cat_tops_3d.build` makes it, black outline and white) and takes the black and white from the file: a coarse search
+(turn, size, place) on the photo at half size, then a close fit (ECC: affine, then a homography for the camera's
+angle) on the black lines; the print files are tried in order until one fits for sure (0.9), the closest wins. The
+hat and the shield's wall stand up to 5 mm, so they show shifted in a photo taken at an angle: they are matched again
+on their own (the shield's wall was; the wizard's hat has no printed line left to match, so it stays with the rest,
+up to about 2 mm off). Where the photo already agrees with the file, its own pixels are kept (highlights, grain);
+elsewhere black or white plastic is made from the photo's own nearby black and white. Fits on his photo: cat-cat 0.96,
+mermaid 0.95, fairy 0.94, princess 0.93, unicorn 0.88, shield 0.83, wizard 0.82 (1 is a perfect match). About 2.5
+minutes. `--photo-only` skips the print files. A made-up piece with painted-over lines tests it (no private files).
+
+Allen, on sharing the box: "ok design it so it looks similar enough that I dont need to print another box". His box
+came from a MakerWorld customizer (model 1613400), a remix of someone else's model, so `own_box.py` draws our own from
+scratch to the same outside size and look: 120 x 105 x 30 mm, 4 mm walls, 2 mm floor, rounded upright corners (3 mm),
+a 2.5 mm chamfer round the bottom, a 2 mm divider, the open end's wall stopping under the track; the lid 6.5 mm tall
+(tongue 3.5, plate 1, rim 2 mm tall and 2.9 wide round the recess), the recess floor the size of his, so the lid art
+(`box_lid.art`) is the same. The track is my own dovetail: the tongue reaches 1.6 mm under the walls at its foot,
+straight for its top 1 mm, 0.3 mm play each side and 0.2 below (a usual slide-lid number, not tested on this box);
+the track's undercut leans 33 degrees from upright, so the box prints with no supports. Checks: each part one solid,
+the lid in place overlaps nothing, slides out of the open end, cannot lift out; no overhang on the box needs supports.
+Box 92 g, lid 67 g, art 1.2 g at full density. `makerworld_set.py` now uses it for plates 3 and 4 (`--box <his file>`
+puts his back, for his own use); the page text no longer credits the customizer, and box.png and the manual show the
+new box.

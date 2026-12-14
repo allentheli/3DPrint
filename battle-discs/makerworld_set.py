@@ -10,8 +10,10 @@ Look at the pictures to figure out which base goes into which character top, and
 - Plate 2, one team's bases: seven of the final bases (job 3's), each named after its cat and laid out like the tops on
   plate 1. From his photo of the finished set (2026-12-13): cat-cat, shield cat, princess cat and mermaid cat on round
   bases (so four round), unicorn cat on the hexagon, fairy cat on the flower, wizard cat on the star.
-- Plate 3, the storage box (his MakerWorld customizer box with its divider; `box_lid.py`); plate 4 its lid with the
-  name and the two cat-cats inlaid. (Box and lid apart: the box then prints in one colour with no prime tower and no
+- Plate 3, the storage box with its divider; plate 4 its lid with the name and the two cat-cats inlaid. Our own box
+  (`own_box.py`, drawn to look like his printed one: Allen, 2026-12-14, worried about sharing the customizer box's
+  licence: "ok design it so it looks similar enough that I dont need to print another box"); `--box <his file>` puts
+  his customizer box (`box_lid.py`) there instead, for his own use only. (Box and lid apart: the box then prints in one colour with no prime tower and no
   supports; the lid needs both.)
 
 Plates 1 and 2 make one team: print them once per team. Bambu Studio puts four plates in a 2 x 2 grid, so the file is
@@ -19,7 +21,7 @@ two 2-plate projects (tops and bases; box and lid) merged (`bambu_project.merge_
 `docs/makerworld/flick-clash.txt`; `tools/makerworld_pack.py --model flick-clash` copies this file with the page title
 and print profile filled in, plus the pictures, into `output/makerworld-flick-clash/`.
 
-    python battle-discs/makerworld_set.py <his box .3mf> --template <his X2D project> [--cutouts output/battle-discs/cat-tops]
+    python battle-discs/makerworld_set.py --template <his X2D project> [--cutouts output/battle-discs/cat-tops]
 
 writes output/battle-discs/makerworld/: `flick-clash.3mf`, the pictures (`teams.png`: two teams facing each other,
 `which-base.png`: each cat over its base, `box.png`: the box with its lid slid half open) and checks.json.
@@ -43,6 +45,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT / "tools"))
 import bambu_project as BP  # noqa: E402
 import box_lid as BL  # noqa: E402
+import own_box as OB  # noqa: E402
 import cat_tops_3d as CT  # noqa: E402
 import job2 as J2  # noqa: E402
 
@@ -95,10 +98,10 @@ def bases_plate(template: Path | None, plate: int = 2) -> tuple[list[dict], list
     return objects, problems
 
 
-def box_plates(box: Path, cutouts: Path) -> tuple[list[dict], list[str], dict]:
+def box_plates(box: Path | None, cutouts: Path) -> tuple[list[dict], list[str], dict]:
     """Plate 1 the box with its divider (one colour, no supports), plate 2 the lid with its art (supports under its
-    ledge), clear of the prime tower."""
-    P = BL.lid_parts(box, cutouts)
+    ledge), clear of the prime tower. Our own box (`own_box.py`), or his customizer box if `box` is given."""
+    P = OB.lid_parts(cutouts) if box is None else BL.lid_parts(box, cutouts)
     B = P["bodies"]
     bb, lb = B["box"].bounding_box(), P["lid"].bounding_box()
     to_box = (BP.BED / 2 - (bb[0] + bb[3]) / 2, BP.BED / 2 - (bb[1] + bb[4]) / 2, -bb[2])
@@ -108,7 +111,7 @@ def box_plates(box: Path, cutouts: Path) -> tuple[list[dict], list[str], dict]:
                     parts=[("box", box_m, BL.BOX_FILAMENT)]),
                dict(name="Flick Clash lid", plate=2, settings=BL.LID_SETTINGS,
                     parts=[("lid", lid_m, BL.BOX_FILAMENT), ("name and cats", art_m, BL.ART_FILAMENT)])]
-    problems = []
+    problems = OB.checks(P) if box is None else []
     for name, m in (("box", box_m), ("lid", lid_m), ("art", art_m)):
         b = m.bounding_box()
         if m.status() != m3d.Error.NoError or m.is_empty():
@@ -219,7 +222,8 @@ def pictures(out: Path, tops: dict, P: dict) -> list[Path]:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("box", type=Path, help="his slide-lid box file from MakerWorld's customizer (.3mf)")
+    ap.add_argument("--box", type=Path, help="his customizer box file instead of our own box (his use only: not ours "
+                    "to share)")
     ap.add_argument("--template", type=Path, required=True, help="his X2D project (four plates need its settings)")
     ap.add_argument("--cutouts", type=Path, default=ROOT / "output" / "battle-discs" / "cat-tops")
     ap.add_argument("--out", type=Path, default=OUT)
