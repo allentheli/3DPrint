@@ -14,7 +14,9 @@ around the opening its top is made one level flat ledge at rim_z (cut where the 
 df_out mm from the floor's outline where it dipped), with tray walls (wall_deg, a rb foot, a k_in rounded lip) down to
 the flat floor. The flat top, the walls and the floor carry the knit as one flat panel unrolled down the walls
 (stitches the pillow's size), sewn to the pillow by a plain seam 2 mm below the top, just under its rounded outer edge.
-    python tray_solid.py [src=trayC7.npz] [pitch=0.5] [ang=45] [out=tray1] [ledge=1 rim_z=59 df_out=19]"""
+knit_fill=1: the knit also on the printable fill (the 45-degree band under the pillow's lower curve, which shows from
+the side), at that fraction of the full depth.
+    python tray_solid.py [src=trayC7.npz] [pitch=0.5] [ang=45] [out=tray1] [ledge=1 rim_z=59 df_out=19] [knit_fill=1]"""
 import sys, os, json, numpy as np, trimesh
 from scipy import ndimage
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -24,7 +26,7 @@ from scipy.spatial import cKDTree
 
 opt = dict(src='trayC7.npz', pitch=0.5, ang=45.0, zcut=1.0, amp=0.75, out='tray1', max_edge=0.9, band=4.0, fill_k=3.0,
            knit_under=1.0, blur=1.0, ledge=0, rim_z=59.0, df_out=19.0, wall_deg=75.0, rb=5.0, k_in=3.0, k_cap=2.0,
-           k_fill=3.0, seam_w=1.0, su=1.04, sv=1.09)
+           k_fill=3.0, seam_w=1.0, su=1.04, sv=1.09, knit_fill=0.0)
 for a in sys.argv[1:]:
     k, v = a.split('=', 1); opt[k] = type(opt[k])(v) if k in opt else v
 
@@ -92,9 +94,25 @@ log('marching cubes', len(Vm), 'verts', len(Fm), 'faces')
 # ---- knit in the fabric's own coordinates
 mm = trimesh.Trimesh(Vm, Fm, process=False); Nm = mm.vertex_normals
 uv, dd, ii = fabric_uv(Vm, Vd, uvd, Jd)
+under = np.zeros(len(Vm), bool)
+if opt['knit_fill'] > 0:
+    # knit_fill (Allen, 2026-12-14: "the bottom sides of the tray has no knitted texture?"): the printable fill under the
+    # pillow's lower curve shows from the side, so it gets the knit of the cloth straight above it (the bag's bottom
+    # panel), each point taking the fabric coordinates where a vertical line meets the cloth's underside
+    idn = np.where(Nd[:, 2] < -0.05)[0]
+    dxy, jn = cKDTree(Vd[idn, :2]).query(Vm[:, :2], workers=4)
+    j = idn[jn]
+    dlt = np.zeros((len(Vm), 3)); dlt[:, :2] = Vm[:, :2] - Vd[j, :2]
+    dlt[:, 2] = -(Nd[j, 0] * dlt[:, 0] + Nd[j, 1] * dlt[:, 1]) / Nd[j, 2]      # along the cloth's tangent plane
+    zc = Vd[j, 2] + dlt[:, 2]
+    under = (dd > 0.3) & (zc > Vm[:, 2] + 0.3) & (dxy < 2.0)
+    uvp = uvd[j] + np.einsum('mij,mj->mi', Jd[j], dlt)
+    w = np.clip((dd - 0.3) / 0.7, 0, 1)[:, None]
+    uv[under] = uv[under] * (1 - w[under]) + uvp[under] * w[under]
+    log('knit carried down onto the printable fill: %d vertices' % under.sum())
 ds = np.minimum.reduce([TW / 2 - np.abs(uv[:, 0]), uv[:, 1], TL - uv[:, 1]])   # distance to the bag seam in the pattern
 fade = np.clip((ds - 1.5) / 3.5, 0, 1)
-fade *= np.clip(1 - (dd - 0.3) / 1.0, 0, 1)               # on the cloth only (not the added underside, not the base)
+fade *= np.where(under, opt['knit_fill'], np.clip(1 - (dd - 0.3) / 1.0, 0, 1))   # on the cloth (and the fill, knit_fill)
 fade *= np.clip((Vm[:, 2] - opt['zcut'] - 0.3) / 2.0, 0, 1)
 fade *= np.where(pnd[ii] < -0.5, opt['knit_under'], 1.0)  # the bottom panel (knit_under=0: plain underneath)
 if opt['ledge']:
@@ -119,7 +137,7 @@ if opt['ledge']:
     uv[panel, 0] = pu[panel] * opt['su']; uv[panel, 1] = pv[panel] * opt['sv']
     fade = np.clip((ds - 1.5) / 3.5, 0, 1)
     fade = np.where(panel, 1.0, fade)
-    fade *= np.where(zv < zf - 2.0, np.clip(1 - (dd - 0.3) / 1.0, 0, 1), 1.0)
+    fade *= np.where(zv < zf - 2.0, np.where(under, opt['knit_fill'], np.clip(1 - (dd - 0.3) / 1.0, 0, 1)), 1.0)
     fade *= np.where(in_dish, 1.0, np.clip((np.abs(zv - (Hr - 2.0)) - 0.3) / opt['seam_w'], 0, 1))   # the seam
     fade *= np.where(in_dish, np.clip((np.hypot(dfv, zv - zf) - 1.5) / 2.5, 0, 1), 1.0)  # floor seam
     fade *= np.clip((zv - opt['zcut'] - 0.3) / 2.0, 0, 1)
