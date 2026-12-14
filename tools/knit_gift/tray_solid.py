@@ -14,9 +14,10 @@ around the opening its top is made one level flat ledge at rim_z (cut where the 
 df_out mm from the floor's outline where it dipped), with tray walls (wall_deg, a rb foot, a k_in rounded lip) down to
 the flat floor. The flat top, the walls and the floor carry the knit as one flat panel unrolled down the walls
 (stitches the pillow's size), sewn to the pillow by a plain seam 2 mm below the top, just under its rounded outer edge.
-knit_fill=1: the knit also on the printable fill (the 45-degree band under the pillow's lower curve, which shows from
-the side), at that fraction of the full depth.
-    python tray_solid.py [src=trayC7.npz] [pitch=0.5] [ang=45] [out=tray1] [ledge=1 rim_z=59 df_out=19] [knit_fill=1]"""
+knit_fill=0.6: the knit also on the printable fill (the 45-degree band under the pillow's lower curve, which shows from
+the side), at that fraction of the full depth (0.6 keeps the bumps' undersides to specks); fill_blur=1.5 smooths the
+fill's 0.5 mm layer steps first (sigma in voxels).
+    python tray_solid.py [src=trayC7.npz] [pitch=0.5] [ang=45] [out=tray1] [ledge=1 rim_z=59 df_out=19] [knit_fill=0.6 fill_blur=1.5]"""
 import sys, os, json, numpy as np, trimesh
 from scipy import ndimage
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -26,7 +27,7 @@ from scipy.spatial import cKDTree
 
 opt = dict(src='trayC7.npz', pitch=0.5, ang=45.0, zcut=1.0, amp=0.75, out='tray1', max_edge=0.9, band=4.0, fill_k=3.0,
            knit_under=1.0, blur=1.0, ledge=0, rim_z=59.0, df_out=19.0, wall_deg=75.0, rb=5.0, k_in=3.0, k_cap=2.0,
-           k_fill=3.0, seam_w=1.0, su=1.04, sv=1.09, knit_fill=0.0)
+           k_fill=3.0, seam_w=1.0, su=1.04, sv=1.09, knit_fill=0.0, fill_blur=0.0, kv=1.05, corner_w=0.6)
 for a in sys.argv[1:]:
     k, v = a.split('=', 1); opt[k] = type(opt[k])(v) if k in opt else v
 
@@ -84,6 +85,9 @@ if opt['ledge']:
 # ---- printable underside: top down, each layer holds the one above eroded by h*tan(ang)
 Sf, added = printable_fill(S, h, opt['ang'], opt['band'], opt['fill_k'])
 log('underside fill: %.1f cm3 added under the cushion' % (added / 1e3))
+if opt['fill_blur'] > 0:                                  # the fill is built layer by layer: smooth its 0.5 mm steps
+    wgt = np.clip(2 * ndimage.gaussian_filter((Sf < S - 0.05).astype(np.float32), 2.0), 0, 1)
+    Sf = Sf * (1 - wgt) + ndimage.gaussian_filter(Sf, opt['fill_blur']) * wgt
 
 # ---- flat base
 z = lo[2] + (np.arange(n[2]) + 0.5) * h
@@ -94,25 +98,45 @@ log('marching cubes', len(Vm), 'verts', len(Fm), 'faces')
 # ---- knit in the fabric's own coordinates
 mm = trimesh.Trimesh(Vm, Fm, process=False); Nm = mm.vertex_normals
 uv, dd, ii = fabric_uv(Vm, Vd, uvd, Jd)
-under = np.zeros(len(Vm), bool)
+ds0 = np.minimum.reduce([TW / 2 - np.abs(uv[:, 0]), uv[:, 1], TL - uv[:, 1]])  # distance to the bag seam in the pattern
+afac = np.ones(len(Vm)); corner = np.ones(len(Vm))
 if opt['knit_fill'] > 0:
-    # knit_fill (Allen, 2026-12-14: "the bottom sides of the tray has no knitted texture?"): the printable fill under the
-    # pillow's lower curve shows from the side, so it gets the knit of the cloth straight above it (the bag's bottom
-    # panel), each point taking the fabric coordinates where a vertical line meets the cloth's underside
-    idn = np.where(Nd[:, 2] < -0.05)[0]
-    dxy, jn = cKDTree(Vd[idn, :2]).query(Vm[:, :2], workers=4)
-    j = idn[jn]
-    dlt = np.zeros((len(Vm), 3)); dlt[:, :2] = Vm[:, :2] - Vd[j, :2]
-    dlt[:, 2] = -(Nd[j, 0] * dlt[:, 0] + Nd[j, 1] * dlt[:, 1]) / Nd[j, 2]      # along the cloth's tangent plane
-    zc = Vd[j, 2] + dlt[:, 2]
-    under = (dd > 0.3) & (zc > Vm[:, 2] + 0.3) & (dxy < 2.0)
-    uvp = uvd[j] + np.einsum('mij,mj->mi', Jd[j], dlt)
-    w = np.clip((dd - 0.3) / 0.7, 0, 1)[:, None]
-    uv[under] = uv[under] * (1 - w[under]) + uvp[under] * w[under]
-    log('knit carried down onto the printable fill: %d vertices' % under.sum())
-ds = np.minimum.reduce([TW / 2 - np.abs(uv[:, 0]), uv[:, 1], TL - uv[:, 1]])   # distance to the bag seam in the pattern
-fade = np.clip((ds - 1.5) / 3.5, 0, 1)
-fade *= np.where(under, opt['knit_fill'], np.clip(1 - (dd - 0.3) / 1.0, 0, 1))   # on the cloth (and the fill, knit_fill)
+    # knit_fill (Allen, 2026-12-14: "the bottom sides of the tray has no knitted texture?"). Two places had none or a
+    # smeared one. (1) The printable fill under the pillow's lower curve is off the cloth, so it was left plain: it now
+    # takes the bottom panel's own fabric coordinates, carried out from the nearest cloth (they run on evenly: about
+    # 1.4 pattern mm per mm of height on the 45-degree fill), shallower where it faces down (knit_fill) so it still
+    # prints without supports. (2) The sim pulled the top panel taut up the sides: 2 times above 40 mm and 10 times in
+    # the strip just above the seam (30-40 mm), so stitches were drawn out into vertical streaks. Across, the cloth is
+    # fine. So above the seam each point keeps its cloth's across-coordinate and takes, as its distance from the panel's
+    # edge, its distance on the surface from the seam below it: even rows of true-size stitches up to the ledge seam.
+    # Front and back count from their seams, the ends from theirs; where they meet, a thin plain line runs up each
+    # corner (a corner seam, as on a sewn cushion), since the two sides' stitches do not line up there.
+    pe = np.c_[uvd[:, 1], TL - uvd[:, 1], uvd[:, 0] + TW / 2, TW / 2 - uvd[:, 0]]   # front, back, left end, right end
+    dside = np.stack([cKDTree(Vd[pe[:, k] < 0.4]).query(Vm, workers=4)[0] for k in range(4)], 1)
+    dist_seam = dside.min(1)                                  # to the seam the cloth itself is sewn along
+    x, y, zv = Vm[:, 0], Vm[:, 1], Vm[:, 2]
+    band = (zv > 36) & (zv < 44)
+    d0 = np.abs(x[band]).max() - np.abs(y[band]).max()        # the corners' 45-degree lines: |x| - |y| = d0
+    endside = (np.abs(x) - np.abs(y)) > d0
+    k = np.where(endside, np.where(x < 0, 2, 3), np.where(y < 0, 0, 1))
+    en = dside[np.arange(len(Vm)), k] * opt['kv']
+    top = pnd[ii] > 0
+    if opt['ledge']:
+        top &= zv < opt['rim_z'] + 1.0
+    for kk, (ax, base_, sg) in enumerate(((1, 0.0, 1), (1, TL, -1), (0, -TW / 2, 1), (0, TW / 2, -1))):
+        s = top & (k == kk)
+        uv[s, ax] = base_ + sg * en[s]
+    dm = np.abs(np.abs(x) - np.abs(y) - d0) / np.sqrt(2)      # mm from the corner line, across
+    corner = np.where(top, np.clip((dm - opt['corner_w']) / 2.0, 0, 1), 1.0)
+    nn = Nm / np.maximum(np.linalg.norm(Nm, axis=1, keepdims=True), 1e-9)
+    afac = 1 - (1 - opt['knit_fill']) * np.clip((-nn[:, 2] - 0.1) / 0.3, 0, 1)   # shallower where it faces down
+    log('knit on the sides: rows from the seam on %d points above it (corner lines at |x|-|y| = %.1f); the fill below'
+        ' in the bottom panel\'s own coordinates' % (top.sum(), d0))
+else:
+    dist_seam = cKDTree(Vm[(ds0 < 0.6) & (dd < 0.6)]).query(Vm, workers=4)[0]   # ... and on the surface
+ddfade = np.clip(1 - (dd - 0.3) / 1.0, 0, 1) if opt['knit_fill'] <= 0 else np.ones(len(Vm))
+seamfade = np.clip((dist_seam - 1.5) / 3.5, 0, 1) if opt['knit_fill'] > 0 else np.clip((ds0 - 1.5) / 3.5, 0, 1)
+fade = seamfade * afac * corner * ddfade                  # on the cloth (and, with knit_fill, the fill)
 fade *= np.clip((Vm[:, 2] - opt['zcut'] - 0.3) / 2.0, 0, 1)
 fade *= np.where(pnd[ii] < -0.5, opt['knit_under'], 1.0)  # the bottom panel (knit_under=0: plain underneath)
 if opt['ledge']:
@@ -135,9 +159,8 @@ if opt['ledge']:
     ew = np.clip(wall_arc[iw] - (d_open - dfv), 0, None)
     pu[wl] -= ndx[wl] * ew[wl]; pv[wl] -= ndy[wl] * ew[wl]
     uv[panel, 0] = pu[panel] * opt['su']; uv[panel, 1] = pv[panel] * opt['sv']
-    fade = np.clip((ds - 1.5) / 3.5, 0, 1)
-    fade = np.where(panel, 1.0, fade)
-    fade *= np.where(zv < zf - 2.0, np.where(under, opt['knit_fill'], np.clip(1 - (dd - 0.3) / 1.0, 0, 1)), 1.0)
+    fade = np.where(panel, 1.0, seamfade * corner)
+    fade *= np.where(panel, 1.0, afac) * np.where(zv < zf - 2.0, ddfade, 1.0)
     fade *= np.where(in_dish, 1.0, np.clip((np.abs(zv - (Hr - 2.0)) - 0.3) / opt['seam_w'], 0, 1))   # the seam
     fade *= np.where(in_dish, np.clip((np.hypot(dfv, zv - zf) - 1.5) / 2.5, 0, 1), 1.0)  # floor seam
     fade *= np.clip((zv - opt['zcut'] - 0.3) / 2.0, 0, 1)
