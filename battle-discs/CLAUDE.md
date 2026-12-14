@@ -362,3 +362,12 @@ can do what they want
 ## The lid stays (Allen, 2026-12-14, word for word)
 
 No don't change the lid, since I already am printing it so it needs to match
+
+## Rules for the manual: standby, more players, house rules (Allen, 2026-12-14, word for word)
+
+the manual is close, each get seven, but only one piece from each team play first while the others r on standby off
+the field
+more than 2 people can play at a time, each controlling their own piece
+and also encourage people to come up with their own house rules etc
+
+and write another section that is a little more nostalgic for this tradition

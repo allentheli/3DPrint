@@ -9,20 +9,27 @@ flicking game, battle discs, tabletop game, two player game, family game, kids g
 
 DESCRIPTION (paste everything below this line, down to PRINT PROFILE)
 
-Flick Clash 彈指之鬥 (Battle Disc Game, 現代鬥片) is a flicking game for two players, kids and grown-ups alike. Two identical teams of seven cats in costume face each other across a table. On your turn, flick one of your cats with one finger. Land on top of an enemy cat and you capture it. Whoever runs out of cats first loses.
+Flick Clash 彈指之鬥 (Battle Disc Game, 現代鬥片) is a flicking game for two or more players, kids and grown-ups alike. Each player has a team of seven cats in costume, but only one is on the table at a time: the rest wait on standby. On your turn, flick your cat with one finger. Land on top of another cat and you capture it, and its owner sends in the next one. Whoever runs out of cats first loses.
 
 Every piece is a printed base with a cat glued on top. The cats print in black and white, then you colour them in with acrylic markers however you like: team colours, rainbow cats, anything goes. Ours were coloured by our kids, one team in pinks and reds, the other in blues and greens.
 
 One file, four plates: a team of cat tops, a team of bases, and a storage box with a sliding lid that holds both teams.
 
-THE TRADITION: 鬥片 AND 拼拼
-For decades, children in Taiwan played with 尪仔仙 (ang-á-sian): small, flat, molded-plastic figures that they flicked at each other across school hallway floors at recess. In northern Taiwan they were called 鬥片 or 拼拼; central Taiwan said 翹牌, the south 扁扁. Paper 尪仔標 discs came first, then folk-tale, opera and glove-puppet figures in the 1960s and 70s, then cartoon, video-game and comic characters in the 1980s and 90s. Glow-in-the-dark ones were the most prized.
+REMEMBER 鬥片?
+If you went to school in Taiwan in the 1980s or 90s, you might still hear it: the bell for recess, a rush of feet down the corridor, and then the small click of plastic on the hallway floor. Someone is already crouched down, one little figure balanced on a fingertip, and a ring of kids is leaning in.
 
-The game was simple. Each player put down a piece, and you took turns, one flick per turn. The first piece to land on top of the other won it, and you kept it.
+Everyone had a pocketful. Cartoon heroes, robots, a caped somebody, a bat, figures from comics and video games, and from your parents' time, opera and glove-puppet heroes. Some were clear as candy, some pearly, some bright fluorescent, and the glow-in-the-dark ones were the most prized of all. The big painted ones never fought: they were for showing off, and for trading.
 
-Kids tuned their pieces to get on top: layers of correction fluid (立可白) painted underneath for weight, an edge sanded into a slope (磨斜邊), or a front edge curled up over a lighter (火燒邊, please don't!) so the nose would ride up onto the other piece. Then schools banned them, and Game Boys and mini 4WD cars took over.
+The rules were simple. Put one down each, take turns, one flick each. The first piece to land on top of the other won it, and you kept it. So everybody tuned. Layer after layer of correction fluid on the back, for weight. An edge ground down into a slope. The forbidden one, a front edge held over a lighter until it curled up like a ski tip (please don't). Everybody had a theory about which finger flicked best, and every school had its own rules, argued out before the first flick: did sliding underneath count?
 
-Flick Clash brings the game back for a 3D printer. The ring that slopes up under the edge of every base does what that curled edge did: press it down and forward and the front tips up, so your cat can slide up onto its target.
+Then, one by one, they were gone. Schools banned them. Game Boys and mini 4WD cars took their place. The pieces ended up in drawers and shoeboxes, and then nowhere at all.
+
+Flick Clash is a way back to that hallway floor. The pieces are bigger, they are printed at home, and the cats are new, but the moment is the same: two pieces, one finger, and everyone leaning in to see who ends up on top. Play it with the kids in your life, and tell them about the rules you grew up with.
+
+把童年的遊戲，傳給下一代。
+
+A LITTLE HISTORY
+The pieces are 尪仔仙 (ang-á-sian): small, flat, molded-plastic figures. In northern Taiwan they were called 鬥片 or 拼拼; central Taiwan said 翹牌, the south 扁扁. Paper 尪仔標 discs came first, then folk-tale, opera and glove-puppet figures in the 1960s and 70s, then cartoon, video-game and comic characters from the 1980s. The ring that slopes up under the edge of every Flick Clash base does what the curled edge did: press it down and the front tips up, so your cat can ride up onto its target.
 
 THE CATS
 Both teams have the same seven cats. The costumes change how they play:
@@ -38,19 +45,33 @@ Parts that reach past the base hang about 1 mm below its top, so they bump into 
 The bases: four round ones, one hexagon, one star and one flower per team. The slope under each one is a little different, so each base slides and tips its own way.
 
 HOW TO PLAY
-1. Each player takes a team of seven cats and sets them up on their own end of the table, facing the other team.
-2. Take turns (the youngest player goes first). On your turn, flick one of your own cats, with one finger, in one motion. Your finger touches only that cat.
+1. Each player takes a team of seven cats. Choose one to start and put it on your own end of the table, facing the other player. The other six wait beside the table on standby, off the field.
+2. Take turns (the youngest player goes first). On your turn, flick your cat on the table with one finger, in one motion. Your finger touches only that cat.
 3. The flicks:
    • Straight push: the cat slides.
    • Down and forward on the back edge: the front tips up and the cat slides nose-high, up onto a target.
    • A quick, sharp flick down on the edge: the cat hops, and it may flip.
    • A small touch, when the target is close.
-4. Capture: when everything has stopped, a cat resting even partly on top of an enemy cat captures it. Not sure? Lift the lower cat a little: if the top one moves, it is a capture. Take the captured cat off the table.
+4. Capture: when everything has stopped, a cat resting even partly on top of another cat captures it. Not sure? Lift the lower cat a little: if the top one moves, it is a capture. The captured cat leaves the game; the winner stays where it is.
 5. Under is out: a cat that ends up underneath another cat is out, whoever flicked.
 6. Off the table is out, even your own cat on your own flick.
 7. A cat that lands upside down stays in play.
-8. Whoever runs out of cats first loses.
-For small hands: little ones may push instead of flick, and may try again after a complete miss. To even things up, grown-ups can flick with their little finger or their other hand.
+8. Next cat in: when your cat is captured or out, choose your next cat from standby and put it on your own end of the table, ready for your next turn.
+9. Whoever runs out of cats first loses.
+
+MORE PLAYERS
+Three or more can play, everyone for themselves, each with their own cat on the table. Share out the 14 cats (three players take four each, four players three each, up to seven players two each; up to fourteen can play with one cat each). Everyone puts one cat on the table near their own seat, the rest on standby. Take turns going round the table; land on top of anyone's cat to capture it. Out of cats, out of the game: the last player with a cat left wins.
+
+HOUSE RULES
+In the schoolyard every game of 鬥片 came with its own rules, argued out before the first flick. Make up your own! Some ideas:
+• Burrow: sliding under another cat captures it, instead of being out (an old schoolyard rule, agreed before the game).
+• All in: two cats each on the table at once, or all seven for a big battle.
+• Secret lineup: before the game, write down the order your seven cats will come in.
+• Tag team: two against two, partners taking turns flicking their team's cat.
+• Best of three.
+• For keeps (賭真的), printer edition: the winner keeps one captured cat as a trophy, and the loser prints a new one.
+• Small hands: little ones may push instead of flick, and may try again after a complete miss.
+• Grown-up handicap: flick with your little finger or your other hand.
 
 WHAT IS IN THE FILE
 • Plate 1: one team's seven cat tops, in two colours (black outline, white for colouring in).
@@ -93,11 +114,12 @@ CREDITS (paste at the end of the description)
 • Lettering in Inter and Noto Sans CJK (SIL Open Font License).
 
 PICTURES (for the gallery, after your own photos of the print)
-• teams.png: two teams facing each other, ready to play (a render; the colours are one example).
+• teams.png: the two teams (a render; the colours are one example).
 • which-base.png: which base goes under which cat.
 • box.png: the storage box with its lid slid half open (a render).
 
 GAME MANUAL
-flick-clash-manual.pdf (4 pages, Letter; also prints on A4 at actual size): the cats, setting up, the flicks, the
-rules with pictures, colouring with acrylic markers, gluing and the box. Add it wherever the upload page takes a PDF
+flick-clash-manual.pdf (6 pages, Letter; also prints on A4 at actual size): the cats, setting up, the flicks, the
+rules with pictures, more players, house rules, colouring with acrylic markers, gluing, the box, and a page
+remembering 鬥片. Add it wherever the upload page takes a PDF
 (an assembly guide or document attachment), or mention it in the description.

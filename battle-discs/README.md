@@ -7,7 +7,7 @@ flower, each named after its cat), 3 the box, 4 its lid (two colours). Print pla
 setting is on the plates and objects: **File > Open Project**, pick the plate, **Slice plate**, **Print plate**.
 The page text is `docs/makerworld/flick-clash.txt`.
 
-`flick-clash-manual.pdf` (`python battle-discs/manual.py`, after the file above): the game manual, four Letter pages
+`flick-clash-manual.pdf` (`python battle-discs/manual.py`, after the file above): the game manual, six Letter pages
 (A4 at actual size works too).
 
 # Flick Clash 彈指之鬥: the storage box

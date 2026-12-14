@@ -577,6 +577,7 @@ per model and points here. Read a model's entry before changing it, and add to i
   glued ... whoever runs out of pieces first looses"): `makerworld_set.py` writes one file with four plates (one team's
   tops; its seven bases, matched from his photo: cat-cat, shield, princess, mermaid round, unicorn hexagon, wizard star,
   fairy flower; the box; the lid, unchanged from the one he is printing), plates 1-2 printed once per team; the page text with
-  the tradition is `docs/makerworld/flick-clash.txt`, packed by `makerworld_pack.py --model flick-clash`. Then a 4-page
-  game manual (`manual.py`, PDF): cover and story, the cats and setting up, how to play with side-view drawings of the
-  real pieces, making a set (colour with acrylic markers any way you like, glue, store). Not uploaded.
+  the tradition is `docs/makerworld/flick-clash.txt`, packed by `makerworld_pack.py --model flick-clash`. Then a game manual
+  (`manual.py`, PDF, six pages after his notes): cover, the cats and setting up (one cat each on the table, six on
+  standby), how to play with side-view drawings of the real pieces, more players and house rules, making a set (colour
+  with acrylic markers any way you like, glue, store), and a nostalgic page about 鬥片. Not uploaded.

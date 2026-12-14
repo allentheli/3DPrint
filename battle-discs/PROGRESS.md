@@ -727,3 +727,19 @@ base: a cat that rests on another sits where the shapes really meet; the band ti
 4 making a set (print, colour with acrylic markers "any way you like" with four examples, glue with the base chart
 and a cut-away, store with the box picture). Drawings are SVG, HTML made into a PDF by the preinstalled Chromium;
 pymupdf writes page PNGs to look at. All four pages checked by eye.
+
+Allen on the manual: "each get seven, but only one piece from each team play first while the others r on standby off
+the field", "more than 2 people can play at a time, each controlling their own piece", house rules encouraged, and a
+more nostalgic section. The rules now (manual and MakerWorld text): one cat each on the table, six on standby beside
+it; when your cat is captured or out you choose your next one from standby and put it on your own end, ready for your
+next turn (my picks: the owner chooses, own end; the captured cat leaves the game, the winner stays where it is, as in
+his brief's core rules); whoever runs out of cats first loses. More players (my reading of "each controlling their
+own piece"): everyone for themselves, the 14 cats shared out (3 players 4 each, 4 players 3 each, up to 7 players 2
+each, up to 14 with one each), one cat each on the table, turns round the table, the last player with a cat wins.
+House rules, ideas mostly from his research brief: burrow (by agreement), all in (two or all seven on the table: the
+old rule), secret lineup, tag team, best of three, for keeps 賭真的 printer edition (his brief), small hands and the
+grown-up handicap (his brief); lines to write their own. "Remember 鬥片?": a nostalgic page, every detail from his
+brief (recess on hallway floors, the finishes, glow-in-the-dark most prized, big painted ones for trading, the
+tuning, which finger, each school's rules, the burrow question, the ban, Game Boy and mini 4WD), closing with
+把童年的遊戲，傳給下一代。 The manual is six pages now (cover, cats and setting up, how to play, more players and house
+rules, making a set, remember 鬥片 and a little history); every page looked at.

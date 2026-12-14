@@ -2,13 +2,20 @@
 all done, make a game manual. And we also need to say battle disc game, and also the color is colored after it's
 printed by acrylic marker and user can do what they want").
 
-Four Letter pages, everything inside 196 x 262 mm, so it also prints on A4 at actual size:
-1. the cover: the name, two teams facing each other (the MakerWorld render), what is in the box, the story of 鬥片
-   and 拼拼 (from his research brief, as on the MakerWorld page)
-2. the seven cats (top views of the real pieces) and setting up
-3. how to play: the flicks, captures and outs (side views cut through the real cat-cat on its round base), winning,
-   small hands
-4. making a set: printing, colouring with acrylic markers (any way you like), gluing each cat on its base, the box
+Then (Allen, 2026-12-14): "each get seven, but only one piece from each team play first while the others r on standby
+off the field / more than 2 people can play at a time, each controlling their own piece / and also encourage people
+to come up with their own house rules etc / and write another section that is a little more nostalgic for this
+tradition".
+
+Six Letter pages, everything inside 196 x 262 mm, so it also prints on A4 at actual size:
+1. the cover: the name, the two teams (the MakerWorld render), what is in the box, the game in one breath
+2. the seven cats (top views of the real pieces) and setting up: one cat each on the table, six on standby
+3. how to play: the flicks, captures and outs (side views cut through the real cat-cat on its round base), next cat
+   in, winning
+4. more players (everyone for themselves, one cat each on the table) and house rules (ideas, several from his
+   research brief: the burrow rule, for keeps, small hands, the grown-up handicap; lines to write their own)
+5. making a set: printing, colouring with acrylic markers (any way you like), gluing each cat on its base, the box
+6. remember 鬥片? (a nostalgic page, every detail from his research brief) and a little history
 
 The drawings are SVG made from the real pieces (projections and sections of the printed parts), so they print sharp;
 a cat that rests on another rests where the shapes really meet (the lowest pose that touches both). Colours in the
@@ -17,7 +24,7 @@ drawings are examples only. The page is HTML made into a PDF with the preinstall
     python battle-discs/manual.py [--cutouts output/battle-discs/cat-tops] [--out output/battle-discs/manual]
 
 Run `makerworld_set.py` first: the cover and the box come from its pictures (teams.png, box.png). Writes
-flick-clash-manual.pdf, and page-1.png to page-4.png to look at.
+flick-clash-manual.pdf, and page-1.png to page-6.png to look at.
 """
 
 from __future__ import annotations
@@ -182,12 +189,15 @@ def svg(view: tuple, body: str, width_mm: float) -> str:
             f"{body}</svg>")
 
 
-def draw_top(T: dict, fill: str | list, at=(0.0, 0.0), turn=0.0, base_fill="#ffffff") -> str:
+def draw_top(T: dict, fill: str | list, at=(0.0, 0.0), turn=0.0, base_fill="#ffffff", mirror=False,
+             base=True) -> str:
     """A piece seen from above. `fill` one colour, or a list: the regions between the lines coloured in turn."""
     def put(g):
+        if mirror:
+            g = affinity.scale(g, -1, 1, origin=(0, 0))
         return affinity.translate(affinity.rotate(g, turn, origin=(0, 0)), *at)
     s = [f'<path d="{path_d(put(T["base"]))}" fill="{base_fill}" stroke="{GREY}" stroke-width="0.35" '
-         'fill-rule="evenodd"/>']
+         'fill-rule="evenodd"/>'] if base else []
     if isinstance(fill, str):
         s.append(f'<path d="{path_d(put(T["top"]))}" fill="{fill}" fill-rule="evenodd"/>')
     else:
@@ -364,18 +374,82 @@ def top_pictures(T: dict) -> dict:
     return out
 
 
+def turned_bounds(T: dict, turn: float) -> tuple:
+    g = affinity.rotate(unary_union([T["base"], T["top"]]), turn, origin=(0, 0))
+    return g.bounds
+
+
+def grid_of(T: dict, keys: list, colour: str, turn: float, cols: int, at: tuple, gap: float = 5.0) -> tuple:
+    """Cats in a grid of `cols` columns, each centred in its cell, the block centred on `at` (model mm, y up).
+    Returns (svg, the block's (xmin, ymin, xmax, ymax))."""
+    bs = [turned_bounds(T[k], turn) for k in keys]
+    cw = max(b[2] - b[0] for b in bs) + gap
+    ch = max(b[3] - b[1] for b in bs) + gap
+    rows = -(-len(keys) // cols)
+    x0, y1 = at[0] - cols * cw / 2, at[1] + rows * ch / 2
+    out = []
+    for n, (k, b) in enumerate(zip(keys, bs)):
+        cx = x0 + (n % cols + 0.5) * cw - (b[0] + b[2]) / 2
+        cy = y1 - (n // cols + 0.5) * ch - (b[1] + b[3]) / 2
+        out.append(draw_top(T[k], colour, at=(cx, cy), turn=turn))
+    return "".join(out), (x0, y1 - rows * ch, x0 + cols * cw, y1)
+
+
+def label(x: float, y: float, text: str, size: float = 7.0, colour: str = "#6b6b6b", anchor: str = "middle") -> str:
+    """Text at a model point (y up)."""
+    return (f'<text x="{x:.1f}" y="{-y:.1f}" font-size="{size}" font-family="Inter" font-weight="700" fill="{colour}" '
+            f'text-anchor="{anchor}" dominant-baseline="middle">{esc(text)}</text>')
+
+
 def setup_picture(T: dict, width: float) -> str:
-    """Two teams facing each other on a table, seen from above (the same places as the MakerWorld picture)."""
-    order = [["unicorn", "mermaid", "wizard", "fairy"], ["catcat", "princess", "shield"]]
-    body = []
-    for team, turn, y0, dy, colour in ((0, 0, -40, -52, CORAL), (1, 180, 40, 52, MINT)):
-        for r, row in enumerate(order):
-            for i, k in enumerate(row):
-                x = (i - (len(row) - 1) / 2) * 58
-                body.append(draw_top(T[k], colour, at=(x if team == 0 else -x, y0 + r * dy), turn=turn))
-    bg = (f'<rect x="-128" y="-130" width="256" height="260" rx="6" fill="{WOOD}"/>'
-          f'<line x1="-120" y1="0" x2="120" y2="0" stroke="{WOOD_EDGE}" stroke-width="0.8" stroke-dasharray="4 3"/>')
-    return svg((-128, -130, 128, 130), bg + "".join(body), width)
+    """Setting up, from above: one cat each on the table, facing each other, and each player's other six on standby
+    beside their end of it, off the field."""
+    first = "catcat"
+    rest = [k for k in CAT_ORDER if k != first]
+    tx, ty = 70.0, 0.0
+    left, lb = grid_of(T, rest, CORAL, -90, 2, (0, 0))
+    w = lb[2] - lb[0]
+    left, lb = grid_of(T, rest, CORAL, -90, 2, (-tx - 10 - w / 2, 0))
+    right, rb = grid_of(T, rest, MINT, 90, 2, (tx + 10 + w / 2, 0))
+    ty = (lb[3] - lb[1]) / 2
+    body = [f'<rect x="{-tx}" y="{-ty:.1f}" width="{2 * tx}" height="{2 * ty:.1f}" rx="5" fill="{WOOD}"/>',
+            f'<line x1="0" y1="{-ty + 6:.1f}" x2="0" y2="{ty - 6:.1f}" stroke="{WOOD_EDGE}" stroke-width="0.8" '
+            'stroke-dasharray="4 3"/>',
+            draw_top(T[first], CORAL, at=(-tx / 2, 0), turn=-90), draw_top(T[first], MINT, at=(tx / 2, 0), turn=90)]
+    for b in (lb, rb):
+        body.append(f'<rect x="{b[0]:.1f}" y="{-b[3]:.1f}" width="{b[2] - b[0]:.1f}" height="{b[3] - b[1]:.1f}" '
+                    'rx="5" fill="none" stroke="#b9b2a6" stroke-width="0.6" stroke-dasharray="3 2.5"/>')
+    body += [left, right]
+    top = ty + 7
+    body += [label((lb[0] + lb[2]) / 2, top, "YOUR STANDBY", 7.5), label(0, top, "THE TABLE", 7.5, "#9c8463"),
+             label((rb[0] + rb[2]) / 2, top, "THEIR STANDBY", 7.5)]
+    return svg((lb[0] - 2, -(top + 6), rb[2] + 2, ty + 2), "".join(body), width)
+
+
+def players_picture(T: dict, width: float) -> str:
+    """Four players round a table, from above: a cat each, turns going round."""
+    seats = [("catcat", CORAL, 0, (0, -50)), ("princess", "#c3a6f2", 90, (50, 0)),
+             ("shield", MINT, 180, (0, 50)), ("mermaid", "#ffd166", 270, (-50, 0))]
+    body = [f'<rect x="-90" y="-90" width="180" height="180" rx="8" fill="{WOOD}"/>']
+    for k, colour, turn, at in seats:
+        body.append(draw_top(T[k], colour, at=at, turn=turn))
+    r = 17.0
+    for a0 in (20, 110, 200, 290):                          # turns go round the table
+        a1 = a0 + 55
+        x0, y0 = r * math.cos(math.radians(a0)), -r * math.sin(math.radians(a0))
+        x1, y1 = r * math.cos(math.radians(a1)), -r * math.sin(math.radians(a1))
+        body.append(f'<path d="M{x0:.1f},{y0:.1f} A{r},{r} 0 0 0 {x1:.1f},{y1:.1f}" fill="none" stroke="{ACCENT}" '
+                    'stroke-width="1.3" stroke-linecap="round" marker-end="url(#ah)"/>')
+    return svg((-92, -92, 92, 92), "".join(body), width)
+
+
+def two_cats(T: dict, width: float) -> str:
+    """Two cat-cats face to face, as on the lid, line only."""
+    b = turned_bounds(T["catcat"], 0)
+    w = b[2] - b[0]
+    body = (draw_top(T["catcat"], "#ffffff", at=(-6 - b[2], 0), base=False)
+            + draw_top(T["catcat"], "#ffffff", at=(6 + b[2], 0), mirror=True, base=False))
+    return svg((-w - 14, -b[3] - 2, w + 14, -b[1] + 2), body, width)
 
 
 def base_icons(bases: dict, width: float) -> dict:
@@ -422,13 +496,13 @@ li { margin-bottom: 0.8mm; }
 .cover-title .zh { font-size: 34pt; line-height: 1.15; margin-top: 2mm; font-weight: 900; letter-spacing: 0.12em; }
 .cover-title .sub { font-size: 13pt; font-weight: 700; letter-spacing: 0.18em; margin-top: 2mm; color: #444; }
 .cover-title .tag { font-size: 11pt; margin-top: 3mm; color: #333; }
-.cover-img { width: 128mm; display: block; margin: 3mm auto 3mm; border-radius: 3mm; }
+.cover-img { width: 166mm; display: block; margin: 3mm auto 3mm; border-radius: 3mm; }
 .cols { display: flex; gap: 6mm; align-items: flex-start; }
 .cols > div { flex: 1; }
 .cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm 4mm; }
 .cat { text-align: center; }
-.cat .pic { height: 40mm; display: flex; align-items: center; justify-content: center; }
-.cat .pic svg { max-width: 100%; max-height: 40mm; }
+.cat .pic { height: 34mm; display: flex; align-items: center; justify-content: center; }
+.cat .pic svg { max-width: 100%; max-height: 34mm; }
 .cat b { display: block; font-size: 10pt; margin-top: 1mm; }
 .cat .base { font-size: 8pt; color: #8a8a8a; }
 .cat .what { font-size: 8.4pt; line-height: 1.3; margin-top: 0.6mm; }
@@ -447,6 +521,15 @@ li { margin-bottom: 0.8mm; }
 .icons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; text-align: center; font-size: 8.2pt; }
 .icons b { display: block; font-size: 9pt; margin-top: 0.8mm; }
 .win { font-size: 13pt; font-weight: 800; text-align: center; margin: 1mm 0 1mm; }
+.ideas { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 6mm; }
+.idea { font-size: 9pt; line-height: 1.32; padding-left: 3.5mm; border-left: 1mm solid #f0b48f; }
+.idea b { display: block; font-size: 9.6pt; }
+.lines div { border-bottom: 0.3mm solid #c9c1b3; height: 8mm; }
+.nost { columns: 2; column-gap: 7mm; font-size: 10.6pt; line-height: 1.55; }
+.nost p { margin: 0 0 2.6mm; }
+.closing { text-align: center; font-size: 15pt; font-weight: 800; letter-spacing: 0.12em; margin-top: 3mm; }
+.closing span { display: block; font-size: 9pt; letter-spacing: 0.04em; font-weight: 600; color: #8a8a8a;
+                margin-top: 0.5mm; }
 """
 
 
@@ -454,9 +537,16 @@ def esc(s: str) -> str:
     return html.escape(s, quote=False)
 
 
+PAGES = 6
+
+
 def page(body: str, n: int) -> str:
     return (f'<section class="page">{body}<div class="foot"><span>Flick Clash 彈指之鬥 · Battle Disc Game 現代鬥片'
-            f"</span><span>{n} / 4</span></div></section>")
+            f"</span><span>{n} / {PAGES}</span></div></section>")
+
+
+def step(n, text: str) -> str:
+    return f'<div class="step"><div class="n">{n}</div><div class="t">{text}</div></div>'
 
 
 def build_html(T: dict, S: dict, bases: dict, pics: Path) -> str:
@@ -464,7 +554,6 @@ def build_html(T: dict, S: dict, bases: dict, pics: Path) -> str:
     rules = rule_pictures(S, 90)
     tops = top_pictures(T)
     icons = base_icons(bases, 17)
-    W = 196  # the width of the print area, mm
 
     # Page 1: the cover.
     p1 = f"""
@@ -472,7 +561,7 @@ def build_html(T: dict, S: dict, bases: dict, pics: Path) -> str:
   <h1 class="en">FLICK CLASH</h1>
   <div class="zh">彈指之鬥</div>
   <div class="sub">BATTLE DISC GAME · 現代鬥片</div>
-  <div class="tag">A flicking game for two players. Flick your cats, land on top, capture the other team.</div>
+  <div class="tag">A flicking game for two or more players. Flick your cat, land on top, capture the others.</div>
 </div>
 <img class="cover-img" src="{(pics / 'teams.png').as_uri()}">
 <div class="cols">
@@ -483,21 +572,12 @@ def build_html(T: dict, S: dict, bases: dict, pics: Path) -> str:
       <li>A storage box with a sliding lid, one side for each team.</li>
       <li>This manual.</li>
     </ul>
-    <h3>The game in one breath</h3>
-    <p>Take turns flicking one of your cats with one finger. Land on top of an enemy cat and you capture it.
-    Whoever runs out of cats first loses.</p>
   </div>
-  <div>
-    <h3>The story: 鬥片 and 拼拼</h3>
-    <p>For decades, children in Taiwan played with 尪仔仙 (ang-á-sian): small, flat plastic figures that they flicked
-    at each other across school hallway floors at recess. In the north they were called 鬥片 or 拼拼; central Taiwan
-    said 翹牌, the south 扁扁. Paper 尪仔標 discs came first, then folk-tale, opera and glove-puppet figures in the 1960s
-    and 70s, then cartoon, video-game and comic characters in the 1980s and 90s.</p>
-    <p>One flick per turn, and the first piece to land on top of the other won it. Kids tuned their pieces to get on
-    top: correction fluid painted underneath for weight, an edge sanded into a slope, a front edge curled up. Then
-    schools banned them, and Game Boys took over.</p>
-    <p>Flick Clash brings the game back. The slope under the edge of every base does what that curled edge did: press
-    it down and the front tips up, so your cat can ride up onto its target.</p>
+  <div class="band">
+    <h3>The game in one breath</h3>
+    <p style="margin:0">Each player has seven cats, but only one is on the table at a time: the rest wait on
+    standby. Take turns flicking your cat with one finger. Land on top of another cat and you capture it, and its
+    owner sends in the next one. Whoever runs out of cats first loses.</p>
   </div>
 </div>"""
 
@@ -505,7 +585,7 @@ def build_html(T: dict, S: dict, bases: dict, pics: Path) -> str:
     cells = []
     for k in CAT_ORDER:
         view, body = tops[k]
-        cells.append(f'<div class="cat"><div class="pic">{svg(view, body, 40)}</div><b>{esc(CT.TITLES[k])}</b>'
+        cells.append(f'<div class="cat"><div class="pic">{svg(view, body, 34)}</div><b>{esc(CT.TITLES[k])}</b>'
                      f'<span class="base">{SHAPE_NAME[MS.BASE_FOR[k]]} base</span>'
                      f'<div class="what">{esc(CAT_LINE[k])}</div></div>')
     cells.append('<div class="cat" style="display:flex;align-items:center"><div class="what note" '
@@ -516,29 +596,29 @@ def build_html(T: dict, S: dict, bases: dict, pics: Path) -> str:
     p2 = f"""
 <h2>The cats <small>貓咪戰隊</small></h2>
 <div class="cats">{''.join(cells)}</div>
-<div style="height:5mm"></div>
+<div style="height:3mm"></div>
 <h2>Setting up <small>開局</small></h2>
-<div class="cols">
-  <div style="flex:0 0 92mm">{setup_picture(T, 92)}</div>
+<div class="grid2">
   <div>
-    <div class="step"><div class="n">1</div><div class="t">You need a table: a smooth wooden one is best.
-    Each player takes a team of seven cats.</div></div>
-    <div class="step"><div class="n">2</div><div class="t">Tell the teams apart by their colours (see page 4).</div>
-    </div>
-    <div class="step"><div class="n">3</div><div class="t">Put your seven cats anywhere on your own end of the table,
-    facing the other team, the right way up.</div></div>
-    <div class="step"><div class="n">4</div><div class="t">The youngest player goes first.</div></div>
-    <p class="note">The picture is one way to set up: two rows each, the teams facing each other.</p>
+    {step(1, "You need a table: a smooth wooden one is best. Each player takes a team of seven cats. Tell the "
+             "teams apart by their colours (page 5).")}
+    {step(2, "Choose one cat to start and put it on your own end of the table, facing the other player.")}
   </div>
-</div>"""
+  <div>
+    {step(3, "Your other six wait beside the table on <b>standby</b>, off the field. You choose which one comes "
+             "in next.")}
+    {step(4, "The youngest player goes first. More than two players? See page 4.")}
+  </div>
+</div>
+<div style="text-align:center;margin-top:1mm">{setup_picture(T, 176)}</div>"""
 
     # Page 3: how to play.
     fig = lambda svg_, title, text: (f'<div class="fig">{svg_}<div class="cap"><b>{esc(title)}</b> {esc(text)}</div>'
                                      "</div>")
     p3 = f"""
 <h2>How to play <small>玩法</small></h2>
-<p>Take turns. On your turn, flick one of your own cats: <b>one finger, one motion</b>. Your finger touches only that
-cat. Then wait until everything has stopped moving.</p>
+<p>Take turns. On your turn, flick your cat on the table: <b>one finger, one motion</b>. Your finger touches only
+that cat. Then wait until everything has stopped moving.</p>
 <h3>The flicks</h3>
 <div class="grid2">
   {fig(flicks['push'], 'Straight push.', 'Push the back edge: the cat slides.')}
@@ -549,37 +629,73 @@ cat. Then wait until everything has stopped moving.</p>
 <div style="height:2mm"></div>
 <h3>Captures and outs</h3>
 <div class="grid2">
-  {fig(rules['capture'], 'On top captures.', 'A cat resting even partly on top of an enemy cat captures it: take the cat underneath off the table. Not sure? Lift the lower cat a little: if the top one moves, it is a capture.')}
-  {fig(rules['under'], 'Under is out.', 'A cat that ends up underneath another cat is out, whoever flicked, even under one of its own team.')}
+  {fig(rules['capture'], 'On top captures.', 'A cat resting even partly on top of another cat captures it: the cat underneath leaves the game, and the winner stays where it is. Not sure? Lift the lower cat a little: if the top one moves, it is a capture.')}
+  {fig(rules['under'], 'Under is out.', 'A cat that ends up underneath another cat is out, whoever flicked.')}
   {fig(rules['off'], 'Off the table is out,', 'even your own cat on your own flick.')}
   {fig(rules['flip'], 'Upside down plays on.', 'A cat that lands upside down stays in the game.')}
 </div>
 <div style="height:2mm"></div>
 <div class="band">
+  <p style="text-align:center;margin:0 0 1.5mm"><b>Next cat in.</b> When your cat is captured or out, choose your
+  next cat from standby and put it on your own end of the table, ready for your next turn.</p>
   <div class="win">Whoever runs out of cats first loses.</div>
-  <p style="text-align:center;margin:0"><b>For small hands:</b> little ones may push instead of flick, and may try
-  again after a complete miss. To even things up, grown-ups can flick with their little finger or their other
-  hand.</p>
 </div>"""
 
-    # Page 4: making a set.
+    # Page 4: more players and house rules.
+    house = [
+        ("Burrow", "Sliding under another cat captures it, instead of being out. An old schoolyard rule, "
+                      "agreed before the game."),
+        ("All in", "Two cats each on the table at once, or all seven for a big battle."),
+        ("Secret lineup", "Before the game, write down the order your seven cats will come in."),
+        ("Tag team", "Two against two: partners take turns flicking their team's cat."),
+        ("Best of three", "The first player to win two games wins."),
+        ("For keeps 賭真的, printer edition", "The winner keeps one captured cat as a trophy, and the loser "
+                                            "prints a new one."),
+        ("Small hands", "Little ones may push instead of flick, and may try again after a complete miss."),
+        ("Grown-up handicap", "Grown-ups flick with their little finger, or their other hand."),
+    ]
+    ideas = "".join(f'<div class="idea"><b>{esc(t)}</b> {esc(d)}</div>' for t, d in house)
+    p4 = f"""
+<h2>More players <small>多人混戰</small></h2>
+<div class="cols">
+  <div style="flex:0 0 70mm">{players_picture(T, 70)}</div>
+  <div>
+    <p>Three or more can play, everyone for themselves, each with their own cat on the table.</p>
+    {step(1, "Share out the 14 cats: three players take four each, four players three each, up to seven players "
+             "two each. Lots of people? Up to fourteen can play with one cat each.")}
+    {step(2, "Everyone puts one cat on the table near their own seat. The rest wait on standby.")}
+    {step(3, "Take turns going round the table. Land on top of anyone's cat to capture it.")}
+    {step(4, "Out of cats, out of the game. The last player with a cat left wins.")}
+  </div>
+</div>
+<div style="height:5mm"></div>
+<h2>Make it your own: house rules <small>自訂規則</small></h2>
+<p>In the schoolyard, every game of 鬥片 came with its own rules, argued out before the first flick, and they were
+different in every school. Do the same: make up your own, agree on them before you start, and write your favourites
+below. Some ideas to begin with:</p>
+<div class="ideas">{ideas}</div>
+<div class="band" style="margin-top:4mm">
+  <h3>Our house rules</h3>
+  <div class="lines"><div></div><div></div><div></div><div></div><div></div></div>
+</div>"""
+
+    # Page 5: making a set.
     colours = "".join(f'<div class="chip">{s}<b>{esc(c)}</b></div>' for s, c in colour_pictures(T, 40))
     icon_cells = "".join(
         f'<div>{icons[n]}<b>{SHAPE_NAME[n]}</b>'
         + ", ".join(esc(CT.TITLES[k]) for k in CAT_ORDER if MS.BASE_FOR[k] == n) + "</div>" for n in SHAPE_NAME)
     box = pics / "box.png"
     box_img = f'<img src="{box.as_uri()}" style="width:62mm;border-radius:2mm">' if box.exists() else ""
-    p4 = f"""
+    p5 = f"""
 <h2>Making your set <small>製作</small></h2>
-<div class="step"><div class="n">1</div><div class="t"><b>Print.</b> The file has four plates, all PLA: 1 one
-team's cat tops, 2 one team's bases, 3 the box, 4 its lid. Print plates 1 and 2 twice, once for each team, and plates
-3 and 4 once. Peel the supports off the cat tops.</div></div>
-<div class="step"><div class="n">2</div><div class="t"><b>Colour.</b> The cats come off the printer black and white.
-Colour the white parts with acrylic paint markers, any way you like: one colour, every cat different, stripes, spots,
-rainbows. Make the two teams easy to tell apart, for example a set of colours for each team. Let them dry.</div></div>
+{step(1, "<b>Print.</b> The file has four plates, all PLA: 1 one team's cat tops, 2 one team's bases, 3 the box, "
+         "4 its lid. Print plates 1 and 2 twice, once for each team, and plates 3 and 4 once. Peel the supports off "
+         "the cat tops.")}
+{step(2, "<b>Colour.</b> The cats come off the printer black and white. Colour the white parts with acrylic paint "
+         "markers, any way you like: one colour, every cat different, stripes, spots, rainbows. Make the two teams "
+         "easy to tell apart, for example a set of colours for each team. Let them dry.")}
 <div class="chips" style="margin:0 0 3mm 10mm">{colours}</div>
-<div class="step"><div class="n">3</div><div class="t"><b>Glue each cat on its base</b> (a grown-up's job). Find
-its base:</div></div>
+{step(3, "<b>Glue each cat on its base</b> (a grown-up's job). Find its base:")}
 <div class="icons" style="margin:0 0 3mm 10mm">{icon_cells}</div>
 <div class="cols" style="margin-left:10mm">
   <div style="flex:0 0 58mm">{glue_picture(S, 58)}</div>
@@ -587,13 +703,49 @@ its base:</div></div>
   letters). Push the cat's plug into the hole until the cat sits flat, and hold it a few seconds.</p>
   <p>The sloped side of the base faces the table. The plug fits six ways round, and any of them is right.</p></div>
 </div>
-<div class="step" style="margin-top:2mm"><div class="n">4</div><div class="t"><b>Store.</b> Each team goes in its
-own side of the box. Lay the cats in flat, in two piles a side, then slide the lid on (tossed in, they may not let
-the lid close).</div></div>
+<div style="height:2mm"></div>
+{step(4, "<b>Store.</b> Each team goes in its own side of the box. Lay the cats in flat, in two piles a side, then "
+         "slide the lid on (tossed in, they may not let the lid close).")}
 <div style="margin-left:10mm">{box_img}</div>"""
 
-    pages = [page(p1, 1), page(p2, 2), page(p3, 3), page(p4, 4)]
-    return f'<!DOCTYPE html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{"".join(pages)}</body></html>'
+    # Page 6: remember 鬥片? and a little history.
+    p6 = f"""
+<h2>Remember 鬥片? <small>還記得嗎</small></h2>
+<div class="nost">
+<p>If you went to school in Taiwan in the 1980s or 90s, you might still hear it: the bell for recess, a rush of feet
+down the corridor, and then the small click of plastic on the hallway floor. Someone is already crouched down, one
+little figure balanced on a fingertip, and a ring of kids is leaning in.</p>
+<p>Everyone had a pocketful. Cartoon heroes, robots, a caped somebody, a bat, figures from comics and video games,
+and from your parents' time, opera and glove-puppet heroes. Some were clear as candy, some pearly, some bright
+fluorescent, and the glow-in-the-dark ones were the most prized of all. The big painted ones never fought: they were
+for showing off, and for trading.</p>
+<p>The rules were simple. Put one down each, take turns, one flick each. The first piece to land on top of the other
+won it, and you kept it. So everybody tuned. Layer after layer of correction fluid on the back, for weight. An edge
+ground down into a slope. The forbidden one, a front edge held over a lighter until it curled up like a ski tip
+(please don't). Everybody had a theory about which finger flicked best, and every school had its own rules, argued
+out before the first flick: did sliding underneath count?</p>
+<p>Then, one by one, they were gone. Schools banned them. Game Boys and mini 4WD cars took their place. The pieces
+ended up in drawers and shoeboxes, and then nowhere at all.</p>
+<p>Flick Clash is a way back to that hallway floor. The pieces are bigger, they are printed at home, and the cats are
+new, but the moment is the same: two pieces, one finger, and everyone leaning in to see who ends up on top. Play it
+with the kids in your life, and tell them about the rules you grew up with.</p>
+</div>
+<div class="closing">把童年的遊戲，傳給下一代。<span>Pass the game on.</span></div>
+<div style="text-align:center;margin:1mm 0 4mm">{two_cats(T, 84)}</div>
+<div class="band">
+  <h3>A little history <small style="color:#8a8a8a;font-weight:600">由來</small></h3>
+  <p>The pieces are 尪仔仙 (ang-á-sian): small, flat, molded-plastic figures. In northern Taiwan they were called
+  鬥片 or 拼拼; central Taiwan said 翹牌, the south 扁扁. Paper 尪仔標 discs came first, then folk-tale, opera and
+  glove-puppet figures in the 1960s and 70s, then cartoon, video-game and comic characters from the 1980s. The ring
+  that slopes up under the edge of every Flick Clash base does what the curled edge did: press it down and the front
+  tips up, so your cat can ride up onto its target.</p>
+  <p class="note" style="margin:0">Sources: the National Museum of Taiwan History, the Taiwan Toy Museum, and
+  players' own memories, in blogs, forums and news round-ups.</p>
+</div>"""
+
+    pages = [page(p, n) for n, p in enumerate([p1, p2, p3, p4, p5, p6], 1)]
+    return (f'<!DOCTYPE html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{"".join(pages)}'
+            "</body></html>")
 
 
 PDF_JS = """
