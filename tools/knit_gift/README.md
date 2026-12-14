@@ -321,6 +321,28 @@ stays as an option (`tray_flat.py`).
 KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/tray_solid.py src=trayC7.npz out=trayL1 ledge=1
 ```
 
+Allen, after trayL1 (2026-12-14): "on the lower walls/the bottom sides of the tray has no knitted texture?". Two places:
+(1) the printable fill under the pillow's lower curve (2-26 mm up) is off the cloth, so the knit faded out there; (2) the
+sim pulled the top panel taut up the sides, so its stitches were 2 times too tall above 40 mm and about 10 times in the
+strip just above the bag seam (30-40 mm): vertical streaks (`uv_jacobians`' small singular value points straight up
+there; across, the cloth is fine). `knit_fill=0.6 fill_blur=1.5` (trayL6): the fill takes the bottom panel's own
+fabric coordinates carried out from the nearest cloth (they run on evenly, about 1.4 pattern mm per mm of height on
+the 45-degree slope; stretch 1.26/0.89 median), at 60% depth where it faces down (ramped over normal z -0.1 to -0.4);
+above the seam each point keeps its cloth's across-coordinate and takes as its distance from the panel's edge its
+distance from that side's seam (cloth points on the pattern's edge, front v=0, back v=TL, ends u=+-TW/2) times
+`kv=1.05`. Front/back and the ends meet on the corners' 45-degree lines (|x|-|y| = 32.6 mm, the same line at 40 and
+56 mm up), where a plain line `corner_w=0.6` (+2 mm fade) runs up each corner like a sewn corner seam. The seam fade
+uses the distance to the cloth's own seam points (the old one, from marching-cubes vertices near the cloth, missed the
+seam at x=-40 on the front, which left a streaky patch there in a first try). `fill_blur` smooths the fill's 0.5 mm
+layer steps before marching cubes. Tried first and dropped: carrying the top panel's knit down the whole side from
+where its good cloth ends (trayL4/L5: the stitches broke where the nearest start point jumped). Result: one closed
+piece, 1.21 L, 13.1 cm2 past 60 degrees, all specks (largest 4.0 mm2, under the pillow's corner ears; 25 over 2 mm2),
+flat ledge unchanged; PrusaSlicer 13 h 38 min, 286 g (trayL1: 12 h 49 min).
+
+```bash
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/tray_solid.py src=trayC7.npz out=trayL6 ledge=1 knit_fill=0.6 fill_blur=1.5
+```
+
 Pen holder (`skein_solid.py yarn=1`, skein3y; `skein2.build(inner_yarn=True)`, off by default so render_org keeps the
 approved look): the hole was a plain tube and the lip a smooth ring. Now (1) the outside bands run to the opening's
 edge (the lip smoothing is 0.03 rad wide, was 0.09); (2) the hole's wall is wound yarn: plied strands at about 20
@@ -337,7 +359,7 @@ takes up to 2 mm of it). PrusaSlicer 0.12 mm: 10 h 36 min / 103 g (0.20 mm: 6 h 
 KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/skein_solid.py out=skein3y yarn=1
 ```
 
-The print file: `org_print_files.py tray=trayL1 skein=skein3y template=...`. Pictures: a cutaway of the pen holder
+The print file: `org_print_files.py tray=trayL6 skein=skein3y template=...`. Pictures: a cutaway of the pen holder
 (cut the mesh in half with manifold3d `trim_by_plane`, save as its own tag with the meta copied) shows the inside.
 
 ## What I learned (so the next session does not repeat it)

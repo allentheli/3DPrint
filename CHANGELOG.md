@@ -1,5 +1,12 @@
 # Changelog
 
+## Knit gift: knit on the tray's lower sides (2026-12-14)
+
+- Allen: "the bottom sides of the tray has no knitted texture?". The 45-degree slope under the pillow now carries the
+  bottom panel's knit (60% deep where it faces down, so still no supports), and above the seam the rows are counted
+  from the seam (the sim had stretched those stitches 2-10 times), with a thin plain seam line up each corner
+  (`tray_solid.py knit_fill=0.6 fill_blur=1.5`, trayL6, in `knit-tray-and-pen-holder.3mf`). About 50 min more to print.
+
 ## Knit gift: flat-rim tray, yarn inside the pen holder (2026-12-14)
 
 - The tray keeps its pillow shape, with a level flat ledge around the opening and tray walls down to its flat floor

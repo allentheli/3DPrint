@@ -644,5 +644,11 @@ per model and points here. Read a model's entry before changing it, and add to i
   (`tray_solid.py ledge=1`, trayL1): its outline and puffy sides kept, the top around the opening one level flat ledge
   (at least 7.5 mm wide, cut where the pillow rose, filled where it dipped), tray walls down to the flat floor, knit on
   all of it (242 x 176 x 59 mm, phone with 3.2 mm spare; PrusaSlicer 12.8 h / 284 g, about 10 h in Bambu Studio). The straight-sided trayF1 is kept as an option.
+  Then: "on the lower walls/the bottom sides of the tray has no knitted texture?" Right: the 45-degree slope added under
+  the pillow (so it prints without supports) was plain, and a strip just above the seam had streaky knit (the cloth sim
+  pulled the fabric taut there). Now (`knit_fill=0.6 fill_blur=1.5`, trayL6) the knit runs all the way down: the slope in
+  the bottom panel's own stitches (60% deep where it faces down), above the seam even rows counted from the seam, and a
+  thin plain seam line up each corner where front and end meet. Still no supports (knit specks only, each at most 4
+  mm2); PrusaSlicer 13.6 h / 286 g, about 10.5 h in Bambu Studio (my guess).
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.

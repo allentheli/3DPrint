@@ -16,7 +16,8 @@ the flat floor. The flat top, the walls and the floor carry the knit as one flat
 (stitches the pillow's size), sewn to the pillow by a plain seam 2 mm below the top, just under its rounded outer edge.
 knit_fill=0.6: the knit also on the printable fill (the 45-degree band under the pillow's lower curve, which shows from
 the side), at that fraction of the full depth (0.6 keeps the bumps' undersides to specks); fill_blur=1.5 smooths the
-fill's 0.5 mm layer steps first (sigma in voxels).
+fill's 0.5 mm layer steps first (sigma in voxels). With knit_fill (meant with ledge=1) the sides above the seam also
+get even rows counted from the seam (kv pattern mm per mm), with a plain line corner_w mm wide up each corner.
     python tray_solid.py [src=trayC7.npz] [pitch=0.5] [ang=45] [out=tray1] [ledge=1 rim_z=59 df_out=19] [knit_fill=0.6 fill_blur=1.5]"""
 import sys, os, json, numpy as np, trimesh
 from scipy import ndimage
