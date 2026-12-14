@@ -305,6 +305,22 @@ on the floor with at least 3.0 mm all round (tray2: 2.0). PrusaSlicer (same sett
 KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/tray_flat.py out=trayF1
 ```
 
+Allen, after seeing trayF1 (2026-12-14): "For the tray I just want the actual tray area and rim of the area going into
+the tray to be flat, the outline before that looks like a pillow that should stay". So the tray in the print file is the
+pillow again (`tray_solid.py ledge=1`, trayL1): tray2's outline, puffy sides and bag seam, but around the opening its top
+is one level flat ledge (rim_z 59 before the 1 mm base cut: where the pillow rose higher, up to 64, it is cut flat;
+where it dipped, down to 52 at one spot, it is filled out to 19 mm from the floor's outline), with tray walls at 75
+degrees (5 mm foot, 3 mm rounded lip) down to the flat floor. The ledge, walls and floor carry the knit as one flat
+panel unrolled down the walls (stitches stretched like the pillow's, 4% and 9%), sewn to the pillow by a plain seam 2 mm
+below the top. Result: the flat ledge is level all round (58.0-58.8 mm with the knit) and at least 7.5 mm wide (12 to
+19.5-25 mm out from the floor's outline, widest at the corners); 242 x 176 x 59 mm, 1.20 L, one closed piece, 188 cm2 on
+the plate, 4.3 cm2 past 60 degrees (knit specks, as tray2); the phone has at least 3.2 mm all round. PrusaSlicer (as tray2): 12 h 49 min, 284 g. trayF1
+stays as an option (`tray_flat.py`).
+
+```bash
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/tray_solid.py src=trayC7.npz out=trayL1 ledge=1
+```
+
 Pen holder (`skein_solid.py yarn=1`, skein3y; `skein2.build(inner_yarn=True)`, off by default so render_org keeps the
 approved look): the hole was a plain tube and the lip a smooth ring. Now (1) the outside bands run to the opening's
 edge (the lip smoothing is 0.03 rad wide, was 0.09); (2) the hole's wall is wound yarn: plied strands at about 20
@@ -321,7 +337,7 @@ takes up to 2 mm of it). PrusaSlicer 0.12 mm: 10 h 36 min / 103 g (0.20 mm: 6 h 
 KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/skein_solid.py out=skein3y yarn=1
 ```
 
-The print file: `org_print_files.py tray=trayF1 skein=skein3y template=...`. Pictures: a cutaway of the pen holder
+The print file: `org_print_files.py tray=trayL1 skein=skein3y template=...`. Pictures: a cutaway of the pen holder
 (cut the mesh in half with manifold3d `trim_by_plane`, save as its own tag with the meta copied) shows the inside.
 
 ## What I learned (so the next session does not repeat it)

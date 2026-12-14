@@ -138,9 +138,10 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     set in the file, on his second nozzle; infill combination only: Bambu Studio said 28-30 h, expect about 21-23 h; Allen:
     quality before speed; stand turned 83 degrees on plate 1 so the prime tower clears Bambu's outline check); waiting on
     his fit-test verdict, then the stand print. Tray and pen holder print file
-    (`knit-tray-and-pen-holder.3mf`, both no supports) rebuilt 2026-12-14 at Allen's ask: a padded tray with a flat level
-    rim (`tray_flat.py`) and yarn inside the pen holder's hole plus a coil round its edge (`skein_solid.py yarn=1`);
-    about 10-11 h and 8 h, my guess; not printed.
+    (`knit-tray-and-pen-holder.3mf`, both no supports) rebuilt 2026-12-14 at Allen's ask: the pillow tray kept, with a level flat
+    ledge around the opening and a flat floor (`tray_solid.py ledge=1`; straight-sided `tray_flat.py` is an option), and
+    yarn inside the pen holder's hole plus a coil round its edge (`skein_solid.py yarn=1`);
+    about 10 h and 8 h, my guess; not printed.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
   (tested on the Taipei stand). His LED tea lights: 35.7 mm across, 33.3 mm tall to the flame tip. His remote: 84.4 x

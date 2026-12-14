@@ -639,5 +639,10 @@ per model and points here. Read a model's entry before changing it, and add to i
   holder's hole was a plain tube with a smooth lip: now wound yarn inside (slanted plied strands in zones, a coiled
   floor), the bands run to the edge, and two turns of plied yarn coil round the opening (`skein_solid.py yarn=1`,
   skein3y). Both still without supports, same file and plates. Tray: PrusaSlicer 13.7 h / 332 g, about 10-11 h in Bambu Studio (my guess); pen holder 10.6 h / 103 g at 0.12 mm (0.20: 6.9 h), about 8 h.
+  Then (same day): "For the tray I just want the actual tray area and rim of the area going into the tray to be flat,
+  the outline before that looks like a pillow that should stay". The print file's tray is the pillow again
+  (`tray_solid.py ledge=1`, trayL1): its outline and puffy sides kept, the top around the opening one level flat ledge
+  (at least 7.5 mm wide, cut where the pillow rose, filled where it dipped), tray walls down to the flat floor, knit on
+  all of it (242 x 176 x 59 mm, phone with 3.2 mm spare; PrusaSlicer 12.8 h / 284 g, about 10 h in Bambu Studio). The straight-sided trayF1 is kept as an option.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.
