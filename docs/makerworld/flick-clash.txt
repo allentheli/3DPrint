@@ -107,7 +107,7 @@ Plate 1, the cat tops
 Plate 2, the bases
 • PLA in one colour (ours are white). 0.12 mm layers, 100% infill, elephant foot compensation 0.15 mm. They print upside down, the sloped side up. No supports.
 Plate 3, the box
-• PLA in one colour. 0.2 mm layers. No supports. The lid slides in a dovetail track along the top of the box (0.3 mm of play each side).
+• PLA in one colour. 0.2 mm layers. No supports. The lid slides in a dovetail track along the top of the box (0.2 mm of play each side).
 Plate 4, the lid
 • PLA in two colours, one for the lid and one for the writing and the cats. 0.2 mm layers, Arachne walls for the small letters. It needs supports under its edge, where the lid overhangs the tongue that slides in the box (set in the file).
 

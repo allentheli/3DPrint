@@ -14,7 +14,8 @@ his box still show what people get:
   The art is the lid art `box_lid.py` made for his lid (FLICK CLASH, 彈指之鬥, 現代鬥片 and two cat-cats), inlaid flush
   0.6 mm in the recess floor in a second colour; the recess floor is the same size as his, so the art is the same.
 
-The slide's clearance (0.3 mm a side) is a usual number for slide lids, not tested on this box. Prints like his: the
+The slide's play is his box's: 0.2 mm a side (measured on his customizer file, which he has printed), so his print is
+the test of the fit; ours has 0.2 mm more under the tongue (his has none) and the track's angle is ours. Prints like his: the
 box upright with no supports (the track's undercut leans 33 degrees from upright), the lid tongue down with supports
 under the plate's ledge.
 
@@ -51,7 +52,7 @@ DIVIDER = 2.0                                # across the middle
 TONGUE = 3.5                                 # the lid's tongue: this deep into the box
 NECK = 1.0                                   # its straight top part, the width of the opening
 FLARE = 1.6                                  # how far its bottom reaches under the walls, each side
-CLEAR = 0.3                                  # the track is this much bigger than the tongue, each side
+CLEAR = 0.2                                  # the track is this much bigger than the tongue, each side (his box's play)
 CLEAR_DOWN = 0.2                             # and this much deeper
 PLATE, RIM_H, RIM_W = 1.0, 2.0, 2.9          # the lid above the box: plate, rim round the recess
 DIVIDER_GAP = 0.5                            # the divider stops this far under the tongue

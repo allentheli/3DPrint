@@ -815,3 +815,11 @@ tried) came out darker and more orange than the plain decode, so the GIF uses th
 iPhone shows it. `output/battle-discs/makerworld/flick-clash-play.gif`: 720 px wide, 12 frames a second, the whole clip
 looping, 5.1 MB (ffmpeg palettegen and paletteuse, Bayer dither); a smaller one (540 px, 3.8 MB) beside it in case
 the upload has a lower limit. The MakerWorld pack copies the GIF when present; the page text lists it.
+
+Allen: "the box and lid would fit ok?" Measured our box and lid against his customizer box in sections. His: the
+tongue has 0.2 mm play each side (0.3 sideways on its 45-degree slope), none under it (it rests on the groove floor as
+the plate rests on the top), and the closed end is a plain wall 0.2 mm from the tongue (no track). Ours had 0.3 mm a
+side, so `own_box.CLEAR` is now his 0.2 mm: the same play as the box he printed, so his print is the test of our
+fit too. Ours keeps 0.2 mm under the tongue, a steeper track (33 degrees from upright, his 45) and a track along the
+closed end. Checks: lid and box overlap nothing, it slides out, cannot lift; no supports in the box. The two designs do
+not mix: his lid in our box overlapped 11.6 mm3, ours in his 224 mm3 (the tracks differ). MakerWorld file rebuilt.

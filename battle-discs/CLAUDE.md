@@ -412,3 +412,7 @@ ok design it so it looks similar enough that I dont need to print another box
 (With his video IMG_0061.mov, 2.9 s: the princess cat flicked onto the fairy cat; not in git.)
 
 Make this into a gif so I can upload
+
+## Box fit (Allen, 2026-12-14, word for word)
+
+the box and lid would fit ok?

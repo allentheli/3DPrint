@@ -16,6 +16,7 @@
   Each top is matched to its print file, so lines the paint covered come back and paint added in black goes.
 - `battle-discs/own_box.py`: our own storage box and lid for the MakerWorld file, the same size and look as Allen's
   printed box (his came from a MakerWorld customizer, so it is not ours to share).
+  Its lid has his box's play, 0.2 mm a side (measured on his file), so his printed box tests our fit.
 - The lid stays as printed (Allen); `cat_tops_3d.tops_objects` shared by the tops plate and the MakerWorld file.
 
 ## Battle disc game: Flick Clash 彈指之鬥 and its storage box (2026-12-13)
