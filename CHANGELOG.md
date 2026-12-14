@@ -1,5 +1,14 @@
 # Changelog
 
+## Battle disc game: the MakerWorld set and the game manual (2026-12-14)
+
+- `battle-discs/makerworld_set.py`: one Bambu Studio file with four plates for MakerWorld: one team's cat tops, its
+  seven bases (named after their cats), the storage box, its lid; checks read back from the file; pictures for the page.
+- `docs/makerworld/flick-clash.txt`: the page text (the tradition of 鬥片 and 拼拼, the cats, the rules, print settings,
+  assembly); `tools/makerworld_pack.py --model flick-clash` packs it.
+- `battle-discs/manual.py`: a four-page printable game manual (PDF) with drawings made from the real pieces.
+- The lid also says BATTLE DISC GAME; `cat_tops_3d.tops_objects` shared by the tops plate and the MakerWorld file.
+
 ## Battle disc game: Flick Clash 彈指之鬥 and its storage box (2026-12-13)
 
 - The game's name: Flick Clash 彈指之鬥 (Allen's pick).

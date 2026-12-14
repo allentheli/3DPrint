@@ -1,3 +1,15 @@
+# Flick Clash 彈指之鬥: the MakerWorld file and the game manual
+
+`flick-clash.3mf` (`python battle-discs/makerworld_set.py <his box .3mf> --template <his X2D project>`, then
+`python -I tools/makerworld_pack.py --model flick-clash` for the upload folder `output/makerworld-flick-clash/`): one
+file, four plates. 1 one team's cat tops (two colours, supports), 2 that team's seven bases (four round, hexagon, star,
+flower, each named after its cat), 3 the box, 4 its lid (two colours). Print plates 1 and 2 once per team. Every
+setting is on the plates and objects: **File > Open Project**, pick the plate, **Slice plate**, **Print plate**.
+The page text is `docs/makerworld/flick-clash.txt`.
+
+`flick-clash-manual.pdf` (`python battle-discs/manual.py`, after the file above): the game manual, four Letter pages
+(A4 at actual size works too).
+
 # Flick Clash 彈指之鬥: the storage box
 
 `flick-clash-box.3mf` (`python battle-discs/box_lid.py <his box .3mf> --template <his X2D project>`): his slide-lid box

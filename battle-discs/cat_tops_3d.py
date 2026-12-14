@@ -85,6 +85,7 @@ DENSITY = J2.DENSITY
 # shows them on whichever way it is looked at (Allen, 2026-12-12: "it doesnt have the support on"). The 0.24 mm gap
 # (two 0.12 layers) is what lets PLA supports lift off; on the build plate only, since every overhang is over the plate.
 SUPPORTS = {**J2.OBJECT_SETTINGS["supports"], "support_on_build_plate_only": "1", "support_threshold_angle": "30"}
+BASE_SETTINGS = {**J2.OBJECT_SETTINGS["solid"], "enable_support": "0"}   # bases in a file whose Global settings are SUPPORTS
 
 PLUM = (58, 46, 76)
 # Each cat's colours: (part name, colour shown, his colours that go into it). His shading tones go into their colour.
@@ -591,6 +592,17 @@ def place_bases(blocked: CS, want: int, bed: float, res: float = 0.5) -> list[tu
 
 def write_3mf(tops: dict, path: Path, template: Path | None, bases: int = 0) -> list[str]:
     import bambu_project as BP
+    objects, problems = tops_objects(tops, template, bases)
+    meta = {**J2.PROJECT_METADATA, "Title": "Battle discs: cat tops" + (" and bases" if bases else "")}
+    BP.write_project(objects, ["cat tops (supports)"], path, template, metadata=meta,
+                     wipe_tower=[J2.WIPE_TOWER] if template else None, project_settings=SUPPORTS)
+    return problems
+
+
+def tops_objects(tops: dict, template: Path | None, bases: int = 0, plate: int = 1) -> tuple[list[dict], list[str]]:
+    """The tops laid out on one plate (and `bases` final bases in the room left), as `bambu_project` objects, with
+    what the checks found. Each object's `plug_at` is where its plug's middle sits on the bed."""
+    import bambu_project as BP
     fils = filaments(template)
     rows = [[k for k in ("unicorn", "mermaid", "wizard") if k in tops],
             [k for k in ("fairy", "princess") if k in tops],
@@ -610,7 +622,7 @@ def write_3mf(tops: dict, path: Path, template: Path | None, bases: int = 0) -> 
         placed_boxes.append(bb)
         if bb[0] < 5 or bb[1] < 5 or bb[3] > BP.BED - 5 or bb[4] > BP.BED - 5:
             problems.append(f"{k} is within 5 mm of the bed's edge")
-        objects.append(dict(name=f"{TITLES[k]} top", plate=1, settings=SUPPORTS,
+        objects.append(dict(name=f"{TITLES[k]} top", plate=plate, settings=SUPPORTS, key=k, plug_at=mv[:2],
                             parts=[(name, p.translate(mv), nearest_filament(rgb, fils)) for name, rgb, p in parts]))
     for i, a in enumerate(placed_boxes):
         for b in placed_boxes[i + 1:]:
@@ -631,14 +643,10 @@ def write_3mf(tops: dict, path: Path, template: Path | None, bases: int = 0) -> 
         fill = nearest_filament(TWO_TONE[1][1], fils)
         on = place_bases(blocked, bases, BP.BED)
         for name, s in on:
-            objects.append(dict(name=name, plate=1, settings={**J2.OBJECT_SETTINGS["solid"], "enable_support": "0"},
-                                parts=[(name, s, fill)]))
+            objects.append(dict(name=name, plate=plate, settings=BASE_SETTINGS, parts=[(name, s, fill)]))
         if len(on) < bases:
             problems.append(f"room for {len(on)} bases, not {bases}")
-    meta = {**J2.PROJECT_METADATA, "Title": "Battle discs: cat tops" + (" and bases" if bases else "")}
-    BP.write_project(objects, ["cat tops (supports)"], path, template, metadata=meta,
-                     wipe_tower=[J2.WIPE_TOWER] if template else None, project_settings=SUPPORTS)
-    return problems
+    return objects, problems
 
 
 def main(argv=None):

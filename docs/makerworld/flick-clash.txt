@@ -1,0 +1,103 @@
+TITLE
+Flick Clash 彈指之鬥: Battle Disc Game 現代鬥片 | Cats in Costume Flicking Game
+
+CATEGORY
+Toys & Games (second choice: a Board Games or Tabletop Games choice under it, if the menu has one)
+
+TAGS
+flicking game, battle discs, tabletop game, two player game, family game, kids game, cats, cat game, Taiwan, Taiwanese, 鬥片, 拼拼, 尪仔仙, 彈指之鬥, 現代鬥片, game pieces, storage box, desk game, party game
+
+DESCRIPTION (paste everything below this line, down to PRINT PROFILE)
+
+Flick Clash 彈指之鬥 (Battle Disc Game, 現代鬥片) is a flicking game for two players, kids and grown-ups alike. Two identical teams of seven cats in costume face each other across a table. On your turn, flick one of your cats with one finger. Land on top of an enemy cat and you capture it. Whoever runs out of cats first loses.
+
+Every piece is a printed base with a cat glued on top. The cats print in black and white, then you colour them in with acrylic markers however you like: team colours, rainbow cats, anything goes. Ours were coloured by our kids, one team in pinks and reds, the other in blues and greens.
+
+One file, four plates: a team of cat tops, a team of bases, and a storage box with a sliding lid that holds both teams.
+
+THE TRADITION: 鬥片 AND 拼拼
+For decades, children in Taiwan played with 尪仔仙 (ang-á-sian): small, flat, molded-plastic figures that they flicked at each other across school hallway floors at recess. In northern Taiwan they were called 鬥片 or 拼拼; central Taiwan said 翹牌, the south 扁扁. Paper 尪仔標 discs came first, then folk-tale, opera and glove-puppet figures in the 1960s and 70s, then cartoon, video-game and comic characters in the 1980s and 90s. Glow-in-the-dark ones were the most prized.
+
+The game was simple. Each player put down a piece, and you took turns, one flick per turn. The first piece to land on top of the other won it, and you kept it.
+
+Kids tuned their pieces to get on top: layers of correction fluid (立可白) painted underneath for weight, an edge sanded into a slope (磨斜邊), or a front edge curled up over a lighter (火燒邊, please don't!) so the nose would ride up onto the other piece. Then schools banned them, and Game Boys and mini 4WD cars took over.
+
+Flick Clash brings the game back for a 3D printer. The ring that slopes up under the edge of every base does what that curled edge did: press it down and forward and the front tips up, so your cat can slide up onto its target.
+
+THE CATS
+Both teams have the same seven cats. The costumes change how they play:
+• Cat-cat: the plain cat, the everyday fighter.
+• Unicorn cat: a long horn that reaches out past the base.
+• Princess cat: a smooth dome right to the edge, hard to land on.
+• Wizard cat: a hat that slopes down, so attackers slide off, and a staff that reaches out.
+• Mermaid cat: a long tail that reaches out past the base.
+• Fairy cat: four wings that reach out all round.
+• Shield cat: a tall wall along one edge that blocks attacks from that side.
+Parts that reach past the base hang about 1 mm below its top, so they bump into other pieces' edges instead of gliding over them.
+
+The bases: four round ones, one hexagon, one star and one flower per team. The slope under each one is a little different, so each base slides and tips its own way.
+
+HOW TO PLAY
+1. Each player takes a team of seven cats and sets them up on their own end of the table, facing the other team.
+2. Take turns (the youngest player goes first). On your turn, flick one of your own cats, with one finger, in one motion. Your finger touches only that cat.
+3. The flicks:
+   • Straight push: the cat slides.
+   • Down and forward on the back edge: the front tips up and the cat slides nose-high, up onto a target.
+   • A quick, sharp flick down on the edge: the cat hops, and it may flip.
+   • A small touch, when the target is close.
+4. Capture: when everything has stopped, a cat resting even partly on top of an enemy cat captures it. Not sure? Lift the lower cat a little: if the top one moves, it is a capture. Take the captured cat off the table.
+5. Under is out: a cat that ends up underneath another cat is out, whoever flicked.
+6. Off the table is out, even your own cat on your own flick.
+7. A cat that lands upside down stays in play.
+8. Whoever runs out of cats first loses.
+For small hands: little ones may push instead of flick, and may try again after a complete miss. To even things up, grown-ups can flick with their little finger or their other hand.
+
+WHAT IS IN THE FILE
+• Plate 1: one team's seven cat tops, in two colours (black outline, white for colouring in).
+• Plate 2: one team's seven bases (four round, a hexagon, a star and a flower), each named after the cat it goes under.
+• Plate 3: the storage box, with a divider down the middle: one side per team.
+• Plate 4: the box's sliding lid, with FLICK CLASH, BATTLE DISC GAME, 彈指之鬥 and 現代鬥片 and two cats inlaid flush in a second colour.
+Print plates 1 and 2 once for each team, so twice for a full game, plus plates 3 and 4 once.
+
+PRINT SETTINGS (all set in the file)
+Plate 1, the cat tops
+• PLA in two colours: black for the outline, white for the rest (the white is what you colour in). The outline is only on the top face; the underside and the plug are white.
+• 0.12 mm layers, 100% infill. They print standing up, plug down, on supports (normal, on the build plate only, threshold 30 degrees, 0.24 mm top gap so they lift off easily).
+Plate 2, the bases
+• PLA in one colour (ours are white). 0.12 mm layers, 100% infill, elephant foot compensation 0.15 mm. They print upside down, the sloped side up. No supports.
+Plate 3, the box
+• PLA in one colour. 0.2 mm layers. No supports.
+Plate 4, the lid
+• PLA in two colours, one for the lid and one for the writing and the cats. 0.2 mm layers, Arachne walls for the small letters. It needs supports under its edge, where the lid overhangs the tongue that slides in the box (set in the file).
+
+PUTTING THE PIECES TOGETHER
+1. Peel the supports off the cat tops.
+2. Colour the white parts of the tops with acrylic markers, any way you like, and let them dry. (Doing it before gluing is easier, but after works too.)
+3. Match each cat to its base: cat-cat, shield cat, princess cat and mermaid cat on round bases; unicorn cat on the hexagon; fairy cat on the flower; wizard cat on the star. The bases are named in Bambu Studio's object list, and the picture shows each one.
+4. Glue: put a small drop of super glue in the base's six-sided hole, on its flat side (the side that was down on the print plate, with the letters on it). Push the cat's six-sided plug into the hole until the cat sits flat, and hold it a few seconds. The sloped side of the base faces the table. The plug fits six ways round, and any of them is right: on the hexagon, star and flower, horns, wings and the staff always point at a tip.
+5. Store each team in its own side of the box and slide the lid on. The pieces fit laid in neatly, in two piles per side.
+
+PRINT PROFILE (one file, four plates; the web form asks for a name and a description)
+
+Profile 1 file: flick-clash.3mf
+Name: Full game: cat tops, bases, box and lid (4 plates)
+Description: Plate 1 one team's 7 cat tops (PLA, black outline and white, 0.12 mm, 100% infill, standing on supports). Plate 2 one team's 7 bases (PLA, 0.12 mm, 100% infill, no supports). Print plates 1 and 2 once per team. Plate 3 the storage box (PLA, 0.2 mm, no supports). Plate 4 its sliding lid (PLA in two colours, 0.2 mm, supports under the edge). Glue each cat on its base with super glue; colour the cats with acrylic markers.
+
+BILL OF MATERIALS (if you tick the option to add one; "list other parts")
+• Super glue (cyanoacrylate), a few drops per team.
+• Acrylic paint markers, any colours, for colouring the cats.
+
+CREDITS (paste at the end of the description)
+• The storage box was made with MakerWorld's parametric "Customizable Box with Slide Lid" (model 1613400); the lid's lettering and cats are added on it.
+• The history comes from the Taiwan Toy Museum, the National Museum of Taiwan History and players' own memories of 鬥片 and 拼拼.
+• Lettering in Inter and Noto Sans CJK (SIL Open Font License).
+
+PICTURES (for the gallery, after your own photos of the print)
+• teams.png: two teams facing each other, ready to play (a render; the colours are one example).
+• which-base.png: which base goes under which cat.
+• box.png: the storage box with its lid slid half open (a render).
+
+GAME MANUAL
+flick-clash-manual.pdf (4 pages, Letter; also prints on A4 at actual size): the cats, setting up, the flicks, the
+rules with pictures, colouring with acrylic markers, gluing and the box. Add it wherever the upload page takes a PDF
+(an assembly guide or document attachment), or mention it in the description.

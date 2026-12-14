@@ -9,10 +9,13 @@ can design the top"; the name he picked: "lets go with Flick Clash 彈指之鬥"
 
 The lid as his file has it: a 3.5 mm tongue that slides in the box's track, a 1 mm plate on top, and on that a 2 mm
 rim round a recess (another box stacks in it). The art goes in the recess floor, inlaid flush 0.6 mm in a second
-colour (the lid prints tongue down, so the art is its top three 0.2 mm layers): FLICK CLASH, 彈指之鬥, 現代鬥片 and two
+colour (the lid prints tongue down, so the art is its top three 0.2 mm layers): FLICK CLASH, BATTLE DISC GAME,
+彈指之鬥, 現代鬥片 and two
 cat-cats facing each other (the cat-cat top's own outline, from `cat_tops_3d.py`). Everything else is his file
-untouched: the box and divider are one object, the lid and the art another, both with his object settings (supports
-on: the lid's plate overhangs its tongue by 4 mm), 0.2 mm layers, Arachne walls for the letters.
+untouched: the box and divider are one object, the lid and the art another, with his object settings (no brim,
+zig-zag infill), 0.2 mm layers and Arachne walls for the letters; supports on the lid only (its plate overhangs its
+tongue by 4 mm; the box has nothing past 60 degrees). `makerworld_set.py` puts them on plates 3 and 4 of the
+MakerWorld file.
 
     python battle-discs/box_lid.py <his box .3mf> [--cutouts output/battle-discs/cat-tops] [--template his X2D .3mf]
 
@@ -25,7 +28,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 import xml.etree.ElementTree as ET
 import zipfile
@@ -123,7 +125,6 @@ def recess(lid: M) -> tuple[float, CS]:
     """(height of the recess floor, the floor's shape): the lid's top face at its middle, and what is open there."""
     b = lid.bounding_box()
     mid = ((b[0] + b[3]) / 2, (b[1] + b[4]) / 2)
-    inside = lambda z: any(_inside(np.asarray(p), mid) for p in lid.slice(z).to_polygons()) and lid.slice(z).area() > 0
     lo, hi = b[2], b[5]
     # the topmost z where the middle is solid (the slice there holds the middle point)
     zs = np.arange(lo + 0.05, hi, 0.05)
@@ -136,13 +137,6 @@ def recess(lid: M) -> tuple[float, CS]:
     parts = [p for p in hole.decompose() if _covers(p, mid)]
     return floor, parts[0]
 
-
-def _inside(poly: np.ndarray, pt) -> bool:
-    x, y = pt
-    xs, ys = poly[:, 0], poly[:, 1]
-    j = np.roll(np.arange(len(poly)), 1)
-    c = ((ys > y) != (ys[j] > y)) & (x < (xs[j] - xs) * (y - ys) / (ys[j] - ys + 1e-12) + xs)
-    return bool(c.sum() % 2)
 
 
 def _covers(cs: CS, pt) -> bool:
@@ -182,20 +176,24 @@ def art(floor: CS, cat: CS) -> tuple[CS, dict]:
     fb = floor.bounds()
     cx, cy = (fb[0] + fb[2]) / 2, (fb[1] + fb[3]) / 2
     w, h = fb[2] - fb[0], fb[3] - fb[1]
-    title = G.fit_width(text_cs("FLICK CLASH", 11.0), w - 6)
-    hanzi = G.fit_width(text_cs("彈指之鬥", 14.0, G.HANZI), w - 6)
-    sub = text_cs("現代鬥片", 8.0, G.HANZI)
+    # The full name in both languages, each title over its subtitle (Allen, 2026-12-14: "we also need to say battle
+    # disc game"): FLICK CLASH / BATTLE DISC GAME / 彈指之鬥 / 現代鬥片, then the two cat-cats.
+    lines = [G.fit_width(text_cs("FLICK CLASH", 11.0), w - 6), text_cs("BATTLE DISC GAME", 4.6),
+             G.fit_width(text_cs("彈指之鬥", 13.0, G.HANZI), w - 6), text_cs("現代鬥片", 7.0, G.HANZI)]
+    gaps = [2.6, 4.0, 2.6]                          # below each line but the last
     cat = cat.scale((CAT_SCALE, CAT_SCALE))         # its strokes at least as wide as on the printed tops
     cw, ch = np.subtract(cat.bounds()[2:], cat.bounds()[:2])
-    tb, hb, sb = title.bounds(), hanzi.bounds(), sub.bounds()
-    y_title = h / 2 - (tb[3] - tb[1]) / 2
-    y_hanzi = y_title - (tb[3] - tb[1]) / 2 - 4.5 - (hb[3] - hb[1]) / 2
-    y_sub = y_hanzi - (hb[3] - hb[1]) / 2 - 3.5 - (sb[3] - sb[1]) / 2
+    pieces, y = [], h / 2
+    for i, ln in enumerate(lines):
+        lh = ln.bounds()[3] - ln.bounds()[1]
+        pieces.append(ln.translate((0, y - lh / 2 - (ln.bounds()[1] + ln.bounds()[3]) / 2)))
+        y -= lh + (gaps[i] if i < len(gaps) else 0)
     y_cats = -h / 2 + ch / 2
     dx = w / 2 - cw / 2
-    left = cat.translate((-dx, y_cats))
-    right = cat.mirror((1, 0)).translate((dx, y_cats))     # the two teams, face to face
-    pieces = [title.translate((0, y_title)), hanzi.translate((0, y_hanzi)), sub.translate((0, y_sub)), left, right]
+    pieces += [cat.translate((-dx, y_cats)), cat.mirror((1, 0)).translate((dx, y_cats))]   # the two teams, face to face
+    # nothing may touch: every two pieces at least 1.5 mm apart
+    crowded = [(i, j) for i in range(len(pieces)) for j in range(i + 1, len(pieces))
+               if not (pieces[i].offset(0.75, ROUND) ^ pieces[j].offset(0.75, ROUND)).is_empty()]
     out = CS.batch_boolean(pieces, m3d.OpType.Add).translate((cx, cy))
     # strokes thinner than MIN_STROKE (what an opening by half of it takes away) widened, as on the tops
     # (only bits of some size: an opening also nibbles every sharp corner, by hundredths of a mm2)
@@ -207,7 +205,7 @@ def art(floor: CS, cat: CS) -> tuple[CS, dict]:
     thin = CS.batch_boolean(thin_bits(out), m3d.OpType.Add) if thin_bits(out) else CS()
     info = dict(art_mm=[round(v, 1) for v in np.subtract(out.bounds()[2:], out.bounds()[:2])],
                 floor_mm=[round(fb[2] - fb[0], 1), round(fb[3] - fb[1], 1)], widened=len(bits),
-                thin_area_mm2=round(thin.area(), 2), art_area_mm2=round(out.area(), 1))
+                thin_area_mm2=round(thin.area(), 2), art_area_mm2=round(out.area(), 1), crowded=crowded)
     return out, info
 
 
@@ -232,6 +230,23 @@ def picture(lid: M, inlay: M, floor: CS, path: Path) -> None:
     plt.close(fig)
 
 
+def lid_parts(box: Path, cutouts: Path) -> dict:
+    """His box file's bodies, his lid with the art pocketed out (`lid_body`) and the art itself, as in his file."""
+    B = bodies(box)
+    lid = B["lid"]
+    floor_z, floor = recess(lid)
+    shape, info = art(floor.offset(-MARGIN, ROUND), cat_outline(cutouts))
+    pocket = (shape ^ floor.offset(-0.5, ROUND)).extrude(INLAY + 0.01).translate((0, 0, floor_z - INLAY))
+    return dict(bodies=B, lid=lid, lid_body=lid - pocket, art=pocket ^ lid, floor=floor, floor_z=floor_z, info=info)
+
+
+# His box needs no supports (nothing past 60 degrees, checked); the lid does, under the 4 mm ledge where its plate
+# overhangs the tongue. Otherwise his object settings: no brim, zig-zag infill; 0.2 mm and Arachne for the letters.
+BOX_SETTINGS = {"enable_support": "0", "sparse_infill_pattern": "zig-zag", "brim_type": "no_brim",
+                "layer_height": "0.2", "wall_generator": "arachne"}
+LID_SETTINGS = {**BOX_SETTINGS, "enable_support": "1"}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("box", type=Path, help="his slide-lid box file from MakerWorld's customizer (.3mf)")
@@ -240,14 +255,9 @@ def main(argv=None):
     ap.add_argument("--out", type=Path, default=OUT)
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
-    B = bodies(a.box)
-    lid = B["lid"]
-    floor_z, floor = recess(lid)
-    cat = cat_outline(a.cutouts)
-    shape, info = art(floor.offset(-MARGIN, ROUND), cat)
-    pocket = (shape ^ floor.offset(-0.5, ROUND)).extrude(INLAY + 0.01).translate((0, 0, floor_z - INLAY))
-    lid_body = lid - pocket
-    inlay = pocket ^ lid
+    P = lid_parts(a.box, a.cutouts)
+    B, lid, lid_body, inlay, floor, floor_z, info = (P[k] for k in ("bodies", "lid", "lid_body", "art", "floor",
+                                                                      "floor_z", "info"))
     # on the plate: box at the back left, lid at the front left, clear of the prime tower (x 185-245, y 10-70)
     lb, bb = lid.bounding_box(), B["box"].bounding_box()
     to_lid = (10 - lb[0], 10 - lb[1], -lb[2])
@@ -267,6 +277,8 @@ def main(argv=None):
         problems.append("lid and art do not add up to his lid")
     if info["thin_area_mm2"] > 1.0:
         problems.append(f"art: {info['thin_area_mm2']} mm2 of strokes under {MIN_STROKE} mm")
+    if info["crowded"]:
+        problems.append(f"art: pieces closer than 1.5 mm: {info['crowded']}")
     pb = [m.bounding_box() for m in placed.values()]
     if min(b[0] for b in pb) < 0 or min(b[1] for b in pb) < 0 or max(b[3] for b in pb) > 256 or max(b[4] for b in pb) > 256:
         problems.append("off the plate")
@@ -276,12 +288,9 @@ def main(argv=None):
                 art_g=round(inlay.volume() * 1.24e-3, 2), box_g=round(B["box"].volume() * 1.24e-3, 1),
                 dividers=B["dividers"], problems=problems)
     picture(lid_body, inlay, floor, a.out / "lid.png")
-    # the print file: his object settings kept (supports on, no brim, zig-zag infill), 0.2 mm, Arachne for the letters
     import bambu_project as BP
-    keep = {"enable_support": "1", "sparse_infill_pattern": "zig-zag", "brim_type": "no_brim",
-            "layer_height": "0.2", "wall_generator": "arachne"}
-    objects = [dict(name="flick-clash-box", plate=1, settings=keep, parts=[("box", placed["box"], BOX_FILAMENT)]),
-               dict(name="flick-clash-lid", plate=1, settings=keep,
+    objects = [dict(name="flick-clash-box", plate=1, settings=BOX_SETTINGS, parts=[("box", placed["box"], BOX_FILAMENT)]),
+               dict(name="flick-clash-lid", plate=1, settings=LID_SETTINGS,
                     parts=[("lid", placed["lid"], BOX_FILAMENT), ("art", placed["art"], ART_FILAMENT)])]
     meta = {"Title": "Flick Clash storage box", "ProfileTitle": "Flick Clash storage box"} if a.template else None
     path = BP.write_project(objects, ["Flick Clash box"], a.out / "flick-clash-box.3mf", a.template, metadata=meta,

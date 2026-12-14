@@ -573,4 +573,10 @@ per model and points here. Read a model's entry before changing it, and add to i
   plug is 11.88 x 3.2 mm. For an overnight print, `--bases 12` adds 12 final bases (three of each) round the tops. Named Flick Clash
   彈指之鬥 (2026-12-13). Storage box: Allen made a MakerWorld slide-lid box (120 x 105 x 30 mm outside, divider built in;
   his file not in git) and `box_lid.py` inlays the name and two cat-cats flush in its lid; a team fits one side laid in
-  (23 of 24 mm), not tossed.
+  (23 of 24 mm), not tossed. To publish on MakerWorld (Allen, 2026-12-14: "Organize it into 4 plates ... they should be
+  glued ... whoever runs out of pieces first looses"): `makerworld_set.py` writes one file with four plates (one team's
+  tops; its seven bases, matched from his photo: cat-cat, shield, princess, mermaid round, unicorn hexagon, wizard star,
+  fairy flower; the box; the lid, now also saying BATTLE DISC GAME), plates 1-2 printed once per team; the page text with
+  the tradition is `docs/makerworld/flick-clash.txt`, packed by `makerworld_pack.py --model flick-clash`. Then a 4-page
+  game manual (`manual.py`, PDF): cover and story, the cats and setting up, how to play with side-view drawings of the
+  real pieces, making a set (colour with acrylic markers any way you like, glue, store). Not uploaded.

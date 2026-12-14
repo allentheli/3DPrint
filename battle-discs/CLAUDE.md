@@ -342,3 +342,19 @@ lets go with Flick Clash 彈指之鬥
 outside, a divider across the middle. Not in git: a new session asks him to upload it again.)
 
 would it fit?
+
+## MakerWorld (Allen, 2026-12-14, word for word)
+
+Ok so I want to publish it on makerworld. Organize it into 4 plates. One is the top and the other is the base and there
+should be a few extra round ones so the numbers match. And the box on the 3rd plate all in one file. Look at the
+pictures to figure out which base goes into which character top, and they should be glued. And the rule is two
+identical team facing each other and whoever runs out of pieces first looses. And write up a nice passage for it too
+and the tradition and back ground etc
+
+(With his photo of the two finished, hand-coloured teams; not in git.)
+
+## Game manual (Allen, 2026-12-14, word for word)
+
+Once those r all done, make a game manual
+And we also need to say battle disc game, and also the color is colored after it's printed by acrylic marker and user
+can do what they want

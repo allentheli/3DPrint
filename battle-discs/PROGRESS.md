@@ -684,3 +684,44 @@ Note for later sessions: this container has manifold3d 4.0, which dropped `m3d.F
 and friends); `taipei101_gift_box.text_cs` and several lamp and landmark tools still use `FillRule`, so they fail here.
 `box_lid.py` has its own copy of `text_cs` that works with both.
 
+## 2026-12-14: the MakerWorld file and the game manual
+
+Allen: publish it on MakerWorld, four plates in one file, the bases matched to the tops from his photo and glued, the
+rule "two identical team facing each other and whoever runs out of pieces first looses", and a write-up with the
+tradition; then a game manual that says "battle disc game" and that the colour is put on after printing with acrylic
+markers, any way you like.
+
+Which base under which cat, from his photo of the two finished teams (both teams the same): cat-cat, shield, princess
+and mermaid on round (R7), unicorn on hexagon (H6), wizard on star (S7), fairy on flower (F8). So a team is four round
+bases and one of each other shape: those are the "extra round ones so the numbers match" (seven bases for seven tops).
+Glued, as he does now (super glue in the hole from the deck side, the side with the ID).
+
+`makerworld_set.py <his box .3mf> --template <his X2D project>` writes `output/battle-discs/makerworld/flick-clash.3mf`,
+one file, four plates (his "4 plates", with "the box on the 3rd plate": the lid became the 4th, because the box and
+its two-colour lid print best apart): 1 one team's seven cat tops exactly as handed over (two colours, supports), 2 one
+team's seven bases (each object named after its cat, one colour, no supports), 3 the box with its divider (one
+colour, no supports), 4 the lid with its art (two colours, supports under its edge). Plates 1 and 2 print once per
+team. Built as two two-plate projects merged into Bambu Studio's 2 x 2 plate grid (`bambu_project.merge_projects`;
+`write_project` puts plates in one row, fine for two). Checks: objects per plate 7, 7, 1, 1, every object inside its
+own plate and clear of the prime tower, tops supported and the bases and box not, read back from the written file.
+The lid now also says BATTLE DISC GAME under FLICK CLASH (box_lid.py; four lines, two cat-cats 1.3 times; nothing
+crowded or thin). `cat_tops_3d.tops_objects` is the tops plate's objects, shared by both scripts. Pictures for the
+page: `teams.png` (two teams facing each other, a render in coral and mint as one example), `which-base.png` (each cat
+over its base), `box.png` (the lid half open).
+
+The page text is `docs/makerworld/flick-clash.txt` (title, category, tags, description with the history from his
+research brief only, the cats, how to play, what is in the file, print settings, putting the pieces together, the
+profile, a bill of materials, credits, pictures). `python -I tools/makerworld_pack.py --model flick-clash` fills the
+file's title and profile and copies everything to `output/makerworld-flick-clash/`. Not uploaded (I cannot reach
+MakerWorld). For Allen: check that the box model's licence (MakerWorld 1613400) allows a remix and link it as one;
+his own photo makes the best cover; print times come from Bambu Studio.
+
+The manual (`manual.py`, run after `makerworld_set.py`, whose teams.png and box.png it uses): four Letter pages, the
+print area 196 x 262 mm so A4 at actual size works too. 1 the cover (name in both languages, BATTLE DISC GAME · 現代鬥片,
+the teams render, what is in the box, the game in one breath, the story of 鬥片 and 拼拼), 2 the seven cats (top views of
+the real pieces with their base shape and one line each) and setting up (a top view of two teams on a table), 3 how
+to play (the four flicks and the four capture and out rules as side views cut through the real cat-cat on its round
+base: a cat that rests on another sits where the shapes really meet; the band tips 18 degrees), winning, small hands,
+4 making a set (print, colour with acrylic markers "any way you like" with four examples, glue with the base chart
+and a cut-away, store with the box picture). Drawings are SVG, HTML made into a PDF by the preinstalled Chromium;
+pymupdf writes page PNGs to look at. All four pages checked by eye.
