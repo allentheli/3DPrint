@@ -74,7 +74,7 @@ MODELS = {
         extras=[FLICK / n for n in ("teams.png", "which-base.png", "box.png")]
         + [ROOT / "output/battle-discs/manual/flick-clash-manual.pdf"],          # battle-discs/manual.py
         # From Allen's own photo (not in git): copied when present (battle-discs/as_printed_photo.py).
-        optional=[FLICK / n for n in ("printed-then-coloured.png", "teams-as-printed.jpg")],
+        optional=[FLICK / n for n in ("printed-then-coloured.png", "teams-as-printed.jpg", "flick-clash-play.gif")],
         out=ROOT / "output/makerworld-flick-clash",
         old=()),
 }

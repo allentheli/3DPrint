@@ -808,3 +808,10 @@ the lid in place overlaps nothing, slides out of the open end, cannot lift out; 
 Box 92 g, lid 67 g, art 1.2 g at full density. `makerworld_set.py` now uses it for plates 3 and 4 (`--box <his file>`
 puts his back, for his own use); the page text no longer credits the customizer, and box.png and the manual show the
 new box.
+
+Allen sent a 2.9 s iPhone video of play (the princess cat flicked onto the fairy cat, which is then taken) and asked
+for a GIF to upload. The video is HDR (HLG, BT.2020); converting it to normal colours (zscale and tonemap, three ways
+tried) came out darker and more orange than the plain decode, so the GIF uses the plain decode, which looks like the
+iPhone shows it. `output/battle-discs/makerworld/flick-clash-play.gif`: 720 px wide, 12 frames a second, the whole clip
+looping, 5.1 MB (ffmpeg palettegen and paletteuse, Bayer dither); a smaller one (540 px, 3.8 MB) beside it in case
+the upload has a lower limit. The MakerWorld pack copies the GIF when present; the page text lists it.

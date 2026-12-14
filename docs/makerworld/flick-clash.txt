@@ -140,6 +140,8 @@ PICTURES (for the gallery, after your own photos of the print)
   photo: the marker was taken out of the photo of the coloured team, so the black lines, bases and table are real.
   Suggested caption: "Off the printer (left, edited photo) and coloured by the kids (right)". Swap in a real photo
   of an uncoloured set when you have one.
+• flick-clash-play.gif: a real flick from Allen's video (2.9 s, looping): the princess cat lands on the fairy cat and
+  captures it. Made from his IMG_0061.mov: 720 px wide, 12 frames a second, 5.1 MB.
 
 GAME MANUAL
 flick-clash-manual.pdf (6 pages, Letter; also prints on A4 at actual size): the cats, setting up, the flicks, the

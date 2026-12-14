@@ -406,3 +406,9 @@ I am thinking whether we should share the box, I am concern about the license on
 u need to compare it to the print files, some of them are off
 
 ok design it so it looks similar enough that I dont need to print another box
+
+## A GIF of play (Allen, 2026-12-14, word for word)
+
+(With his video IMG_0061.mov, 2.9 s: the princess cat flicked onto the fairy cat; not in git.)
+
+Make this into a gif so I can upload
