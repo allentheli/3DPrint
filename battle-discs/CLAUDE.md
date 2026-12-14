@@ -382,3 +382,21 @@ and with all those in mind update the description too
 
 say something that the bases are carefully designed to get the lift etc
 啪 is better
+
+do u think its too much or complicated?
+
+ok yeah do that
+
+## Fingernails (Allen, 2026-12-14, word for word)
+
+on the PDF the how to play, 1, 2 and 4 panel, the lighter part of the finger (the finger nail) should be facing up
+
+## The photo as printed (Allen, 2026-12-14, word for word)
+
+(With his photo of one finished, hand-coloured team on a wooden table; not in git.)
+
+Make pieces in this photo into the original black and white like if the kids have not colored them as if they just came
+out of the printer so people know what the printer looks like
+
+keep working at it
+I am thinking whether we should share the box, I am concern about the license on it

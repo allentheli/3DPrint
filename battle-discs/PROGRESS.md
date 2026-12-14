@@ -763,3 +763,21 @@ star in the middle, hexagon steepest, flower gentlest, without millimetres (the 
 
 The fingernail faces up in the push, down-and-forward and small-touch drawings (Allen: "the lighter part of the
 finger (the finger nail) should be facing up").
+
+## 2026-12-14: the team photo as it came off the printer
+
+Allen sent a photo of one finished, hand-coloured team on his wooden table and asked for it "as if they just came out
+of the printer". `as_printed_photo.py <photo> <out.jpg>` does it with plain image processing (no AI, nothing drawn):
+the tops are found by their black outlines (gaps up to about 16 px closed, then filled); inside them every pixel that
+is not black line becomes white plastic, taken from the photo's own untinted white nearby (a smooth fill, seamless
+across scales) plus a little of the photo's fine grain, so print lines still show; where marker meets a black line the
+soft edge is rebuilt black-to-white. Marker that spilled past a broken outline (the wizard's hat has none on its upper
+left) is found by colour: a colour the table never has (the table's hue is 72-96 degrees, measured), joined to a top.
+The table, its paint specks, the bases and the black lines are untouched pixels. Faint traces left: the old red dots
+on the wizard's belly show as very faint rings, and the fairy's body outline is broken where purple marker covered it.
+Output (not in git): `output/battle-discs/makerworld/teams-as-printed.jpg` and `printed-then-coloured.png` (the two
+side by side). The MakerWorld pack copies both when present; the page text says the left half is an edited photo and
+suggests swapping in a real photo of an uncoloured set. Test: `test_as_printed_photo_takes_out_marker_...`.
+
+Allen also asked whether to share the box at all, worried about its licence (it was made with MakerWorld's customizer
+from model 1613400, so it is a derivative of that model; I cannot open MakerWorld to see the licence).

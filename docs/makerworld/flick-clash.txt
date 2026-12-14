@@ -137,6 +137,10 @@ PICTURES (for the gallery, after your own photos of the print)
 • teams.png: the two teams (a render; the colours are one example).
 • which-base.png: which base goes under which cat.
 • box.png: the storage box with its lid slid half open (a render).
+• printed-then-coloured.png: the same team straight off the printer and after colouring. The left half is an edited
+  photo: the marker was taken out of the photo of the coloured team, so the black lines, bases and table are real.
+  Suggested caption: "Off the printer (left, edited photo) and coloured by the kids (right)". Swap in a real photo
+  of an uncoloured set when you have one.
 
 GAME MANUAL
 flick-clash-manual.pdf (6 pages, Letter; also prints on A4 at actual size): the cats, setting up, the flicks, the

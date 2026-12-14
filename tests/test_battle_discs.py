@@ -217,3 +217,32 @@ def test_job2_a_wrong_part_is_flagged(name, change):
     b_good, b_bad = J2.build(good), J2.build(bad)
     mesh = J2.J.to_trimesh(J2.print_solid(b_bad, bad))
     assert J2.measure(good, b_good, mesh)["flags"]
+
+
+def test_as_printed_photo_takes_out_marker_and_keeps_lines_and_table():
+    """A pink-coloured cat shape with a black outline on a white base on a wooden table: the pink becomes white
+    plastic, the black line, the white base and the table stay exactly as photographed."""
+    import cv2
+    import as_printed_photo as AP
+
+    rng = np.random.default_rng(1)
+    img = np.zeros((300, 400, 3), np.uint8)
+    img[:] = (70, 150, 200)                                      # wood (BGR), with grain
+    img = np.clip(img + rng.normal(0, 4, img.shape), 0, 255).astype(np.uint8)
+    cv2.circle(img, (200, 150), 110, (238, 240, 236), -1)        # white base
+    cv2.circle(img, (200, 150), 70, (20, 20, 22), -1)            # black outline ...
+    cv2.circle(img, (200, 150), 62, (190, 150, 240), -1)         # ... round a pink body
+    cv2.circle(img, (180, 140), 6, (20, 20, 22), -1)             # an eye
+    cv2.rectangle(img, (40, 20), (46, 26), (60, 60, 200), -1)     # a red paint speck on the table, away from pieces
+    out, changed, _ = AP.as_printed(img)
+
+    body = np.zeros(img.shape[:2], np.uint8)
+    cv2.circle(body, (200, 150), 55, 1, -1)
+    cv2.circle(body, (180, 140), 10, 0, -1)
+    b, g, r = (out[body > 0].astype(float).mean(0))
+    assert min(b, g, r) > 215 and max(b, g, r) - min(b, g, r) < 8     # white, no pink left
+    assert out[150 + 66, 200].max() < 60                               # the outline is still black
+    same = ~changed
+    assert (out[same] == img[same]).all()                              # nothing else touched
+    assert not changed[:, :80].any() and not changed[20:27, 40:47].any()   # the table and its speck untouched
+    assert not changed[150, 300:315].any()                             # the white base untouched

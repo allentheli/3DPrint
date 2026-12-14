@@ -73,6 +73,8 @@ MODELS = {
         profile_file="flick-clash.3mf",
         extras=[FLICK / n for n in ("teams.png", "which-base.png", "box.png")]
         + [ROOT / "output/battle-discs/manual/flick-clash-manual.pdf"],          # battle-discs/manual.py
+        # From Allen's own photo (not in git): copied when present (battle-discs/as_printed_photo.py).
+        optional=[FLICK / n for n in ("printed-then-coloured.png", "teams-as-printed.jpg")],
         out=ROOT / "output/makerworld-flick-clash",
         old=()),
 }
@@ -136,6 +138,11 @@ def main() -> None:
     print(f"{name}: profile '{p['Name']}'" + (f"; plates {', '.join(m['plates'])}" if m["plates"] else ""))
     for src in m["extras"]:
         shutil.copy2(src, out / src.name)
+    for src in m.get("optional", ()):
+        if src.exists():
+            shutil.copy2(src, out / src.name)
+        else:
+            print(f"not included (made from Allen's photo; see CLAUDE.md): {src.name}")
     shutil.copy2(m["text"], out / "makerworld-description.txt")
     print(f"wrote {out}")
 
