@@ -282,6 +282,47 @@ KNIT_WORK=<work dir>/ KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I 
 Renders of the printed meshes: `mock_piece.py tag=tray2 views=three,low,under phone=1 color=150,152,154` and
 `mock_piece.py tag=skein1 views=three,low,under pens=1 color=150,152,154` (close-ups: `eye=x,y,z at=x,y,z lens=60`).
 
+## Flat-rim tray and yarn inside the pen holder (2026-12-14)
+
+Allen: "The edges or rim of the tray should be flush and flat like an actual tray. For the pen holder I want it to look
+like yarn from each angle". Both replace the 2026-12-13 models in `knit-tray-and-pen-holder.3mf` (same plates, settings
+and nozzle).
+
+Tray (`tray_flat.py`, trayF1): the cloth-sim pillow pinches in at the middle of each side (an 18-21 mm border there,
+rising and dipping), so flattening it would not make a tray. trayF1 is built from a cross-section instead, like a padded
+fabric tray: a rounded-rectangle outline (straight sides, 40 mm corners), upright sides with seam piping at mid-height,
+a rounded shoulder into a flat rim that is level all round (every side's knit sits at 49.2-49.7 mm: the 0.55 mm is the
+knit itself), a soft inner edge into the same hollow (floor 160 x 84, walls 72 degrees). Below the piping it curves in
+toward the table and gets tray_solid's 45-degree printable fill. The knit is laid unrolled in the fabric's own
+coordinates (the top fabric runs from the piping over the shoulder, across the rim and down the walls; the floor and
+the part below the piping are their own panels), so stitches keep their size over the curves. `settle` and
+`printable_fill` now live in `solidlib.py` (tray_solid imports them; tray2 rebuilds identically). Result: 248 x 172 x
+50 mm, 1.57 L, one closed piece, 351 cm2 on the plate, 3.8 cm2 past 60 degrees (knit specks); the phone in its case lies
+on the floor with at least 3.0 mm all round (tray2: 2.0). PrusaSlicer: see the print notes.
+
+```bash
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/tray_flat.py out=trayF1
+```
+
+Pen holder (`skein_solid.py yarn=1`, skein3y; `skein2.build(inner_yarn=True)`, off by default so render_org keeps the
+approved look): the hole was a plain tube and the lip a smooth ring. Now (1) the outside bands run to the opening's
+edge (the lip smoothing is 0.03 rad wide, was 0.09); (2) the hole's wall is wound yarn: plied strands at about 20
+degrees, in zones 8-13 mm tall with wavy edges whose slant alternates (a wound cake's inside), each zone a little proud
+of the one below, joined over 2.5 mm; every pattern repeats exactly once round the hole, so there is no seam; (3) the
+floor is one strand coiled from the middle; (4) a strand of plied yarn coils twice round the opening, lying from 1.4 mm
+inside the edge (on the lip) to 3.4 mm out along the top (ends tapered); a first try 0.6-4.6 mm out (skein2y) left a
+narrow smooth collar showing from straight above. Nothing inside the hole is past 60 degrees (the strands' undersides are at most about
+50, the wall prints upright); the coil adds 1.4 cm2 past 60 in specks under 2 mm2 where its round underside meets
+the skein. 86 x 83 x 101 mm, 319 cm3, one closed piece (227 tiny trapped pockets filled), hole 38 mm across (the yarn
+takes up to 2 mm of it).
+
+```bash
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/skein_solid.py out=skein3y yarn=1
+```
+
+The print file: `org_print_files.py tray=trayF1 skein=skein3y template=...`. Pictures: a cutaway of the pen holder
+(cut the mesh in half with manifold3d `trim_by_plane`, save as its own tag with the meta copied) shows the inside.
+
 ## What I learned (so the next session does not repeat it)
 
 - `rest_shape_key` is ignored by this bpy build: rest lengths always come from the starting mesh, so bags are

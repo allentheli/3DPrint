@@ -631,5 +631,13 @@ per model and points here. Read a model's entry before changing it, and add to i
   holder is the approved skein closed as a solid with its loose strands fused on and a 48 mm flat foot cut 4 mm up
   (86 x 83 x 99 mm, 8.9 h / 98 g at 0.12 mm for the plies, about 7 h in Bambu Studio; 0.20 mm would be 5.7 h). Not
   opened in Bambu Studio here.
+  2026-12-14, Allen: "The edges or rim of the tray should be flush and flat like an actual tray. For the pen holder I
+  want it to look like yarn from each angle". The pillow tray pinched in at the middle of each side (18-21 mm border,
+  rising and dipping), so a new tray (`tray_flat.py`, trayF1) is built like a padded fabric tray: straight sides with
+  40 mm corners, seam piping at mid-height, a rounded shoulder into a flat rim level all round, the same hollow, knit
+  unrolled over the curves so the stitches keep their size (248 x 172 x 50 mm, phone with at least 3 mm spare). The pen
+  holder's hole was a plain tube with a smooth lip: now wound yarn inside (slanted plied strands in zones, a coiled
+  floor), the bands run to the edge, and two turns of plied yarn coil round the opening (`skein_solid.py yarn=1`,
+  skein3y). Both still without supports, same file and plates. Tray: PrusaSlicer 13.7 h / 332 g, about 10-11 h in Bambu Studio (my guess).
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.

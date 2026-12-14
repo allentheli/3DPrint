@@ -94,9 +94,9 @@ def inner_rows(rim, rr, r_in, z_rim, ang, floor_z, seed, NT, SP=3.7, YT=1.0, TW=
     return rows
 
 
-def rim_coil(G, n_hole, NT, Vg, Fg, r_y=1.55, turns=2.15, s0=0.6, s1=4.6, n=1400):
-    """a strand of plied yarn coiled twice round the opening's edge, lying on the surface (s0 to s1 mm out from the
-    edge, along the outside), so the yarn visibly wraps over the edge into the hole"""
+def rim_coil(G, n_hole, NT, Vg, Fg, r_y=1.55, turns=2.15, s0=-1.4, s1=3.4, n=1400, back=2):
+    """a strand of plied yarn coiled twice round the opening's edge, lying on the surface from s0 mm inside the edge (on
+    the lip, the hole's last `back` rows) to s1 mm out along the top, so the yarn wraps over the edge into the hole"""
     import trimesh
     m = trimesh.Trimesh(Vg, Fg, process=False)
     Nv = np.asarray(m.vertex_normals)[:G.shape[0] * NT].reshape(G.shape[0], NT, 3)
@@ -104,9 +104,10 @@ def rim_coil(G, n_hole, NT, Vg, Fg, r_y=1.55, turns=2.15, s0=0.6, s1=4.6, n=1400
     probe = G[n_hole + 40]; npb = Nv[n_hole + 40]
     if np.mean((probe[:, 0] * npb[:, 0] + probe[:, 1] * npb[:, 1])) < 0:
         Nv = -Nv
-    rows = np.arange(n_hole, n_hole + 60)                       # the edge (P[0]) and outward along the top
-    seg = np.linalg.norm(np.diff(G[rows], axis=0), axis=2)      # (59, NT)
+    rows = np.arange(n_hole - back, n_hole + 60)                # the lip, the edge (P[0]) and outward along the top
+    seg = np.linalg.norm(np.diff(G[rows], axis=0), axis=2)
     sarc = np.vstack([np.zeros((1, NT)), np.cumsum(seg, axis=0)])
+    sarc -= sarc[back]                                          # 0 at the edge, negative on the lip
     t = np.linspace(0, turns * 2 * np.pi, n)
     sv = s0 + (s1 - s0) * t / t[-1]
     fj = (t % (2 * np.pi)) / (2 * np.pi) * (NT - 1)

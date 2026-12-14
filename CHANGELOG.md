@@ -1,5 +1,14 @@
 # Changelog
 
+## Knit gift: flat-rim tray, yarn inside the pen holder (2026-12-14)
+
+- The tray now has a flat, level rim like a real padded tray (Allen asked): straight sides, seam piping, a rounded
+  shoulder, the same phone hollow, knit unrolled over the curves (`tray_flat.py`). The phone has at least 3 mm all round.
+- The pen holder looks like yarn from every angle: wound plied yarn inside the hole and on its floor, bands to the edge,
+  two turns of plied yarn round the opening (`skein_solid.py yarn=1`; `skein2.build(inner_yarn=True)`).
+- Both still print without supports, in the same `knit-tray-and-pen-holder.3mf`. `settle` and `printable_fill` moved to
+  `solidlib.py`.
+
 ## Knit gift: tray and pen holder print files (2026-12-13)
 
 - The cushion tray and the yarn-skein pen holder are printable, both without supports, in one file
