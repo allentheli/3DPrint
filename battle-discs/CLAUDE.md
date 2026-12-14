@@ -377,3 +377,8 @@ and write another section that is a little more nostalgic for this tradition
 love the remember passage, do it in traditional chinese too
 
 and with all those in mind update the description too
+
+## The bases, and 啪 (Allen, 2026-12-14, word for word)
+
+say something that the bases are carefully designed to get the lift etc
+啪 is better

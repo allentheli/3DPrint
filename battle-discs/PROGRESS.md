@@ -750,3 +750,10 @@ description too". The passage is now also in Traditional Chinese (還記得鬥�
 manual reads both, and the little history, from `docs/makerworld/flick-clash.txt`, so they cannot drift apart. The
 little history moved to the manual's cover. The page's opening now also says that three or more can play, that every
 table can make up house rules, and that a six-page manual has the rules in pictures and the story in both languages.
+
+Allen: "say something that the bases are carefully designed to get the lift etc" and "啪 is better" (for the click in
+the Chinese passage). The page text has a new section, THE BASES: BUILT TO LIFT (the band, why it runs almost to the
+top, the three rounds of test prints with their real results, each shape's band from `bases_pieces.csv`: round and
+star 2.6 x 8, hexagon 2.6 x 5, flower 2.6 x 11, one 3.5 mm height, one hole, the plug test). The manual has a short
+version beside the box picture on page 5, with the round base cut through (its band and lift measured off the real
+base, drawn in), and page 2 points to it.

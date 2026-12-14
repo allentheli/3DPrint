@@ -29,7 +29,7 @@ Then, one by one, they were gone. Schools banned them. Game Boys and mini 4WD ca
 Flick Clash is a way back to that hallway floor. The pieces are bigger, they are printed at home, and the cats are new, but the moment is the same: two pieces, one finger, and everyone leaning in to see who ends up on top. Play it with the kids in your life, and tell them about the rules you grew up with.
 
 還記得鬥片嗎？
-如果你是在八、九〇年代的台灣上學長大的，也許現在還聽得到那個聲音：下課鐘一響，走廊上一陣腳步聲，接著是塑膠片落在走廊地板上那一聲輕輕的「喀」。早就有人蹲了下來，指尖抵著一片小小的鬥片，旁邊圍了一圈小朋友，全都把頭湊過去看。
+如果你是在八、九〇年代的台灣上學長大的，也許現在還聽得到那個聲音：下課鐘一響，走廊上一陣腳步聲，接著是塑膠片落在走廊地板上那一聲輕輕的「啪」。早就有人蹲了下來，指尖抵著一片小小的鬥片，旁邊圍了一圈小朋友，全都把頭湊過去看。
 
 每個人的口袋裡都有一大把。卡通英雄、機器人、一個披著披風、叫不出名字的傢伙、一隻蝙蝠，還有漫畫和電玩裡的角色；再往前推，爸媽那個年代玩的是戲曲和布袋戲裡的英雄。有的透明得像糖果，有的帶著珍珠光澤，有的是鮮豔的螢光色，而夜光的最珍貴。那些上了彩的大片從來不上場：它們是拿來炫耀、拿來交換的。
 
@@ -55,7 +55,14 @@ Both teams have the same seven cats. The costumes change how they play:
 • Shield cat: a tall wall along one edge that blocks attacks from that side.
 Parts that reach past the base hang about 1 mm below its top, so they bump into other pieces' edges instead of gliding over them.
 
-The bases: four round ones, one hexagon, one star and one flower per team. The slope under each one is a little different, so each base slides and tips its own way.
+THE BASES: BUILT TO LIFT
+The bases are where most of the work went. The old 鬥片 were flat, and kids had to bend, sand or flame-curl them to get a nose that climbs. These bases have it built in: under the edge of every base is the band, a ring that slopes up from the flat middle to 2.6 mm off the table at the rim. It runs almost to the top of the edge, with no wall in the way, so the nose meets other pieces low and rides up over them instead of bumping into them. Press down and forward on the back edge and the base rocks back onto its band, the front comes up, and the cat slides nose-high onto its target.
+
+Getting there took three rounds of test prints, every piece flicked by hand on a wooden table: first fifteen flat discs with all kinds of edges (all far too flat: the narrow 45-degree edges did nothing, and even the widest barely lifted), then a grid of eight bands, from 1.2 to 2.6 mm of lift over 5 to 11 mm of width, then the four shapes. Each shape got its own band:
+• Round and star: 2.6 mm over 8 mm, the all-rounders.
+• Hexagon: 2.6 mm over 5 mm, the steepest, so it tips up quickest.
+• Flower: 2.6 mm over 11 mm, the gentlest.
+The hexagon and star have crisp, pointed corners. Every base is the same 3.5 mm height with the same six-sided hole, so every cat fits every base, and the cats' plug was sized on a test plate of its own. Each team has four round bases, one hexagon, one star and one flower.
 
 HOW TO PLAY
 1. Each player takes a team of seven cats. Choose one to start and put it on your own end of the table, facing the other player. The other six wait beside the table on standby, off the field.

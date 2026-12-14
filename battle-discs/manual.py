@@ -353,6 +353,35 @@ def rule_pictures(S: dict, width: float) -> dict:
     return out
 
 
+def band_picture(S: dict, width: float) -> str:
+    """The round base cut through the middle, band down, its right half: the band's lift and width marked."""
+    g = S["base"]
+    pts = np.vstack([np.asarray(q.exterior.coords) for q in getattr(g, "geoms", [g])])
+    right = pts[pts[:, 0] > 0]
+    foot = right[right[:, 1] < 0.02][:, 0].max()                # where the flat footprint ends
+    xmax = right[:, 0].max()
+    lift = right[np.abs(right[:, 0] - xmax) < 0.05][:, 1].min()  # the bottom of the rim
+    top = g.bounds[3]
+    half = g.intersection(Polygon([(0, -1), (40, -1), (40, 10), (0, 10)]))
+    fs = 1.5
+    t = lambda x, y, text, anchor="middle": (f'<text x="{x:.2f}" y="{-y:.2f}" font-size="{fs}" font-family="Inter" '
+                                            f'font-weight="700" fill="{INK}" text-anchor="{anchor}" '
+                                            f'dominant-baseline="middle">{esc(text)}</text>')
+    dim = lambda x0, y0, x1, y1: (f'<line x1="{x0:.2f}" y1="{-y0:.2f}" x2="{x1:.2f}" y2="{-y1:.2f}" stroke="{GREY}" '
+                                  'stroke-width="0.15"/>')
+    body = [f'<rect x="2" y="0" width="30" height="1.6" fill="{WOOD}"/>',
+            f'<line x1="2" y1="0" x2="32" y2="0" stroke="{WOOD_EDGE}" stroke-width="0.2"/>',
+            f'<path d="{path_d(half)}" fill="#ffffff" stroke="{GREY}" stroke-width="0.15" stroke-linejoin="round" '
+            'fill-rule="evenodd"/>',
+            f'<line x1="{foot:.2f}" y1="0" x2="{xmax:.2f}" y2="{-lift:.2f}" stroke="{ACCENT}" stroke-width="0.45" '
+            'stroke-linecap="round"/>',
+            dim(xmax + 1, 0, xmax + 1, lift), dim(xmax + 0.5, lift, xmax + 1.5, lift), dim(xmax + 0.5, 0, xmax + 1.5, 0),
+            t(xmax + 1.8, lift / 2, f"{lift:.1f} mm lift", "start"),
+            dim(foot, top + 1.6, xmax, top + 1.6), dim(foot, top + 1.1, foot, top + 2.1), dim(xmax, top + 1.1, xmax, top + 2.1),
+            t((foot + xmax) / 2, top + 2.9, f"band {xmax - foot:.0f} mm")]
+    return svg((2, -(top + 4), 40, 2.0), "".join(body), width)
+
+
 def glue_picture(S: dict, width: float) -> str:
     """The cat lifted over its base (cut through the middle), a drop of glue in the hole, an arrow down."""
     lift = 16.0
@@ -611,8 +640,8 @@ def build_html(T: dict, S: dict, bases: dict, pics: Path) -> str:
     cells.append('<div class="cat" style="display:flex;align-items:center"><div class="what note" '
                  'style="text-align:left">Both teams have the same seven cats. Parts that reach past the base hang a '
                  'little lower than its top, so they bump into other cats instead of gliding over them.<br><br>Under '
-                 'every base is a slope, the band, that lets the cat tip up and ride onto others. The four base '
-                 'shapes slide and tip a little differently.</div></div>')
+                 'every base is a slope, the band, that lets the cat tip up and ride onto others: worked out over three '
+                 'rounds of test prints (page 5). The four base shapes slide and tip a little differently.</div></div>')
     p2 = f"""
 <h2>The cats <small>貓咪戰隊</small></h2>
 <div class="cats">{''.join(cells)}</div>
@@ -726,7 +755,18 @@ below. Some ideas to begin with:</p>
 <div style="height:2mm"></div>
 {step(4, "<b>Store.</b> Each team goes in its own side of the box. Lay the cats in flat, in two piles a side, then "
          "slide the lid on (tossed in, they may not let the lid close).")}
-<div style="margin-left:10mm">{box_img}</div>"""
+<div class="cols" style="margin-left:10mm">
+  <div style="flex:0 0 62mm">{box_img}</div>
+  <div class="band" style="padding:3mm 4mm">
+    <h3>The bases: built to lift</h3>
+    <p style="font-size:8.8pt;line-height:1.32">The old 鬥片 were flat, so kids curled and sanded them to make them
+    climb. These bases have it built in: under the edge, the band slopes up to 2.6 mm off the table, almost to the
+    top, so the nose rides up over other pieces instead of bumping into them. It took three rounds of test prints to
+    get right. Round and star bases have an 8 mm band, the hexagon 5 mm (the steepest), the flower 11 mm (the
+    gentlest).</p>
+    {band_picture(S, 92)}
+  </div>
+</div>"""
 
     # Page 6: remember 鬥片?, in English and in Chinese (Allen: "love the remember passage, do it in traditional
     # chinese too").

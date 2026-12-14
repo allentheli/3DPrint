@@ -9,6 +9,7 @@
 - `battle-discs/manual.py`: a six-page printable game manual (PDF) with drawings made from the real pieces: one cat
   each on the table and the rest on standby, more players, house rules, and a nostalgic page about 鬥片 in English
   and Traditional Chinese (read from the MakerWorld page text).
+- The page and the manual say how the bases were designed and tested for lift (a cut-away of the band).
 - The lid stays as printed (Allen); `cat_tops_3d.tops_objects` shared by the tops plate and the MakerWorld file.
 
 ## Battle disc game: Flick Clash 彈指之鬥 and its storage box (2026-12-13)
