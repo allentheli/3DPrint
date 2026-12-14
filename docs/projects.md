@@ -638,6 +638,6 @@ per model and points here. Read a model's entry before changing it, and add to i
   unrolled over the curves so the stitches keep their size (248 x 172 x 50 mm, phone with at least 3 mm spare). The pen
   holder's hole was a plain tube with a smooth lip: now wound yarn inside (slanted plied strands in zones, a coiled
   floor), the bands run to the edge, and two turns of plied yarn coil round the opening (`skein_solid.py yarn=1`,
-  skein3y). Both still without supports, same file and plates. Tray: PrusaSlicer 13.7 h / 332 g, about 10-11 h in Bambu Studio (my guess).
+  skein3y). Both still without supports, same file and plates. Tray: PrusaSlicer 13.7 h / 332 g, about 10-11 h in Bambu Studio (my guess); pen holder 10.6 h / 103 g at 0.12 mm (0.20: 6.9 h), about 8 h.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.

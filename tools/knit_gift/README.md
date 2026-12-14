@@ -298,7 +298,8 @@ coordinates (the top fabric runs from the piping over the shoulder, across the r
 the part below the piping are their own panels), so stitches keep their size over the curves. `settle` and
 `printable_fill` now live in `solidlib.py` (tray_solid imports them; tray2 rebuilds identically). Result: 248 x 172 x
 50 mm, 1.57 L, one closed piece, 351 cm2 on the plate, 3.8 cm2 past 60 degrees (knit specks); the phone in its case lies
-on the floor with at least 3.0 mm all round (tray2: 2.0). PrusaSlicer: see the print notes.
+on the floor with at least 3.0 mm all round (tray2: 2.0). PrusaSlicer (same settings as tray2): 13 h 45 min,
+332 g.
 
 ```bash
 KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/tray_flat.py out=trayF1
@@ -314,7 +315,7 @@ inside the edge (on the lip) to 3.4 mm out along the top (ends tapered); a first
 narrow smooth collar showing from straight above. Nothing inside the hole is past 60 degrees (the strands' undersides are at most about
 50, the wall prints upright); the coil adds 1.4 cm2 past 60 in specks under 2 mm2 where its round underside meets
 the skein. 86 x 83 x 101 mm, 319 cm3, one closed piece (227 tiny trapped pockets filled), hole 38 mm across (the yarn
-takes up to 2 mm of it).
+takes up to 2 mm of it). PrusaSlicer 0.12 mm: 10 h 36 min / 103 g (0.20 mm: 6 h 52 min).
 
 ```bash
 KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/skein_solid.py out=skein3y yarn=1
