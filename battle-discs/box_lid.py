@@ -9,8 +9,7 @@ can design the top"; the name he picked: "lets go with Flick Clash 彈指之鬥"
 
 The lid as his file has it: a 3.5 mm tongue that slides in the box's track, a 1 mm plate on top, and on that a 2 mm
 rim round a recess (another box stacks in it). The art goes in the recess floor, inlaid flush 0.6 mm in a second
-colour (the lid prints tongue down, so the art is its top three 0.2 mm layers): FLICK CLASH, BATTLE DISC GAME,
-彈指之鬥, 現代鬥片 and two
+colour (the lid prints tongue down, so the art is its top three 0.2 mm layers): FLICK CLASH, 彈指之鬥, 現代鬥片 and two
 cat-cats facing each other (the cat-cat top's own outline, from `cat_tops_3d.py`). Everything else is his file
 untouched: the box and divider are one object, the lid and the art another, with his object settings (no brim,
 zig-zag infill), 0.2 mm layers and Arachne walls for the letters; supports on the lid only (its plate overhangs its
@@ -176,21 +175,22 @@ def art(floor: CS, cat: CS) -> tuple[CS, dict]:
     fb = floor.bounds()
     cx, cy = (fb[0] + fb[2]) / 2, (fb[1] + fb[3]) / 2
     w, h = fb[2] - fb[0], fb[3] - fb[1]
-    # The full name in both languages, each title over its subtitle (Allen, 2026-12-14: "we also need to say battle
-    # disc game"): FLICK CLASH / BATTLE DISC GAME / 彈指之鬥 / 現代鬥片, then the two cat-cats.
-    lines = [G.fit_width(text_cs("FLICK CLASH", 11.0), w - 6), text_cs("BATTLE DISC GAME", 4.6),
-             G.fit_width(text_cs("彈指之鬥", 13.0, G.HANZI), w - 6), text_cs("現代鬥片", 7.0, G.HANZI)]
-    gaps = [2.6, 4.0, 2.6]                          # below each line but the last
+    # The lid as handed over on 2026-12-13 and printed (Allen, 2026-12-14: "don't change the lid, since I already am
+    # printing it so it needs to match"): FLICK CLASH, 彈指之鬥, 現代鬥片, then the two cat-cats. No BATTLE DISC GAME.
+    title = G.fit_width(text_cs("FLICK CLASH", 11.0), w - 6)
+    hanzi = G.fit_width(text_cs("彈指之鬥", 14.0, G.HANZI), w - 6)
+    sub = text_cs("現代鬥片", 8.0, G.HANZI)
     cat = cat.scale((CAT_SCALE, CAT_SCALE))         # its strokes at least as wide as on the printed tops
     cw, ch = np.subtract(cat.bounds()[2:], cat.bounds()[:2])
-    pieces, y = [], h / 2
-    for i, ln in enumerate(lines):
-        lh = ln.bounds()[3] - ln.bounds()[1]
-        pieces.append(ln.translate((0, y - lh / 2 - (ln.bounds()[1] + ln.bounds()[3]) / 2)))
-        y -= lh + (gaps[i] if i < len(gaps) else 0)
+    tb, hb, sb = title.bounds(), hanzi.bounds(), sub.bounds()
+    y_title = h / 2 - (tb[3] - tb[1]) / 2
+    y_hanzi = y_title - (tb[3] - tb[1]) / 2 - 4.5 - (hb[3] - hb[1]) / 2
+    y_sub = y_hanzi - (hb[3] - hb[1]) / 2 - 3.5 - (sb[3] - sb[1]) / 2
     y_cats = -h / 2 + ch / 2
     dx = w / 2 - cw / 2
-    pieces += [cat.translate((-dx, y_cats)), cat.mirror((1, 0)).translate((dx, y_cats))]   # the two teams, face to face
+    left = cat.translate((-dx, y_cats))
+    right = cat.mirror((1, 0)).translate((dx, y_cats))     # the two teams, face to face
+    pieces = [title.translate((0, y_title)), hanzi.translate((0, y_hanzi)), sub.translate((0, y_sub)), left, right]
     # nothing may touch: every two pieces at least 1.5 mm apart
     crowded = [(i, j) for i in range(len(pieces)) for j in range(i + 1, len(pieces))
                if not (pieces[i].offset(0.75, ROUND) ^ pieces[j].offset(0.75, ROUND)).is_empty()]

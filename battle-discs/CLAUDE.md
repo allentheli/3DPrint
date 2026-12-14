@@ -358,3 +358,7 @@ and the tradition and back ground etc
 Once those r all done, make a game manual
 And we also need to say battle disc game, and also the color is colored after it's printed by acrylic marker and user
 can do what they want
+
+## The lid stays (Allen, 2026-12-14, word for word)
+
+No don't change the lid, since I already am printing it so it needs to match

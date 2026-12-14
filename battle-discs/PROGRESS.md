@@ -704,8 +704,10 @@ colour, no supports), 4 the lid with its art (two colours, supports under its ed
 team. Built as two two-plate projects merged into Bambu Studio's 2 x 2 plate grid (`bambu_project.merge_projects`;
 `write_project` puts plates in one row, fine for two). Checks: objects per plate 7, 7, 1, 1, every object inside its
 own plate and clear of the prime tower, tops supported and the bases and box not, read back from the written file.
-The lid now also says BATTLE DISC GAME under FLICK CLASH (box_lid.py; four lines, two cat-cats 1.3 times; nothing
-crowded or thin). `cat_tops_3d.tops_objects` is the tops plate's objects, shared by both scripts. Pictures for the
+The lid had BATTLE DISC GAME added for a moment, then Allen: "don't change the lid, since I already am printing it so it
+needs to match": it is back to the lid handed over on 2026-12-13 (FLICK CLASH, 彈指之鬥, 現代鬥片, two cat-cats),
+checked against that commit's script: lid and art differ by 0.0 mm3. The name "Battle Disc Game" is on the page and in
+the manual instead. `cat_tops_3d.tops_objects` is the tops plate's objects, shared by both scripts. Pictures for the
 page: `teams.png` (two teams facing each other, a render in coral and mint as one example), `which-base.png` (each cat
 over its base), `box.png` (the lid half open).
 

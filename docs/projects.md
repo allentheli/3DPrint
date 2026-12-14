@@ -576,7 +576,7 @@ per model and points here. Read a model's entry before changing it, and add to i
   (23 of 24 mm), not tossed. To publish on MakerWorld (Allen, 2026-12-14: "Organize it into 4 plates ... they should be
   glued ... whoever runs out of pieces first looses"): `makerworld_set.py` writes one file with four plates (one team's
   tops; its seven bases, matched from his photo: cat-cat, shield, princess, mermaid round, unicorn hexagon, wizard star,
-  fairy flower; the box; the lid, now also saying BATTLE DISC GAME), plates 1-2 printed once per team; the page text with
+  fairy flower; the box; the lid, unchanged from the one he is printing), plates 1-2 printed once per team; the page text with
   the tradition is `docs/makerworld/flick-clash.txt`, packed by `makerworld_pack.py --model flick-clash`. Then a 4-page
   game manual (`manual.py`, PDF): cover and story, the cats and setting up, how to play with side-view drawings of the
   real pieces, making a set (colour with acrylic markers any way you like, glue, store). Not uploaded.

@@ -7,7 +7,7 @@
 - `docs/makerworld/flick-clash.txt`: the page text (the tradition of 鬥片 and 拼拼, the cats, the rules, print settings,
   assembly); `tools/makerworld_pack.py --model flick-clash` packs it.
 - `battle-discs/manual.py`: a four-page printable game manual (PDF) with drawings made from the real pieces.
-- The lid also says BATTLE DISC GAME; `cat_tops_3d.tops_objects` shared by the tops plate and the MakerWorld file.
+- The lid stays as printed (Allen); `cat_tops_3d.tops_objects` shared by the tops plate and the MakerWorld file.
 
 ## Battle disc game: Flick Clash 彈指之鬥 and its storage box (2026-12-13)
 
