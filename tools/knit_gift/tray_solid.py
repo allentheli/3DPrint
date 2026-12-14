@@ -11,7 +11,8 @@ coordinates (fading at the bag seam, on the added underside and on the cut base)
 import sys, os, json, numpy as np, trimesh
 from scipy import ndimage
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from solidlib import W, log, densify, sdf, mc, knit_tile, sample_tile, uv_jacobians, fabric_uv, overhang, keep_main, smin
+from solidlib import (W, log, densify, sdf, mc, knit_tile, sample_tile, uv_jacobians, fabric_uv, overhang, keep_main,
+                      settle, printable_fill)
 
 opt = dict(src='trayC7.npz', pitch=0.5, ang=45.0, zcut=1.0, amp=0.75, out='tray1', max_edge=0.9, band=4.0, fill_k=3.0,
            knit_under=1.0, blur=1.0)
@@ -33,38 +34,6 @@ md = trimesh.Trimesh(Vd, Fd, process=False); Nd = md.vertex_normals.copy()
 log('dense', len(Vd), 'verts', len(Fd), 'faces; watertight', md.is_watertight)
 Jd = uv_jacobians(Vd, Fd, uvd)
 
-def folded(V, F, adj):
-    """faces turned more than 100 degrees against a neighbour (a fold the knit made at a sliver)"""
-    fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
-    fn /= np.maximum(np.linalg.norm(fn, axis=1), 1e-30)[:, None]
-    bad = (fn[adj[:, 0]] * fn[adj[:, 1]]).sum(1) < -0.17
-    return np.unique(adj[bad].ravel())
-
-
-def settle(Vm, Fm, Nm, hgt, passes=15):
-    """marching cubes leaves near-zero-size sliver triangles, and the knit can push their corners past each other (dark
-    specks in renders, tiny self-crossings in the print). The corners of such folds, and their neighbours, move to their
-    neighbours' mean position a few times over: a smoothing of a fraction of a square millimetre right there."""
-    import scipy.sparse as sp
-    nv = len(Vm); e = np.r_[Fm[:, [0, 1]], Fm[:, [1, 2]], Fm[:, [2, 0]]]
-    Adj = sp.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(nv, nv)).tocsr(); Adj = ((Adj + Adj.T) > 0).astype(float)
-    deg = np.maximum(np.asarray(Adj.sum(1)).ravel(), 1)
-    adj = trimesh.Trimesh(Vm, Fm, process=False).face_adjacency
-    Vk = Vm + Nm * hgt[:, None]
-    first = None
-    for _ in range(passes):
-        bf = folded(Vk, Fm, adj)
-        if first is None:
-            first = len(bf)
-        if not len(bf):
-            break
-        bad = np.zeros(nv, bool); bad[Fm[bf].ravel()] = True
-        bad = bad | (Adj @ bad.astype(float) > 0)
-        avg = (Adj @ Vk) / deg[:, None]
-        Vk[bad] = avg[bad]
-    return Vk, folded(Vk, Fm, adj), first
-
-
 # ---- grid and distance
 h = opt['pitch']
 lo = Vd.min(0) - 4 * h - opt['band']; hi = Vd.max(0) + 4 * h + opt['band']
@@ -76,23 +45,8 @@ if opt['blur'] > 0:                                       # takes out the faint 
     S = ndimage.gaussian_filter(S, opt['blur'])           # (the bag seam); the knit comes after, so it stays sharp
 
 # ---- printable underside: top down, each layer holds the one above eroded by h*tan(ang)
-step = h * np.tan(np.radians(opt['ang']))
-Sf = S.copy(); added = 0
-prev = None
-for kz in range(n[2] - 1, -1, -1):
-    sl = S[:, :, kz]
-    if prev is not None and prev.any():
-        din = ndimage.distance_transform_edt(prev) * h      # 2D depth inside the layer above
-        dout = ndimage.distance_transform_edt(~prev) * h
-        sd2 = np.where(prev, -din + 0.5 * h, dout - 0.5 * h)  # 2D signed distance of the layer above
-        fill = sd2 + step                                     # that layer eroded by `step`
-        need = fill < 0
-        if (need & (sl >= 0)).any():
-            new = smin(sl, np.maximum(fill, -opt['band']), opt['fill_k'])
-            added += int((need & (sl >= 0)).sum())
-            Sf[:, :, kz] = new
-    prev = Sf[:, :, kz] < 0
-log('underside fill: %.1f cm3 added under the cushion' % (added * h ** 3 / 1e3))
+Sf, added = printable_fill(S, h, opt['ang'], opt['band'], opt['fill_k'])
+log('underside fill: %.1f cm3 added under the cushion' % (added / 1e3))
 
 # ---- flat base
 z = lo[2] + (np.arange(n[2]) + 0.5) * h

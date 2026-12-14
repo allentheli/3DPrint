@@ -4,19 +4,20 @@ The skein's surface is already fine yarn geometry (plied bands about 0.25 mm apa
 voxelised (that would blur the plies): the grid's wrap-around seam is welded, the tiny hole at the bottom pole closed,
 then the three loose plied strands are fused on (manifold3d union) and the bottom cut flat at `base_z` above the
 skein's lowest point (a wider, steadier foot and a steeper start to the underside).
-    python skein_solid.py [base_z=4] [out=skein1]"""
+    python skein_solid.py [base_z=4] [out=skein1] [yarn=1]
+yarn=1 (Allen, 2026-12-14: yarn from every angle): yarn inside the hole and on its floor, a coil over the opening's edge."""
 import sys, os, json, numpy as np, trimesh
 import manifold3d as m3
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import skein2
 from solidlib import W, log, overhang
 
-opt = dict(base_z=4.0, out='skein1', seed=11, floor_z=18.0)
+opt = dict(base_z=4.0, out='skein1', seed=11, floor_z=18.0, yarn=0)
 for a in sys.argv[1:]:
     k, v = a.split('=', 1); opt[k] = type(opt[k])(v) if k in opt else v
 
 NT = 900
-parts, info = skein2.build(center=(0.0, 0.0), seed=opt['seed'], floor_z=opt['floor_z'], NT=NT)
+parts, info = skein2.build(center=(0.0, 0.0), seed=opt['seed'], floor_z=opt['floor_z'], NT=NT, inner_yarn=bool(opt['yarn']))
 sk = parts[0]
 V, F = sk['V'].astype(float), sk['F'].copy()
 ng = (len(V) - 1) // NT                                    # grid rows (the last vertex is the floor's centre)

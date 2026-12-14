@@ -143,3 +143,73 @@ def keep_main(V, F):
     comps = m.split(only_watertight=False)
     big = max(comps, key=lambda c: abs(c.volume))
     return big, len(comps)
+
+
+def folded(V, F, adj):
+    """faces turned more than 100 degrees against a neighbour (a fold the knit made at a sliver)"""
+    fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+    fn /= np.maximum(np.linalg.norm(fn, axis=1), 1e-30)[:, None]
+    bad = (fn[adj[:, 0]] * fn[adj[:, 1]]).sum(1) < -0.17
+    return np.unique(adj[bad].ravel())
+
+
+def settle(Vm, Fm, Nm, hgt, passes=15):
+    """marching cubes leaves near-zero-size sliver triangles, and the knit can push their corners past each other (dark
+    specks in renders, tiny self-crossings in the print). The corners of such folds, and their neighbours, move to their
+    neighbours' mean position a few times over: a smoothing of a fraction of a square millimetre right there."""
+    import scipy.sparse as sp
+    nv = len(Vm); e = np.r_[Fm[:, [0, 1]], Fm[:, [1, 2]], Fm[:, [2, 0]]]
+    Adj = sp.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(nv, nv)).tocsr(); Adj = ((Adj + Adj.T) > 0).astype(float)
+    deg = np.maximum(np.asarray(Adj.sum(1)).ravel(), 1)
+    adj = trimesh.Trimesh(Vm, Fm, process=False).face_adjacency
+    Vk = Vm + Nm * hgt[:, None]
+    first = None
+    for _ in range(passes):
+        bf = folded(Vk, Fm, adj)
+        if first is None:
+            first = len(bf)
+        if not len(bf):
+            break
+        bad = np.zeros(nv, bool); bad[Fm[bf].ravel()] = True
+        bad = bad | (Adj @ bad.astype(float) > 0)
+        avg = (Adj @ Vk) / deg[:, None]
+        Vk[bad] = avg[bad]
+    return Vk, folded(Vk, Fm, adj), first
+
+
+def printable_fill(S, h, ang=45.0, band=4.0, k=3.0):
+    """make a voxel solid print without supports: from the top down, every layer must hold the layer above eroded by
+    h * tan(ang) (in 2D); where it does not, material is added (smooth-joined, radius k). Returns the new field and the
+    added volume in mm3. A 3D distance cannot do this: under a flat underside it is the distance to that face, not the
+    depth inside the layer."""
+    step = h * np.tan(np.radians(ang))
+    Sf = S.copy(); added = 0
+    prev = None
+    for kz in range(S.shape[2] - 1, -1, -1):
+        sl = S[:, :, kz]
+        if prev is not None and prev.any():
+            din = ndimage.distance_transform_edt(prev) * h      # 2D depth inside the layer above
+            dout = ndimage.distance_transform_edt(~prev) * h
+            sd2 = np.where(prev, -din + 0.5 * h, dout - 0.5 * h)
+            fill = sd2 + step                                     # that layer eroded by `step`
+            need = (fill < 0) & (sl >= 0)
+            if need.any():
+                Sf[:, :, kz] = smin(sl, np.maximum(fill, -band), k)
+                added += int(need.sum())
+        prev = Sf[:, :, kz] < 0
+    return Sf, added * h ** 3
+
+
+def sd_rr(x, y, w, hgt, r):
+    """2D signed distance to a rounded rectangle w x hgt, corner radius r (negative inside)"""
+    qx, qy = np.abs(x) - (w / 2 - r), np.abs(y) - (hgt / 2 - r)
+    return np.hypot(np.clip(qx, 0, None), np.clip(qy, 0, None)) + np.minimum(np.maximum(qx, qy), 0) - r
+
+
+def sd_rr_normal(x, y, w, hgt, r):
+    """outward unit direction of the rounded rectangle's distance field (the nearest outline point's normal)"""
+    e = 1e-3
+    gx = (sd_rr(x + e, y, w, hgt, r) - sd_rr(x - e, y, w, hgt, r)) / (2 * e)
+    gy = (sd_rr(x, y + e, w, hgt, r) - sd_rr(x, y - e, w, hgt, r)) / (2 * e)
+    g = np.hypot(gx, gy) + 1e-12
+    return gx / g, gy / g
