@@ -757,3 +757,6 @@ top, the three rounds of test prints with their real results, each shape's band 
 star 2.6 x 8, hexagon 2.6 x 5, flower 2.6 x 11, one 3.5 mm height, one hole, the plug test). The manual has a short
 version beside the box picture on page 5, with the round base cut through (its band and lift measured off the real
 base, drawn in), and page 2 points to it.
+Then trimmed (I said the test-round numbers made the page heavy; Allen: "ok yeah do that"): the page keeps the band
+paragraph, one line on the three rounds of test prints and the three shape bullets; the manual's box says round and
+star in the middle, hexagon steepest, flower gentlest, without millimetres (the cut-away keeps its two labels).

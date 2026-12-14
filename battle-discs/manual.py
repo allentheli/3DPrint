@@ -762,8 +762,8 @@ below. Some ideas to begin with:</p>
     <p style="font-size:8.8pt;line-height:1.32">The old 鬥片 were flat, so kids curled and sanded them to make them
     climb. These bases have it built in: under the edge, the band slopes up to 2.6 mm off the table, almost to the
     top, so the nose rides up over other pieces instead of bumping into them. It took three rounds of test prints to
-    get right. Round and star bases have an 8 mm band, the hexagon 5 mm (the steepest), the flower 11 mm (the
-    gentlest).</p>
+    get right. Each shape has its own band: round and star in the middle, the hexagon steepest, the flower
+    gentlest.</p>
     {band_picture(S, 92)}
   </div>
 </div>"""
