@@ -8,14 +8,16 @@ to come up with their own house rules etc / and write another section that is a 
 tradition".
 
 Six Letter pages, everything inside 196 x 262 mm, so it also prints on A4 at actual size:
-1. the cover: the name, the two teams (the MakerWorld render), what is in the box, the game in one breath
+1. the cover: the name, the two teams (the MakerWorld render), what is in the box, the game in one breath, a
+   little history
 2. the seven cats (top views of the real pieces) and setting up: one cat each on the table, six on standby
 3. how to play: the flicks, captures and outs (side views cut through the real cat-cat on its round base), next cat
    in, winning
 4. more players (everyone for themselves, one cat each on the table) and house rules (ideas, several from his
    research brief: the burrow rule, for keeps, small hands, the grown-up handicap; lines to write their own)
 5. making a set: printing, colouring with acrylic markers (any way you like), gluing each cat on its base, the box
-6. remember 鬥片? (a nostalgic page, every detail from his research brief) and a little history
+6. remember 鬥片? (a nostalgic page, every detail from his research brief), in English and in Traditional
+   Chinese (his ask), both read from the MakerWorld page text; the little history is on the cover
 
 The drawings are SVG made from the real pieces (projections and sections of the printed parts), so they print sharp;
 a cat that rests on another rests where the shapes really meet (the lowest pose that touches both). Colours in the
@@ -59,6 +61,7 @@ SKIN, SKIN_EDGE, NAIL = "#f2c7a5", "#b9805b", "#fbe6d6"
 # Example colourings for "any way you like": the regions between the lines, biggest first.
 RAINBOW = ["#ffd166", "#ef8fb3", "#7cc6fe", "#9be39b", "#c3a6f2", "#ffad66", "#7fd8d2"]
 SHAPE_NAME = {"R7": "Round", "H6": "Hexagon", "S7": "Star", "F8": "Flower"}
+TEXT = ROOT / "docs" / "makerworld" / "flick-clash.txt"   # the MakerWorld page: the manual takes its story from it
 CAT_ORDER = ["catcat", "unicorn", "princess", "wizard", "mermaid", "fairy", "shield"]
 CAT_LINE = {
     "catcat": "The plain cat, the everyday fighter.",
@@ -496,7 +499,7 @@ li { margin-bottom: 0.8mm; }
 .cover-title .zh { font-size: 34pt; line-height: 1.15; margin-top: 2mm; font-weight: 900; letter-spacing: 0.12em; }
 .cover-title .sub { font-size: 13pt; font-weight: 700; letter-spacing: 0.18em; margin-top: 2mm; color: #444; }
 .cover-title .tag { font-size: 11pt; margin-top: 3mm; color: #333; }
-.cover-img { width: 166mm; display: block; margin: 3mm auto 3mm; border-radius: 3mm; }
+.cover-img { width: 136mm; display: block; margin: 3mm auto 3mm; border-radius: 3mm; }
 .cols { display: flex; gap: 6mm; align-items: flex-start; }
 .cols > div { flex: 1; }
 .cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm 4mm; }
@@ -525,12 +528,22 @@ li { margin-bottom: 0.8mm; }
 .idea { font-size: 9pt; line-height: 1.32; padding-left: 3.5mm; border-left: 1mm solid #f0b48f; }
 .idea b { display: block; font-size: 9.6pt; }
 .lines div { border-bottom: 0.3mm solid #c9c1b3; height: 8mm; }
-.nost { columns: 2; column-gap: 7mm; font-size: 10.6pt; line-height: 1.55; }
-.nost p { margin: 0 0 2.6mm; }
+.nost { columns: 2; column-gap: 7mm; font-size: 9.8pt; line-height: 1.5; }
+.nost.zh { font-size: 10.2pt; line-height: 1.72; text-align: justify; }
+.nost p { margin: 0 0 2.2mm; }
 .closing { text-align: center; font-size: 15pt; font-weight: 800; letter-spacing: 0.12em; margin-top: 3mm; }
 .closing span { display: block; font-size: 9pt; letter-spacing: 0.04em; font-weight: 600; color: #8a8a8a;
                 margin-top: 0.5mm; }
 """
+
+
+def story() -> dict:
+    """The nostalgic passage in English and Chinese, and the little history, from the MakerWorld page text, so the
+    two never drift apart: lists of paragraphs."""
+    s = TEXT.read_text(encoding="utf-8")
+    part = lambda a, b: [p.strip() for p in s[s.index(a) + len(a):s.index(b)].strip().split("\n\n") if p.strip()]
+    return dict(en=part("REMEMBER 鬥片?\n", "還記得鬥片嗎？\n"), zh=part("還記得鬥片嗎？\n", "把童年的遊戲"),
+                history=part("A LITTLE HISTORY\n", "THE CATS"))
 
 
 def esc(s: str) -> str:
@@ -552,6 +565,7 @@ def step(n, text: str) -> str:
 def build_html(T: dict, S: dict, bases: dict, pics: Path) -> str:
     flicks = flick_pictures(S, 90)
     rules = rule_pictures(S, 90)
+    tale = story()
     tops = top_pictures(T)
     icons = base_icons(bases, 17)
 
@@ -579,6 +593,12 @@ def build_html(T: dict, S: dict, bases: dict, pics: Path) -> str:
     standby. Take turns flicking your cat with one finger. Land on top of another cat and you capture it, and its
     owner sends in the next one. Whoever runs out of cats first loses.</p>
   </div>
+</div>
+<div class="band" style="margin-top:4mm">
+  <h3>A little history <small style="color:#8a8a8a;font-weight:600">由來</small></h3>
+  {"".join(f"<p>{esc(t)}</p>" for t in tale["history"])}
+  <p class="note" style="margin:0">Sources: the National Museum of Taiwan History, the Taiwan Toy Museum, and
+  players' own memories, in blogs, forums and news round-ups. More on page 6.</p>
 </div>"""
 
     # Page 2: the cats and setting up.
@@ -708,40 +728,15 @@ below. Some ideas to begin with:</p>
          "slide the lid on (tossed in, they may not let the lid close).")}
 <div style="margin-left:10mm">{box_img}</div>"""
 
-    # Page 6: remember 鬥片? and a little history.
+    # Page 6: remember 鬥片?, in English and in Chinese (Allen: "love the remember passage, do it in traditional
+    # chinese too").
     p6 = f"""
-<h2>Remember 鬥片? <small>還記得嗎</small></h2>
-<div class="nost">
-<p>If you went to school in Taiwan in the 1980s or 90s, you might still hear it: the bell for recess, a rush of feet
-down the corridor, and then the small click of plastic on the hallway floor. Someone is already crouched down, one
-little figure balanced on a fingertip, and a ring of kids is leaning in.</p>
-<p>Everyone had a pocketful. Cartoon heroes, robots, a caped somebody, a bat, figures from comics and video games,
-and from your parents' time, opera and glove-puppet heroes. Some were clear as candy, some pearly, some bright
-fluorescent, and the glow-in-the-dark ones were the most prized of all. The big painted ones never fought: they were
-for showing off, and for trading.</p>
-<p>The rules were simple. Put one down each, take turns, one flick each. The first piece to land on top of the other
-won it, and you kept it. So everybody tuned. Layer after layer of correction fluid on the back, for weight. An edge
-ground down into a slope. The forbidden one, a front edge held over a lighter until it curled up like a ski tip
-(please don't). Everybody had a theory about which finger flicked best, and every school had its own rules, argued
-out before the first flick: did sliding underneath count?</p>
-<p>Then, one by one, they were gone. Schools banned them. Game Boys and mini 4WD cars took their place. The pieces
-ended up in drawers and shoeboxes, and then nowhere at all.</p>
-<p>Flick Clash is a way back to that hallway floor. The pieces are bigger, they are printed at home, and the cats are
-new, but the moment is the same: two pieces, one finger, and everyone leaning in to see who ends up on top. Play it
-with the kids in your life, and tell them about the rules you grew up with.</p>
-</div>
-<div class="closing">把童年的遊戲，傳給下一代。<span>Pass the game on.</span></div>
-<div style="text-align:center;margin:1mm 0 4mm">{two_cats(T, 84)}</div>
-<div class="band">
-  <h3>A little history <small style="color:#8a8a8a;font-weight:600">由來</small></h3>
-  <p>The pieces are 尪仔仙 (ang-á-sian): small, flat, molded-plastic figures. In northern Taiwan they were called
-  鬥片 or 拼拼; central Taiwan said 翹牌, the south 扁扁. Paper 尪仔標 discs came first, then folk-tale, opera and
-  glove-puppet figures in the 1960s and 70s, then cartoon, video-game and comic characters from the 1980s. The ring
-  that slopes up under the edge of every Flick Clash base does what the curled edge did: press it down and the front
-  tips up, so your cat can ride up onto its target.</p>
-  <p class="note" style="margin:0">Sources: the National Museum of Taiwan History, the Taiwan Toy Museum, and
-  players' own memories, in blogs, forums and news round-ups.</p>
-</div>"""
+<h2>Remember 鬥片?</h2>
+<div class="nost">{"".join(f"<p>{esc(t)}</p>" for t in tale["en"])}</div>
+<h2 lang="zh-Hant" style="margin-top:2mm">還記得鬥片嗎？</h2>
+<div class="nost zh" lang="zh-Hant">{"".join(f"<p>{esc(t)}</p>" for t in tale["zh"])}</div>
+<div class="closing" lang="zh-Hant">把童年的遊戲，傳給下一代。<span>Pass the game on.</span></div>
+<div style="text-align:center;margin-top:2mm">{two_cats(T, 64)}</div>"""
 
     pages = [page(p, n) for n, p in enumerate([p1, p2, p3, p4, p5, p6], 1)]
     return (f'<!DOCTYPE html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{"".join(pages)}'

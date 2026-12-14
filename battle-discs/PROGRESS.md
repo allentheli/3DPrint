@@ -743,3 +743,10 @@ brief (recess on hallway floors, the finishes, glow-in-the-dark most prized, big
 tuning, which finger, each school's rules, the burrow question, the ban, Game Boy and mini 4WD), closing with
 把童年的遊戲，傳給下一代。 The manual is six pages now (cover, cats and setting up, how to play, more players and house
 rules, making a set, remember 鬥片 and a little history); every page looked at.
+
+Allen: "love the remember passage, do it in traditional chinese too / and with all those in mind update the
+description too". The passage is now also in Traditional Chinese (還記得鬥片嗎？, my translation, Taiwanese wording:
+立可白, 電玩, 四驅車, 3D 列印機, 布袋戲), on the MakerWorld page under the English and on the manual's last page; the
+manual reads both, and the little history, from `docs/makerworld/flick-clash.txt`, so they cannot drift apart. The
+little history moved to the manual's cover. The page's opening now also says that three or more can play, that every
+table can make up house rules, and that a six-page manual has the rules in pictures and the story in both languages.
