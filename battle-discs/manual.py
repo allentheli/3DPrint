@@ -293,7 +293,7 @@ def flick_pictures(S: dict, width: float) -> dict:
     view = (-36, -30, 92, 6)
     # Straight push: the finger behind, the cat slides on (a faded copy where it goes).
     body = [table(-36, 92), draw_side(Pose(S, CORAL, 0, 38, 0, ghost=True)), motion(-hw - 1, 2.0),
-            draw_side(Pose(S, CORAL)), finger((-hw, 2.6), 180 - 8, 1), arrow([(-2, 13), (40, 13)])]
+            draw_side(Pose(S, CORAL)), finger((-hw, 2.6), 180 - 8, -1), arrow([(-2, 13), (40, 13)])]
     out["push"] = svg(view, "".join(body), width)
     # Down and forward on the back edge: the back of the band presses on the table, the front lifts, it rides up.
     target = Pose(S, MINT, 0, 62, 0)
@@ -304,7 +304,7 @@ def flick_pictures(S: dict, width: float) -> dict:
     rest.colour, rest.ghost = CORAL, True
     back = tilted.place(Point(-hw + 1.5, S_top_z(S)))
     body = [table(-36, 92), draw_side(target), draw_side(rest), draw_side(tilted),
-            finger((back.x - 0.5, back.y + 0.4), 125, 1), arrow([(4, 14), (26, 21), (44, 22)], curve=True)]
+            finger((back.x - 0.5, back.y + 0.4), 125, -1), arrow([(4, 14), (26, 21), (44, 22)], curve=True)]
     out["tip"] = svg(view, "".join(body), width)
     # A quick, sharp flick down on the edge: the cat hops, and may flip.
     air = Pose(S, CORAL, 30, 22, 12)
@@ -313,7 +313,7 @@ def flick_pictures(S: dict, width: float) -> dict:
     out["hop"] = svg(view, "".join(body), width)
     # A small touch when the target is close.
     near = Pose(S, MINT, 0, 47, 0)
-    body = [table(-36, 92), draw_side(near), draw_side(Pose(S, CORAL)), finger((-hw, 2.6), 180 - 8, 1),
+    body = [table(-36, 92), draw_side(near), draw_side(Pose(S, CORAL)), finger((-hw, 2.6), 180 - 8, -1),
             arrow([(-1, 13), (10, 13)])]
     out["touch"] = svg(view, "".join(body), width)
     return out

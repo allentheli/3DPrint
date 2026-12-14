@@ -760,3 +760,6 @@ base, drawn in), and page 2 points to it.
 Then trimmed (I said the test-round numbers made the page heavy; Allen: "ok yeah do that"): the page keeps the band
 paragraph, one line on the three rounds of test prints and the three shape bullets; the manual's box says round and
 star in the middle, hexagon steepest, flower gentlest, without millimetres (the cut-away keeps its two labels).
+
+The fingernail faces up in the push, down-and-forward and small-touch drawings (Allen: "the lighter part of the
+finger (the finger nail) should be facing up").
