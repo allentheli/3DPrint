@@ -545,3 +545,39 @@ per model and points here. Read a model's entry before changing it, and add to i
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
   11 mm), a raised heart in the middle, a raised border; raised parts are separate parts (one color change). A cone
   mount (tree tips 9-26 mm) prints standing beside it; the star's tab is glued into its slot. Not printed yet.
+- **Battle disc game (2026-12-11, Allen's brief):** a two-player flicking game after the Taiwanese 鬥片 / 拼拼. It
+  lives in `battle-discs/` with its own brief (`battle-discs/CLAUDE.md`) and log (`battle-discs/PROGRESS.md`); the full
+  story is kept there, not here. Job 1: `python -I battle-discs/make_test_pieces.py` writes fifteen test pieces (16
+  STLs and one 3MF with all of them on one plate) to `output/battle-discs/job1/` and checks them; handed over as the
+  3MF with a short print note. Printed 2026-12-12: all far too flat (only the wide bands lifted, a little), followed by
+  his design update (a base with the band plus a plug-in top; cats in costume). Job 2: `python -I
+  battle-discs/make_test_pieces.py --job 2 --template <his X2D project>` (code in `job2.py`) writes 26 band and top
+  test pieces (STLs and one 3MF with two plates, the second with supports; without a template one file per plate,
+  since a two-plate file without his settings opened as one plate) to `output/battle-discs/job2/`; printed
+  2026-12-12: every band works, plug 11.88 mm, but pieces bumped instead of going over. Job 3 (`--set job3`): his four
+  outline bases (round, hexagon, star, flower) at one height and C1 and C5 with the 11.88 plug; no walls (his call: every
+  base the 0.3 mm rim, so the 2.6 mm lift: R7, H6, S7, F8; hexagon and star with pointed corners); E1-E8 (B1-B8 with that rim) dropped; printing 2026-12-12. Tops: two
+  sets, the cat army and one inspired by Chinese chess; the cat tops are his own concept drawings cut out of his sheet
+  (`cat_tops.py`; "the cats dont look as cute as the original" when redrawn), weapons moved out to 28-34 mm at the
+  ports. The printable cat tops (`cat_tops_3d.py`, 2026-12-12): one plate, seven tops in two colours (outline and fill,
+  he picks the filaments per team), the princess a dome with a plain rim, the others flat with raised outlines and
+  smooth weapons; after his notes the wizard holds his staff in his paw, tails are striped (the unicorn's rainbow),
+  the mermaid has scales, the horn has lines and the shield's wall is plain with dots. After more play he asked for
+  thinner tops (job 3's were 2.0 mm) and an 11.85 plug (11.88 too tight): the flat cats went to 2.0 mm, then 1.6 at his say (dome,
+  hat and wall stay taller), plug 11.85; lines smoothed (traced 3 times finer after a 0.12 mm Gaussian vote); the outline colour only on the top
+  face (the underside, lower sides and plug in the fill colour, his ask). Printed 2026-12-13: a few a little loose in job
+  3's bases at 11.85, but from the band side they fit well (the hole is wider at the deck end, printed on the plate),
+  so the plug stays 11.85 and is 3.2 mm long, reaching the tighter end; he reprints only the loose ones. The final
+  bases (`job2.py --set bases`, 2026-12-13) are job 3's four, exactly as printed, on their own plate. Before the next
+  topper plate, a plug test (`plug_test.py`): four small tops printed like them, plugs A-D; he picked C, so the tops'
+  plug is 11.88 x 3.2 mm. For an overnight print, `--bases 12` adds 12 final bases (three of each) round the tops. Named Flick Clash
+  彈指之鬥 (2026-12-13). Storage box: Allen made a MakerWorld slide-lid box (120 x 105 x 30 mm outside, divider built in;
+  his file not in git) and `box_lid.py` inlays the name and two cat-cats flush in its lid; a team fits one side laid in
+  (23 of 24 mm), not tossed. To publish on MakerWorld (Allen, 2026-12-14: "Organize it into 4 plates ... they should be
+  glued ... whoever runs out of pieces first looses"): `makerworld_set.py` writes one file with four plates (one team's
+  tops; its seven bases, matched from his photo: cat-cat, shield, princess, mermaid round, unicorn hexagon, wizard star,
+  fairy flower; the box; the lid, unchanged from the one he is printing), plates 1-2 printed once per team; the page text with
+  the tradition is `docs/makerworld/flick-clash.txt`, packed by `makerworld_pack.py --model flick-clash`. Then a game manual
+  (`manual.py`, PDF, six pages after his notes): cover, the cats and setting up (one cat each on the table, six on
+  standby), how to play with side-view drawings of the real pieces, more players and house rules, making a set (colour
+  with acrylic markers any way you like, glue, store), and a nostalgic page about 鬥片. Not uploaded.

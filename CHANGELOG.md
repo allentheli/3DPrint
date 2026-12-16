@@ -1,5 +1,101 @@
 # Changelog
 
+## Battle disc game: the MakerWorld set and the game manual (2026-12-14)
+
+- `battle-discs/makerworld_set.py`: one Bambu Studio file with four plates for MakerWorld: one team's cat tops, its
+  seven bases (named after their cats), the storage box, its lid; checks read back from the file; pictures for the page.
+- `docs/makerworld/flick-clash.txt`: the page text (the tradition of 鬥片 and 拼拼, the cats, the rules, print settings,
+  assembly); `tools/makerworld_pack.py --model flick-clash` packs it.
+- `battle-discs/manual.py`: a six-page printable game manual (PDF) with drawings made from the real pieces: one cat
+  each on the table and the rest on standby, more players, house rules, and a nostalgic page about 鬥片 in English
+  and Traditional Chinese (read from the MakerWorld page text).
+- The page and the manual say how the bases were designed and tested for lift (a cut-away of the band).
+- `battle-discs/as_printed_photo.py`: turns a photo of hand-coloured pieces back into how they came off the printer
+  (plain image processing: marker becomes the white plastic around it; lines, bases and table untouched), for a
+  before-and-after picture on the page.
+  Each top is matched to its print file, so lines the paint covered come back and paint added in black goes.
+- `battle-discs/own_box.py`: our own storage box and lid for the MakerWorld file, the same size and look as Allen's
+  printed box (his came from a MakerWorld customizer, so it is not ours to share).
+  Its lid has his box's play, 0.2 mm a side (measured on his file), so his printed box tests our fit.
+  No supports anywhere (Allen): the lid has a flat top with a groove for the frame and prints face down.
+- The lid stays as printed (Allen); `cat_tops_3d.tops_objects` shared by the tops plate and the MakerWorld file.
+
+## Battle disc game: Flick Clash 彈指之鬥 and its storage box (2026-12-13)
+
+- The game's name: Flick Clash 彈指之鬥 (Allen's pick).
+- `battle-discs/box_lid.py`: Allen's own slide-lid box (MakerWorld customizer, divider built in) with the name,
+  現代鬥片 and two cat-cats inlaid flush in its lid in a second colour; box and lid on one plate with his settings.
+
+## Battle disc game: printable cat tops in two colours (2026-12-12)
+
+- `battle-discs/cat_tops_3d.py` turns the cut-outs into tops: the princess C2's dome with a plain rim, the others a
+  2.0 mm cap with his outline raised to 2.6, weapons smooth at 2.6, the hat sloped 5.0 to 2.0, the wall 5.0; lip
+  drops past 20.4 mm, the 11.88 plug; two parts per top (outline, fill) or `--colours full`; checks and one 3MF plate.
+- `cat_tops.py`: the wizard's hat redrawn whole, his staff held in his paw (his tail replaced by the cat-cat's),
+  striped tails (rainbow lines on the unicorn's), mermaid scales, plum lines on the horn, the shield's wall a clean
+  arc with dots and a neck, the princess's rim dots dropped; each cat's parts map (`<cat>-parts.png`).
+- `tools/render3d/render.mjs`: optional exposure argument.
+- After more play (Allen): the plug is 11.85 (`job2.PLUG_FIT`; 11.88 too tight) and the flat cat tops 2.0 mm tall
+  like job 3's caps (1.4 mm cap, 0.6 mm ridge), then 1.6 mm (1.0 mm cap); every map traced 3 times finer after a
+  0.12 mm Gaussian vote (smooth lines); a working part's sides one colour; princess ring whole, mermaid waist line,
+  wing pattern; the outline colour only in the top 0.84 mm, the underside, lower sides and plug in the fill colour
+  (Allen: "the underside doesnt need to be" black).
+- The cat tops' plug is 3.2 mm long, still 11.85 (2026-12-13: a few printed tops were a little loose in job 3's
+  bases, but pushed in from the band side they fit well: the hole is a little wider at the deck end).
+- The final bases: `job2.py --set bases`, job 3's four outline bases on their own plate.
+- `battle-discs/plug_test.py`: four small tops printed like the cat tops, plugs A-D, to pick the fit first. Allen
+  picked C: the cat tops' plug is 11.88 x 3.2 mm (`job2.PLUG_FIT`, `cat_tops_3d.PLUG_LENGTH`).
+- `cat_tops_3d.py --bases 12`: the cat tops plate with 12 final bases in the room left, for an overnight print.
+
+## Battle disc game: cat tops from Allen's own drawings (2026-12-12)
+
+- `battle-discs/cat_tops.py` cuts the seven cats out of his concept sheet (no ring, no background, whiskers trimmed at
+  the face) and moves the working parts out to the ports in his style: horn and orb and mermaid fin to 34 mm, wizard's
+  hat to 28 mm (sloped in 3D), fairy wings to 32 and 28 mm; the princess's dress is C2's dome. Writes one RGBA picture
+  per cat and the proposal sheet.
+
+## Battle disc game: job 3, outline bases and new-edge bases (2026-12-12)
+
+- Allen's rules for bases and toppers, and four outline bases: `battle-discs/outline_bases.py` (round, hexagon, flower,
+  star: six 6 mm ports on the 40 mm circle, valleys at 16 mm, a round footprint and a ruled band) built and measured
+  by `job2.py` as kind `outline`; R4, H6, S7 and F5 carry bands B4, B6, B7 and B5 at one height, 3.5 mm.
+- Job 2's verdict (Allen): every band works, but pieces bump instead of going over. `job3_pieces.csv`
+  (`make_test_pieces.py --job 2 --set job3`): E1-E8 are B1-B8 with the rim cut from 1.0 to 0.3 mm, so the band rises
+  to just under the top chamfer, all with the hex socket; C1b is C1 with the tested 11.88 mm plug. One plate. The prime
+  tower check now covers any plate with supported pieces.
+- No walls (Allen): every outline base has the 0.3 mm rim and so the 2.6 mm lift; R4 and F5 (1.1 mm rim) became R7 and
+  F8 (round with B7, flower with B8). E1-E8 dropped from job 3 (they test lifts no base will have): job 3 is the four bases, C1b and C5b (C5 with the 11.88 plug).
+- Crisper hexagon and star (Allen): pointed corners on the 40 mm circle instead of 6 mm port arcs
+  (`outline_bases.outline(kind, port_arc)`, `port 0` in the table); H6's footprint shrinks to 28.7 mm for 3 mm of band. The rim check slices halfway up the rim's straight stretch, and `measure_rim`
+  sorts edge cuts by slope instead of height (a band reaching below mid-thickness was read as the top chamfer).
+
+## Battle disc game: job 2, band and top test pieces (2026-12-12)
+
+- Allen's job 1 results and his design update are in `battle-discs/CLAUDE.md`. `battle-discs/job2.py` builds job 2's
+  26 parts (band grid B1-B8, arc band, pockets, tail ramp, saucer, B4 turned over, the socketed base S1, four plug fit
+  tiles and seven tops) from `job2_pieces.csv`, through `make_test_pieces.py --job 2`; measures every file back (all
+  within 0.05 mm) and writes `battle-discs-job2.3mf` with two plates (no supports / supports set on the tops and B14).
+  `README.md` is now job 2's print note. Job 1's helpers gained per-corner rounding and a general `loft`.
+- Plate 2's supports: PETG as the support interface with Bambu Studio's own X2D recipe (zero gap, peels off clean),
+  applied in Bambu Studio; without PETG, a 0.24 mm gap above the supports.
+- One 3MF per plate without Allen's template (`battle-discs-job2-plate1.3mf`, `-plate2.3mf`): the two-plate file
+  opened as one plate. With his X2D project as `--template` (`taipei101-lamp-2-plates.3mf`), one file with both
+  plates again, the brief's print settings on every piece and the prime tower clear of plate 2's pieces.
+  `tools/bambu_project.write_project` can replace the template's title (`metadata`) and place the prime tower
+  (`wipe_tower`).
+- Tighter plug tiles TP5-TP8 (11.85-12.00 mm), after tile 8 (11.8) fit best but a little loose:
+  `make_test_pieces.py --job 2 --set plug-tiles`.
+
+## Battle disc game: job 1, fifteen flick-test pieces (2026-12-11)
+
+- New project in `battle-discs/` (brief in its `CLAUDE.md`, log in `PROGRESS.md`). `make_test_pieces.py` builds the
+  16 printed parts of the fifteen test pieces from `test_pieces.csv`, writes one STL each, measures the files against
+  the table (all within 0.001 mm), and draws sections and top views for checking; `README.md` is a short print note
+  (P5 light, P10 supports, gluing P15). Tests in `tests/test_battle_discs.py`.
+- One Bambu Studio file for the whole print (Allen: "put them all into the same file and fit onto 1 or 2 plates"):
+  `battle-discs-job1.3mf`, all 16 parts on one plate of the X2D, with P5's light settings and P10's supports stored on
+  those pieces.
+
 ## Housekeeping: shorter notes, picture helpers saved (2026-12-08)
 
 - `CLAUDE.md` is down from 96 KB to about 40 KB: the long histories of the models that are not cards moved word for word to `docs/projects.md`; `CLAUDE.md` keeps a one-line status for each, the shared lamp numbers and the lessons from the printed models.

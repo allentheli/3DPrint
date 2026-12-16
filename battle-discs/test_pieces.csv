@@ -1,0 +1,17 @@
+part,label,outline,size_mm,corner_radius_mm,thickness_mm,plate_edge,upper_edge,id_faces,dot,locating_ring_mm,print,tests
+P1,P1,disc,40.0,,1.6,0.6x0.6,0.6x0.6,both,yes,,solid,Thinnest
+P2,P2,disc,40.0,,2.0,0.6x0.6,0.6x0.6,both,yes,,solid,Reference
+P3,P3,disc,40.0,,2.4,0.6x0.6,0.6x0.6,both,yes,,solid,Thickness step
+P4,P4,disc,40.0,,3.0,0.6x0.6,0.6x0.6,both,yes,,solid,Thickness step
+P5,P5,disc,40.0,,3.0,0.6x0.6,0.6x0.6,both,yes,,light,P4 with less weight
+P6,P6,disc,40.0,,3.0,0.6x0.6,0.6x5.0,both,yes,,solid,"Thick, wide band"
+P7,P7,disc,40.0,,2.0,0.6x1.0,0.6x1.0,both,yes,,solid,Edge of about 30 degrees
+P8,P8,disc,40.0,,2.0,0.6x0.6,0.6x3.0,both,yes,,solid,"Wide band, one face"
+P9,P9,disc,40.0,,2.0,0.6x0.6,0.6x5.0,both,yes,,solid,"Wider band, one face"
+P10,P10,disc,40.0,,2.0,0.6x4.0,0.6x4.0,both,yes,,supports,"Wide band, both faces"
+P11,P11,disc,40.0,,2.0,0.6x0.6,square,both,yes,,solid,One-sided chamfer
+P12,P12,disc,40.0,,2.0,square,square,both,yes,,solid,Control: should only slide
+P13,P13,hexagon,40.0,2.0,2.0,0.6x0.6,0.6x0.6,both,yes,,solid,Hexagon version of P2
+P14,P14,hexagon,40.0,2.0,2.0,0.6x0.6,0.6x5.0,both,yes,,solid,Hexagon version of P9
+P15_base,P15,disc,40.0,,1.4,square,0.6x4.0,upper,no,32.4,solid,"Two-part wide band: base (foot glued under it)"
+P15_foot,,disc,32.0,,0.6,square,square,none,no,,solid,"Two-part wide band: foot (glued to the base's plate side)"

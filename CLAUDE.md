@@ -104,8 +104,10 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
 - **Other models (not from cards):** one line each here; the full story of each (Allen's words, sizes, fixes, what
   printed) is in `docs/projects.md`. Read a model's entry there before changing it, and add to it when it changes.
   Each tool writes `output/<name>/`. Print files for Allen's Bambu Lab X2D need `--template <his X2D project .3mf>`
-  (his Taipei stand upload, `taipei101-2-plinth_1.3mf`; a new session asks him to upload it again) and are written by
-  `tools/bambu_project.py` (2 plates in one file, settings set on the objects; he opens them with File > Open Project).
+  (his Taipei stand upload, `taipei101-2-plinth_1.3mf`, or the Taipei lamp project `taipei101-lamp-2-plates.3mf`, sent
+  2026-12-12, which carries the lamp's title: pass `metadata=` for a new model's own; a new session asks him to upload
+  one again) and are written by `tools/bambu_project.py` (2 plates in one file, settings set on the objects; he opens
+  them with File > Open Project).
   - Treasure chest (`tools/treasure_chest.py`, his daughter's design): Allen started printing it 2026-11-21.
   - Second treasure box (`tools/treasure_box.py`): box printed fine; the lid came loose overnight, now a 45-degree foot
     and a brim; not reprinted.
@@ -131,6 +133,15 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     (`docs/makerworld/`), to publish after his print.
   - Trimmer tip drying stand (`tools/trimmer_stand.py`): not printed.
   - Paint palette for a friend (`tools/paint_palette.py`, twist-lock lid): not printed.
+  - Battle disc game (`battle-discs/`, a flicking game; its own `CLAUDE.md` brief and `PROGRESS.md` log, read those
+    first): job 1 printed 2026-12-12 (all far too flat; his design update is in the brief); job 2, band and top test
+    pieces (`make_test_pieces.py --job 2 --template ...`, code in `job2.py`), one 3MF with two plates plus the STLs,
+    printed 2026-12-12; plug 11.88 mm from the tiles, 11.85 after play (11.88 too tight), cat tops' plug 11.88 x 3.2 mm (tested: the plug test plate `plug_test.py`, printed upright like the tops, his pick C; a 3.2 mm plug reaches the hole's tighter band end); final bases (`--set bases`): job 3's four; Allen glued tops to bases (still loose, 2026-12-13); named Flick Clash 彈指之鬥 (2026-12-13); storage box: his own MakerWorld slide-lid box (120 x 105 x 30 mm outside, divider built in; his file not in git) with my lid art (`box_lid.py`: the name and two cat-cats inlaid flush), not printed; a team fits one side only laid in (23 of 24 mm), not tossed; pieces bumped instead of going over; MakerWorld set (2026-12-14): `makerworld_set.py` (one file, 4 plates: a team's tops, its 7 bases, box, lid; plates 1-2 once per team; text `docs/makerworld/flick-clash.txt`, pack `makerworld_pack.py --model flick-clash`) and a 6-page game manual (`manual.py`: one cat each on the table, the rest on standby; more players; house rules; a nostalgic page) and an as-printed version of his coloured-team photo (`as_printed_photo.py`: each top matched to its print file), not uploaded; the MakerWorld box is our own (`own_box.py`, his box's size and look, his lid's 0.2 mm play; his customizer box may not be shareable; no supports: the lid is flat-topped and prints face down), not printed. Job 3 (`--set job3`): his four
+    outline bases (round, hexagon, star, flower; `outline_bases.py`), one height, no walls (every base the 0.3 mm
+    rim, so the 2.6 mm lift: R7, H6, S7, F8; hexagon and star pointed), and C1 and C5 with the 11.88 plug; printing 2026-12-12. Tops: two sets (the cat army, one inspired by
+    Chinese chess); cat tops cut out of his own concept art (`cat_tops.py`, the PDF not in git), weapons moved out; printable tops in two colours (`cat_tops_3d.py`, one 3MF plate, after his notes: staff in the
+    paw, striped tails, scales, horn lines, plain wall with dots; 1.6 mm tall, his ask, smoothed lines) handed over 2026-12-12, not printed. Allen wants lean handovers: the files and a short
+    note, only failing checks mentioned.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
   (tested on the Taipei stand). His LED tea lights: 35.7 mm across, 33.3 mm tall to the flame tip. His remote: 84.4 x
@@ -147,6 +158,8 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     for anything thin.
   - Hollow lamp shells: ceilings at 45 degrees, 8 walls so no infill shows in the ledges, windows to a 0.45 mm skin in
     white PLA, the floor open in the middle.
+  - Two plates in one 3MF need his template: without its project settings Bambu Studio opened everything on one
+    plate (battle discs job 2, 2026-12-12). No template: one file per plate.
   - My print-time guesses run low (Cathedral tower: I guessed 8-10 h, Bambu Studio said 22 h). Slice with PrusaSlicer
     here (`apt install prusa-slicer`, Bambu-like speeds) or say "my guess" and let Bambu Studio give the real number.
   - Downloaded models keep their license (MakerWorld's Standard license is personal printing only), never in git.
