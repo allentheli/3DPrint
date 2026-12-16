@@ -823,3 +823,14 @@ side, so `own_box.CLEAR` is now his 0.2 mm: the same play as the box he printed,
 fit too. Ours keeps 0.2 mm under the tongue, a steeper track (33 degrees from upright, his 45) and a track along the
 closed end. Checks: lid and box overlap nothing, it slides out, cannot lift; no supports in the box. The two designs do
 not mix: his lid in our box overlapped 11.6 mm3, ours in his 224 mm3 (the tracks differ). MakerWorld file rebuilt.
+
+Allen (2026-12-16): "I want to do the box without support". The box already printed with none; the lid did not: printed
+tongue down, its plate overhangs the tongue 4 mm all round (his customizer lid the same), and its raised rim round the
+recess rules out printing it the other way up (the recess floor would be a 100 mm bridge). So our lid now has a flat
+top, as tall as before (a 3 mm plate over the box, 6.5 mm in all), and prints face down: the art on the plate (0.6 mm
+inlay, as the lessons say for face-down lids), the dovetail tongue on top leaning out 33 degrees from upright, nothing
+needing supports (`own_box.overhang`, checked on the box and the face-down lid). A V-groove (0.6 mm deep, 45-degree
+sides) where his rim's inner edge is keeps the framed look in the pictures; the art is unchanged (same frame, same
+size). The underside is hollowed 3 mm deep, 10 mm in from the edge (the tongue's dovetail untouched), so the lid is 64 g
+(was 67). Plate 4 is set to no supports; the page text says face down, no supports. `--box <his file>` still puts his
+lid tongue down on supports. MakerWorld file, box.png, the manual and the upload folder rebuilt.

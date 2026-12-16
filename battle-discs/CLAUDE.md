@@ -416,3 +416,7 @@ Make this into a gif so I can upload
 ## Box fit (Allen, 2026-12-14, word for word)
 
 the box and lid would fit ok?
+
+## No supports for the box (Allen, 2026-12-16, word for word)
+
+I want to do the box without support

@@ -10,14 +10,18 @@ his box still show what people get:
 - the box: 120 x 105 x 30 mm outside, 4 mm walls, a 2 mm floor, rounded upright corners, a chamfered bottom edge, a
   2 mm divider across the middle (one team each side), and a dovetail track along the top of the two long walls and
   the closed end; the open end's wall stops below the track so the lid slides in;
-- the lid: a dovetail tongue that slides in the track, a 1 mm plate over the whole box, and a 2 mm rim round a recess.
-  The art is the lid art `box_lid.py` made for his lid (FLICK CLASH, 彈指之鬥, 現代鬥片 and two cat-cats), inlaid flush
-  0.6 mm in the recess floor in a second colour; the recess floor is the same size as his, so the art is the same.
+- the lid: a dovetail tongue that slides in the track and a 3 mm plate over the whole box, as tall as his lid. Allen
+  (2026-12-16): "I want to do the box without support". His lid's raised rim round a recess is what needed supports
+  (printed tongue down, its plate overhangs the tongue 4 mm all round), so ours has a flat top and prints face down:
+  nothing overhangs (the tongue's dovetail leans 33 degrees from upright, now outward going up). A V-groove where his
+  rim's inner edge is keeps the framed look. The art is the lid art `box_lid.py` made for his lid (FLICK CLASH,
+  彈指之鬥, 現代鬥片 and two cat-cats), inlaid flush 0.6 mm in the top in a second colour, inside the same frame as his
+  recess floor, so the art is the same. The underside is hollowed 3 mm inside the tongue's edge, to keep the weight
+  near his lid's.
 
 The slide's play is his box's: 0.2 mm a side (measured on his customizer file, which he has printed), so his print is
-the test of the fit; ours has 0.2 mm more under the tongue (his has none) and the track's angle is ours. Prints like his: the
-box upright with no supports (the track's undercut leans 33 degrees from upright), the lid tongue down with supports
-under the plate's ledge.
+the test of the fit; ours has 0.2 mm more under the tongue (his has none) and the track's angle is ours. No supports
+anywhere: the box prints upright (the track's undercut leans 33 degrees from upright), the lid face down.
 
     python battle-discs/own_box.py [--cutouts output/battle-discs/cat-tops]
 
@@ -54,7 +58,9 @@ NECK = 1.0                                   # its straight top part, the width 
 FLARE = 1.6                                  # how far its bottom reaches under the walls, each side
 CLEAR = 0.2                                  # the track is this much bigger than the tongue, each side (his box's play)
 CLEAR_DOWN = 0.2                             # and this much deeper
-PLATE, RIM_H, RIM_W = 1.0, 2.0, 2.9          # the lid above the box: plate, rim round the recess
+PLATE, RIM_H, RIM_W = 1.0, 2.0, 2.9          # his lid above the box: plate, rim round the recess (ours: one 3 mm plate)
+GROOVE = 0.6                                 # the V-groove on top where his rim's inner edge is: this deep, twice as wide
+HOLLOW_IN, HOLLOW = 10.0, 3.0                # the lid's underside hollowed this far in from the edge, this deep
 DIVIDER_GAP = 0.5                            # the divider stops this far under the tongue
 INLAY = BL.INLAY                             # the art, 0.6 mm deep
 
@@ -103,18 +109,31 @@ def box() -> M:
 
 
 def lid() -> tuple[M, CS, float]:
-    """The lid as it sits on the box (box coordinates), its recess floor's shape and height."""
+    """The lid as it sits on the box (box coordinates), the frame its art sits in (his recess floor's shape) and the
+    height of its top."""
     outline = rounded_rect(0, 0, LENGTH, WIDTH, CORNER)
-    floor_z = HEIGHT + PLATE
-    plate = slab(outline, HEIGHT, floor_z)
+    top = HEIGHT + PLATE + RIM_H
+    plate = slab(outline, HEIGHT, top)
     floor = rounded_rect(RIM_W, RIM_W, LENGTH - RIM_W, WIDTH - RIM_W, max(CORNER - RIM_W, 0.5))
-    rim = slab(outline - floor, floor_z - 1e-3, floor_z + RIM_H)
-    return tongue() + plate + rim, floor, floor_z
+    # the V-groove: 45-degree sides meeting in a line, so face down it prints with no overhang. Two cones crossing at
+    # the groove's bottom: the outer side narrowing downward, the inner widening.
+    lo, hi, below = top - GROOVE, top + 0.2, 0.3
+    groove = (frustum(floor.offset(-below, ROUND), lo - below, floor.offset(GROOVE + 0.2, ROUND), hi)
+              - frustum(floor.offset(below, ROUND), lo - below, floor.offset(-GROOVE - 0.2, ROUND), hi))
+    hollow = slab(rounded_rect(HOLLOW_IN, HOLLOW_IN, LENGTH - HOLLOW_IN, WIDTH - HOLLOW_IN, CORNER),
+                  HEIGHT - TONGUE - 0.01, HEIGHT - TONGUE + HOLLOW)
+    return tongue() + plate - groove - hollow, floor, top
+
+
+def face_down(m: M) -> M:
+    """A lid part turned over as it prints: top on the plate (turned about the long side, so nothing is mirrored)."""
+    return m.rotate((180, 0, 0)).translate((0, WIDTH, HEIGHT + PLATE + RIM_H))
 
 
 def lid_parts(cutouts: Path) -> dict:
     """The same keys as `box_lid.lid_parts`, for `makerworld_set.py`: the box, the lid with the art pocketed out
-    (`lid_body`) and the art; all as the lid prints (tongue down), the box as it prints (upright)."""
+    (`lid_body`) and the art, tongue down (the box as it prints, upright); and `print`: the lid and art as they print,
+    face down."""
     b = box()
     lid_m, floor, floor_z = lid()
     shape, info = BL.art(floor.offset(-BL.MARGIN, ROUND), BL.cat_outline(cutouts))
@@ -122,7 +141,8 @@ def lid_parts(cutouts: Path) -> dict:
     down = HEIGHT - TONGUE                                   # tongue end on the plate
     lid_body, art = (lid_m - pocket).translate((0, 0, -down)), (pocket ^ lid_m).translate((0, 0, -down))
     return dict(bodies=dict(box=b), lid=lid_m.translate((0, 0, -down)), lid_body=lid_body, art=art, floor=floor,
-                floor_z=floor_z - down, info=info, assembled=dict(box=b, lid=lid_m - pocket, art=pocket ^ lid_m))
+                floor_z=floor_z - down, info=info, assembled=dict(box=b, lid=lid_m - pocket, art=pocket ^ lid_m),
+                print=dict(lid=face_down(lid_m - pocket), art=face_down(pocket ^ lid_m)))
 
 
 def checks(P: dict) -> list[str]:
@@ -155,18 +175,28 @@ def checks(P: dict) -> list[str]:
         problems.append("lid art: strokes too thin")
     if P["info"]["crowded"]:
         problems.append(f"lid art: pieces closer than 1.5 mm: {P['info']['crowded']}")
-    # box overhangs: no downward face steeper than 60 degrees from upright above the plate
-    mesh = a["box"].to_mesh()
+    # no supports: as printed, no downward face steeper than 60 degrees from upright above the plate
+    pr = P["print"]
+    if abs(pr["lid"].bounding_box()[2]) > 1e-6 or abs(pr["art"].bounding_box()[2]) > 1e-6:
+        problems.append("the lid's top is not on the plate")
+    for name, m in (("box", a["box"]), ("lid", pr["lid"] + pr["art"])):
+        need = overhang(m)
+        if need > 1.0:
+            problems.append(f"{name}: {need:.1f} mm2 of overhang needs supports")
+    return problems
+
+
+def overhang(m: M) -> float:
+    """The area, in mm2, facing within 30 degrees of straight down above the plate: what would need supports."""
+    mesh = m.to_mesh()
     v = np.asarray(mesh.vert_properties)[:, :3]
     f = np.asarray(mesh.tri_verts)
     n = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
     area = np.linalg.norm(n, axis=1)
     n = n / np.maximum(area, 1e-12)[:, None]
     zmin = v[f].min(axis=1)[:, 2]
-    steep = (n[:, 2] < -np.cos(np.radians(30))) & (zmin > 0.05)        # within 30 degrees of facing straight down
-    if area[steep].sum() / 2 > 1.0:
-        problems.append(f"box: {area[steep].sum() / 2:.1f} mm2 of overhang needs supports")
-    return problems
+    steep = (n[:, 2] < -np.cos(np.radians(30))) & (zmin > 0.05)
+    return float(area[steep].sum() / 2)
 
 
 def main(argv=None):
@@ -178,7 +208,7 @@ def main(argv=None):
     P = lid_parts(a.cutouts)
     problems = checks(P)
     import trimesh
-    for name, m in (("box", P["bodies"]["box"]), ("lid", P["lid_body"]), ("lid-art", P["art"])):
+    for name, m in (("box", P["bodies"]["box"]), ("lid", P["print"]["lid"]), ("lid-art", P["print"]["art"])):
         mm = m.to_mesh()
         trimesh.Trimesh(np.asarray(mm.vert_properties)[:, :3], np.asarray(mm.tri_verts)).export(a.out / f"{name}.stl")
     BL.picture(P["lid"], P["art"], P["floor"], a.out / "lid.png")

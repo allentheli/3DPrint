@@ -250,7 +250,7 @@ def test_as_printed_photo_takes_out_marker_and_keeps_lines_and_table():
 
 def test_own_box_is_his_size_and_the_lid_slides_but_does_not_lift():
     """Our own storage box (own_box.py, for MakerWorld): 120 x 105 x 30 mm like his, the lid 6.5 mm tall, the lid in
-    place overlaps nothing, slides out of the open end, and the dovetail holds it down."""
+    place overlaps nothing, slides out of the open end, and the dovetail holds it down; both print with no supports."""
     import own_box as OB
 
     box = OB.box()
@@ -265,6 +265,11 @@ def test_own_box_is_his_size_and_the_lid_slides_but_does_not_lift():
     assert (t.translate((0, 0, 1.0)) ^ box).volume() > 1.0
     fb = floor.bounds()
     assert abs((fb[2] - fb[0]) - 114.2) < 0.01 and abs((fb[3] - fb[1]) - 99.2) < 0.01   # his recess: the same art
+    # no supports (Allen, 2026-12-16): the box upright and the lid face down overhang nowhere
+    flat = OB.face_down(lid)
+    assert abs(flat.bounding_box()[2]) < 1e-6 and abs(flat.bounding_box()[5] - 6.5) < 0.01
+    assert OB.overhang(box) < 1.0 and OB.overhang(flat) < 1.0
+    assert OB.overhang(lid) > 100                                        # tongue down, its ledge would need them
 
 
 def test_as_printed_photo_takes_black_and_white_from_the_print_file():

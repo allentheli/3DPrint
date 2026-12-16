@@ -4,7 +4,8 @@
 `python -I tools/makerworld_pack.py --model flick-clash` for the upload folder `output/makerworld-flick-clash/`): one
 file, four plates. 1 one team's cat tops (two colours, supports), 2 that team's seven bases (four round, hexagon, star,
 flower, each named after its cat), 3 the box, 4 its lid (two colours). The box and lid are our own (`own_box.py`), the
-same size and look as Allen's printed box, which came from a MakerWorld customizer and is not ours to share. Print plates 1 and 2 once per team. Every
+same size and look as Allen's printed box, which came from a MakerWorld customizer and is not ours to share; only the
+cat tops need supports (the lid prints face down). Print plates 1 and 2 once per team. Every
 setting is on the plates and objects: **File > Open Project**, pick the plate, **Slice plate**, **Print plate**.
 The page text is `docs/makerworld/flick-clash.txt`.
 

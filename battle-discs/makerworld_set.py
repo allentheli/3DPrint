@@ -13,8 +13,9 @@ Look at the pictures to figure out which base goes into which character top, and
 - Plate 3, the storage box with its divider; plate 4 its lid with the name and the two cat-cats inlaid. Our own box
   (`own_box.py`, drawn to look like his printed one: Allen, 2026-12-14, worried about sharing the customizer box's
   licence: "ok design it so it looks similar enough that I dont need to print another box"); `--box <his file>` puts
-  his customizer box (`box_lid.py`) there instead, for his own use only. (Box and lid apart: the box then prints in one colour with no prime tower and no
-  supports; the lid needs both.)
+  his customizer box (`box_lid.py`) there instead, for his own use only. Box and lid apart: the box prints in one colour
+  with no prime tower. No supports on plates 2 to 4: our lid prints face down (Allen, 2026-12-16: "I want to do the box
+  without support"); his customizer lid, with `--box`, prints tongue down on supports.
 
 Plates 1 and 2 make one team: print them once per team. Bambu Studio puts four plates in a 2 x 2 grid, so the file is
 two 2-plate projects (tops and bases; box and lid) merged (`bambu_project.merge_projects`). The page text is
@@ -99,17 +100,20 @@ def bases_plate(template: Path | None, plate: int = 2) -> tuple[list[dict], list
 
 
 def box_plates(box: Path | None, cutouts: Path) -> tuple[list[dict], list[str], dict]:
-    """Plate 1 the box with its divider (one colour, no supports), plate 2 the lid with its art (supports under its
-    ledge), clear of the prime tower. Our own box (`own_box.py`), or his customizer box if `box` is given."""
+    """Plate 1 the box with its divider (one colour, no supports), plate 2 the lid with its art, clear of the prime
+    tower. Our own box (`own_box.py`: the lid face down, no supports), or his customizer box if `box` is given (his lid
+    tongue down, supports under its ledge)."""
     P = OB.lid_parts(cutouts) if box is None else BL.lid_parts(box, cutouts)
     B = P["bodies"]
-    bb, lb = B["box"].bounding_box(), P["lid"].bounding_box()
+    lid_print, art_print = (P["print"]["lid"], P["print"]["art"]) if box is None else (P["lid_body"], P["art"])
+    lid_settings = BL.BOX_SETTINGS if box is None else BL.LID_SETTINGS
+    bb, lb = B["box"].bounding_box(), (lid_print + art_print).bounding_box()
     to_box = (BP.BED / 2 - (bb[0] + bb[3]) / 2, BP.BED / 2 - (bb[1] + bb[4]) / 2, -bb[2])
     to_lid = (90 - (lb[0] + lb[3]) / 2, 150 - (lb[1] + lb[4]) / 2, -lb[2])
-    box_m, lid_m, art_m = B["box"].translate(to_box), P["lid_body"].translate(to_lid), P["art"].translate(to_lid)
+    box_m, lid_m, art_m = B["box"].translate(to_box), lid_print.translate(to_lid), art_print.translate(to_lid)
     objects = [dict(name="Flick Clash box", plate=1, settings=BL.BOX_SETTINGS,
                     parts=[("box", box_m, BL.BOX_FILAMENT)]),
-               dict(name="Flick Clash lid", plate=2, settings=BL.LID_SETTINGS,
+               dict(name="Flick Clash lid", plate=2, settings=lid_settings,
                     parts=[("lid", lid_m, BL.BOX_FILAMENT), ("name and cats", art_m, BL.ART_FILAMENT)])]
     problems = OB.checks(P) if box is None else []
     for name, m in (("box", box_m), ("lid", lid_m), ("art", art_m)):
@@ -255,7 +259,7 @@ def main(argv=None):
     for p in back["plates"][:1]:
         if any(o["support"] != "1" for o in p["objects"]):
             problems.append("a top without supports")
-    for p in back["plates"][1:3]:
+    for p in back["plates"][1:3 if a.box else 4]:
         if any(o["support"] != "0" for o in p["objects"]):
             problems.append(f"supports on {p['name']}")
     report = dict(file=str(path), plates=back["plates"], problems=problems,

@@ -109,7 +109,7 @@ Plate 2, the bases
 Plate 3, the box
 • PLA in one colour. 0.2 mm layers. No supports. The lid slides in a dovetail track along the top of the box (0.2 mm of play each side).
 Plate 4, the lid
-• PLA in two colours, one for the lid and one for the writing and the cats. 0.2 mm layers, Arachne walls for the small letters. It needs supports under its edge, where the lid overhangs the tongue that slides in the box (set in the file).
+• PLA in two colours, one for the lid and one for the writing and the cats. 0.2 mm layers, Arachne walls for the small letters. It prints face down, the writing on the plate, with no supports; the top takes the plate's finish (smooth or textured).
 
 PUTTING THE PIECES TOGETHER
 1. Peel the supports off the cat tops.
@@ -122,7 +122,7 @@ PRINT PROFILE (one file, four plates; the web form asks for a name and a descrip
 
 Profile 1 file: flick-clash.3mf
 Name: Full game: cat tops, bases, box and lid (4 plates)
-Description: Plate 1 one team's 7 cat tops (PLA, black outline and white, 0.12 mm, 100% infill, standing on supports). Plate 2 one team's 7 bases (PLA, 0.12 mm, 100% infill, no supports). Print plates 1 and 2 once per team. Plate 3 the storage box (PLA, 0.2 mm, no supports). Plate 4 its sliding lid (PLA in two colours, 0.2 mm, supports under the edge). Glue each cat on its base with super glue; colour the cats with acrylic markers.
+Description: Plate 1 one team's 7 cat tops (PLA, black outline and white, 0.12 mm, 100% infill, standing on supports). Plate 2 one team's 7 bases (PLA, 0.12 mm, 100% infill, no supports). Print plates 1 and 2 once per team. Plate 3 the storage box (PLA, 0.2 mm, no supports). Plate 4 its sliding lid (PLA in two colours, 0.2 mm, face down, no supports). Glue each cat on its base with super glue; colour the cats with acrylic markers.
 
 BILL OF MATERIALS (if you tick the option to add one; "list other parts")
 • Super glue (cyanoacrylate), a few drops per team.
