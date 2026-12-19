@@ -9,7 +9,7 @@ Allen approves the look.
 Blender as a Python module needs Python 3.13:
 
 ```bash
-python3.13 -m venv /tmp/bl && /tmp/bl/bin/pip install bpy==5.3.1 trimesh shapely rtree networkx matplotlib pillow scipy scikit-image manifold3d
+python3.13 -m venv /tmp/bl && /tmp/bl/bin/pip install bpy==5.3.1 trimesh shapely rtree networkx matplotlib pillow scipy scikit-image manifold3d mapbox_earcut
 ```
 
 Run everything from the work folder (sim results, renders and the knit tile land there; never commit it):
@@ -20,6 +20,7 @@ export KNIT_WORK=$PWD/output/knit-gift/work && mkdir -p $KNIT_WORK && cd $KNIT_W
 
 ```bash
 /tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/knit_tile.py
+/tmp/bl/bin/python -I /home/user/3DPrint/tools/knit_gift/knit_tile.py bold
 ```
 
 ## The current shapes
@@ -362,6 +363,44 @@ KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/skein_solid.py out=s
 The print file: `org_print_files.py tray=trayL6 skein=skein3y template=...`. Pictures: a cutaway of the pen holder
 (cut the mesh in half with manifold3d `trim_by_plane`, save as its own tag with the meta copied) shows the inside.
 
+## Nuvia-look tray with the bold knit (2026-12-19)
+
+Allen sent five downloads as inspiration (Nuvia tray, knitted Benchy, octopus, capybara, paper-bag pen holder) and
+picked "Nuvia look bold knit". Measured from them (never their meshes, which keep their licences and stay out of git):
+the Nuvia is 150 x 98.5 x 25 mm, its outer wall bulges 1.7 mm above the middle and rounds into a narrow crest, the inside
+is one long rounded shoulder down to an almost upright lower wall, corners 16 mm round outside and 4 mm at the floor;
+the octopus's stitches are 5.5 x 3.9 mm, about 2 mm deep, grains with narrow grooves (printed at 0.12 mm, Arachne).
+
+Knit (`knit_tile.py bold` writes `knit_tile_bold.png`; `solidlib.knit_tile('knit_tile_bold.png')` and
+`sample_tile(..., BOLD_SW, BOLD_SH)`): 5.4 x 3.9 mm stitches, legs at 32 degrees with flat-ish tops (exponent 0.45 at
+the top end, 0.9 at the bottom end, blended smoothly: a hard switch left lines), a 75% groove between the stitch columns
+(without it the neighbouring legs merged into zigzag rows in renders), each stitch's small random fullness applied per
+leg (per cell left steps at the cell edges). 1.35 mm deep (p2-p98) at amp 1.4; on an upright wall nothing faces down
+past 60 degrees. The classic tile is unchanged (bit for bit).
+
+Tray (`tray_nuvia.py`, trayN3): one cross-section in (D = distance in from the base outline, height), a 0.04 mm grid:
+outer wall `bulge` 2 mm (PCHIP through the Nuvia's measured curve), inner wall a lean (`lean` 0.3) plus a quarter-ellipse
+shoulder from `t0` 0.55 of the height up to the crest, crest rounded by an opening (`crest_r` 2.5, upper half only, so
+the base edge stays square), floor fillet by a closing (`fillet` 3). Swept round a rounded rectangle (A 102, B 65,
+Rc 26: the floor's corners come out 4 mm), an exact distance field, so voxels at 0.25 mm are cheap (75 M, 1 minute).
+Folds: a table over (around, down the cloth): 3 ridges at each corner (fanning in toward the floor), broad ridges 14-26
+mm apart along the sides, `fold_amp` 3.2, from 2-7 mm below the crest to 45-82% of the way down, offsetting the field.
+Knit coordinates: around = each level's own outline as 0..1 times 112 stitches (a whole number of tiles, no seam;
+stitches 5.5 mm outside, 4.3 at the floor), up = cloth length along the cross-section from the base; the floor is its
+own panel (x, y) with a plain seam ring (`seam` 1.2 mm + 1.5 fade); the bottom plain. `solidlib.coarse_base` then
+refills the flat base with a few large triangles (827 k tiny ones out; 2.2 M faces in all). Result: one closed piece,
+211 x 137 x 35 mm, 0.44 L, 259 cm2 on the plate, 0.49 cm2 past 60 degrees in specks (largest 0.6 mm2), floor 160 x 86,
+phone with 5.3 mm spare to the knit tops. PrusaSlicer (trayA.ini): 11 h 19 min, 182 g.
+
+```bash
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/knit_tile.py bold
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/tray_nuvia.py out=trayN3
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/tray_nuvia.py section_only=1   # a picture of the cross-section
+```
+
+The print file: `org_print_files.py tray=trayN3 skein=skein3y template=...` (the tray now with Arachne walls,
+`tray_layer` 0.2; 0.12 is about 1.6 times longer).
+
 ## What I learned (so the next session does not repeat it)
 
 - `rest_shape_key` is ignored by this bpy build: rest lengths always come from the starting mesh, so bags are
@@ -389,3 +428,7 @@ The print file: `org_print_files.py tray=trayL6 skein=skein3y template=...`. Pic
   distance to that face, not the depth inside the layer).
 - Marching cubes slivers fold under a knit displacement; the faces' own normals are no test (degenerate ones read as
   zero), test against the neighbours and smooth the fold's corners by position, not by knit height.
+- A deep knit needs a fine mesh: 1.35 mm stitches on a 0.5 mm marching-cubes mesh look blocky; build the field at
+  0.25 mm (a swept cross-section makes that cheap) and refill the flat base with big triangles afterwards.
+- Knit legs drawn as overlapping bumps (max of ellipses) merge with their neighbours into zigzag rows when they are
+  deep; a groove between the stitch columns brings back the columns of V's.

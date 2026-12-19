@@ -650,5 +650,16 @@ per model and points here. Read a model's entry before changing it, and add to i
   the bottom panel's own stitches (60% deep where it faces down), above the seam even rows counted from the seam, and a
   thin plain seam line up each corner where front and end meet. Still no supports (knit specks only, each at most 4
   mm2); PrusaSlicer 13.6 h / 286 g, about 10.5 h in Bambu Studio (my guess).
+  2026-12-19: Allen sent five downloads as inspiration (Nuvia tray, a knitted Benchy, a knitted octopus and capybara, a
+  paper-bag pen holder: "look at those as inspirations, the knitted pattern in particular and how the tray should look").
+  Measured, never copied: the octopus's stitches are 5.5 x 3.9 mm and about 2 mm deep, the capybara's 1 mm, ours 0.6-0.7
+  on a 0.5 mm marching-cubes mesh (blocky). He picked "Nuvia look bold knit". New tray `tray_nuvia.py` (trayN3): one
+  cross-section in the Nuvia's proportions (its outer wall bulges 1.7 mm and rounds into a narrow crest, one long rounded
+  shoulder inside, corners 16 mm outside and 4 mm at the floor) swept round a rounded rectangle sized for the phone,
+  soft folds on the inside (bunched at the corners), and the bold knit (`knit_tile.py bold`: 5.4 x 3.9 mm stitches, 1.35
+  mm deep, grain-like legs with a groove between the stitch columns, on a 0.25 mm mesh). 211 x 137 x 35 mm, floor 160 x
+  86, phone with 5.3 mm spare; no supports (nothing past 60 degrees over 0.6 mm2); Arachne walls for the crest; PrusaSlicer
+  11.3 h / 182 g, about 8.5 h in Bambu Studio (my guess). In `knit-tray-and-pen-holder.3mf` (plate 1); the pen holder is
+  unchanged. Not printed. Ideas not yet asked: the bold knit on the stand (not printed either), a paper-bag-style pen holder.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.

@@ -94,14 +94,18 @@ def mc(S, lo, h, level=0.0):
     return Vm + lo + 0.5 * h, Fm
 
 
-def knit_tile():
-    im = np.asarray(Image.open(W + 'knit_tile.png')).astype(np.float32) / 65535.0
+def knit_tile(name='knit_tile.png'):
+    """the knit height tile written by knit_tile.py (knit_tile_bold.png: the bold stitch, BOLD_SW x BOLD_SH)"""
+    im = np.asarray(Image.open(W + name)).astype(np.float32) / 65535.0
     return im[::-1]                                       # row 0 = bottom, as Blender reads UVs
 
 
-def sample_tile(tile, u, v):
+BOLD_SW, BOLD_SH = 5.4, 3.9                                 # the bold stitch (knit_tile.py STYLES['bold'])
+
+
+def sample_tile(tile, u, v, sw=SW, sh=SH):
     Hp, Wp = tile.shape
-    x = (u / (NX * SW)) % 1.0 * Wp - 0.5; y = (v / (NY * SH)) % 1.0 * Hp - 0.5
+    x = (u / (NX * sw)) % 1.0 * Wp - 0.5; y = (v / (NY * sh)) % 1.0 * Hp - 0.5
     x0 = np.floor(x).astype(int); y0 = np.floor(y).astype(int); fx = x - x0; fy = y - y0
     x0 %= Wp; y0 %= Hp; x1 = (x0 + 1) % Wp; y1 = (y0 + 1) % Hp
     return (tile[y0, x0] * (1 - fx) * (1 - fy) + tile[y0, x1] * fx * (1 - fy) + tile[y1, x0] * (1 - fx) * fy
@@ -213,3 +217,33 @@ def sd_rr_normal(x, y, w, hgt, r):
     gy = (sd_rr(x, y + e, w, hgt, r) - sd_rr(x, y - e, w, hgt, r)) / (2 * e)
     g = np.hypot(gx, gy) + 1e-12
     return gx / g, gy / g
+
+
+def coarse_base(V, F, eps=1e-3):
+    """the flat base on the plate as a few big triangles instead of marching cubes' grid of tiny ones (same outline,
+    same shape, a far smaller file): drop the faces lying in the plate's plane and fill each outline loop there again
+    (ear clipping, the outline's own vertices, so the solid stays closed)"""
+    import mapbox_earcut as earcut
+    z0 = V[:, 2].min()
+    flat = (V[F][:, :, 2] - z0).max(1) < eps
+    F2 = F[~flat]
+    de = np.r_[F2[:, [0, 1]], F2[:, [1, 2]], F2[:, [2, 0]]]
+    key = de[:, 0].astype(np.int64) * len(V) + de[:, 1]
+    rkey = de[:, 1].astype(np.int64) * len(V) + de[:, 0]
+    bnd = de[~np.isin(key, rkey)]                         # edges with no twin: the hole left by the dropped faces
+    nxt = dict(zip(bnd[:, 0].tolist(), bnd[:, 1].tolist()))
+    new = []
+    while nxt:
+        start = next(iter(nxt)); loop = [start]; cur = nxt.pop(start)
+        while cur != start:
+            loop.append(cur); cur = nxt.pop(cur)
+        loop = np.array(loop)
+        tri = earcut.triangulate_float64(V[loop, :2].astype(np.float64), np.array([len(loop)], np.uint32))
+        tri = loop[np.asarray(tri, dtype=np.int64).reshape(-1, 3)]
+        p = V[tri][:, :, :2]
+        area = (p[:, 1, 0] - p[:, 0, 0]) * (p[:, 2, 1] - p[:, 0, 1]) - (p[:, 2, 0] - p[:, 0, 0]) * (p[:, 1, 1] - p[:, 0, 1])
+        tri[area > 0] = tri[area > 0][:, ::-1]               # face down, onto the plate
+        new.append(tri)
+    F3 = np.r_[F2, *new] if new else F2
+    used = np.unique(F3); remap = np.full(len(V), -1); remap[used] = np.arange(len(used))
+    return V[used], remap[F3], int(flat.sum())

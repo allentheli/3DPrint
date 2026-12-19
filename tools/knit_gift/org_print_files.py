@@ -1,24 +1,27 @@
 """Print file for the knit cushion tray and the yarn-skein pen holder, in Allen's Bambu Studio project (his X2D
 settings and filament list): plate 1 the tray, plate 2 the skein, both filament 1 (the set's gray) on nozzle 1 (it reaches
-the whole bed; nozzle 2 stops at x 20.5), no supports (both are shaped to print without: tray_solid.py ledge=1 knit_fill=0.6 fill_blur=1.5, skein_solid.py yarn=1).
-    python org_print_files.py tray=trayL6 skein=skein3y template=<his .3mf> out=output/knit-gift/print"""
+the whole bed; nozzle 2 stops at x 20.5), no supports (both are shaped to print without: the Nuvia-look tray
+tray_nuvia.py, skein_solid.py yarn=1; the pillow tray before it was tray_solid.py ledge=1 knit_fill=0.6 fill_blur=1.5,
+trayL6).
+    python org_print_files.py tray=trayN3 skein=skein3y template=<his .3mf> out=output/knit-gift/print"""
 import sys, os, json, numpy as np, trimesh
 import manifold3d as m3d
 W = os.environ.get('KNIT_WORK', 'output/knit-gift/work').rstrip('/') + '/'
 sys.path.insert(0, os.environ.get('KNIT_TOOLS', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')))
 import bambu_project as BP
-opt = dict(tray='trayL6', skein='skein3y', template='', out='output/knit-gift/print', skein_layer='0.12')
+opt = dict(tray='trayN3', skein='skein3y', template='', out='output/knit-gift/print', skein_layer='0.12', tray_layer='0.2')
 for a in sys.argv[1:]:
     k, v = a.split('=', 1); opt[k] = type(opt[k])(v) if k in opt else v
 OUT = opt['out'].rstrip('/') + '/'
 os.makedirs(OUT, exist_ok=True)
 GRAY = 1
 # the stand's settings (0.20 mm, 3 walls, 10% gyroid, infill every second layer: PrusaSlicer 16% faster, nothing shows),
-# no supports; the tray's big base gets the 8 mm brim (lesson from the Taipei tray that warped); the brim hides under
-# the cushion's lower curve
+# no supports; the tray's big base gets the 8 mm brim (lesson from the Taipei tray that warped); it peels off the
+# tray's plain bottom edge
 BASE = {"layer_height": "0.2", "wall_loops": "3", "sparse_infill_density": "10%", "sparse_infill_pattern": "gyroid",
         "infill_combination": "1", "enable_support": "0"}
-TRAY = {**BASE, "brim_type": "outer_only", "brim_width": "8"}
+# the Nuvia-look tray's crest narrows to a few millimetres: Arachne walls follow it (lesson: Arachne for anything thin)
+TRAY = {**BASE, "layer_height": opt['tray_layer'], "brim_type": "outer_only", "brim_width": "8", "wall_generator": "arachne"}
 # the skein's plies are 0.3 mm of relief on 3.6 mm bands: finer layers keep them crisp (small piece, so the time is small)
 SKEIN = {**BASE, "layer_height": opt['skein_layer']}
 

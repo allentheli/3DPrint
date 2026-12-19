@@ -1,5 +1,14 @@
 # Changelog
 
+## Knit gift: Nuvia-look tray with a bold knit (2026-12-19)
+
+- Allen picked "Nuvia look bold knit" after sending five downloads as inspiration. New `tools/knit_gift/tray_nuvia.py`
+  (trayN3): a padded fabric tray in the Nuvia's proportions (our own shape: upright bulged sides, a narrow rounded crest,
+  a long soft shoulder inside with folds bunched at the corners, a flat floor 160 x 86 mm), 211 x 137 x 35 mm, no
+  supports, about 8.5 h (my guess), 182 g. `knit_tile.py bold`: a bolder stitch (5.4 x 3.9 mm, 1.35 mm deep, a groove
+  between the columns); `solidlib.coarse_base` replaces the flat base's tiny triangles (2.2 M faces instead of 3.0 M).
+  The print file's tray now has Arachne walls. The stand and the pen holder are unchanged.
+
 ## Knit gift: knit on the tray's lower sides (2026-12-14)
 
 - Allen: "the bottom sides of the tray has no knitted texture?". The 45-degree slope under the pillow now carries the
