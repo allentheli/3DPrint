@@ -10,19 +10,20 @@ bold knit"). Our own shape, built from the Nuvia tray's proportions (measured, n
     ring where it meets the wall, and the bottom is flat and plain.
 Everything is one cross-section (distance in from the base outline, height) swept round a rounded rectangle, so the
 solid is an exact distance field; the folds offset it; the voxels get the 45-degree printable fill as the other trays.
-    python tray_nuvia.py [out=trayN3] [A=102] [B=65] [H=32] [pitch=0.25] [section_only=1]"""
+    python tray_nuvia.py [out=trayN4] [A=102] [B=65] [H=32] [pitch=0.25] [section_only=1]"""
 import sys, os, json, numpy as np, trimesh
 from scipy import ndimage
 from scipy.interpolate import PchipInterpolator
 from scipy.spatial import cKDTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from solidlib import (W, log, mc, knit_tile, sample_tile, overhang, keep_main, settle, printable_fill, sd_rr, NX,
-                      BOLD_SW, BOLD_SH, coarse_base)
+                      BOLD_SW, BOLD_SH, coarse_base, simplify)
 
-opt = dict(out='trayN3', pitch=0.25, A=102.0, B=65.0, Rc=26.0, H=32.0, zf=3.0, Df=20.5, Dtop=2.2, bulge=2.0,
+opt = dict(out='trayN4', pitch=0.25, A=102.0, B=65.0, Rc=26.0, H=32.0, zf=3.0, Df=20.5, Dtop=2.2, bulge=2.0,
            t0=0.55, lean=0.3,
            crest_r=2.5, fillet=3.0, folds=1, fold_amp=3.2, seed=7, amp=1.4, tile='knit_tile_bold.png', ang=45.0,
-           band=4.0, fill_k=3.0, seam=1.2, g2=0.04, section_only=0)
+           band=4.0, fill_k=3.0, seam=1.2, g2=0.04, section_only=0,
+           simplify=0.004)   # fewer triangles, surface moved at most about 0.03 mm (0: off, as trayN3)
 for a in sys.argv[1:]:
     k, v = a.split('=', 1); opt[k] = type(opt[k])(v) if k in opt else v
 o = opt
@@ -204,6 +205,10 @@ mk, nc = keep_main(Vk, Fm)
 Vc, Fc, nflat = coarse_base(mk.vertices, mk.faces)
 mk = trimesh.Trimesh(Vc, Fc, process=False)
 log('flat base: %d tiny faces replaced; %d faces in all (was %d)' % (nflat, len(Fc), len(Fm)))
+if o['simplify']:
+    Vc, Fc = simplify(Vc, Fc, o['simplify'])
+    mk = trimesh.Trimesh(Vc, Fc, process=False)
+    log('simplified: %d faces' % len(Fc))
 bb = mk.bounds
 base = mk.area_faces[(mk.face_normals[:, 2] < -0.99) & (mk.triangles_center[:, 2] < 0.05)].sum() / 100
 FW, FL = 2 * (A - P[i_floor, 0]), 2 * (B - P[i_floor, 0])

@@ -247,3 +247,91 @@ def coarse_base(V, F, eps=1e-3):
     F3 = np.r_[F2, *new] if new else F2
     used = np.unique(F3); remap = np.full(len(V), -1); remap[used] = np.arange(len(used))
     return V[used], remap[F3], int(flat.sum())
+
+
+def refine(V, F, sel):
+    """split the selected faces 1-to-4 at their edge midpoints, and their neighbours just enough to stay closed (a face
+    with one split edge in 2, with two in 3), so a watertight mesh stays watertight. The shape does not change (new
+    points lie on the old faces); what it buys is twice the vertex density where a fine pattern is laid on afterwards."""
+    m = len(F)
+    E = np.sort(np.r_[F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], axis=1)
+    Eu, inv = np.unique(E, axis=0, return_inverse=True)
+    fe = inv.reshape(3, m).T                                # per face: edges ab, bc, ca
+    split = np.zeros(len(Eu), bool); split[fe[sel].ravel()] = True
+    midx = np.full(len(Eu), -1, np.int64); midx[split] = len(V) + np.arange(split.sum())
+    V2 = np.r_[V, (V[Eu[split, 0]] + V[Eu[split, 1]]) / 2]
+    M = midx[fe]; s = M >= 0; cnt = s.sum(1)
+    out = [F[cnt == 0]]
+    # rotate each face so its pattern is canonical: one split -> on ab; two -> the unsplit one is ca
+    r = np.zeros(m, np.int64)
+    r[(cnt == 1) & s[:, 1]] = 1; r[(cnt == 1) & s[:, 2]] = 2
+    r[(cnt == 2) & ~s[:, 0]] = 1; r[(cnt == 2) & ~s[:, 1]] = 2
+    idx = (np.arange(3)[None, :] + r[:, None]) % 3
+    Fr = np.take_along_axis(F, idx, 1); Mr = np.take_along_axis(M, idx, 1)
+    a, b, c = Fr[:, 0], Fr[:, 1], Fr[:, 2]; mab, mbc, mca = Mr[:, 0], Mr[:, 1], Mr[:, 2]
+    k = cnt == 1
+    out += [np.c_[a, mab, c][k], np.c_[mab, b, c][k]]
+    k = cnt == 2
+    out += [np.c_[mab, b, mbc][k], np.c_[a, mab, mbc][k], np.c_[a, mbc, c][k]]
+    k = cnt == 3
+    out += [np.c_[a, mab, mca][k], np.c_[mab, b, mbc][k], np.c_[mca, mbc, c][k], np.c_[mab, mbc, mca][k]]
+    return V2, np.concatenate(out).astype(F.dtype)
+
+
+def simplify(V, F, eps=1e-3):
+    """fewer triangles, same shape (Allen, 2026-12-19: "with that many triangles it will have a hard time slicing ...
+    simplify without loosing detail"): pyfqmr's lossless mode merges triangles only while the quadric error stays under
+    eps (1e-3: the surface moves at most about 0.02 mm, under the slicer's own 0.012 mm path resolution plus a hair, far
+    under a 0.4 mm line or a 0.2 mm layer), so flat and smooth faces lose most of theirs and the knit keeps its own.
+    It can leave a triangle doubled back on itself (a fin, a few dozen in millions): those pairs are dropped so the solid
+    stays closed. Returns V, F."""
+    import pyfqmr
+    s = pyfqmr.Simplify(); s.setMesh(np.asarray(V, np.float64), np.asarray(F, np.int64))
+    s.simplify_mesh_lossless(epsilon=eps, preserve_border=True, verbose=False)
+    V2, F2, _ = s.getMesh()
+    Fs = np.sort(F2, axis=1)
+    _, inv, cnt = np.unique(Fs, axis=0, return_inverse=True, return_counts=True)
+    inv = inv.ravel()
+    keep = cnt[inv] == 1
+    for g in np.nonzero(cnt > 1)[0]:                        # doubled faces: opposite pairs cancel, same-way copies keep one
+        idx = np.nonzero(inv == g)[0]
+        nrm = np.cross(V2[F2[idx, 1]] - V2[F2[idx, 0]], V2[F2[idx, 2]] - V2[F2[idx, 0]])
+        ref = nrm[0]; same = (nrm @ ref) > 0
+        if same.sum() != (~same).sum():
+            keep[idx[same][0] if same.sum() > (~same).sum() else idx[~same][0]] = True
+    F3 = F2[keep]
+    used = np.unique(F3); remap = np.full(len(V2), -1); remap[used] = np.arange(len(used))
+    return V2[used], remap[F3]
+
+
+def uphill(N):
+    """per vertex, the unit direction straight up along the surface (zero where the surface is level)"""
+    z = np.array([0.0, 0.0, 1.0])
+    t = z[None, :] - N[:, 2:3] * N
+    n = np.linalg.norm(t, axis=1, keepdims=True)
+    return np.where(n > 1e-6, t / np.maximum(n, 1e-12), 0.0)
+
+
+def underfill(H_at, uv, Jt, N, scale, limit=60.0, step=0.2, reach=8.0):
+    """knit that prints without extra supports. On a surface that faces down (a back leaning out, the lower half of a
+    roll), the underside of each stitch tips further down than the surface itself, so a deep knit turns a printable
+    35-degree wall into thousands of spots past 60 degrees that the slicer props up (the bold knit on the stand's back:
+    22 cm2 above 20 mm, the classic 6). Here every stitch's underside is filled in, below the bump, at the steepest
+    slope that keeps it within `limit` degrees of upright: going straight up the surface from a point, the knit may rise
+    by at most tan(limit - surface angle) per mm. The tops and the grooves between the stitch columns keep their depth;
+    upright and upward-facing surfaces are unchanged; an underside already past the limit (supported anyway) goes plain.
+    H_at(u, v): the tile height (0..1); uv: each vertex's fabric coordinates; Jt: how uv moves per mm going uphill (the
+    uv Jacobian times uphill(N)); N: the surface normals before the knit; scale: depth per vertex (amp times fades).
+    Returns the heights to move each vertex out by."""
+    th = np.degrees(np.arcsin(np.clip(-N[:, 2], -1, 1)))      # how far the surface faces down, from upright
+    G = np.tan(np.radians(np.clip(limit - th, 0.0, 89.0)))
+    h = H_at(uv[:, 0], uv[:, 1]) * scale
+    out = h.copy()
+    for k in range(1, int(reach / step) + 1):
+        d = k * step
+        idx = np.nonzero(G * d < scale)[0]                    # further up the fill would be below the knit anyway
+        if not len(idx):
+            break
+        hu = H_at(uv[idx, 0] + d * Jt[idx, 0], uv[idx, 1] + d * Jt[idx, 1]) * scale[idx] - G[idx] * d
+        out[idx] = np.maximum(out[idx], hu)
+    return out

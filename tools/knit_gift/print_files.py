@@ -179,7 +179,10 @@ def recess_corner(body):
     c = c.trim_by_plane(-e_up, -(front @ e_up - 16.0))                       # lt <= -16
     c = c.trim_by_plane(-e_n, -(front @ e_n + 14.0))                         # ln <= 14 in front
     c = c.trim_by_plane([0, 0, 1], z_c).trim_by_plane([0, -1, 0], -y_b)
-    return c.translate([0, 0, -z_c])
+    parts = sorted(c.decompose(), key=lambda p_: -p_.volume())          # a knit speck the cut box catches goes
+    if len(parts) > 1:
+        print('seat corner: left out %d speck(s), %.1f mm3' % (len(parts) - 1, sum(p_.volume() for p_ in parts[1:])))
+    return parts[0].translate([0, 0, -z_c])
 
 
 def photo(name):

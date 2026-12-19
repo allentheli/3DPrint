@@ -1,5 +1,14 @@
 # Changelog
 
+## Knit gift: the stand gets the bold knit; fewer triangles (2026-12-19)
+
+- Allen: "lets update the stand too" (he had meant the pen holder when he said keep it). The stand (stand13) now has the
+  bold knit: faces split finer first (`solidlib.refine`), and each stitch's underside filled where the surface faces
+  down (`solidlib.underfill`), so the deep knit adds no supports (fewer than before; PrusaSlicer 30.6 h, about 23-25 h
+  in Bambu Studio). Phone, photo, plug and the fit test are unchanged.
+- "simplify without loosing detail": `solidlib.simplify` (pyfqmr lossless, eps 0.004): stand 5.5 M to 2.1 M faces, tray
+  2.2 M to 1.1 M (trayN4), the surface moving at most 0.04 mm. Both print files rewritten.
+
 ## Knit gift: Nuvia-look tray with a bold knit (2026-12-19)
 
 - Allen picked "Nuvia look bold knit" after sending five downloads as inspiration. New `tools/knit_gift/tray_nuvia.py`

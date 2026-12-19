@@ -59,8 +59,11 @@ def scene(explode=False, phone=False):
 
 
 cams = dict(photo=[-260, -560, 230], profile=[-700, 0, 30], back=[330, 520, 260], explode=[-520, 380, 300],
-            front=[0, -600, 120], side=[-700, 0, 30], backlow=[260, 620, 70])
+            front=[0, -600, 120], side=[-700, 0, 30], backlow=[260, 620, 70],
+            backnear=[120, 230, 60], frontnear=[-90, -250, 40])   # close-ups of the knit (aimed lower down)
 for v in opt['views'].split(','):
     tgt = scene(explode=(v == 'explode'), phone=(v == 'profile'))
+    if v.endswith('near'):
+        tgt = tgt + ([0, 40, -10] if v == 'backnear' else [0, -40, -25])
     B.camera(tuple(tgt + cams[v]), tuple(tgt), lens=75 if v != 'explode' else 62)
     p = W + f'{out}_{v}.png'; B.render(p, (opt['size'], opt['size']), opt['samples']); print('rendered', p, flush=True)

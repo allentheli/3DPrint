@@ -660,7 +660,20 @@ per model and points here. Read a model's entry before changing it, and add to i
   mm deep, grain-like legs with a groove between the stitch columns, on a 0.25 mm mesh). 211 x 137 x 35 mm, floor 160 x
   86, phone with 5.3 mm spare; no supports (nothing past 60 degrees over 0.6 mm2); Arachne walls for the crest; PrusaSlicer
   11.3 h / 182 g, about 8.5 h in Bambu Studio (my guess). In `knit-tray-and-pen-holder.3mf` (plate 1); the pen holder is
-  unchanged. Not printed. Allen (2026-12-19): keep the stand's knit as it is (the classic stitch). Not yet asked: a
-  paper-bag-style pen holder.
+  unchanged. Not printed. Allen (2026-12-19): the pen holder keeps its knit ("I thought when u said stand u meant the
+  pen holder, no lets update the stand too"); the stand gets the bold knit (below). Not yet asked: a paper-bag-style
+  pen holder.
+  2026-12-19, the stand with the bold knit (stand13, `stand_solid.py ... tile=knit_tile_bold.png sw=5.4 sh=3.9 amp=1.4
+  refine=1 settle=1 simplify=0.004 underfill=57`): the faces the knit touches split 1-to-4 first (0.25 mm mesh, shape
+  unchanged), so the deeper stitches are not blocky. Allen, mid-build: "with that many triangles it will have a hard time
+  slicing, anyway it can simplify without loosing detail?" and "simplify the tray too": pyfqmr's lossless mode
+  (`solidlib.simplify`) took the stand from 5.5 M faces to 2.1 M (stand10 has 1.8 M), the plug 216 k to 65 k and the tray
+  2.2 M to 1.1 M (trayN4), the surface moving at most 0.04 mm. The deep knit on the back (which leans out 35 degrees) made
+  every stitch's underside overhang: 22 cm2 past 60 degrees above 20 mm (stand10: 6), supports all over the back, 34.9 h
+  in PrusaSlicer. `solidlib.underfill` fills each stitch's underside at a printable slope where the surface faces down
+  (tops and grooves keep their depth; close-ups look the same): 4 cm2, 30.6 h / 568 g (stand10 28.5 h / 557 g), so
+  about 23-25 h in Bambu Studio (my guess), fewer supports than stand10. Phone, photo, plug, fit surfaces unchanged
+  (the fit test he has still applies); the phone rests 3.6 mm higher up its back. The prime tower's room after slicing
+  is 0.4 mm (stand10: 1.4). `knit-stand.3mf` rewritten (stage=stand), `knit-tray-and-pen-holder.3mf` with trayN4. Not printed.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.

@@ -17,7 +17,14 @@ opt = dict(src='lounge_F4.npz', press='press_U1h.json', pitch=0.5, k=8.0, zcut=3
            litho_t=3.0, litho_front=0.5, rec_w=152.6, rec_h=102.6, rec_r=10.0, gap_litho=0.3, litho_bite=0.1,
            ch_w=146.6, ch_h=96.6, ch_r=7.0, ch_back=-45.0, ch_wall=2.0, skin=3.0,
            puck_d=59.8, puck_h=8.5, puck_lt=-3.0, puck_back=-53.5, puck_tilt=0.29, gap=0.2, rib_bite=0.1, win_w=146.0, win_h=96.0, win_r=9.0, extra='', cable='slot', ch_lim_t0=-10.0, ch_lim_n0=0.0, ch_lim_t1=-45.0, ch_lim_n1=-40.0, ceil45=0,
-           flat_mid=0.0, flat_back=0.0, flat_r=40.0, flat_k=2.0, flat_inset=12.0, flat_round=4.0)
+           flat_mid=0.0, flat_back=0.0, flat_r=40.0, flat_k=2.0, flat_inset=12.0, flat_round=4.0,
+           tile='knit_tile.png', sw=4.2, sh=3.4, refine=0, settle=0, simplify=0.0, underfill=0.0)
+# the bold knit (Allen, 2026-12-19, after the tray): tile=knit_tile_bold.png sw=5.4 sh=3.9 amp=1.4 refine=1 settle=1 --
+# refine splits the knit's faces 1-to-4 before the knit goes on (0.25 mm, so the deeper stitches are not blocky; the
+# shape is unchanged), settle smooths the few folds the deeper knit makes at marching cubes' slivers; simplify=0.004
+# then merges triangles where that moves the surface no more than about 0.03 mm (5.5 to 2.2 million faces, so the
+# slicer copes; Allen: "simplify without loosing detail"); underfill=57 fills each stitch's underside where the
+# surface faces down, so the deep knit adds no spots past 60 degrees for supports to grow to (solidlib.underfill)
 opt['ledge'] = opt['litho_front'] - opt['litho_t']
 for a in sys.argv[1:]:
     k, v = a.split('='); opt[k] = type(opt[k])(v) if k in opt else v
@@ -25,7 +32,7 @@ T0 = time.time()
 def log(*a):
     print('[%5.0f s]' % (time.time() - T0), *a, flush=True)
 
-NX, NY, SW, SH = 8, 10, 4.2, 3.4                            # knit tile (stitches, mm) as in knit_tile.py / renders
+NX, NY, SW, SH = 8, 10, opt['sw'], opt['sh']              # knit tile (stitches, mm) as in knit_tile.py / renders
 RC = 250.0
 
 d = np.load(W + opt['src']); V0, F0, uv0, panel0 = d['V'], d['F'], d['uv'], d['panel']
@@ -235,7 +242,7 @@ def plug_shape(P, Sb):
 
 # ---------------------------------------------------------------- knit
 def knit_tile():
-    im = np.asarray(Image.open(W + 'knit_tile.png')).astype(np.float32) / 65535.0
+    im = np.asarray(Image.open(W + opt['tile'])).astype(np.float32) / 65535.0
     return im[::-1]                                       # row 0 = bottom, as Blender reads UVs
 
 
@@ -263,8 +270,9 @@ def uv_jacobians(ch):
     return J / cnt[:, None, None]
 
 
-def knit_displace(Vm, Fm, chs, Sfields, tile):
-    """displace marching-cubes vertices along their normals by the knit, in the fabric's own coordinates"""
+def knit_displace(Vm, Fm, chs, Sfields, tile, parts=False):
+    """displace marching-cubes vertices along their normals by the knit, in the fabric's own coordinates (parts: return
+    the normals and heights instead of the moved vertices)"""
     m = trimesh.Trimesh(Vm, Fm, process=False); Nm = m.vertex_normals
     allV = np.concatenate([c['V'] for c in chs]); allUV = np.concatenate([c['uv'] for c in chs])
     allJ = np.concatenate([c['J'] for c in chs]); allP = np.concatenate([c['panel'] for c in chs])
@@ -286,7 +294,14 @@ def knit_displace(Vm, Fm, chs, Sfields, tile):
     dcut = np.minimum.reduce([np.abs(rec), np.abs(tun), np.abs(plug_shape(Vm, Sv))])
     fade *= np.clip((dcut - 0.4) / 1.5, 0, 1)
     fade *= np.clip((Vm[:, 2] - opt['zcut'] - 0.3) / 2.0, 0, 1)
-    hgt = sample_tile(tile, uv[:, 0], uv[:, 1]) * fade * opt['amp']
+    if opt['underfill']:                                   # each stitch's underside filled where the surface faces down
+        import solidlib as SL
+        Jt = np.einsum('mij,mj->mi', allJ[ii], SL.uphill(Nm))
+        hgt = SL.underfill(lambda u, v: sample_tile(tile, u, v), uv, Jt, Nm, fade * opt['amp'], limit=opt['underfill'])
+    else:
+        hgt = sample_tile(tile, uv[:, 0], uv[:, 1]) * fade * opt['amp']
+    if parts:
+        return Nm, hgt, fade, uv
     return Vm + Nm * hgt[:, None], fade, uv
 
 
@@ -373,12 +388,31 @@ if __name__ == '__main__':
     for name, F_ in (('body', Sbody), ('plug', Splug)):
         Vm, Fm = mc(F_, lo, h)
         log(name, 'marching cubes', len(Vm), 'verts', len(Fm), 'faces')
-        Vk, fade, uv = knit_displace(Vm, Fm, chs, None, tile)
+        if opt['refine']:                                  # finer where the knit goes (shape unchanged, stays closed)
+            import solidlib as SL
+            _, fade0, _ = knit_displace(Vm, Fm, chs, None, tile)
+            Vm, Fm = SL.refine(Vm, Fm, (fade0[Fm] > 0).any(1))
+            log(name, 'refined where the knit goes:', len(Fm), 'faces')
+        if opt['settle']:
+            import solidlib as SL
+            Nm, hgt, fade, uv = knit_displace(Vm, Fm, chs, None, tile, parts=True)
+            Vk, flip, nfix = SL.settle(Vm, Fm, Nm, hgt)
+            log(name, 'knit: %d faces folded at slivers, smoothed; %d left' % (nfix, len(flip)))
+        else:
+            Vk, fade, uv = knit_displace(Vm, Fm, chs, None, tile)
         Vk[:, 2] -= opt['zcut']                            # stand on z = 0
+        Vall, fall = Vk.copy(), fade
         mk = trimesh.Trimesh(Vk, Fm, process=False)
         comps = mk.split(only_watertight=False)                # drop dust-sized specks marching cubes leaves
         mk = max(comps, key=lambda c: abs(c.volume)); Vk, Fm = mk.vertices, mk.faces
         log(name, 'kept the main piece of', len(comps))
+        if opt['simplify']:                                # fewer triangles, same shape (to about 0.03 mm)
+            import solidlib as SL
+            n0 = len(Fm); Vk, Fm = SL.simplify(Vk, Fm, opt['simplify'])
+            mk = trimesh.Trimesh(Vk, Fm, process=False)
+            log(name, 'simplified: %d faces (was %d)' % (len(Fm), n0))
+        from scipy.spatial import cKDTree
+        fade = fall[cKDTree(Vall).query(Vk)[1]]            # the knit's strength per vertex, for renders
         log(name, 'watertight', mk.is_watertight, 'winding', mk.is_winding_consistent, 'vol %.3f L' % (mk.volume / 1e6),
             'bounds', np.round(mk.bounds, 1).tolist())
         np.savez_compressed(W + f'{tag}_{name}.npz', V=Vk.astype(np.float32), F=Fm.astype(np.int32), fade=fade.astype(np.float16))

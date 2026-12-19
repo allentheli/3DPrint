@@ -3,13 +3,13 @@ settings and filament list): plate 1 the tray, plate 2 the skein, both filament 
 the whole bed; nozzle 2 stops at x 20.5), no supports (both are shaped to print without: the Nuvia-look tray
 tray_nuvia.py, skein_solid.py yarn=1; the pillow tray before it was tray_solid.py ledge=1 knit_fill=0.6 fill_blur=1.5,
 trayL6).
-    python org_print_files.py tray=trayN3 skein=skein3y template=<his .3mf> out=output/knit-gift/print"""
+    python org_print_files.py tray=trayN4 skein=skein3y template=<his .3mf> out=output/knit-gift/print"""
 import sys, os, json, numpy as np, trimesh
 import manifold3d as m3d
 W = os.environ.get('KNIT_WORK', 'output/knit-gift/work').rstrip('/') + '/'
 sys.path.insert(0, os.environ.get('KNIT_TOOLS', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')))
 import bambu_project as BP
-opt = dict(tray='trayN3', skein='skein3y', template='', out='output/knit-gift/print', skein_layer='0.12', tray_layer='0.2')
+opt = dict(tray='trayN4', skein='skein3y', template='', out='output/knit-gift/print', skein_layer='0.12', tray_layer='0.2')
 for a in sys.argv[1:]:
     k, v = a.split('=', 1); opt[k] = type(opt[k])(v) if k in opt else v
 OUT = opt['out'].rstrip('/') + '/'

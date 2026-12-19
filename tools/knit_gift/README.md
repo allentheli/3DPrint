@@ -9,7 +9,7 @@ Allen approves the look.
 Blender as a Python module needs Python 3.13:
 
 ```bash
-python3.13 -m venv /tmp/bl && /tmp/bl/bin/pip install bpy==5.3.1 trimesh shapely rtree networkx matplotlib pillow scipy scikit-image manifold3d mapbox_earcut
+python3.13 -m venv /tmp/bl && /tmp/bl/bin/pip install bpy==5.3.1 trimesh shapely rtree networkx matplotlib pillow scipy scikit-image manifold3d mapbox_earcut pyfqmr
 ```
 
 Run everything from the work folder (sim results, renders and the knit tile land there; never commit it):
@@ -394,14 +394,62 @@ phone with 5.3 mm spare to the knit tops. PrusaSlicer (trayA.ini): 11 h 19 min, 
 
 ```bash
 KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/knit_tile.py bold
-KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/tray_nuvia.py out=trayN3
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/tray_nuvia.py              # trayN4 (simplified); simplify=0 out=trayN3 for the original
 KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/tray_nuvia.py section_only=1   # a picture of the cross-section
 ```
 
-The print file: `org_print_files.py tray=trayN3 skein=skein3y template=...` (the tray now with Arachne walls,
+The print file: `org_print_files.py tray=trayN4 skein=skein3y template=...` (the tray now with Arachne walls,
 `tray_layer` 0.2; 0.12 is about 1.6 times longer).
 
+Fewer triangles (Allen, 2026-12-19: "with that many triangles it will have a hard time slicing ... simplify without
+loosing detail"): `solidlib.simplify(V, F, eps)` is pyfqmr's lossless mode, which merges triangles only while the
+quadric error stays under `eps`, then drops the few faces it doubles back on themselves (30 in 3 million) so the solid
+stays closed. `tray_nuvia.py simplify=0.004` (the default; trayN4): 2.21 M faces to 1.10 M, the surface moved by 0.002
+mm for half the points, 0.024 at the 99.9th percentile, 0.041 at most (120 k points sampled both ways), same volume,
+size, base, phone gap 5.34 mm; 0.54 cm2 past 60 degrees (was 0.49). The 3MF went from 52.6 to 40.2 MB. eps 0.015
+went to 1.5 M faces on the stand but left it not closed; 0.001 keeps 56% of the faces.
+
+## The stand with the bold knit (2026-12-19)
+
+Allen: "lets update the stand too" (the pen holder keeps its knit). The stand is built as stand10 with the bold tile,
+refined, settled, simplified, and with each stitch's underside filled where the surface faces down:
+
+```bash
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/stand_solid.py src=lounge_U1h_iron2.npz extra=bolster_B2.npz out=stand13 puck_tilt=0.45 puck_lt=19 puck_back=-43 ch_lim_n0=-46.5 ceil45=1 flat_mid=25 tile=knit_tile_bold.png sw=5.4 sh=3.9 amp=1.4 refine=1 settle=1 simplify=0.004 underfill=57
+```
+
+- `refine=1`: `solidlib.refine` splits every face the knit touches 1-to-4 (red-green, so the mesh stays closed and the
+  shape is unchanged): 1.78 M faces to 5.48 M, about a 0.25 mm mesh, so the 1.35 mm stitches are not blocky.
+- `settle=1`: the folds the deeper knit makes at marching cubes' slivers smoothed (125 k faces, 840 left, as on the tray).
+- `simplify=0.004`: 5.48 M faces to 2.1 M (the stand Allen already sliced, stand10, has 1.78 M); the surface moved by
+  0.002 mm for half the points, 0.038 at most; the plug 216 k to 65 k, at most 0.044.
+- `underfill=57` (`solidlib.underfill`): the back leans out about 35 degrees, and with the deep knit the underside of
+  every stitch tipped past 60 degrees, so the slicer grew supports to the whole back (stand12, no fill: 22 cm2 past 60
+  degrees above 20 mm against stand10's 6; PrusaSlicer 34.9 h against 28.5, support from 30 mm up twice as much). Going
+  straight up the surface from each point (the uv Jacobian times the uphill direction gives the step in the tile), the
+  knit may rise by at most tan(57 - the surface's own angle) per mm, so each stitch's underside is filled at a printable
+  slope below the bump; the tops and the column grooves keep their depth, upright and upward-facing surfaces are
+  unchanged, and an underside already past the limit (supported anyway) goes plain. Result: 4.1 cm2 above 20 mm, 48
+  spots over 4 mm2 (stand10: 181), 48.5 cm2 in all (stand10: 57.3). In close-up renders it looks the same as without.
+
+Checks (stand13): body and plug each one closed piece, 2.224 L and 64.3 cm3; phone 58.8 degrees, 7.1 mm from the photo,
+held 22.5 mm above its highest touch (26.2 on stand10: the deeper knit lifts that touch point 3.6 mm); 182 cm2 on the
+table. The fit test is unchanged (its surfaces are plain, and simplifying moves flat faces by nothing), so the
+handed-over `knit-stand-fit-test.3mf` still tests this stand: write only the stand file with `stage=stand`:
+
+```bash
+KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I tools/knit_gift/print_files.py tag=stand13 stage=stand template=output/knit-gift/template/taipei101-lamp-2-plates.3mf out=output/knit-gift/print
+```
+
+Close-up views for the knit: `mock_stand.py ... views=backnear,frontnear`.
+
 ## What I learned (so the next session does not repeat it)
+
+- A deep knit on a surface that leans out (the stand's back, 35 degrees) makes thousands of tiny overhangs past 60
+  degrees: every stitch's underside. The slicer grows supports to all of them. Fill the undersides
+  (`solidlib.underfill`), not the whole knit: it looks the same.
+- Millions of triangles: `solidlib.simplify(eps=0.004)` halves or better with the surface moving under 0.05 mm. Check
+  the result is closed: pyfqmr can double a face back on itself, and larger eps (0.015) left holes.
 
 - `rest_shape_key` is ignored by this bpy build: rest lengths always come from the starting mesh, so bags are
   inflated from a nearly flat start (low compression stiffness 1.5 lets the seams bunch).

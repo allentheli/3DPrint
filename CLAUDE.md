@@ -143,7 +143,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     yarn inside the pen holder's hole plus a coil round its edge (`skein_solid.py yarn=1`); then knit all the way down
     the tray's sides (`knit_fill=0.6 fill_blur=1.5`, a plain seam line up each corner). 2026-12-19: Allen picked "Nuvia look
     bold knit" from his inspiration downloads: the tray is now `tray_nuvia.py` (trayN3, 211 x 137 x 35 mm, folds inside,
-    bold knit `knit_tile.py bold`, Arachne); tray about 8.5 h, pen holder 8 h, my guess; not printed.
+    bold knit `knit_tile.py bold`, Arachne); tray about 8.5 h, pen holder 8 h, my guess; not printed. Then the stand got
+    the bold knit too (stand13: stitch undersides filled so no extra supports, about 23-25 h, my guess), and the stand and
+    tray meshes were simplified (2.1 M and 1.1 M faces, surface within 0.04 mm) so they slice easily; not printed.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
   (tested on the Taipei stand). His LED tea lights: 35.7 mm across, 33.3 mm tall to the flame tip. His remote: 84.4 x
