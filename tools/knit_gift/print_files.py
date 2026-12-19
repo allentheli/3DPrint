@@ -6,7 +6,9 @@ Fit test (about half an hour, before the long stand print), pieces cut straight 
   plate 2, white: the matching corner of the tram photo.
 The stand: plate 1 the stand (gray) with its plug (if it fits beside it), plate 2 the tram photo, plate 3 the two
 spare photos (white). Pieces are laid on the bed the way they print.
-    python print_files.py tag=stand7 template=<his .3mf> out=output/knit-gift/print"""
+    python print_files.py tag=stand7 template=<his .3mf> out=output/knit-gift/print
+A knit swatch (stage=swatch, `knit-swatch.3mf`): a block cut out of the stand beside the photo window, at the stand's
+own tilt and turn and with its settings, to see the knit print before the long print."""
 import sys, os, json, numpy as np, trimesh
 import manifold3d as m3d
 from shapely.geometry import Point, Polygon, box as sbox
@@ -19,7 +21,7 @@ M, CS = m3d.Manifold, m3d.CrossSection
 opt = dict(tag='stand10', template='', out='output/knit-gift/print', photos='litho_fam3,litho_fam1,litho_fam2',
            names='tram,rose-garden,kitchen', ring_len=14.0, test_plug=10.0, stage='all',
            interface='Bambu PETG Basic @BBL X2D 0.4 nozzle', interface_slot=9, interface_colour='#000000',
-           inside='combine')
+           inside='combine', sw_x='-100,-77', sw_z='70,110')
 for a in sys.argv[1:]:
     k, v = a.split('='); opt[k] = type(opt[k])(v) if k in opt else v
 OUT = opt['out'].rstrip('/') + '/'
@@ -183,6 +185,36 @@ def recess_corner(body):
     if len(parts) > 1:
         print('seat corner: left out %d speck(s), %.1f mm3' % (len(parts) - 1, sum(p_.volume() for p_ in parts[1:])))
     return parts[0].translate([0, 0, -z_c])
+
+
+def swatch(body):
+    """Allen (2026-12-19): "do a little swatch for the current knitted pattern, and print at an angle that we would be
+    printing". A block cut straight out of the stand where the back is solid and knitted on both faces, beside the
+    photo window (x `sw_x`, z `sw_z`): the back's outside leaning back about 40 degrees (the stitch undersides filled,
+    where supports would go if anything is wrong) and the front with its bunched rolls, both at the stand's own tilt.
+    The cut faces are plain."""
+    x0, x1 = map(float, opt['sw_x'].split(',')); z0, z1 = map(float, opt['sw_z'].split(','))
+    c = body.trim_by_plane([1, 0, 0], x0).trim_by_plane([-1, 0, 0], -x1)
+    c = c.trim_by_plane([0, 0, 1], z0).trim_by_plane([0, 0, -1], -z1)
+    parts = sorted(c.decompose(), key=lambda p_: -p_.volume())          # a knit speck the box catches goes
+    return parts[0].translate([0, 0, -z0])
+
+
+def petg_setup(tpl):
+    """the PETG support interface in slot `interface_slot`, pinned to nozzle 2: (project edit, plate settings)"""
+    if opt['interface'] in ('', 'none') or not tpl:
+        return None, None
+    k = opt['interface_slot']
+    maps = ['1'] * 9
+    maps[k - 1] = '2'
+
+    def edit(cfg):
+        assert len(cfg['filament_map']) == len(maps), 'his template has 9 filaments; this one differs'
+        n = BF.set_slot(cfg, k, opt['interface'], opt['interface_colour'], plate_temps_from=GRAY)
+        cfg['filament_map'][k - 1] = '2'
+        print(f'filament {k} is now {opt["interface"]} on nozzle 2 ({n} settings; plate temperatures from '
+              f'filament {GRAY}, so the plate stays at PLA heat)')
+    return edit, {1: {'filament_map_mode': 'Manual', 'filament_maps': ' '.join(maps)}}
 
 
 def photo(name):
@@ -373,6 +405,18 @@ if __name__ == '__main__':
     rep = {}
     body, plug = stand_pieces()
     rep['body'] = report('stand body', body)
+    if opt['stage'] == 'swatch':                          # the knit swatch only, turned as the stand is on its plate
+        sw = swatch(body)
+        report('knit swatch', sw)
+        turn = tower_place(body)[0]
+        sw_p = on_bed(sw, 128, 128, turn)
+        from_manifold(sw_p).export(OUT + 'knit-swatch.stl')
+        edit, plates = petg_setup(tpl)
+        p = BP.write_project([dict(name='knit-swatch', plate=1, settings=STAND_BODY,
+                                   parts=[('knit-swatch', sw_p, GRAY)])], ['knit swatch (gray)'],
+                             OUT + 'knit-swatch.3mf', tpl, plate_settings=plates, project_edit=edit)
+        print(f'swatch turned {turn} degrees like the stand; wrote', p)
+        sys.exit()
     rep['plug'] = report('plug (with pocket)', plug)
     ring = tunnel_ring(body)
     tplug = test_plug(plug)
@@ -430,19 +474,7 @@ if __name__ == '__main__':
     names.append('spare photos (white)')
     print(f'stand turned {turn} degrees, on plate 1 at', np.round(body_p.bounding_box(), 1), '; prime tower corner at',
           spot, f'(36 mm, 52 with its brim) in a free {side} mm square clear of the stand\'s hull')
-    edit = plates = None
-    if opt['interface'] not in ('', 'none') and tpl:
-        k = opt['interface_slot']
-
-        def edit(cfg):
-            assert len(cfg['filament_map']) == len(maps), 'his template has 9 filaments; this one differs'
-            n = BF.set_slot(cfg, k, opt['interface'], opt['interface_colour'], plate_temps_from=GRAY)
-            cfg['filament_map'][k - 1] = '2'
-            print(f'filament {k} is now {opt["interface"]} on nozzle 2 ({n} settings; plate temperatures from '
-                  f'filament {GRAY}, so the plate stays at PLA heat)')
-        maps = ['1'] * 9
-        maps[k - 1] = '2'
-        plates = {1: {'filament_map_mode': 'Manual', 'filament_maps': ' '.join(maps)}}
+    edit, plates = petg_setup(tpl)
     p = BP.write_project(objs, names, OUT + 'knit-stand.3mf', tpl, wipe_tower={1: spot} if spot else None,
                          plate_settings=plates, project_edit=edit)
     print('wrote', p, names)

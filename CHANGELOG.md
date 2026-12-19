@@ -1,5 +1,10 @@
 # Changelog
 
+## Knit gift: knit swatch (2026-12-19)
+
+- `print_files.py stage=swatch` writes `knit-swatch.3mf`: a piece of the stand's back (23 x 83 x 40 mm) cut beside the
+  light, printed at the stand's own tilt and with its settings, to check the bold knit in about 40 minutes.
+
 ## Knit gift: the stand gets the bold knit; fewer triangles (2026-12-19)
 
 - Allen: "lets update the stand too" (he had meant the pen holder when he said keep it). The stand (stand13) now has the

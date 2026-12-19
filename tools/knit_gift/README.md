@@ -443,6 +443,14 @@ KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I tools/knit_gift/print_
 
 Close-up views for the knit: `mock_stand.py ... views=backnear,frontnear`.
 
+Knit swatch (Allen: "do a little swatch for the current knitted pattern, and print at an angle that we would be
+printing"): `print_files.py tag=stand13 stage=swatch template=... out=output/knit-gift/print` writes `knit-swatch.3mf`:
+a block cut straight out of the stand beside the light, where the back is solid (x -100..-77, z 70..110: `sw_x`,
+`sw_z`), standing at the stand's own tilt, turned as the stand is (84 degrees) and with the stand's plate-1 settings
+(supports, PETG interface, brim). 23 x 83 x 40 mm, one piece, 42.5 cm3; the outside of the back leans over (the
+filled stitch undersides: 14 mm2 past 60 degrees in specks of at most 0.6 mm2), the front has the bunched rolls.
+PrusaSlicer (hqF.ini): 50 min, 16 g, one small support tree under the low part of the leaning side.
+
 ## What I learned (so the next session does not repeat it)
 
 - A deep knit on a surface that leans out (the stand's back, 35 degrees) makes thousands of tiny overhangs past 60

@@ -675,5 +675,9 @@ per model and points here. Read a model's entry before changing it, and add to i
   about 23-25 h in Bambu Studio (my guess), fewer supports than stand10. Phone, photo, plug, fit surfaces unchanged
   (the fit test he has still applies); the phone rests 3.6 mm higher up its back. The prime tower's room after slicing
   is 0.4 mm (stand10: 1.4). `knit-stand.3mf` rewritten (stage=stand), `knit-tray-and-pen-holder.3mf` with trayN4. Not printed.
+  Then Allen: "do a little swatch for the current knitted pattern, and print at an angle that we would be printing":
+  `knit-swatch.3mf` (`print_files.py stage=swatch`), a 23 x 83 x 40 mm block cut out of stand13's back beside the light,
+  at the stand's tilt and turn with its settings; about 40 min (my guess; PrusaSlicer 50 min, 16 g, one small support
+  tree on the leaning side). Waiting on his verdict on it before the stand print.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.
