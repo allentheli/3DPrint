@@ -660,6 +660,7 @@ per model and points here. Read a model's entry before changing it, and add to i
   mm deep, grain-like legs with a groove between the stitch columns, on a 0.25 mm mesh). 211 x 137 x 35 mm, floor 160 x
   86, phone with 5.3 mm spare; no supports (nothing past 60 degrees over 0.6 mm2); Arachne walls for the crest; PrusaSlicer
   11.3 h / 182 g, about 8.5 h in Bambu Studio (my guess). In `knit-tray-and-pen-holder.3mf` (plate 1); the pen holder is
-  unchanged. Not printed. Ideas not yet asked: the bold knit on the stand (not printed either), a paper-bag-style pen holder.
+  unchanged. Not printed. Allen (2026-12-19): keep the stand's knit as it is (the classic stitch). Not yet asked: a
+  paper-bag-style pen holder.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.
