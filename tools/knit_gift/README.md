@@ -401,6 +401,18 @@ KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/tray_nuvia.py sectio
 The print file: `org_print_files.py tray=trayN4 skein=skein3y template=...` (the tray now with Arachne walls,
 `tray_layer` 0.2; 0.12 is about 1.6 times longer).
 
+Pen holder steadiness (Allen, 2026-12-20: "should the pen holder bottom be heavier so it wont tip?"): at 10% infill it
+weighs about 113 g (PrusaSlicer: 103 g) on a foot about 50 mm across (hull edge 25 mm from the middle), centre of mass
+51 mm up. Layer by layer (walls 1.3 mm and skins solid, the rest at the infill), five 8 g pens leaning one way (their
+middles 11 mm off centre, 77 mm up) let it tip past 21 degrees, or with a push of about 35 g at the rim. A solid
+bottom does the most for the plastic: 30 mm solid gives about 190 g, centre of mass 36 mm up, 28 degrees and about 57
+g of push (40 mm: 66 g of push for 35 g more plastic; all 25%: only 48 g; all solid: 111 g for 280 g more). So
+`org_print_files.py` adds a modifier box over the bottom `solid_bottom=30` mm with `sparse_infill_density` 100% and
+`sparse_infill_pattern` zig-zag (Bambu's rectilinear; gyroid is refused at 100% by PrusaSlicer and maybe Bambu).
+`bambu_project` parts take a fifth item, the part's own settings. Cost in PrusaSlicer (the bottom 30 mm sliced at 10%
+and 100%): 1 h 11 min and 73 g more. `solid_bottom=0` writes the old light one. The numbers come from
+`steady_check.py tag=skein3y solid=0,30` (any list of solid heights).
+
 Fewer triangles (Allen, 2026-12-19: "with that many triangles it will have a hard time slicing ... simplify without
 loosing detail"): `solidlib.simplify(V, F, eps)` is pyfqmr's lossless mode, which merges triangles only while the
 quadric error stays under `eps`, then drops the few faces it doubles back on themselves (30 in 3 million) so the solid

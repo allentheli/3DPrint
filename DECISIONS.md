@@ -409,3 +409,6 @@ Allen asked whether to run each drawing through an AI "redraw as a clean sticker
 - 2026-12-20, knit stand cable slot: the floor slopes down at 45 degrees behind the light (`cable_ramp=6`, 6 mm deeper,
   to 8 mm behind) instead of a bevel on the plug: the side-cut check showed the slot's floor, not the plug's corner,
   forced the right-angle fold. Done without asking: it is hidden under the plug, changes no fit and removes 0.2 cm3.
+- 2026-12-20, knit pen holder: heavier by a solid bottom 30 mm (a Bambu modifier box, 100% rectilinear infill), not a
+  wider foot (changes the look) or weights glued in (a step for Allen): the most push-to-tip per gram of the options
+  checked (30 mm: +60% for 75 g; all 25%: +33% for 47 g).

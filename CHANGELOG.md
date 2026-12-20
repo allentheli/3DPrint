@@ -1,5 +1,11 @@
 # Changelog
 
+## Knit gift: a heavier pen holder bottom (2026-12-20)
+
+- Allen asked whether the pen holder should be heavier at the bottom. Its bottom 30 mm now prints solid (a modifier in
+  the print file), so it takes about 60% more push to knock over with pens in it. `bambu_project` parts can carry
+  their own settings (a fifth item); new test `tests/test_bambu_project.py`.
+
 ## Knit gift: room for the light's cord (2026-12-20)
 
 - Allen asked whether the light's cord has room to come out. It did to run out, but had to fold at a right angle at

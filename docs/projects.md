@@ -687,5 +687,9 @@ per model and points here. Read a model's entry before changing it, and add to i
   and `knit-stand-fit-test.3mf` rewritten (the fit test's ring has the new floor; its fits are unchanged, so a verdict
   on the old one still counts), `cable-slot-before-after.png`. The swatch is unchanged (cut far from the slot). The
   cord's thickness was never measured. Not printed.
+  2026-12-20, Allen: "should the pen holder bottom be heavier so it wont tip?" Yes: about 113 g on a 5 cm foot, so with
+  five pens leaning one way a push of about 35 g at the rim tips it (21 degrees). Its bottom 30 mm now prints solid (a
+  modifier box in `knit-tray-and-pen-holder.3mf`, `org_print_files.py solid_bottom=30`): about 190 g, 28 degrees,
+  about 57 g of push; about 1 h and 75 g more (pen holder about 9 h, my guess). Looks the same. Not printed.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.

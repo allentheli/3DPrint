@@ -9,7 +9,8 @@ import manifold3d as m3d
 W = os.environ.get('KNIT_WORK', 'output/knit-gift/work').rstrip('/') + '/'
 sys.path.insert(0, os.environ.get('KNIT_TOOLS', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')))
 import bambu_project as BP
-opt = dict(tray='trayN4', skein='skein3y', template='', out='output/knit-gift/print', skein_layer='0.12', tray_layer='0.2')
+opt = dict(tray='trayN4', skein='skein3y', template='', out='output/knit-gift/print', skein_layer='0.12', tray_layer='0.2',
+           solid_bottom=30.0)
 for a in sys.argv[1:]:
     k, v = a.split('=', 1); opt[k] = type(opt[k])(v) if k in opt else v
 OUT = opt['out'].rstrip('/') + '/'
@@ -58,8 +59,20 @@ def check(name, m, brim):
 tray = on_bed(load(opt['tray']), 128, 128)
 skein = on_bed(load(opt['skein']), 128, 128)
 rep = dict(tray=check('tray', tray, 8.0), skein=check('skein', skein, 0.0))
+skein_parts = [('skein-pen-holder', skein, GRAY)]
+if opt['solid_bottom'] > 0:
+    # Allen (2026-12-20): "should the pen holder bottom be heavier so it wont tip?" It weighs about 113 g on a 5 cm foot,
+    # so a push of about 35 g at the rim tips it with pens leaning in it. Solid infill in the bottom 30 mm (a modifier
+    # box, nothing visible changes): about 190 g, the centre of mass 36 mm up instead of 51, a tilt of 28 degrees
+    # instead of 21 with five pens leaning one way, and about 60% more push to tip; about 75 g and an hour more in
+    # PrusaSlicer.
+    b = skein.bounding_box()
+    box = m3d.Manifold.cube([b[3] - b[0] + 4, b[4] - b[1] + 4, opt['solid_bottom']]).translate([b[0] - 2, b[1] - 2, 0])
+    skein_parts.append(('solid-bottom', box, GRAY, 'modifier_part',
+                        {'sparse_infill_density': '100%', 'sparse_infill_pattern': 'zig-zag'}))
+    rep['skein_solid_bottom_mm'] = opt['solid_bottom']
 objs = [dict(name='knit-tray', plate=1, settings=TRAY, parts=[('knit-tray', tray, GRAY)]),
-        dict(name='skein-pen-holder', plate=2, settings=SKEIN, parts=[('skein-pen-holder', skein, GRAY)])]
+        dict(name='skein-pen-holder', plate=2, settings=SKEIN, parts=skein_parts)]
 one = {'filament_map_mode': 'Manual', 'filament_maps': ' '.join(['1'] * 9)}   # everything on nozzle 1
 p = BP.write_project(objs, ['tray (gray)', 'pen holder (gray)'], OUT + 'knit-tray-and-pen-holder.3mf',
                      opt['template'] or None, plate_settings={1: one, 2: one})

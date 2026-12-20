@@ -10,7 +10,8 @@ opens with File > Open Project; without one it is geometry with filament numbers
 
 A part may carry a fourth item, its Bambu Studio volume type: "support_blocker" (no supports inside it, e.g. in a
 hollow the tree supports would otherwise climb into), "support_enforcer", "modifier_part" or "negative_part";
-the default is "normal_part" (printed).
+the default is "normal_part" (printed). A fifth item, {Bambu key: value}, sets that part's own settings, e.g. a
+"modifier_part" box with {"sparse_infill_density": "100%", "sparse_infill_pattern": "zig-zag"} prints solid where it is.
     write_project(objects, ["box", "lid"], out_path, template=allen_project)
 """
 
@@ -105,6 +106,7 @@ def write_project(objects: list[dict], plate_names: list[str], path: Path, templ
             pname, mesh, fil = part[:3]
             subtype = part[3] if len(part) > 3 else "normal_part"
             assert subtype in VOLUME_TYPES, subtype
+            pset = "".join(f'      <metadata key="{k}" value="{_q(v)}"/>\n' for k, v in (part[4] if len(part) > 4 else {}).items())
             mesh = mesh.translate(shift)
             b = mesh.bounding_box()
             off = np.array([(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2])
@@ -118,7 +120,7 @@ def write_project(objects: list[dict], plate_names: list[str], path: Path, templ
                          f'transform="1 0 0 0 1 0 0 0 1 {t}"/>\n')
             m4 = f"1 0 0 {off[0]:.9g} 0 1 0 {off[1]:.9g} 0 0 1 {off[2]:.9g} 0 0 0 1"
             parts_cfg.append(f'    <part id="{mid}" subtype="{subtype}">\n      <metadata key="name" value="{_q(pname)}"/>\n'
-                             f'      <metadata key="matrix" value="{m4}"/>\n      <metadata key="extruder" value="{fil}"/>\n'
+                             f'      <metadata key="matrix" value="{m4}"/>\n      <metadata key="extruder" value="{fil}"/>\n{pset}'
                              f'      <mesh_stat face_count="{nf}" edges_fixed="0" degenerate_facets="0" facets_removed="0" '
                              'facets_reversed="0" backwards_edges="0"/>\n    </part>\n')
             vols.append(f'   <assemble_item object_id="{{oid}}" volume_id="{vi}" transform="1 0 0 0 1 0 0 0 1 {t}" />\n')
