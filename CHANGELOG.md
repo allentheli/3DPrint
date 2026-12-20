@@ -1,5 +1,13 @@
 # Changelog
 
+## Knit gift: the stand at 85% (2026-12-20)
+
+- Allen found the stand big. `tools/knit_gift/scale_stand.py` scales the stand's inputs (pillow, bolster, photo) and
+  prints the settings; stand16 is 184 x 188 x 146 mm with 129 x 87 mm photos, about 16-18 h instead of 23-25. The
+  light's pocket, plug, cord slot, photo grip and knit size are unchanged; the cord's lower floor runs on over the
+  bolster (`cable_ramp_len`). `stand_solid`, `stand_checks`, `mock_stand`, `ceiling_check` and `print_files` follow
+  the plate curve and photo size; the stand's print files get their own titles.
+
 ## Knit gift: tray and pen holder as two files, pen holder for MakerWorld (2026-12-20)
 
 - Allen will publish them on MakerWorld. `knit-tray.3mf` and `skein-pen-holder.3mf`, one plate each, with their own

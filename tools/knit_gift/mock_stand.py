@@ -36,9 +36,11 @@ def scene(explode=False, phone=False):
     dl = e_n * 70 if explode else 0
     B.mesh('litho', lit['Vw'].astype(float) - [0, 0, zc] + dl, lit['F'], color=(0.9, 0.9, 0.88), rough=0.5)
     nx, nt = 120, 80
-    xs = np.linspace(-76, 76, nx + 1); ts = np.linspace(-51, 51, nt + 1)
+    hw, hh = (o['rec_w'] - 0.6) / 2, (o['rec_h'] - 0.6) / 2      # the photo (76 x 51 at full size)
+    xs = np.linspace(-hw, hw, nx + 1); ts = np.linspace(-hh, hh, nt + 1)
     X, T = np.meshgrid(xs, ts, indexing='ij')
-    P = front + X[..., None] * [1, 0, 0] + T[..., None] * e_up + (o['litho_front'] + 0.08 - X ** 2 / 500)[..., None] * e_n + dl
+    RC2 = 2 * pj['opt'].get('RC', 250.0)
+    P = front + X[..., None] * [1, 0, 0] + T[..., None] * e_up + (o['litho_front'] + 0.08 - X ** 2 / RC2)[..., None] * e_n + dl
     I, J = np.meshgrid(np.arange(nx), np.arange(nt), indexing='ij')
     q = lambda i, j: i * (nt + 1) + j
     Fq = np.stack([q(I, J), q(I + 1, J), q(I + 1, J + 1), q(I, J + 1)], -1).reshape(-1, 4)

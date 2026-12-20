@@ -171,9 +171,11 @@ def test_plug(plug_full):
 def recess_corner(body):
     """the photo seat's bottom-left corner: recess walls, the ledge behind the photo's border, the bump on the bottom
     wall (x = -45) and on the side wall (28 mm below the middle); printed the way the stand prints it"""
-    xs = (-82.0, -34.0)
-    pts = lambda lx, lt, lnc: front + lx * ex + lt * e_up + (lnc - lx ** 2 / 500.0) * e_n
-    z_c = pts(-45.0, -o['rec_h'] / 2, o['ledge'])[2] - 6.0                 # 6 mm under the bump's foot
+    bx = o.get('bump_x', 45.0)
+    xs = (-(o['rec_w'] / 2 + 5.7), -(bx - 11.0))                           # (-82, -34) at full size
+    RC2 = 2 * pj['opt'].get('RC', 250.0)
+    pts = lambda lx, lt, lnc: front + lx * ex + lt * e_up + (lnc - lx ** 2 / RC2) * e_n
+    z_c = pts(-bx, -o['rec_h'] / 2, o['ledge'])[2] - 6.0                   # 6 mm under the bump's foot
     led = [pts(x, t, o['ledge']) for x in np.linspace(*xs, 25) for t in (-o['rec_h'] / 2, -16.0)]
     y_b = max(p_[1] for p_ in led) + 4.0                                   # 4 mm behind the deepest bit of ledge
     c = body
@@ -224,7 +226,7 @@ def photo(name):
 
 def photo_corner(ph):
     """the same corner of the photo (print frame: x = across, z = up the photo + 51), standing like the photo"""
-    c = ph.trim_by_plane([1, 0, 0], -82.0).trim_by_plane([-1, 0, 0], 34.0)
+    c = ph.trim_by_plane([1, 0, 0], -(o['rec_w'] / 2 + 5.7)).trim_by_plane([-1, 0, 0], o.get('bump_x', 45.0) - 11.0)
     c = c.trim_by_plane([0, 0, -1], -(o['rec_h'] / 2 - 0.3 - 16.0))      # up the photo to 16 mm under its middle
     return c
 
@@ -270,7 +272,8 @@ def support_blocker(inset=0.6, h=1.0):
     sys.argv = argv0
     SS.SB.update(S=np.load(W + f"{opt['tag']}_S.npy"), lo=np.array(meta['lo']), h=meta['h'])
     lift = np.array([0, 0, o['zcut']])                     # stand_solid works before the base was moved to z = 0
-    corners = [front + lift + a * ex + b * e_up + c * e_n for a in (-76, 76) for b in (-51, 51) for c in (2, -75)]
+    hw, hh = o['rec_w'] / 2, o['rec_h'] / 2                 # the photo recess (76 x 51 at full size)
+    corners = [front + lift + a * ex + b * e_up + c * e_n for a in (-hw, hw) for b in (-hh, hh) for c in (2, -75)]
     corners += [O + lift + a * ex + b * U + c * A for a in (-32, 32) for b in (-36, 44) for c in (-46, 13)]
     lo = np.min(corners, 0) - 3; hi = np.max(corners, 0) + 3
     n = np.ceil((hi - lo) / h).astype(int)
@@ -400,6 +403,18 @@ def tower_place(body, brim=8.0, tower_brim=8.0, gap=0.5, tower=36.0, res=0.5):
     return turn, off, (round(float(corner[0]), 1), round(float(corner[1]), 1)), round(float(side), 1)
 
 
+# the project's title and print profile (Bambu Studio's Project tab); the template's are the Taipei lamp's
+META = dict(stand={"Title": "Knit phone stand with photo light (personal print)", "ProfileTitle": "Stand, plug and photos",
+                   "ProfileDescription": "Plate 1 the stand and its plug (gray, 0.20 mm, tree supports on the build plate "
+                   "with a PETG interface on nozzle 2), plate 2 the photo, plate 3 the spare photos (white, 0.12 mm, "
+                   "100%, standing)."},
+            fit={"Title": "Knit phone stand: fit test (personal print)", "ProfileTitle": "Fit test",
+                 "ProfileDescription": "Plate 1 the light's tunnel ring, a test plug and the photo seat's corner (gray); "
+                 "plate 2 the photo's corner (white)."},
+            swatch={"Title": "Knit phone stand: knit swatch (personal print)", "ProfileTitle": "Knit swatch",
+                    "ProfileDescription": "A piece of the stand's back at the stand's own tilt, with the stand's settings."})
+
+
 if __name__ == '__main__':
     tpl = opt['template'] or None
     rep = {}
@@ -414,7 +429,8 @@ if __name__ == '__main__':
         edit, plates = petg_setup(tpl)
         p = BP.write_project([dict(name='knit-swatch', plate=1, settings=STAND_BODY,
                                    parts=[('knit-swatch', sw_p, GRAY)])], ['knit swatch (gray)'],
-                             OUT + 'knit-swatch.3mf', tpl, plate_settings=plates, project_edit=edit)
+                             OUT + 'knit-swatch.3mf', tpl, plate_settings=plates, project_edit=edit,
+                             meta=META['swatch'] if tpl else None)
         print(f'swatch turned {turn} degrees like the stand; wrote', p)
         sys.exit()
     rep['plug'] = report('plug (with pocket)', plug)
@@ -441,7 +457,8 @@ if __name__ == '__main__':
               dict(name='test-plug', plate=1, settings=STAND, parts=[('test-plug', on_bed(tplug, 175, 80), GRAY)]),
               dict(name='seat-corner', plate=1, settings=COUPON, parts=[('seat-corner', on_bed(corner, 175, 175), GRAY)]),
               dict(name='photo-corner', plate=2, settings=PHOTO, parts=[('photo-corner', on_bed(pcorner, 128, 128), WHITE)])]
-        p = BP.write_project(t1, ['stand fit test (gray)', 'photo fit test (white)'], OUT + 'knit-stand-fit-test.3mf', tpl)
+        p = BP.write_project(t1, ['stand fit test (gray)', 'photo fit test (white)'], OUT + 'knit-stand-fit-test.3mf', tpl,
+                             meta=META['fit'] if tpl else None)
         print('wrote', p)
 
     # ---- the stand: body (+ plug if it fits beside it), the tram photo, the two spares
@@ -476,5 +493,6 @@ if __name__ == '__main__':
           spot, f'(36 mm, 52 with its brim) in a free {side} mm square clear of the stand\'s hull')
     edit, plates = petg_setup(tpl)
     p = BP.write_project(objs, names, OUT + 'knit-stand.3mf', tpl, wipe_tower={1: spot} if spot else None,
-                         plate_settings=plates, project_edit=edit)
+                         plate_settings=plates, project_edit=edit,
+                         meta=META['stand'] if tpl else None)
     print('wrote', p, names)

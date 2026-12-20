@@ -419,3 +419,7 @@ Allen asked whether to run each drawing through an AI "redraw as a clean sticker
   proportions were measured from HpInvent's Nuvia tray (MakerWorld Standard Digital File License: no sharing remixes),
   so its file is marked "personal print"; publishing it needs our own shape or the designer's permission. Allen chose
   "Pen holder only": the tray is not redrawn.
+- 2026-12-20, knit stand 85% (Allen: "a little smaller"): scaled whole (cloth, bolster, pressed plate, photos) rather
+  than re-simulated, so the approved shape stays; the light, plug, cord slot, photo fit and stitch size keep their
+  sizes. 85% is the smallest that keeps the phone 6 mm off the photo; the cord slot's lower floor runs out over the
+  bolster (it sits behind the slot at this size).

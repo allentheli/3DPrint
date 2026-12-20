@@ -18,7 +18,8 @@ opt = dict(src='lounge_F4.npz', press='press_U1h.json', pitch=0.5, k=8.0, zcut=3
            ch_w=146.6, ch_h=96.6, ch_r=7.0, ch_back=-45.0, ch_wall=2.0, skin=3.0,
            puck_d=59.8, puck_h=8.5, puck_lt=-3.0, puck_back=-53.5, puck_tilt=0.29, gap=0.2, rib_bite=0.1, win_w=146.0, win_h=96.0, win_r=9.0, extra='', cable='slot', ch_lim_t0=-10.0, ch_lim_n0=0.0, ch_lim_t1=-45.0, ch_lim_n1=-40.0, ceil45=0,
            flat_mid=0.0, flat_back=0.0, flat_r=40.0, flat_k=2.0, flat_inset=12.0, flat_round=4.0,
-           tile='knit_tile.png', sw=4.2, sh=3.4, refine=0, settle=0, simplify=0.0, underfill=0.0, cable_ramp=0.0)
+           tile='knit_tile.png', sw=4.2, sh=3.4, refine=0, settle=0, simplify=0.0, underfill=0.0, cable_ramp=0.0,
+           bump_t=28.0, bump_x=45.0, cable_ramp_len=8.0)
 # the bold knit (Allen, 2026-12-19, after the tray): tile=knit_tile_bold.png sw=5.4 sh=3.9 amp=1.4 refine=1 settle=1 --
 # refine splits the knit's faces 1-to-4 before the knit goes on (0.25 mm, so the deeper stitches are not blocky; the
 # shape is unchanged), settle smooths the few folds the deeper knit makes at marching cubes' slivers; simplify=0.004
@@ -28,7 +29,8 @@ opt = dict(src='lounge_F4.npz', press='press_U1h.json', pitch=0.5, k=8.0, zcut=3
 # cable_ramp=6 (Allen, 2026-12-20: "is there enough space for the puck light's wire to come out?"): the cable slot's floor
 # slopes down to the back at 45 degrees from the slot's inner end, down to 6 mm deeper, until 8 mm behind the light, so
 # the cord out of the light's notch bends gently (a 3 mm cord: about 9 mm bend radius, was 2.8) instead of folding at
-# a right angle in the 4.4 mm under the light's rim
+# a right angle in the 4.4 mm under the light's rim. cable_ramp_len: how far behind the light the deeper floor runs (8 mm;
+# the 85% stand, stand15, needs it to run on out over the bolster's top, which sits right behind the slot there)
 opt['ledge'] = opt['litho_front'] - opt['litho_t']
 for a in sys.argv[1:]:
     k, v = a.split('='); opt[k] = type(opt[k])(v) if k in opt else v
@@ -37,12 +39,12 @@ def log(*a):
     print('[%5.0f s]' % (time.time() - T0), *a, flush=True)
 
 NX, NY, SW, SH = 8, 10, opt['sw'], opt['sh']              # knit tile (stitches, mm) as in knit_tile.py / renders
-RC = 250.0
 
 d = np.load(W + opt['src']); V0, F0, uv0, panel0 = d['V'], d['F'], d['uv'], d['panel']
 uvk0 = d['uvk'] if 'uvk' in d.files else uv0                # knit coordinates (iron.py takes a fold's extra fabric out)
 cfg = json.loads(str(d['cfg'])); RL, BL, BW = cfg['RL'], cfg['BL'], cfg['BW']; L = RL + BL
 pj = json.load(open(W + opt['press'])); C, e_up, e_n = map(np.array, (pj['C'], pj['e_up'], pj['e_n'])); po = pj['opt']
+RC = float(po.get('RC', 250.0))                             # the pressed plate's curve (250 mm; smaller in a scaled copy)
 front = C - po['depth'] * e_n; ex = np.array([1.0, 0, 0])
 
 
@@ -88,14 +90,16 @@ def chambers():
     if opt['extra']:                                      # the back bolster (make_bolster.py): a scaled copy of the roll
         e = np.load(W + opt['extra'], allow_pickle=True); eo = json.loads(str(e['cfg']))['opt']
         Vd, Fd, Ad = e['V'].astype(float), e['F'], np.c_[e['uv'], e['panel'].astype(float)]
+        Kd = np.c_[e['uvk'] if 'uvk' in e.files else e['uv'], np.zeros(len(Vd))]   # knit coordinates (scale_stand.py)
         for _ in range(opt['loops']):
             Vd2, Fd2 = trimesh.remesh.subdivide_loop(Vd, Fd, iterations=1)
             Ad2, _ = trimesh.remesh.subdivide_loop(Ad, Fd, iterations=1)
-            Vd, Fd, Ad = Vd2, Fd2, Ad2
+            Kd2, _ = trimesh.remesh.subdivide_loop(Kd, Fd, iterations=1)
+            Vd, Fd, Ad, Kd = Vd2, Fd2, Ad2, Kd2
         m = trimesh.Trimesh(Vd, Fd, process=False)
         log('bolster dense', len(Vd), 'verts, watertight', m.is_watertight, 'vol %.2f L' % (m.volume / 1e6))
         lim = (BW / 2 * eo['sx'], 0.0, RL * eo['s'])
-        out.append(dict(name='bolster', V=Vd, F=Fd, uv=Ad[:, :2], uvs=Ad[:, :2], panel=Ad[:, 2], N=m.vertex_normals.copy(),
+        out.append(dict(name='bolster', V=Vd, F=Fd, uv=Kd[:, :2], uvs=Ad[:, :2], panel=Ad[:, 2], N=m.vertex_normals.copy(),
                         lim=np.tile(lim, (len(Vd), 1))))
     return out
 
@@ -196,9 +200,9 @@ def cutters(P, Sb):
     # bumps on the recess's side walls and bottom so the plate stays put (stand gap + bite in from the wall)
     st = o['gap_litho'] + o['litho_bite']; dep = -rec2d
     bump = np.full(len(P), 1e3)
-    for t_i in (-28.0, 28.0):
+    for t_i in (-o['bump_t'], o['bump_t']):
         bump = np.minimum(bump, np.where(np.abs(lx) > o['rec_w'] / 2 - 2, ribs_on(dep, np.abs(lt - t_i), st), 1e3))
-    for x_i in (-45.0, 45.0):
+    for x_i in (-o['bump_x'], o['bump_x']):
         bump = np.minimum(bump, np.where(lt < -(o['rec_h'] / 2 - 2), ribs_on(dep, np.abs(lx - x_i), st), 1e3))
     rec = np.maximum(rec, -bump)
     pu, pa = puck_frame(lt, ln)
@@ -230,7 +234,7 @@ def cutters(P, Sb):
         if o['cable_ramp'] > 0:                           # the floor sloping down to the back (45 degrees), see opt
             D = o['cable_ramp']
             ramp = np.maximum.reduce([np.abs(lx) - 3.0, -(pu + R + 4.0 + (4.0 - pa)) / np.sqrt(2.0),
-                                      -(pu + R + 4.0 + D), pu + R - 1.0, pa - 4.0, -(pa + 8.0)])
+                                      -(pu + R + 4.0 + D), pu + R - 1.0, pa - 4.0, -(pa + o['cable_ramp_len'])])
             slot = np.minimum(slot, ramp)
         tun = np.minimum(tun, slot)
     return rec, np.minimum(cham, hole), tun

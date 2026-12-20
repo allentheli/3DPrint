@@ -704,5 +704,15 @@ per model and points here. Read a model's entry before changing it, and add to i
   for MakerWorld: its outer wall curve (`tray_nuvia.py` oz/oD) and proportions were measured from HpInvent's Nuvia tray
   (Standard Digital File License, no sharing remixes), so its file is titled "personal print" and says so. Allen
   (2026-12-20): "Pen holder only": the tray is not redrawn and not published. Not uploaded, not printed.
+  2026-12-20, Allen: "the stand is kind of big, anyway we can make it a little smaller?" The stand is now 85% (stand16,
+  `scale_stand.py`): 184 x 188 x 146 mm (was 216 x 221 x 172), the same shape and knit (stitches keep their size),
+  photos 129 x 87 mm (about 5 x 3.4 in, was 6 x 4), the light's pocket, plug, cord slot and photo grip unchanged.
+  85% because the phone does not shrink: its gap to the photo is 6.1 mm on the printed stand (rule 6; 80% would be
+  about 5); it stands about 4 cm higher above the pillow. Lighter (about 400 g): a 3.3 N tap on the screen tips it
+  backward (was 5.4; a solid 15 mm bottom offered, roughly 220 g and 3 h). The bolster sat right behind the cord slot,
+  so the slot's lower floor now runs on out over the bolster (`cable_ramp_len=60`; 3 mm cord 8.8 mm round). About
+  16-18 h in Bambu Studio (PrusaSlicer 21.3 h / 378 g, was 30.6 h / 568 g), plug beside the stand on plate 1, photos
+  about 3 h each (my guess). Full-size files kept in `output/knit-gift/print/full-size/`. The stand's files carry their
+  own titles now (they had the Taipei lamp's). Not printed.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.

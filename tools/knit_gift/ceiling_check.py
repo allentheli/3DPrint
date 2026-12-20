@@ -8,7 +8,7 @@ front = C - pj['opt']['depth'] * e_n
 d = np.load(W + f'{tag}_body.npz'); V = d['V'].astype(float); V[:, 2] += o['zcut']
 m = trimesh.Trimesh(V, d['F'], process=False)
 c = m.triangles_center; n = m.face_normals; a = m.area_faces
-rel = c - front; lx, lt, ln = rel[:, 0], rel @ e_up, rel @ e_n; lnc = ln + lx ** 2 / 500
+rel = c - front; lx, lt, ln = rel[:, 0], rel @ e_up, rel @ e_n; lnc = ln + lx ** 2 / (2 * pj['opt'].get('RC', 250.0))
 s_ = o['puck_tilt']; nr = np.hypot(1, s_); du, dn = lt - o['puck_lt'], ln - o['puck_back']
 pa = (-s_ * du + dn) / nr
 inside = (pa > o['puck_h'] + o['ch_wall'] - 0.6) & (np.abs(lx) < o['ch_w'] / 2 + 0.5) & (np.abs(lt) < o['ch_h'] / 2 + 0.5) & (lnc < o['ledge'] - 0.3)

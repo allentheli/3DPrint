@@ -478,6 +478,34 @@ KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/stand_solid.py src=l
 KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I tools/knit_gift/print_files.py tag=stand14 template=output/knit-gift/template/taipei101-lamp-2-plates.3mf out=output/knit-gift/print
 ```
 
+Smaller stand (Allen, 2026-12-20: "the stand is kind of big, anyway we can make it a little smaller?"): 85%, stand16.
+`scale_stand.py s=0.85 tag=s85` writes scaled copies of the cloth, the bolster and the pressed plate (about the table's
+centre, so the shape is exact) with the knit coordinates scaled too (same 5.4 x 3.9 mm stitches, fewer of them), and
+prints the stand_solid and litho settings that go with them: the pillow's and the photo's sizes scale (photo 129.2 x
+86.7 mm, plate curve 212.5, the grip bumps at 23.8 / 38.25), the light's pocket, tunnel, ribs, plug, light hole, cord
+slot, the photo's 0.3 mm gap, 3 mm ledge, skin and walls and the lithophane's thickness do not. `stand_solid.py` takes
+the plate curve from the press file (`RC`) and the bolster's knit coordinates (`uvk`) now. Why 85%: the phone (it does
+not shrink) still leans at 59 degrees; the gap to the photo is 6.7 mm at full size in the sim, 6.0 at 90%, 5.7 at 85%,
+5.4 at 80% (6.1 on the printed stand16; Allen's rule: at least 6). The tap that tips it backward with the phone
+(`stability.py` on a scaled `lounge_U1hB2`): 5.4 N, 4.0 at 90%, 3.3 at 85%, 2.8 at 80%. At 85% the tunnel clears the
+bolster by 4.7 mm (was 10.8), and the bolster's top sits right behind the cord slot: with the ramp stopping 8 mm
+behind the light (stand15) a 3 mm cord bends only 3.8 mm round, so `cable_ramp_len=60` runs the lower floor on out as
+a 6 mm groove over the bolster's top (stand16: 8.8 mm round, as stand14's 9.0). stand16: 1.362 L, 183.5 x 188.0 x
+146.2 mm, phone 59.0 deg / 6.1 mm / 46.2 above the touch, 34 cm2 past 60 degrees (stand14: 48), base 132 cm2, the same
+thin spots as stand14 (`sturdy.py`: the 2 mm light-hole ring), PrusaSlicer (hqF.ini) 21 h 17 min / 378 g (stand13:
+30 h 34 min / 568 g). The plug fits beside it on plate 1 and the stand is not turned (prime tower front right, 76 mm
+free). Full-size files: `output/knit-gift/print/full-size/`.
+
+```bash
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/scale_stand.py s=0.85 tag=s85
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/stand_solid.py src=lounge_U1h_iron2_s85.npz extra=bolster_B2_s85.npz press=press_U1h_s85.json k=6.8 zcut=2.55 rec_r=8.5 win_r=7.65 ch_r=5.95 ch_back=-38.25 puck_lt=16.15 puck_back=-36.55 ch_lim_t0=-8.5 ch_lim_n0=-39.525 ch_lim_t1=-38.25 ch_lim_n1=-34.0 flat_mid=21.25 flat_r=34.0 flat_inset=10.2 flat_round=3.4 bump_t=23.8 bump_x=38.25 rec_w=129.8 rec_h=87.3 win_w=123.2 win_h=80.7 ch_w=123.8 ch_h=81.3 out=stand16 puck_tilt=0.45 ceil45=1 tile=knit_tile_bold.png sw=5.4 sh=3.9 amp=1.4 refine=1 settle=1 simplify=0.004 underfill=57 cable_ramp=6 cable_ramp_len=60
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/litho.py photo=output/knit-gift/photo/family3.jpg crop=240,715,1460,1517 clahe=0.45 w=129.2 h=86.7 r=8.2 iw=123.2 ih=80.7 RC=212.5 press=press_U1h_s85.json out=litho_fam3_s85
+KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I tools/knit_gift/print_files.py tag=stand16 photos=litho_fam3_s85,litho_fam1_s85,litho_fam2_s85 template=output/knit-gift/template/taipei101-lamp-2-plates.3mf out=output/knit-gift/print
+```
+
+(the spares the same way: `family.jpg crop=400,766,1080,1213 out=litho_fam1_s85`, `family2.jpg crop=415,495,1055,916
+out=litho_fam2_s85`). The print files now carry their own title and print profile (`META` in `print_files.py`).
+
 Knit swatch (Allen: "do a little swatch for the current knitted pattern, and print at an angle that we would be
 printing"): `print_files.py tag=stand13 stage=swatch template=... out=output/knit-gift/print` writes `knit-swatch.3mf`:
 a block cut straight out of the stand beside the light, where the back is solid (x -100..-77, z 70..110: `sw_x`,
