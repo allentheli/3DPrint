@@ -417,4 +417,5 @@ Allen asked whether to run each drawing through an AI "redraw as a clean sticker
   after the stand and the spares only once the tram photo fits.
 - 2026-12-20, MakerWorld: only the pen holder is packed for publishing. The Nuvia-look tray's outer wall curve and
   proportions were measured from HpInvent's Nuvia tray (MakerWorld Standard Digital File License: no sharing remixes),
-  so its file is marked "personal print"; publishing it needs our own shape or the designer's permission.
+  so its file is marked "personal print"; publishing it needs our own shape or the designer's permission. Allen chose
+  "Pen holder only": the tray is not redrawn.

@@ -152,7 +152,7 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     each in the stand and says tight, right or loose (resize only that piece), spares last. Tray and pen holder are two
     files since 2026-12-20 (`knit-tray.3mf`, `skein-pen-holder.3mf`); the pen holder's MakerWorld pack is ready
     (`makerworld_pack.py --model skein`), the tray is personal printing only (shape measured from HpInvent's Nuvia,
-    Standard license). The 40-min knit swatch
+    Standard license; Allen: "Pen holder only", so no tray redesign). The 40-min knit swatch
     (`print_files.py stage=swatch`) is optional.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
