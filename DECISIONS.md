@@ -428,3 +428,5 @@ Allen asked whether to run each drawing through an AI "redraw as a clean sticker
   acceleration (Bambu Studio keeps it per project, so the photos would change too). The plug keeps 3 walls (its grip).
 - 2026-12-20, pen holder (Allen: "the inside can be smooth"): the hole is plain, the coil over its edge stays (it is
   the top edge, seen from above), at 0.16 mm (Bambu's High Quality) rather than 0.20, to keep the plies crisp.
+- 2026-12-20, knit stand in beige (to match Allen's printed tray): the photos stay white PLA (their 0.5-3 mm
+  thickness was set for white; beige tints and darkens them); the light box is wrapped in at least 8 mm of stand.

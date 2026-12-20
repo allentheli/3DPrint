@@ -725,5 +725,10 @@ per model and points here. Read a model's entry before changing it, and add to i
   the quick inside: PrusaSlicer 4.9 h + 1.5 h for the solid bottom (was 10.9 + 1.2 at 0.12 with the yarn inside), about
   5 h, 150 g; 28.5 degrees and 51 g of push with pens leaning (was 28.1 and 57). skein-pen-holder.3mf, the MakerWorld
   text and pictures redone (old pictures in `renders/old-yarn-inside/`). Not printed.
+  2026-12-20, Allen: "I printed the tray in beige and it turned out well. I am going to do the stand in beige too to
+  match. The photo part, should that be white or beige?" White: the photos' thickness (0.5 to 3 mm) was set for white
+  PLA, and beige would tint the picture yellow and darken it. Checked that a beige stand will not glow round the photo:
+  rays from the light box's walls go through at least 8 mm of stand to the outside (median 43 mm); the only thin spot
+  is the photo's own seat, which the photo covers. Stand: filament 1 set to his beige in Bambu Studio.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.
