@@ -679,5 +679,13 @@ per model and points here. Read a model's entry before changing it, and add to i
   `knit-swatch.3mf` (`print_files.py stage=swatch`), a 23 x 83 x 40 mm block cut out of stand13's back beside the light,
   at the stand's tilt and turn with its settings; about 40 min (my guess; PrusaSlicer 50 min, 16 g, one small support
   tree on the leaning side). Waiting on his verdict on it before the stand print.
+  2026-12-20, Allen: "is there enough space for the puck light's wire to come out?" Room to run out, yes (6 x 4.2 mm
+  under the plug), but not to turn: the cord leaves the light's notch sideways and had to fold at a right angle in the
+  4.4 mm under the light's rim (a 3 mm cord bends 2.8 mm round; on the Taipei stand it ran straight out). The slot's
+  floor now slopes down at 45 degrees behind the light (`stand_solid.py ... cable_ramp=6`, stand14; `cable_check.py`):
+  a 3 mm cord bends 9 mm round, up to about 4 mm fits; 0.2 cm3 removed, the rest the same to 0.04 mm. `knit-stand.3mf`
+  and `knit-stand-fit-test.3mf` rewritten (the fit test's ring has the new floor; its fits are unchanged, so a verdict
+  on the old one still counts), `cable-slot-before-after.png`. The swatch is unchanged (cut far from the slot). The
+  cord's thickness was never measured. Not printed.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.

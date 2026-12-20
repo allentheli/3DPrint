@@ -1,5 +1,12 @@
 # Changelog
 
+## Knit gift: room for the light's cord (2026-12-20)
+
+- Allen asked whether the light's cord has room to come out. It did to run out, but had to fold at a right angle at
+  the light's edge (a 3 mm cord bent 2.8 mm round). The cable slot's floor now slopes down behind the light
+  (`stand_solid.py cable_ramp=6`, stand14): the cord bends about 9 mm round. `cable_check.py` measures it. The stand
+  and fit test files are rewritten; nothing else changed.
+
 ## Knit gift: knit swatch (2026-12-19)
 
 - `print_files.py stage=swatch` writes `knit-swatch.3mf`: a piece of the stand's back (23 x 83 x 40 mm) cut beside the

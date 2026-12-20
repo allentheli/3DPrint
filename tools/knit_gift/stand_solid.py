@@ -18,13 +18,17 @@ opt = dict(src='lounge_F4.npz', press='press_U1h.json', pitch=0.5, k=8.0, zcut=3
            ch_w=146.6, ch_h=96.6, ch_r=7.0, ch_back=-45.0, ch_wall=2.0, skin=3.0,
            puck_d=59.8, puck_h=8.5, puck_lt=-3.0, puck_back=-53.5, puck_tilt=0.29, gap=0.2, rib_bite=0.1, win_w=146.0, win_h=96.0, win_r=9.0, extra='', cable='slot', ch_lim_t0=-10.0, ch_lim_n0=0.0, ch_lim_t1=-45.0, ch_lim_n1=-40.0, ceil45=0,
            flat_mid=0.0, flat_back=0.0, flat_r=40.0, flat_k=2.0, flat_inset=12.0, flat_round=4.0,
-           tile='knit_tile.png', sw=4.2, sh=3.4, refine=0, settle=0, simplify=0.0, underfill=0.0)
+           tile='knit_tile.png', sw=4.2, sh=3.4, refine=0, settle=0, simplify=0.0, underfill=0.0, cable_ramp=0.0)
 # the bold knit (Allen, 2026-12-19, after the tray): tile=knit_tile_bold.png sw=5.4 sh=3.9 amp=1.4 refine=1 settle=1 --
 # refine splits the knit's faces 1-to-4 before the knit goes on (0.25 mm, so the deeper stitches are not blocky; the
 # shape is unchanged), settle smooths the few folds the deeper knit makes at marching cubes' slivers; simplify=0.004
 # then merges triangles where that moves the surface no more than about 0.03 mm (5.5 to 2.2 million faces, so the
 # slicer copes; Allen: "simplify without loosing detail"); underfill=57 fills each stitch's underside where the
 # surface faces down, so the deep knit adds no spots past 60 degrees for supports to grow to (solidlib.underfill)
+# cable_ramp=6 (Allen, 2026-12-20: "is there enough space for the puck light's wire to come out?"): the cable slot's floor
+# slopes down to the back at 45 degrees from the slot's inner end, down to 6 mm deeper, until 8 mm behind the light, so
+# the cord out of the light's notch bends gently (a 3 mm cord: about 9 mm bend radius, was 2.8) instead of folding at
+# a right angle in the 4.4 mm under the light's rim
 opt['ledge'] = opt['litho_front'] - opt['litho_t']
 for a in sys.argv[1:]:
     k, v = a.split('='); opt[k] = type(opt[k])(v) if k in opt else v
@@ -223,6 +227,11 @@ def cutters(P, Sb):
     if o['cable'] == 'slot':                              # the Taipei/Cranbrook lamps' cable slot (6 x 5 mm, tested):
         R = o['puck_d'] / 2                               # along the tunnel's bottom from the puck's back face out
         slot = np.maximum.reduce([np.abs(lx) - 3.0, -(pu + R + 4.0), pu + R - 1.0, pa - 4.0])
+        if o['cable_ramp'] > 0:                           # the floor sloping down to the back (45 degrees), see opt
+            D = o['cable_ramp']
+            ramp = np.maximum.reduce([np.abs(lx) - 3.0, -(pu + R + 4.0 + (4.0 - pa)) / np.sqrt(2.0),
+                                      -(pu + R + 4.0 + D), pu + R - 1.0, pa - 4.0, -(pa + 8.0)])
+            slot = np.minimum(slot, ramp)
         tun = np.minimum(tun, slot)
     return rec, np.minimum(cham, hole), tun
 

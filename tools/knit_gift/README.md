@@ -443,6 +443,25 @@ KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I tools/knit_gift/print_
 
 Close-up views for the knit: `mock_stand.py ... views=backnear,frontnear`.
 
+Room for the light's cord (Allen, 2026-12-20: "is there enough space for the puck light's wire to come out?"): the
+cord leaves the light's back at the edge through a notch, sideways (it lies flush with the back, as on the Taipei
+stand's table), and here has to turn to go out the back under the plug. stand13's slot (6 mm wide, 4.4 mm under the
+light's rim, 4.2 under the plug) let it out but left a right-angle fold: the gentlest path a 3 mm cord can take bends
+2.8 mm round (`cable_check.py tag=stand13`: a tube down out of the notch, an arc, then straight, clear of the side
+cut through the slot; `out=<png>` draws it). The plug's corner is not what limits it (a bevel on the plug changed nothing); the slot's floor is.
+`cable_ramp=6` slopes the floor down at 45 degrees from the slot's inner end (4 mm into the light's pocket) to 6 mm
+deeper, until 8 mm behind the light: a 3 mm cord bends 9 mm round, a 4 mm one 8.5; 6 mm free all the way out
+(4.5 mm does not fit either way: the slot reaches 4 mm into the light's pocket, as on the Taipei stand).
+stand14 = stand13 plus `cable_ramp=6`; the rest is the same to 0.04 mm (simplify noise; the phone check reads 59.0
+degrees, 7.0 mm, 27.4 above the touch: that number swings a few mm with 0.04 mm on the knit); 0.2 cm3 removed; no
+new spots past 45 degrees. The fit test's ring changes with it (the ramp cuts through its foot: 614 mm2 on the plate,
+was 631), so the fit test file is rewritten too:
+
+```bash
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/stand_solid.py src=lounge_U1h_iron2.npz extra=bolster_B2.npz out=stand14 puck_tilt=0.45 puck_lt=19 puck_back=-43 ch_lim_n0=-46.5 ceil45=1 flat_mid=25 tile=knit_tile_bold.png sw=5.4 sh=3.9 amp=1.4 refine=1 settle=1 simplify=0.004 underfill=57 cable_ramp=6
+KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I tools/knit_gift/print_files.py tag=stand14 template=output/knit-gift/template/taipei101-lamp-2-plates.3mf out=output/knit-gift/print
+```
+
 Knit swatch (Allen: "do a little swatch for the current knitted pattern, and print at an angle that we would be
 printing"): `print_files.py tag=stand13 stage=swatch template=... out=output/knit-gift/print` writes `knit-swatch.3mf`:
 a block cut straight out of the stand beside the light, where the back is solid (x -100..-77, z 70..110: `sw_x`,
@@ -456,6 +475,8 @@ PrusaSlicer (hqF.ini): 50 min, 16 g, one small support tree under the low part o
 - A deep knit on a surface that leans out (the stand's back, 35 degrees) makes thousands of tiny overhangs past 60
   degrees: every stitch's underside. The slicer grows supports to all of them. Fill the undersides
   (`solidlib.underfill`), not the whole knit: it looks the same.
+- A cable slot that worked where the cord runs straight out (the Taipei stand, light face up on the table) can still
+  fold the cord where it has to turn (the knit stand's plug behind the light). Check the bend, not only the gap.
 - Millions of triangles: `solidlib.simplify(eps=0.004)` halves or better with the surface moving under 0.05 mm. Check
   the result is closed: pyfqmr can double a face back on itself, and larger eps (0.015) left holes.
 
