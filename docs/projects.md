@@ -713,6 +713,6 @@ per model and points here. Read a model's entry before changing it, and add to i
   so the slot's lower floor now runs on out over the bolster (`cable_ramp_len=60`; 3 mm cord 8.8 mm round). About
   16-18 h in Bambu Studio (PrusaSlicer 21.3 h / 378 g, was 30.6 h / 568 g), plug beside the stand on plate 1, photos
   about 3 h each (my guess). Full-size files kept in `output/knit-gift/print/full-size/`. The stand's files carry their
-  own titles now (they had the Taipei lamp's). Not printed.
+  own titles now (they had the Taipei lamp's). Allen: "Print 85% stand" (no heavier bottom). Not printed yet.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.
