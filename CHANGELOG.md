@@ -1,5 +1,17 @@
 # Changelog
 
+## Knit gift: faster stand and pen holder, smooth inside the pen holder (2026-12-20)
+
+- Allen: "it still takes a long time, anyway we can shorten it?". The stand's hidden inside is lighter
+  (`print_files.py inside=quick`, the default: 2 walls, 5 top / 3 bottom layers, adaptive cubic, infill combination):
+  PrusaSlicer 15.2 h / 284 g instead of 21.3 h / 378 g, about 12-13 h in Bambu Studio for the stand and plug (my guess).
+  The knit's outer wall, the pocket, plug and photos print as before. Thicker layers (0.24 mm) and inside acceleration
+  were tried and not used (longer; project-wide in Bambu Studio).
+- Allen: "the inside can be smooth ... I want it to print faster too". `skein_solid.py yarn=1 hole=0` (skein4,
+  `skein2.inner_rows(smooth=True)`): the edge and its yarn coil kept, the hole plain with a flat floor. The pen holder
+  prints at 0.16 mm with the stand's quick inside: about 5 h instead of 9 (PrusaSlicer 6.4 h with the solid bottom,
+  was about 12). MakerWorld text and pictures redone.
+
 ## Knit gift: the stand at 85% (2026-12-20)
 
 - Allen found the stand big. `tools/knit_gift/scale_stand.py` scales the stand's inputs (pillow, bolster, photo) and

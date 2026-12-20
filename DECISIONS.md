@@ -423,3 +423,8 @@ Allen asked whether to run each drawing through an AI "redraw as a clean sticker
   than re-simulated, so the approved shape stays; the light, plug, cord slot, photo fit and stitch size keep their
   sizes. 85% is the smallest that keeps the phone 6 mm off the photo; the cord slot's lower floor runs out over the
   bolster (it sits behind the slot at this size).
+- 2026-12-20, knit stand faster (Allen: "it still takes a long time"): only hidden settings change (2 walls, 5/3 shell
+  layers, adaptive cubic), not the layer height (0.24 mm was slower on the knit and steps the stitches) and not the
+  acceleration (Bambu Studio keeps it per project, so the photos would change too). The plug keeps 3 walls (its grip).
+- 2026-12-20, pen holder (Allen: "the inside can be smooth"): the hole is plain, the coil over its edge stays (it is
+  the top edge, seen from above), at 0.16 mm (Bambu's High Quality) rather than 0.20, to keep the plies crisp.

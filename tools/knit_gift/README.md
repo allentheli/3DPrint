@@ -514,6 +514,42 @@ a block cut straight out of the stand beside the light, where the back is solid 
 filled stitch undersides: 14 mm2 past 60 degrees in specks of at most 0.6 mm2), the front has the bunched rolls.
 PrusaSlicer (hqF.ini): 50 min, 16 g, one small support tree under the low part of the leaning side.
 
+## Faster stand and smooth pen holder hole (2026-12-20)
+
+Allen: "it still takes a long time, anyway we can shorten it?" (the 85% stand, about 16-18 h). PrusaSlicer on stand16
+(`hqF.ini`, 0.2 mm, his High Quality speeds and accelerations): 21.3 h / 378 g as it was; 2 walls 19.3; 5 top and 3
+bottom layers 19.8; adaptive cubic 18.9; inner walls, infill and solid infill at 10000 acceleration 18.4; the first
+three together 15.2 h / 284 g (13.6 with the acceleration too). 0.24 mm layers alone: 22.7 h (longer: the knit is
+tiny moves, and 6 top layers grow thicker). Bambu Studio keeps accelerations in `PrintConfig` (the whole project, not
+per object), so they would change the photos on plates 2 and 3 too: not used. `print_files.py inside=quick` (the
+default) sets the other three on the stand object only; the plug keeps 3 walls (its grip). Tap to tip with the lighter
+stand: about 2.8-3 N (`stability.py lounge_U1hB2_s85.npz zcut=2.55 walls=0.85 infill=0.07..0.10`).
+
+```bash
+KNIT_WORK=<work dir>/ KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I tools/knit_gift/print_files.py tag=stand16 photos=litho_fam3_s85,litho_fam1_s85,litho_fam2_s85 template=output/knit-gift/template/taipei101-lamp-2-plates.3mf out=output/knit-gift/print
+```
+
+Pen holder (Allen: "the inside can be smooth, it doesnt need the pattern in the inside, I want it to print faster
+too"): `skein_solid.py yarn=1 hole=0` (skein4; `skein2.build(inner_yarn=True, hole_yarn=False)`, `inner_rows(smooth=True)`)
+keeps the same rows at the lip and edge, so the two-turn coil sits exactly as before, with a plain wall (1 mm rows) and a
+flat floor. 307 cm3, 86 x 83 x 101 mm, hole 38 mm across and 80 mm deep, 10.0 cm2 past 60 degrees in specks (as
+skein3y). `org_print_files.py` now defaults to skein4 at 0.16 mm with the stand's quick inside. PrusaSlicer (with top
+shells at least 1 mm, as Bambu's): skein3y 0.12 mm 3 walls 10.9 h, skein4 9.7 h, skein4 quick 6.4 h, at 0.16 quick
+4.9 h, at 0.20 quick 3.9 h; the 30 mm solid bottom adds 2.0 / 1.5 / 1.4 h at 0.12 / 0.16 / 0.20 (100% sliced against
+quick for the bottom 30 mm). Steadiness (`steady_check.py tag=skein4 wall=0.85`): 172 g, tips past 28.5 degrees or 51
+g at the rim with five pens leaning (skein3y at 3 walls: 193 g, 28.1, 57).
+
+```bash
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/skein_solid.py out=skein4 yarn=1 hole=0
+KNIT_WORK=<work dir>/ KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I tools/knit_gift/org_print_files.py tray=trayN4 skein=skein4 template=output/knit-gift/template/taipei101-lamp-2-plates.3mf out=output/knit-gift/print
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/mock_piece.py tag=skein4 views=three,low pens=1 color=150,152,154 out=skein4_pens
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/mock_piece.py tag=skein4 views=top color=150,152,154 eye=-28,-88,290 at=0,0,58 out=skein4_above4
+python -I tools/makerworld_pack.py --model skein
+```
+
+The MakerWorld pictures: `skein4_pens_three` is `pen-holder-with-pens.png`, `skein4_pens_low` `pen-holder-side.png`,
+`skein4_above4_top` `pen-holder-from-above.png` (in `output/knit-gift/renders/`).
+
 ## What I learned (so the next session does not repeat it)
 
 - A deep knit on a surface that leans out (the stand's back, 35 degrees) makes thousands of tiny overhangs past 60

@@ -714,5 +714,16 @@ per model and points here. Read a model's entry before changing it, and add to i
   16-18 h in Bambu Studio (PrusaSlicer 21.3 h / 378 g, was 30.6 h / 568 g), plug beside the stand on plate 1, photos
   about 3 h each (my guess). Full-size files kept in `output/knit-gift/print/full-size/`. The stand's files carry their
   own titles now (they had the Taipei lamp's). Allen: "Print 85% stand" (no heavier bottom). Not printed yet.
+  2026-12-20, Allen: "it still takes a long time, anyway we can shorten it?" and "the photo and the back would all
+  fit? the puck light should be the same size as before" (yes: the pocket, plug, light hole and cord slot are the
+  full-size ones; only the photo and its window are 85%). PrusaSlicer on stand16: 21.3 h as it was; 2 walls 19.3,
+  5/3 shell layers 19.8, adaptive cubic 18.9, inside acceleration 10000 18.4, 0.24 mm layers 22.7 (longer); the first
+  three together 15.2 h / 284 g (with acceleration 13.6, not used: Bambu keeps it per project, the photos would change).
+  `print_files.py inside=quick` is the default; knit-stand.3mf rewritten: about 12-13 h for stand and plug (my guess).
+  Tap to tip about 2.8-3 N (was 3.3). Then "the pen holder, the inside can be smooth, it doesnt need the pattern in the
+  inside, I want it to print faster too": skein4 (`skein_solid.py yarn=1 hole=0`), coil over the edge kept, 0.16 mm and
+  the quick inside: PrusaSlicer 4.9 h + 1.5 h for the solid bottom (was 10.9 + 1.2 at 0.12 with the yarn inside), about
+  5 h, 150 g; 28.5 degrees and 51 g of push with pens leaning (was 28.1 and 57). skein-pen-holder.3mf, the MakerWorld
+  text and pictures redone (old pictures in `renders/old-yarn-inside/`). Not printed.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.

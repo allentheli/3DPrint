@@ -154,7 +154,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     (`makerworld_pack.py --model skein`), the tray is personal printing only (shape measured from HpInvent's Nuvia,
     Standard license; Allen: "Pen holder only", so no tray redesign). 2026-12-20: the stand is 85% (stand16,
     `scale_stand.py`; 184 x 188 x 146 mm, photos 129 x 87, about 16-18 h; light pocket, plug, cord slot, knit size
-    unchanged; full-size files in `output/knit-gift/print/full-size/`); Allen prints it as is (no solid bottom). The 40-min knit swatch
+    unchanged; full-size files in `output/knit-gift/print/full-size/`); Allen prints it as is (no solid bottom). 2026-12-20, faster: the
+    stand's hidden inside lighter (`print_files.py inside=quick`: 2 walls, 5/3 layers, adaptive cubic; about 12-13 h, my guess);
+    the pen holder smooth inside the hole (skein4, `skein_solid.py yarn=1 hole=0`) at 0.16 mm, about 5 h; not printed. The 40-min knit swatch
     (`print_files.py stage=swatch`) is optional.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it

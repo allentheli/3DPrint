@@ -21,7 +21,7 @@ M, CS = m3d.Manifold, m3d.CrossSection
 opt = dict(tag='stand10', template='', out='output/knit-gift/print', photos='litho_fam3,litho_fam1,litho_fam2',
            names='tram,rose-garden,kitchen', ring_len=14.0, test_plug=10.0, stage='all',
            interface='Bambu PETG Basic @BBL X2D 0.4 nozzle', interface_slot=9, interface_colour='#000000',
-           inside='combine', sw_x='-100,-77', sw_z='70,110')
+           inside='quick', sw_x='-100,-77', sw_z='70,110')
 for a in sys.argv[1:]:
     k, v = a.split('='); opt[k] = type(opt[k])(v) if k in opt else v
 OUT = opt['out'].rstrip('/') + '/'
@@ -56,7 +56,16 @@ if opt['interface'] not in ('', 'none'):
 # Bambu's Standard inner wall / infill speeds (only 0.2 h more: the knit's tiny moves never reach even the old speeds,
 # and the gray would run near the hotend's flow limit), adaptive cubic for gyroid (3.8 h, 60 g less plastic inside),
 # 5 top layers (0.8 h, a thinner skin over the domed tops). inside=fast: all of them (26.4 h / 500 g); inside=hq: none.
-INSIDE = {'hq': {}, 'combine': {"infill_combination": "1"},
+# Allen (2026-12-20, the 85% stand): "it still takes a long time, anyway we can shorten it?". inside=quick (the default
+# since): only what is hidden changes, the knit's outer wall prints exactly as before. PrusaSlicer on stand16 (hqF,
+# 0.2 mm): 21.3 h / 378 g as it was; 2 walls 19.3 h; 5 top and 3 bottom layers (1.0 mm on top, Bambu's Standard) 19.8 h;
+# adaptive cubic 18.9 h; the three together 15.2 h / 284 g. Not used: thicker layers (0.24 mm alone took 22.7 h: the knit
+# is tiny moves and 6 top layers get thicker; 14.3 h with the rest, and the stitches would step more); inner walls and
+# infill at 10000 acceleration (13.6 h with the rest), because Bambu Studio keeps accelerations for the whole project
+# (PrintConfig, not per object), so the photos on plates 2 and 3 would print differently too.
+QUICK = {"infill_combination": "1", "wall_loops": "2", "top_shell_layers": "5", "bottom_shell_layers": "3",
+         "sparse_infill_pattern": "adaptivecubic"}
+INSIDE = {'hq': {}, 'combine': {"infill_combination": "1"}, 'quick': QUICK,
           'fast': {"infill_combination": "1", "inner_wall_speed": "300,600,600,200,200,200",
                    "sparse_infill_speed": "270,600,600,200,200,200",
                    "internal_solid_infill_speed": "250,600,600,200,200,200",
@@ -405,7 +414,7 @@ def tower_place(body, brim=8.0, tower_brim=8.0, gap=0.5, tower=36.0, res=0.5):
 
 # the project's title and print profile (Bambu Studio's Project tab); the template's are the Taipei lamp's
 META = dict(stand={"Title": "Knit phone stand with photo light (personal print)", "ProfileTitle": "Stand, plug and photos",
-                   "ProfileDescription": "Plate 1 the stand and its plug (gray, 0.20 mm, tree supports on the build plate "
+                   "ProfileDescription": "Plate 1 the stand and its plug (gray, 0.20 mm, the stand with 2 walls and adaptive cubic inside, tree supports on the build plate "
                    "with a PETG interface on nozzle 2), plate 2 the photo, plate 3 the spare photos (white, 0.12 mm, "
                    "100%, standing)."},
             fit={"Title": "Knit phone stand: fit test (personal print)", "ProfileTitle": "Fit test",

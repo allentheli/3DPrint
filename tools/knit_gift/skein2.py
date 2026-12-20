@@ -31,12 +31,15 @@ def tube(path, rad, nseg=10):
     return V, np.concatenate([F] + caps)
 
 
-def inner_rows(rim, rr, r_in, z_rim, ang, floor_z, seed, NT, SP=3.7, YT=1.0, TW=0.25, BL=2.5):
+def inner_rows(rim, rr, r_in, z_rim, ang, floor_z, seed, NT, SP=3.7, YT=1.0, TW=0.25, BL=2.5, smooth=False):
     """the centre-pull hole as yarn: grid rows from the middle of the floor out, up the wall, to just under the rim.
     Floor: one strand coiled from the middle (a spiral, SP apart). Wall: strands wound at a slant (about 20 degrees),
     in zones 8-13 mm tall whose slant alternates (a wound cake's inside), each zone's strands lying a little proud of
     the one below, joined over BL mm (no ledges: the wall prints upright). Strands are round (cos), with two plies
-    twisting along them (TW mm); every pattern repeats exactly once round the hole (no seam)."""
+    twisting along them (TW mm); every pattern repeats exactly once round the hole (no seam).
+    smooth (Allen, 2026-12-20: "the inside can be smooth, it doesnt need the pattern in the inside, I want it to print
+    faster too"): the same rows (the lip and edge stay as they are, so the rim coil sits the same), but a plain wall and a
+    flat floor, in fewer rows."""
     rng = np.random.default_rng(seed + 101)
     th = ang                                                    # the rim's own angles: rows stay in its columns
     L = 2 * np.pi * r_in
@@ -47,10 +50,10 @@ def inner_rows(rim, rr, r_in, z_rim, ang, floor_z, seed, NT, SP=3.7, YT=1.0, TW=
 
     rows = []
     # floor: a spiral coil, flat where it meets the wall
-    for rho in np.arange(0.4, r_in + 1e-6, 0.25):
+    for rho in (np.linspace(0.4, r_in, 12) if smooth else np.arange(0.4, r_in + 1e-6, 0.25)):
         phi = rho / SP - th / (2 * np.pi)
         q = phi - np.floor(phi) - 0.5
-        hf = 0.5 + strand(q, 40 * th, 0.0)
+        hf = np.zeros_like(th) if smooth else 0.5 + strand(q, 40 * th, 0.0)
         fade = np.clip((r_in - rho) / 2.0, 0, 1) * np.clip(rho / 3.0, 0, 1)
         rows.append(np.stack([rho * np.cos(th), rho * np.sin(th), floor_z + hf * fade], -1))
     # wall: zones of slanted strands
@@ -66,6 +69,8 @@ def inner_rows(rim, rr, r_in, z_rim, ang, floor_z, seed, NT, SP=3.7, YT=1.0, TW=
                           wn=int(rng.integers(1, 4)), wp=rng.uniform(0, 6.28), wa=rng.uniform(1.0, 2.5)))
 
     def wall_h(z):
+        if smooth:
+            return np.zeros_like(th)
         hz = None
         for zn in zones:
             phi = (z - zn['z0']) / SP + zn['m'] * th / (2 * np.pi)
@@ -81,7 +86,7 @@ def inner_rows(rim, rr, r_in, z_rim, ang, floor_z, seed, NT, SP=3.7, YT=1.0, TW=
 
     z0 = floor_z + 0.22
     top = rim[:, 2] - 2.2                                       # the wall rows follow the rim's height
-    n = int(np.ceil((top.mean() - z0) / 0.22))
+    n = int(np.ceil((top.mean() - z0) / (1.0 if smooth else 0.22)))
     for k in range(n + 1):
         z = z0 + (top - z0) * k / n
         fade = np.clip((z - floor_z) / 2.5, 0, 1)
@@ -138,10 +143,11 @@ def rim_coil(G, n_hole, NT, Vg, Fg, r_y=1.55, turns=2.15, s0=-1.4, s1=3.4, n=140
     return parts
 
 def build(a=38.0, c=62.0, center=(0, 0), seed=11, wobble=2.2, loose=3, NT=900, NP=560, floor_z=18.0, PH_H=0.66,
-          inner_yarn=False):
+          inner_yarn=False, hole_yarn=True):
     """inner_yarn (Allen, 2026-12-14: "I want it to look like yarn from each angle"): yarn inside the centre-pull hole
     (wound strands crossing at a slant, in zones, and a coiled floor), the bands run to the opening's edge, and a two-turn
-    coil of plied yarn wraps over the edge (parts 'rim_coil_*'). Off: the approved look with a plain hole."""
+    coil of plied yarn wraps over the edge (parts 'rim_coil_*'). Off: the approved look with a plain hole.
+    hole_yarn=False (with inner_yarn): the edge and the coil as above, a smooth wall and a flat floor inside the hole."""
     rng = np.random.default_rng(seed)
 
     th = np.linspace(0, 2 * np.pi, NT); ph = np.linspace(PH_H, np.pi - 0.01, NP)
@@ -186,7 +192,7 @@ def build(a=38.0, c=62.0, center=(0, 0), seed=11, wobble=2.2, loose=3, NT=900, N
     rim = P[0]; rr = np.hypot(rim[:, 0], rim[:, 1]); r_in = float(rr.mean() - 2.0); z_rim = float(rim[:, 2].mean())
     ang = np.arctan2(rim[:, 1], rim[:, 0])
     if inner_yarn:
-        rows = inner_rows(rim, rr, r_in, z_rim, ang, floor_z, seed, NT)
+        rows = inner_rows(rim, rr, r_in, z_rim, ang, floor_z, seed, NT, smooth=not hole_yarn)
     else:
         zs = np.concatenate([rim[:, 2].mean() - np.array([1.2, 3.0]), np.linspace(z_rim - 6, floor_z, 40)])
         rows = []

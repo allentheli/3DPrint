@@ -6,13 +6,17 @@ trayL6).
 Two files, one plate each (Allen, 2026-12-20: "given the tray and pen holder as two separate files and I am going to
 publish them on makerworld"): knit-tray.3mf and skein-pen-holder.3mf, each with its own title and print profile (the
 template's are the Taipei lamp's); combined=1 writes the old two-plate knit-tray-and-pen-holder.3mf instead.
-    python org_print_files.py tray=trayN4 skein=skein3y template=<his .3mf> out=output/knit-gift/print"""
+Pen holder (Allen, 2026-12-20: "the inside can be smooth, it doesnt need the pattern in the inside, I want it to print
+faster too"): skein4 (skein_solid.py yarn=1 hole=0: the edge and its coil kept, the hole plain), at 0.16 mm with 2 walls,
+5 top / 3 bottom layers and adaptive cubic (the stand's quick inside). PrusaSlicer with the 30 mm solid bottom: skein3y
+at 0.12 about 12.0 h, skein4 at 0.12 about 10.9 h (3 walls) or 8.4 h (quick), at 0.16 quick 6.4 h, at 0.20 quick 5.3 h.
+    python org_print_files.py tray=trayN4 skein=skein4 template=<his .3mf> out=output/knit-gift/print"""
 import sys, os, json, numpy as np, trimesh
 import manifold3d as m3d
 W = os.environ.get('KNIT_WORK', 'output/knit-gift/work').rstrip('/') + '/'
 sys.path.insert(0, os.environ.get('KNIT_TOOLS', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')))
 import bambu_project as BP
-opt = dict(tray='trayN4', skein='skein3y', template='', out='output/knit-gift/print', skein_layer='0.12', tray_layer='0.2',
+opt = dict(tray='trayN4', skein='skein4', template='', out='output/knit-gift/print', skein_layer='0.16', tray_layer='0.2',
            solid_bottom=30.0, combined=0)
 for a in sys.argv[1:]:
     k, v = a.split('=', 1); opt[k] = type(opt[k])(v) if k in opt else v
@@ -26,8 +30,10 @@ BASE = {"layer_height": "0.2", "wall_loops": "3", "sparse_infill_density": "10%"
         "infill_combination": "1", "enable_support": "0"}
 # the Nuvia-look tray's crest narrows to a few millimetres: Arachne walls follow it (lesson: Arachne for anything thin)
 TRAY = {**BASE, "layer_height": opt['tray_layer'], "brim_type": "outer_only", "brim_width": "8", "wall_generator": "arachne"}
-# the skein's plies are 0.3 mm of relief on 3.6 mm bands: finer layers keep them crisp (small piece, so the time is small)
-SKEIN = {**BASE, "layer_height": opt['skein_layer']}
+# the skein's plies are 0.3 mm of relief on 3.6 mm bands: finer layers keep them crisp. 0.12 mm until 2026-12-20; now
+# 0.16 (Bambu's High Quality) with the stand's quick inside, as Allen asked for a faster print; skein_layer=0.12 for the old
+SKEIN = {**BASE, "layer_height": opt['skein_layer'], "wall_loops": "2", "top_shell_layers": "5", "bottom_shell_layers": "3",
+         "sparse_infill_pattern": "adaptivecubic"}
 
 
 def load(tag):
