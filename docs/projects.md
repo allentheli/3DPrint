@@ -691,5 +691,9 @@ per model and points here. Read a model's entry before changing it, and add to i
   five pens leaning one way a push of about 35 g at the rim tips it (21 degrees). Its bottom 30 mm now prints solid (a
   modifier box in `knit-tray-and-pen-holder.3mf`, `org_print_files.py solid_bottom=30`): about 190 g, 28 degrees,
   about 57 g of push; about 1 h and 75 g more (pen holder about 9 h, my guess). Looks the same. Not printed.
+  2026-12-20, Allen skipped the fit test ("Skip fit test") after I explained the light's pocket and slot are the
+  tested Taipei/Cranbrook ones and the plug and photos are separate prints that can be resized alone. Order in the
+  notes: stand, plug (try it), tram photo (try it), spares last. Waiting on his "tight, right or loose" for the plug
+  and the photo.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.

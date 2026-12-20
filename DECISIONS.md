@@ -412,3 +412,6 @@ Allen asked whether to run each drawing through an AI "redraw as a clean sticker
 - 2026-12-20, knit pen holder: heavier by a solid bottom 30 mm (a Bambu modifier box, 100% rectilinear infill), not a
   wider foot (changes the look) or weights glued in (a step for Allen): the most push-to-tip per gram of the options
   checked (30 mm: +60% for 75 g; all 25%: +33% for 47 g).
+- 2026-12-20, knit stand: no fit test (Allen's choice). The stand's own fits are tested ones (pocket, slot) or are
+  fixed by resizing the separate piece (plug grip, photo snap), so the notes print the plug and the tram photo right
+  after the stand and the spares only once the tram photo fits.

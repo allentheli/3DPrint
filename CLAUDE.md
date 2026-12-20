@@ -148,8 +148,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     tray meshes were simplified (2.1 M and 1.1 M faces, surface within 0.04 mm) so they slice easily; not printed.
     2026-12-20: the cable slot's floor slopes down behind the light so the cord bends gently (stand14, `cable_ramp=6`;
     stand and fit-test files rewritten); the pen holder's bottom 30 mm prints solid (a modifier) so it is harder to tip
-    (about 9 h). A 40-min
-    knit swatch cut from the stand's back at its print tilt (`print_files.py stage=swatch`) waits on his verdict.
+    (about 9 h). Allen skipped the fit test (2026-12-20): he prints the stand, then the plug and the tram photo, tries
+    each in the stand and says tight, right or loose (resize only that piece), spares last. The 40-min knit swatch
+    (`print_files.py stage=swatch`) is optional.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
   (tested on the Taipei stand). His LED tea lights: 35.7 mm across, 33.3 mm tall to the flame tip. His remote: 84.4 x
