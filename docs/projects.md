@@ -695,5 +695,14 @@ per model and points here. Read a model's entry before changing it, and add to i
   tested Taipei/Cranbrook ones and the plug and photos are separate prints that can be resized alone. Order in the
   notes: stand, plug (try it), tram photo (try it), spares last. Waiting on his "tight, right or loose" for the plug
   and the photo.
+  2026-12-20, Allen: "given the tray and pen holder as two separate files and I am going to publish them on makerworld".
+  `org_print_files.py` now writes `knit-tray.3mf` and `skein-pen-holder.3mf` (one plate each, same pieces and settings;
+  `combined=1` gives the old two-plate file), each with its own Title and print profile (`bambu_project.write_project
+  meta=`; the files had kept the Taipei lamp's title from the template). The pen holder's MakerWorld page:
+  `docs/makerworld/skein-pen-holder.txt`, `python -I tools/makerworld_pack.py --model skein` writes
+  `output/makerworld-skein-pen-holder/` (3MF, text, three renders in `output/knit-gift/renders/`). The tray is not
+  for MakerWorld: its outer wall curve (`tray_nuvia.py` oz/oD) and proportions were measured from HpInvent's Nuvia tray
+  (Standard Digital File License, no sharing remixes), so its file is titled "personal print" and says so. Asked Allen
+  whether to redraw the tray's shape as our own. Not uploaded, not printed.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.

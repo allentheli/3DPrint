@@ -21,6 +21,14 @@ the taipei 101"): its 2-plate project as is, with the page title and print profi
 (`docs/makerworld/cathedral-of-learning-lamp.txt`) and the assembly pictures, into `output/makerworld-cathedral/`:
 
     python -I tools/makerworld_pack.py --model cathedral
+
+The yarn-skein pen holder (Allen, 2026-12-20: "given the tray and pen holder as two separate files and I am going to
+publish them on makerworld"): `output/knit-gift/print/skein-pen-holder.3mf` (from `tools/knit_gift/org_print_files.py`,
+which takes its title and print profile from `docs/makerworld/skein-pen-holder.txt` too), the text and three renders
+(`output/knit-gift/renders/`), into `output/makerworld-skein-pen-holder/`. Only the pen holder: the knit tray's outer
+shape was measured from HpInvent's Nuvia tray (MakerWorld, Standard Digital File License), so it is not published.
+
+    python -I tools/makerworld_pack.py --model skein
 """
 
 from __future__ import annotations
@@ -57,6 +65,15 @@ MODELS = {
         extras=[CATHEDRAL / n for n in ("how-it-goes-together.png", "side-wings-how-they-fit.png",
                                         "cathedral-lamp-mockup.png")],
         out=ROOT / "output/makerworld-cathedral",
+        old=()),
+    "skein": dict(
+        text=ROOT / "docs/makerworld/skein-pen-holder.txt",
+        sources=[ROOT / "output/knit-gift/print/skein-pen-holder.3mf"],
+        plates=None,
+        profile_file="skein-pen-holder.3mf",
+        extras=[ROOT / "output/knit-gift/renders" / n
+                for n in ("pen-holder-with-pens.png", "pen-holder-side.png", "pen-holder-from-above.png")],
+        out=ROOT / "output/makerworld-skein-pen-holder",
         old=()),
 }
 

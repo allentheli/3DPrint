@@ -1,0 +1,36 @@
+TITLE
+Yarn Skein Pen Holder | Knit Look | No Supports
+
+CATEGORY
+Household > Office (second choice: Household > Decor, or a Desk choice if the menu has one)
+
+TAGS
+yarn, skein, yarn ball, knitting, crochet, knitter gift, pen holder, pencil cup, pen cup, desk organizer, desk accessory, cozy, textured, gift, no supports
+
+DESCRIPTION (paste everything below this line, down to PRINT PROFILE)
+
+A pen holder that looks like a fresh skein of yarn: plied strands wound in bands round the outside, a soft uneven top, a few loose strands, and a real centre-pull hole that holds your pens and pencils. One piece, one color, no supports. A cozy gift for anyone who knits or crochets.
+
+ABOUT THIS MODEL
+• Original design. Every strand is modeled as real plied yarn (two plies twisted round each other), not a flat texture, so it catches the light like the real thing.
+• It looks like yarn from every side: the bands run all the way round and up to the edge, two turns of plied yarn coil over the rim of the hole, and inside, the hole is lined with wound yarn down to a coiled floor.
+• 86 x 83 mm, 101 mm tall. The hole is about 35 mm across and 85 mm deep: room for a handful of pens, pencils or a crochet hook or two.
+• It stands on a flat 5 cm foot. The bottom 30 mm prints with solid infill (a modifier, already set in the file), so it weighs about 180 g and sits steady even with the pens leaning to one side. Nothing about the look changes.
+• Everything prints with no supports.
+
+PRINT SETTINGS
+• One color. Matte or "wool-looking" colors show the plies best; I used gray PLA. Any PLA works.
+• 0.12 mm layers, so the plies stay crisp (set in the file). About 9 hours and 180 g. For a faster one, 0.20 mm takes about 6 hours; the plies get softer.
+• 3 walls, 10% gyroid infill, with solid infill in the bottom 30 mm (all set in the file; the modifier is the object called "solid-bottom" in the Objects list).
+• No supports, no brim.
+
+PRINT PROFILE (one file, one plate; the web form asks for a name and a description)
+
+Profile 1 file: skein-pen-holder.3mf
+Name: Pen holder: 0.12 mm, solid bottom
+Description: One piece, no supports. 0.12 mm layers, 3 walls, 10% gyroid, the bottom 30 mm solid (a modifier) so it stands steady. About 9 h and 180 g.
+
+PICTURES (for the gallery, after your own photos of the print)
+• pen-holder-with-pens.png: the 3D model with pens in it (a render, not a photo).
+• pen-holder-side.png: from the side.
+• pen-holder-from-above.png: into the hole, with the yarn coiled over its edge.

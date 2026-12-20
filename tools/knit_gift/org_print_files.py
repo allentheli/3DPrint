@@ -3,6 +3,9 @@ settings and filament list): plate 1 the tray, plate 2 the skein, both filament 
 the whole bed; nozzle 2 stops at x 20.5), no supports (both are shaped to print without: the Nuvia-look tray
 tray_nuvia.py, skein_solid.py yarn=1; the pillow tray before it was tray_solid.py ledge=1 knit_fill=0.6 fill_blur=1.5,
 trayL6).
+Two files, one plate each (Allen, 2026-12-20: "given the tray and pen holder as two separate files and I am going to
+publish them on makerworld"): knit-tray.3mf and skein-pen-holder.3mf, each with its own title and print profile (the
+template's are the Taipei lamp's); combined=1 writes the old two-plate knit-tray-and-pen-holder.3mf instead.
     python org_print_files.py tray=trayN4 skein=skein3y template=<his .3mf> out=output/knit-gift/print"""
 import sys, os, json, numpy as np, trimesh
 import manifold3d as m3d
@@ -10,7 +13,7 @@ W = os.environ.get('KNIT_WORK', 'output/knit-gift/work').rstrip('/') + '/'
 sys.path.insert(0, os.environ.get('KNIT_TOOLS', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')))
 import bambu_project as BP
 opt = dict(tray='trayN4', skein='skein3y', template='', out='output/knit-gift/print', skein_layer='0.12', tray_layer='0.2',
-           solid_bottom=30.0)
+           solid_bottom=30.0, combined=0)
 for a in sys.argv[1:]:
     k, v = a.split('=', 1); opt[k] = type(opt[k])(v) if k in opt else v
 OUT = opt['out'].rstrip('/') + '/'
@@ -71,10 +74,32 @@ if opt['solid_bottom'] > 0:
     skein_parts.append(('solid-bottom', box, GRAY, 'modifier_part',
                         {'sparse_infill_density': '100%', 'sparse_infill_pattern': 'zig-zag'}))
     rep['skein_solid_bottom_mm'] = opt['solid_bottom']
-objs = [dict(name='knit-tray', plate=1, settings=TRAY, parts=[('knit-tray', tray, GRAY)]),
-        dict(name='skein-pen-holder', plate=2, settings=SKEIN, parts=skein_parts)]
 one = {'filament_map_mode': 'Manual', 'filament_maps': ' '.join(['1'] * 9)}   # everything on nozzle 1
-p = BP.write_project(objs, ['tray (gray)', 'pen holder (gray)'], OUT + 'knit-tray-and-pen-holder.3mf',
-                     opt['template'] or None, plate_settings={1: one, 2: one})
+tpl = opt['template'] or None
+# Bambu Studio's Project tab (and MakerWorld's upload) read these; the pen holder's are the page's (docs/makerworld/
+# skein-pen-holder.txt, filled again by makerworld_pack.py --model skein). The tray's outer wall and proportions were
+# measured from HpInvent's "Nuvia" tray (MakerWorld, Standard Digital File License: personal printing, no sharing
+# of remixes), so its file says so and is for Allen's own printing.
+TRAY_META = {"Title": "Knit tray (personal print)", "Description":
+             "For personal printing only: the outer shape follows HpInvent's Nuvia tray on MakerWorld (Standard Digital "
+             "File License).", "ProfileTitle": "Tray: 0.2 mm, Arachne, 8 mm brim",
+             "ProfileDescription": "One piece, gray PLA, no supports. 0.2 mm layers, 3 walls, Arachne, 10% gyroid, "
+             "8 mm outer brim."}
+import makerworld_pack as MW
+_title, _prof = MW.read_text(MW.MODELS['skein']['text'])
+SKEIN_META = {"Title": _title, "ProfileTitle": _prof['skein-pen-holder.3mf']['Name'],
+              "ProfileDescription": _prof['skein-pen-holder.3mf']['Description']}
+if opt['combined']:
+    objs = [dict(name='knit-tray', plate=1, settings=TRAY, parts=[('knit-tray', tray, GRAY)]),
+            dict(name='skein-pen-holder', plate=2, settings=SKEIN, parts=skein_parts)]
+    p = BP.write_project(objs, ['tray (gray)', 'pen holder (gray)'], OUT + 'knit-tray-and-pen-holder.3mf', tpl,
+                         plate_settings={1: one, 2: one}, meta=TRAY_META if tpl else None)
+    print('wrote', p)
+else:
+    for name, settings, parts, plate, meta in (
+            ('knit-tray', TRAY, [('knit-tray', tray, GRAY)], 'tray (gray)', TRAY_META),
+            ('skein-pen-holder', SKEIN, skein_parts, 'pen holder (gray)', SKEIN_META)):
+        p = BP.write_project([dict(name=name, plate=1, settings=settings, parts=parts)], [plate], OUT + f'{name}.3mf',
+                             tpl, plate_settings={1: one}, meta=meta if tpl else None)
+        print('wrote', p)
 json.dump(rep, open(OUT + "tray-and-pen-holder.json", "w"), indent=1, default=float)
-print('wrote', p)

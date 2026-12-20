@@ -1,5 +1,12 @@
 # Changelog
 
+## Knit gift: tray and pen holder as two files, pen holder for MakerWorld (2026-12-20)
+
+- Allen will publish them on MakerWorld. `knit-tray.3mf` and `skein-pen-holder.3mf`, one plate each, with their own
+  title and print profile (`bambu_project.write_project(meta=...)`; files built from his Taipei project had kept the
+  lamp's title). The pen holder's page text (`docs/makerworld/skein-pen-holder.txt`) and pack
+  (`makerworld_pack.py --model skein`). The tray stays personal: its shape was measured from a Standard-license model.
+
 ## Knit gift: a heavier pen holder bottom (2026-12-20)
 
 - Allen asked whether the pen holder should be heavier at the bottom. Its bottom 30 mm now prints solid (a modifier in

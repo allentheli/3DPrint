@@ -56,7 +56,8 @@ def _mesh(m: M, off: np.ndarray) -> tuple[str, int]:
 
 def write_project(objects: list[dict], plate_names: list[str], path: Path, template: Path | None = None,
                   wipe_tower: dict[int, tuple[float, float]] | None = None,
-                  plate_settings: dict[int, dict[str, str]] | None = None, project_edit=None) -> Path:
+                  plate_settings: dict[int, dict[str, str]] | None = None, project_edit=None,
+                  meta: dict[str, str] | None = None) -> Path:
     """objects: dicts with name, plate (1-based), parts [(part name, mesh on that plate's bed, filament number)] and
     optional settings {Bambu key: value} set on the object. The meshes are moved to their plate here.
     wipe_tower: {plate: (x, y)} puts that plate's prime tower (its front-left corner) there instead of the template's
@@ -64,7 +65,10 @@ def write_project(objects: list[dict], plate_names: list[str], path: Path, templ
     plate_settings: {plate: {key: value}} replaces the template's plate keys (PLATE_KEYS) on that plate, e.g.
     {"filament_map_mode": "Manual", "filament_maps": "1 1 1 1 1 1 1 1 2"} to pin filaments to his X2D's nozzles.
     project_edit: a function given the template's project settings (parsed JSON) to change in place, e.g.
-    bambu_filament.set_slot to put a PETG preset in a slot."""
+    bambu_filament.set_slot to put a PETG preset in a slot.
+    meta: {name: value} for the project's own <metadata> entries that the template already has (Title, Description,
+    ProfileTitle, ProfileDescription: Bambu Studio's Project tab, and what MakerWorld's upload reads), so a file built
+    from another project's template does not carry that project's title."""
     tpl = {}
     if template:
         with zipfile.ZipFile(template) as z:
@@ -75,6 +79,10 @@ def write_project(objects: list[dict], plate_names: list[str], path: Path, templ
         top_tpl = tpl["3D/3dmodel.model"].decode()
         head = re.search(r"(<\?xml.*?)\s*<resources>", top_tpl, re.S).group(1)
         head = re.sub(r'(<metadata name="(?:CreationDate|ModificationDate)">)[^<]*', rf"\g<1>{today}", head)
+        for name, value in (meta or {}).items():
+            pat = re.compile(rf'<metadata name="{name}">[^<]*</metadata>')
+            assert pat.search(head), f"the template has no {name} metadata"
+            head = pat.sub(lambda _: f'<metadata name="{name}">{escape(value)}</metadata>', head, count=1)
         files["[Content_Types].xml"] = tpl["[Content_Types].xml"]
     else:
         head = (f'<?xml version="1.0" encoding="UTF-8"?>\n{NS_HEAD}\n <metadata name="Application">CharmMaker</metadata>\n'

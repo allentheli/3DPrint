@@ -245,7 +245,11 @@ infill, standing, 8 mm brim). Yarn color (Allen, 2026-12-13): gray; the lithopha
 ## The tray's and the pen holder's print models (2026-12-13)
 
 Allen: "ok lets work on the pen and tray next". Both print in the set's gray with no supports, in one file
-(`knit-tray-and-pen-holder.3mf`: plate 1 the tray, plate 2 the pen holder, both filament 1 on nozzle 1).
+(`knit-tray-and-pen-holder.3mf`: plate 1 the tray, plate 2 the pen holder, both filament 1 on nozzle 1). Since
+2026-12-20 two files, one plate each (Allen will publish on MakerWorld): `knit-tray.3mf` and `skein-pen-holder.3mf`,
+each with its own title and print profile (`org_print_files.py`; `combined=1` for the old file). The pen holder's page:
+`docs/makerworld/skein-pen-holder.txt`, `python -I tools/makerworld_pack.py --model skein`. The tray is for personal
+printing only: its shape was measured from HpInvent's Nuvia tray (Standard Digital File License).
 `solidlib.py` holds the voxel, distance, marching-cubes and knit pieces both use (the stand keeps its own copies).
 
 Tray (`tray_solid.py`, tray2): trayC7 is midpoint-subdivided (shape unchanged, fabric coordinates carried), voxelised at
