@@ -41,6 +41,56 @@ PLATE_KEYS = ("locked", "filament_map_mode", "filament_maps", "filament_volume_m
 VOLUME_TYPES = ("normal_part", "negative_part", "modifier_part", "support_enforcer", "support_blocker")
 
 
+def gentle_moves(cfg: dict, accel: float = 2500, outer: float = 1500, travel: float = 5000, lift: float | None = 0.8,
+                 avoid_walls: bool = True) -> dict:
+    """Gentler head moves, for a print made of thousands of tiny wiggles (a knit or yarn surface, a lithophane).
+    Allen's X2D warned "Multiple motion step loss detected" (HMS 0300-800C) on the knit tray and stand, never on his smooth
+    prints with the same settings (2026-12-21). Bambu's own finest profiles (0.08 to 0.16 mm High Quality) use 4000
+    printing, 2000 outer wall and top surface, 10000 travel; this lowers each nozzle variant's value to `accel`, `outer`
+    and `travel` (never raises one, so the slower Bowden variants stay), lifts the nozzle `lift` mm when it travels (0.4
+    before; None keeps it) and turns on Avoid crossing walls, so a travel goes round a textured outside instead of over it.
+    PrusaSlicer, his 0.16 High Quality speeds: the skein pen holder 5.7 h -> 6.6 h (6.1 h with the travel changes only);
+    the 85% tram photo 4.4 h -> 5.0 h without the higher lift (with it 5.4 h: 30,000 travels, and a standing photo has no
+    bumps to lift over).
+    These are project-wide in Bambu Studio (PrintConfig and the printer's z hop), so only for a file whose every piece
+    wants them. Edits `cfg` (the project's parsed settings) in place; returns {key: (old, new)} for what changed."""
+    changed = {}
+
+    def lower(key, value):
+        old = cfg.get(key)
+        if old is None:
+            return
+        vals = old if isinstance(old, list) else [old]
+        new = [v if v in ("nil", "") or v.endswith("%") or float(v) == 0 or float(v) <= value else f"{value:g}"
+               for v in vals]
+        if new != vals:
+            cfg[key] = new if isinstance(old, list) else new[0]
+            changed[key] = (old, cfg[key])
+
+    def raise_(key, value):
+        old = cfg.get(key)
+        if old is None:
+            return
+        new = [v if v in ("nil", "") or float(v) >= value else f"{value:g}" for v in old]
+        if new != old:
+            cfg[key] = new
+            changed[key] = (old, new)
+
+    lower("default_acceleration", accel)                   # inner walls and infill follow it (0 and 100%)
+    lower("internal_solid_infill_acceleration", accel)
+    lower("outer_wall_acceleration", outer)
+    lower("top_surface_acceleration", outer)
+    lower("travel_acceleration", travel)
+    lower("initial_layer_travel_acceleration", travel)
+    if lift is not None:
+        raise_("z_hop", lift)                              # the printer's lift; a filament may override it
+        raise_("filament_z_hop", lift)
+    if avoid_walls and cfg.get("reduce_crossing_wall") != "1":
+        changed["reduce_crossing_wall"] = (cfg.get("reduce_crossing_wall"), "1")
+        cfg["reduce_crossing_wall"] = "1"
+    return changed
+
+
 def _q(s: str) -> str:
     return escape(str(s), {'"': "&quot;"})
 

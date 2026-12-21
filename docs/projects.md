@@ -735,5 +735,23 @@ per model and points here. Read a model's entry before changing it, and add to i
   before the stand tips is about 3-3.6 N; at 3.6 N across the phone's middle the bending stress there is about 0.14 MPa
   (2 walls; 0.11 with 3), against roughly 15 MPa or more between PLA layers: about 100 times margin. Wall count does
   not change the photo grip, the plug grip or the light's 2 mm front wall. Estimate from the model, not a load test.
+  2026-12-21, Allen's X2D showed "Multiple motion step loss detected" (HMS 0300-800C 050021) on the knit tray (the
+  first time he had seen it; the tray came out well) and on the stand, never on his smooth prints with the same
+  settings. No Bambu page for the code; related pages and threads: a nozzle hitting the print, slipping belts (oil on
+  them), something blocking the head, or a false alarm on fast, sharp moves. The tray file has no supports, so the knit
+  texture is the common factor. Then: "Update the pen holder and the photo part of the stand to decrease the risk of
+  this happening (not sure if applicable to the photos)". It applies: PrusaSlicer counts 224 turns sharper than 45
+  degrees per metre of extrusion on the standing photo, 190 on the tray, 266 on the yarn skein, 100 on the smooth plug.
+  Bambu's finest X2D profiles (0.08-0.16 mm High Quality) all use 4000 / 2000 outer and top / 10000 travel, so
+  `bambu_project.gentle_moves` goes below them: 2500 / 1500 / 5000, Avoid crossing walls on, a 0.8 mm lift (0.4 on the
+  photo: no bumps to clear on a standing photo, and 0.8 on its 30,000 travels cost 26 min). Accelerations, Avoid
+  crossing walls and the lift are project-wide (PrintConfig and the printer's z hop; per object only speeds), so the
+  photos moved to `knit-photos.3mf` (plate 1 tram, plate 2 spares; `print_files.py photo_file=1`, the default) and
+  `knit-stand.3mf` is the stand and plug only, unchanged (checked: same meshes, object settings, project settings
+  apart from the prime tower list). Pen holder: `org_print_files.py gentle=1` (the tray keeps its settings).
+  PrusaSlicer: tram photo 4.4 h -> 5.0 h; pen holder with its solid bottom 6.8 h -> 7.9 h (0.20 mm 6.4, 0.12 10.4).
+  Found on the way: the pen holder's "quick" times of 2026-12-20 (4.9 h + 1.5 h, "about 5 h") were sliced at 10000
+  acceleration, not the file's 4000; with the file's settings it was 6.8 h (about 5.2 h in Bambu Studio), so "about 5
+  h" held. Now about 6 h (my guess). MakerWorld text and pack redone. Not printed; whether the warning stops is untested.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.

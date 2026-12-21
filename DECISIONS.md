@@ -430,3 +430,8 @@ Allen asked whether to run each drawing through an AI "redraw as a clean sticker
   the top edge, seen from above), at 0.16 mm (Bambu's High Quality) rather than 0.20, to keep the plies crisp.
 - 2026-12-20, knit stand in beige (to match Allen's printed tray): the photos stay white PLA (their 0.5-3 mm
   thickness was set for white; beige tints and darkens them); the light box is wrapped in at least 8 mm of stand.
+- 2026-12-21, "motion step loss" warnings on the knit prints: gentler moves (acceleration 2500, outer wall and top
+  1500, travel 5000, Avoid crossing walls, 0.8 mm lift) on the photos and the pen holder, below Bambu's own finest
+  profiles (4000 / 2000 / 10000). They are project-wide in Bambu Studio, so the photos got their own file
+  (`knit-photos.3mf`) instead of changing the stand being printed; the photo keeps the 0.4 mm lift (no bumps to clear,
+  26 min saved). The tray (printed, came out well) and the stand keep their settings.

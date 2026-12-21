@@ -62,3 +62,30 @@ def test_pen_holder_page_text_has_its_profile():
     title, prof = MW.read_text(MW.MODELS["skein"]["text"])
     assert title.startswith("Yarn Skein Pen Holder")
     assert set(prof["skein-pen-holder.3mf"]) == {"Name", "Description"}
+
+
+def test_gentle_moves_only_lowers_and_avoids_walls():
+    cfg = {"default_acceleration": ["4000", "1000"], "outer_wall_acceleration": ["2000", "1000"],
+           "top_surface_acceleration": ["2000", "2000"], "travel_acceleration": ["10000", "10000"],
+           "inner_wall_acceleration": ["0", "0"], "sparse_infill_acceleration": ["100%", "100%"],
+           "initial_layer_acceleration": ["500", "500"],
+           "z_hop": ["0.4", "1.0"], "filament_z_hop": ["nil", "nil"], "reduce_crossing_wall": "0"}
+    changed = BP.gentle_moves(cfg, accel=2500, outer=1500, travel=5000, lift=0.8)
+    assert cfg["default_acceleration"] == ["2500", "1000"]          # the slower Bowden variant stays
+    assert cfg["outer_wall_acceleration"] == ["1500", "1000"]
+    assert cfg["top_surface_acceleration"] == ["1500", "1500"]
+    assert cfg["travel_acceleration"] == ["5000", "5000"]
+    # "0" and "100%" follow the default; the first layer is already slow
+    assert cfg["inner_wall_acceleration"] == ["0", "0"] and cfg["sparse_infill_acceleration"] == ["100%", "100%"]
+    assert cfg["initial_layer_acceleration"] == ["500", "500"]
+    assert cfg["z_hop"] == ["0.8", "1.0"] and cfg["filament_z_hop"] == ["nil", "nil"]
+    assert cfg["reduce_crossing_wall"] == "1"
+    assert set(changed) == {"default_acceleration", "outer_wall_acceleration", "top_surface_acceleration",
+                            "travel_acceleration", "z_hop", "reduce_crossing_wall"}
+    assert BP.gentle_moves(cfg, accel=2500, outer=1500, travel=5000, lift=0.8) == {}   # a second time changes nothing
+
+
+def test_gentle_moves_can_keep_the_lift():
+    cfg = {"default_acceleration": ["4000"], "z_hop": ["0.4"], "reduce_crossing_wall": "0"}
+    BP.gentle_moves(cfg, lift=None)
+    assert cfg["z_hop"] == ["0.4"] and cfg["default_acceleration"] == ["2500"] and cfg["reduce_crossing_wall"] == "1"

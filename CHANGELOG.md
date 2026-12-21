@@ -1,5 +1,16 @@
 # Changelog
 
+## Knit gift: gentler moves for the photos and the pen holder (2026-12-21)
+
+- Allen's X2D warned "Multiple motion step loss detected" (0300-800C) on the knit tray and stand. Allen: "Update the
+  pen holder and the photo part of the stand to decrease the risk of this happening". `bambu_project.gentle_moves`
+  lowers a project's accelerations (2500 printing, 1500 outer wall and top, 5000 travel; never raises one), turns on
+  Avoid crossing walls and lifts the nozzle 0.8 mm (or keeps the lift). Project-wide in Bambu Studio, so the photos are
+  now their own file (`knit-photos.3mf`, `print_files.py photo_file=1`) and `knit-stand.3mf` is the stand and plug,
+  unchanged; the pen holder file has them (`org_print_files.py gentle=1`), the tray not. PrusaSlicer: photo 4.4 -> 5.0
+  h, pen holder 6.8 -> 7.9 h. Tests: `test_bambu_project.py`.
+- The pen holder's 2026-12-20 times had been sliced at 10000 acceleration; corrected (about 6 h now, my guess).
+
 ## Knit gift: faster stand and pen holder, smooth inside the pen holder (2026-12-20)
 
 - Allen: "it still takes a long time, anyway we can shorten it?". The stand's hidden inside is lighter

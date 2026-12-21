@@ -550,7 +550,37 @@ python -I tools/makerworld_pack.py --model skein
 The MakerWorld pictures: `skein4_pens_three` is `pen-holder-with-pens.png`, `skein4_pens_low` `pen-holder-side.png`,
 `skein4_above4_top` `pen-holder-from-above.png` (in `output/knit-gift/renders/`).
 
+Correction (2026-12-21): the "quick" pen holder times above were sliced at 10000 acceleration, not the file's 4000 /
+2000. With the file's settings skein4 at 0.16 quick is 5.7 h plus 1.1 h for the solid bottom.
+
+## Gentler moves for the photos and the pen holder (2026-12-21)
+
+Allen's X2D warned "Multiple motion step loss detected" (HMS 0300-800C) on the knit tray and stand, never on his
+smooth prints with the same settings. `bambu_project.gentle_moves(cfg)` lowers a project's accelerations (2500
+printing, 1500 outer wall and top surface, 5000 travel; never raises one, so the Bowden variants at 1000 stay), turns on
+Avoid crossing walls and lifts the nozzle 0.8 mm on travels (`lift=None` keeps 0.4). Bambu's finest X2D profiles
+(0.08-0.16 mm High Quality) all use 4000 / 2000 / 10000. These settings are project-wide in Bambu Studio
+(`PrintConfig`: accelerations and `reduce_crossing_wall`; the printer's `z_hop`, which a filament can override), so:
+`print_files.py` writes the photos to `knit-photos.3mf` (plate 1 tram, plate 2 spares; `photo_file=0` puts them back
+on the stand's plates 2 and 3) with gentle moves but the 0.4 mm lift, and `knit-stand.3mf` is the stand and plug with
+its settings unchanged; `org_print_files.py gentle=1` (default) gives the pen holder's file the moves, not the tray's.
+PrusaSlicer (`$S/slice/gentle*.sh`, his 0.16 High Quality speeds): tram photo 4 h 26 min, gentle 4 h 59 (travel changes
+alone 5 h 13 with the 0.8 lift; the lift alone cost 26 min over its 30,000 travels); pen holder 5 h 43 min, travel
+changes 6 h 08, gentle 6 h 35, 2000/1000 6 h 56; with the solid bottom 6 h 50 -> 7 h 53 at 0.16, 6 h 22 at 0.20,
+10 h 21 at 0.12 (gentle). Sharp turns (over 45 degrees) per metre of extrusion: photo 224, tray 190, skein 266, plug 100.
+
+```bash
+KNIT_WORK=<work dir>/ KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I tools/knit_gift/print_files.py tag=stand16 photos=litho_fam3_s85,litho_fam1_s85,litho_fam2_s85 template=output/knit-gift/template/taipei101-lamp-2-plates.3mf out=output/knit-gift/print stage=stand
+KNIT_WORK=<work dir>/ KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I tools/knit_gift/org_print_files.py tray=trayN4 skein=skein4 template=output/knit-gift/template/taipei101-lamp-2-plates.3mf out=output/knit-gift/print
+python -I tools/makerworld_pack.py --model skein
+```
+
 ## What I learned (so the next session does not repeat it)
+
+- PrusaSlicer variants for a Bambu file: start from the file's own accelerations. The pen holder's "quick" times were
+  sliced with the stand's rejected 10000-acceleration idea still in the variant, and ran about 15% low.
+- Bambu Studio: accelerations, Avoid crossing walls and the nozzle lift are project-wide; speeds, walls, shells and
+  infill are per object. A setting for some pieces only means a file of their own (the photos, 2026-12-21).
 
 - A deep knit on a surface that leans out (the stand's back, 35 degrees) makes thousands of tiny overhangs past 60
   degrees: every stitch's underside. The slicer grows supports to all of them. Fill the undersides

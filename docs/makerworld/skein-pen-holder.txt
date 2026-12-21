@@ -20,15 +20,16 @@ ABOUT THIS MODEL
 
 PRINT SETTINGS
 • One color. Matte or "wool-looking" colors show the plies best; I used gray PLA. Any PLA works.
-• 0.16 mm layers, so the plies stay crisp (set in the file). About 5 hours and 150 g. For a faster one, 0.20 mm takes about 4 hours; the plies get softer.
+• 0.16 mm layers, so the plies stay crisp (set in the file). About 6 hours and 150 g. For a faster one, 0.20 mm takes about 5 hours; the plies get softer.
 • 2 walls, 10% adaptive cubic infill, with solid infill in the bottom 30 mm (all set in the file; the modifier is the object called "solid-bottom" in the Objects list).
+• Gentle moves, set in the file: a textured surface is thousands of tiny, sharp turns, so the head accelerates more softly than in the stock High Quality profile (2500, outer wall and top 1500, travel 5000), travels go round the outside instead of over it (Avoid crossing walls) and the nozzle lifts 0.8 mm when it travels. That adds under an hour.
 • No supports, no brim.
 
 PRINT PROFILE (one file, one plate; the web form asks for a name and a description)
 
 Profile 1 file: skein-pen-holder.3mf
 Name: Pen holder: 0.16 mm, solid bottom
-Description: One piece, no supports. 0.16 mm layers, 2 walls, 10% adaptive cubic, the bottom 30 mm solid (a modifier) so it stands steady. About 5 h and 150 g.
+Description: One piece, no supports. 0.16 mm layers, 2 walls, 10% adaptive cubic, the bottom 30 mm solid (a modifier) so it stands steady, gentle moves for the texture (acceleration 2500, Avoid crossing walls, 0.8 mm lift). About 6 h and 150 g.
 
 PICTURES (for the gallery, after your own photos of the print)
 • pen-holder-with-pens.png: the 3D model with pens in it (a render, not a photo).

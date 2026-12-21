@@ -9,7 +9,13 @@ template's are the Taipei lamp's); combined=1 writes the old two-plate knit-tray
 Pen holder (Allen, 2026-12-20: "the inside can be smooth, it doesnt need the pattern in the inside, I want it to print
 faster too"): skein4 (skein_solid.py yarn=1 hole=0: the edge and its coil kept, the hole plain), at 0.16 mm with 2 walls,
 5 top / 3 bottom layers and adaptive cubic (the stand's quick inside). PrusaSlicer with the 30 mm solid bottom: skein3y
-at 0.12 about 12.0 h, skein4 at 0.12 about 10.9 h (3 walls) or 8.4 h (quick), at 0.16 quick 6.4 h, at 0.20 quick 5.3 h.
+at 0.12 about 12.0 h, skein4 at 0.12 about 10.9 h (3 walls). The quick times first given (0.16 6.4 h, 0.20 5.3 h) were
+sliced at 10000 acceleration by mistake; at the file's 4000/2000 0.16 quick is 6.8 h, and with the gentle moves below
+0.16 7.9 h, 0.20 6.4 h, 0.12 10.4 h (2026-12-21; Bambu Studio about three quarters of these).
+Gentler head moves in the pen holder's file (Allen, 2026-12-21, after his X2D warned "Multiple motion step loss
+detected" on the knit tray and stand: "Update the pen holder ... to decrease the risk of this happening"):
+bambu_project.gentle_moves, project-wide, so only in the pen holder's own file (gentle=0 leaves it as it was; the tray
+printed well and keeps its settings).
     python org_print_files.py tray=trayN4 skein=skein4 template=<his .3mf> out=output/knit-gift/print"""
 import sys, os, json, numpy as np, trimesh
 import manifold3d as m3d
@@ -17,7 +23,7 @@ W = os.environ.get('KNIT_WORK', 'output/knit-gift/work').rstrip('/') + '/'
 sys.path.insert(0, os.environ.get('KNIT_TOOLS', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')))
 import bambu_project as BP
 opt = dict(tray='trayN4', skein='skein4', template='', out='output/knit-gift/print', skein_layer='0.16', tray_layer='0.2',
-           solid_bottom=30.0, combined=0)
+           solid_bottom=30.0, combined=0, gentle=1)
 for a in sys.argv[1:]:
     k, v = a.split('=', 1); opt[k] = type(opt[k])(v) if k in opt else v
 OUT = opt['out'].rstrip('/') + '/'
@@ -102,10 +108,14 @@ if opt['combined']:
                          plate_settings={1: one, 2: one}, meta=TRAY_META if tpl else None)
     print('wrote', p)
 else:
-    for name, settings, parts, plate, meta in (
-            ('knit-tray', TRAY, [('knit-tray', tray, GRAY)], 'tray (gray)', TRAY_META),
-            ('skein-pen-holder', SKEIN, skein_parts, 'pen holder (gray)', SKEIN_META)):
+    def gentle(cfg):
+        for k, (a, b) in BP.gentle_moves(cfg).items():
+            print(f'pen holder: {k} {a} -> {b}')
+    for name, settings, parts, plate, meta, edit in (
+            ('knit-tray', TRAY, [('knit-tray', tray, GRAY)], 'tray (gray)', TRAY_META, None),
+            ('skein-pen-holder', SKEIN, skein_parts, 'pen holder (gray)', SKEIN_META,
+             gentle if opt['gentle'] else None)):
         p = BP.write_project([dict(name=name, plate=1, settings=settings, parts=parts)], [plate], OUT + f'{name}.3mf',
-                             tpl, plate_settings={1: one}, meta=meta if tpl else None)
+                             tpl, plate_settings={1: one}, project_edit=edit, meta=meta if tpl else None)
         print('wrote', p)
 json.dump(rep, open(OUT + "tray-and-pen-holder.json", "w"), indent=1, default=float)

@@ -4,8 +4,12 @@ Fit test (about half an hour, before the long stand print), pieces cut straight 
   plate 1, gray: a ring of the puck tunnel (front wall with the light hole, the puck's pocket, the four crush ribs, the
   cable slot), a short plug with its finger pocket, and the photo seat's bottom-left corner (ledge and two bumps);
   plate 2, white: the matching corner of the tram photo.
-The stand: plate 1 the stand (gray) with its plug (if it fits beside it), plate 2 the tram photo, plate 3 the two
-spare photos (white). Pieces are laid on the bed the way they print.
+The stand (`knit-stand.3mf`): plate 1 the stand (gray) with its plug (if it fits beside it). The photos
+(`knit-photos.3mf`): plate 1 the tram photo, plate 2 the two spare photos (white), with gentler head moves for the whole
+file (bambu_project.gentle_moves: Allen's X2D warned "Multiple motion step loss detected" on the knit prints, 2026-12-21,
+and those settings are project-wide, so the photos got a file of their own and the stand's settings stay as they were).
+photo_file=0 puts the photos back on plates 2 and 3 of the stand's file, with the stand's settings. Pieces are laid on
+the bed the way they print.
     python print_files.py tag=stand7 template=<his .3mf> out=output/knit-gift/print
 A knit swatch (stage=swatch, `knit-swatch.3mf`): a block cut out of the stand beside the photo window, at the stand's
 own tilt and turn and with its settings, to see the knit print before the long print."""
@@ -21,7 +25,7 @@ M, CS = m3d.Manifold, m3d.CrossSection
 opt = dict(tag='stand10', template='', out='output/knit-gift/print', photos='litho_fam3,litho_fam1,litho_fam2',
            names='tram,rose-garden,kitchen', ring_len=14.0, test_plug=10.0, stage='all',
            interface='Bambu PETG Basic @BBL X2D 0.4 nozzle', interface_slot=9, interface_colour='#000000',
-           inside='quick', sw_x='-100,-77', sw_z='70,110')
+           inside='quick', sw_x='-100,-77', sw_z='70,110', photo_file=1)
 for a in sys.argv[1:]:
     k, v = a.split('='); opt[k] = type(opt[k])(v) if k in opt else v
 OUT = opt['out'].rstrip('/') + '/'
@@ -417,6 +421,14 @@ META = dict(stand={"Title": "Knit phone stand with photo light (personal print)"
                    "ProfileDescription": "Plate 1 the stand and its plug (gray, 0.20 mm, the stand with 2 walls and adaptive cubic inside, tree supports on the build plate "
                    "with a PETG interface on nozzle 2), plate 2 the photo, plate 3 the spare photos (white, 0.12 mm, "
                    "100%, standing)."},
+            stand_only={"Title": "Knit phone stand with photo light (personal print)", "ProfileTitle": "Stand and plug",
+                        "ProfileDescription": "The stand and its plug (gray, 0.20 mm, the stand with 2 walls and adaptive "
+                        "cubic inside, tree supports on the build plate with a PETG interface on nozzle 2). The photos "
+                        "are in knit-photos.3mf."},
+            photos={"Title": "Knit phone stand: photos (personal print)", "ProfileTitle": "Photos, gentle moves",
+                    "ProfileDescription": "Plate 1 the photo for the stand, plate 2 the two spare photos (white, 0.12 mm, "
+                    "100%, standing, 15 mm brim). Gentler head moves for this file: acceleration 2500 (outer wall and "
+                    "top 1500, travel 5000) and Avoid crossing walls on."},
             fit={"Title": "Knit phone stand: fit test (personal print)", "ProfileTitle": "Fit test",
                  "ProfileDescription": "Plate 1 the light's tunnel ring, a test plug and the photo seat's corner (gray); "
                  "plate 2 the photo's corner (white)."},
@@ -489,19 +501,37 @@ if __name__ == '__main__':
         objs.append(dict(name='plug', plate=2, settings=STAND, parts=[('plug', on_bed(plug, 128, 128), GRAY)]))
         names.append('plug (gray)')
         print('plug gets a plate of its own')
-    pn = len(names) + 1
     pnames = opt['names'].split(',')
-    objs.append(dict(name=f'photo-{pnames[0]}', plate=pn, settings=PHOTO_TALL,
-                     parts=[(f'photo-{pnames[0]}', on_bed(photos[0], 128, 128), WHITE)]))
-    names.append(f'photo: {pnames[0]} (white)')
+    pobjs, pplates = [], []                              # the photos: own file (photo_file=1) or the stand's plates
+    pn = 1 if opt['photo_file'] else len(names) + 1
+    pobjs.append(dict(name=f'photo-{pnames[0]}', plate=pn, settings=PHOTO_TALL,
+                      parts=[(f'photo-{pnames[0]}', on_bed(photos[0], 128, 128), WHITE)]))
+    pplates.append(f'photo: {pnames[0]} (white)')
     for i, (n_, m_) in enumerate(zip(pnames[1:], photos[1:])):
-        objs.append(dict(name=f'photo-{n_}', plate=pn + 1, settings=PHOTO_TALL,
-                         parts=[(f'photo-{n_}', on_bed(m_, 128, 95 + 66 * i), WHITE)]))
-    names.append('spare photos (white)')
+        pobjs.append(dict(name=f'photo-{n_}', plate=pn + 1, settings=PHOTO_TALL,
+                          parts=[(f'photo-{n_}', on_bed(m_, 128, 95 + 66 * i), WHITE)]))
+    pplates.append('spare photos (white)')
+    if not opt['photo_file']:
+        objs += pobjs
+        names += pplates
     print(f'stand turned {turn} degrees, on plate 1 at', np.round(body_p.bounding_box(), 1), '; prime tower corner at',
           spot, f'(36 mm, 52 with its brim) in a free {side} mm square clear of the stand\'s hull')
     edit, plates = petg_setup(tpl)
     p = BP.write_project(objs, names, OUT + 'knit-stand.3mf', tpl, wipe_tower={1: spot} if spot else None,
                          plate_settings=plates, project_edit=edit,
-                         meta=META['stand'] if tpl else None)
+                         meta=(META['stand_only'] if opt['photo_file'] else META['stand']) if tpl else None)
     print('wrote', p, names)
+    if opt['photo_file']:
+        # Allen (2026-12-21), after "Multiple motion step loss detected" on the knit tray and stand: "Update the pen
+        # holder and the photo part of the stand to decrease the risk of this happening (not sure if applicable to the
+        # photos)". It is: a standing photo is as wiggly as the knit (PrusaSlicer: 224 turns sharper than 45 degrees
+        # per metre of extrusion, the tray 190, the smooth plug 100). Accelerations, Avoid crossing walls and the lift
+        # are project-wide, so the photos get a file of their own and the stand keeps its settings. The lift stays 0.4:
+        # a standing photo has no bumps to clear, and 0.8 on its 30,000 travels cost 26 min in PrusaSlicer (tram photo:
+        # 4 h 26 min as it was, 4 h 59 min gentle).
+        def gentle(cfg):
+            for k, (a, b) in BP.gentle_moves(cfg, lift=None).items():
+                print(f'photos: {k} {a} -> {b}')
+        p = BP.write_project(pobjs, pplates, OUT + 'knit-photos.3mf', tpl, project_edit=gentle,
+                             meta=META['photos'] if tpl else None)
+        print('wrote', p, pplates)

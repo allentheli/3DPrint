@@ -156,7 +156,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     `scale_stand.py`; 184 x 188 x 146 mm, photos 129 x 87, about 16-18 h; light pocket, plug, cord slot, knit size
     unchanged; full-size files in `output/knit-gift/print/full-size/`); Allen prints it as is (no solid bottom). 2026-12-20, faster: the
     stand's hidden inside lighter (`print_files.py inside=quick`: 2 walls, 5/3 layers, adaptive cubic; about 12-13 h, my guess);
-    the pen holder smooth inside the hole (skein4, `skein_solid.py yarn=1 hole=0`) at 0.16 mm, about 5 h; not printed. Tray printed in beige
+    the pen holder smooth inside the hole (skein4, `skein_solid.py yarn=1 hole=0`) at 0.16 mm; not printed. 2026-12-21: his X2D
+    warned "Multiple motion step loss detected" on the knit tray and stand, so the photos (own file now, `knit-photos.3mf`) and the
+    pen holder (about 6 h) move more gently (`bambu_project.gentle_moves`: project-wide, so the stand file keeps its settings). Tray printed in beige
     (2026-12-20): "turned out well"; the stand goes beige too, the photos stay white. The 40-min knit swatch
     (`print_files.py stage=swatch`) is optional.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
@@ -175,6 +177,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     for anything thin.
   - Hollow lamp shells: ceilings at 45 degrees, 8 walls so no infill shows in the ledges, windows to a 0.45 mm skin in
     white PLA, the floor open in the middle.
+  - Knit, yarn and lithophane prints are thousands of sharp turns; the X2D warned "Multiple motion step loss detected" on
+    the knit tray and stand (2026-12-21; the tray came out fine). Such files get gentler moves (`bambu_project.gentle_moves`),
+    which are project-wide, so only in a file whose every piece wants them. Whether that stops the warning is untested.
   - Long prints of textured pieces: a knit surface is millions of tiny moves, so acceleration, not top speed, sets the
     time; faster speeds save almost nothing (knit stand: 0.2 h of 37). Infill combination on the object saves time with
     no visible or strength cost (16%); Allen puts quality before speed (2026-12-13).
