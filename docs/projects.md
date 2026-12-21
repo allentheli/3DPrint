@@ -730,5 +730,10 @@ per model and points here. Read a model's entry before changing it, and add to i
   PLA, and beige would tint the picture yellow and darken it. Checked that a beige stand will not glow round the photo:
   rays from the light box's walls go through at least 8 mm of stand to the outside (median 43 mm); the only thin spot
   is the photo's own seat, which the photo covers. Stand: filament 1 set to his beige in Bambu Studio.
+  2026-12-21, Allen: "would the stand be strong enough?" (with the quick inside). Weakest horizontal slice 55-70 mm up
+  (35 cm2 solid; about 7 cm2 of plastic with 2 walls and 10% infill, 9 with 3 walls). The largest push on the phone
+  before the stand tips is about 3-3.6 N; at 3.6 N across the phone's middle the bending stress there is about 0.14 MPa
+  (2 walls; 0.11 with 3), against roughly 15 MPa or more between PLA layers: about 100 times margin. Wall count does
+  not change the photo grip, the plug grip or the light's 2 mm front wall. Estimate from the model, not a load test.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.
