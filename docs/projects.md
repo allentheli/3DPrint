@@ -542,22 +542,24 @@ per model and points here. Read a model's entry before changing it, and add to i
   tool to change it). Not a copy of TuTu's file: same common idea, different sizes, wells, lock and grip; nothing taken.
 - **Penguin keychains (2026-12-23, Allen, with a photo of a friend's plush penguin hanging on an OFFICE sign: "This is
   from my friend, I want to make a 3d key chain of that business penguin for him"):** `python -I tools/business_penguin.py
-  [--who business|pink] [--size 40] [--template <his X2D .3mf>]` writes `output/business-penguin/` and
+  [--who business|pink] [--size 38] [--template <his X2D .3mf>]` writes `output/business-penguin/` and
   `output/pink-penguin/` (`<who>-penguin.3mf`, `PRINT_NOTES.md`, `mockup.glb`, `one-color.obj` for slicing here). How it got
   here: (1) lying on its back, with the plush's business card and briefcase and a slanted ring tab; Allen: "The key chain
   hole tab is weird, no brief case or badge, just make two small flappy wings and make it into a sphere with a flatter
   bottom so it can stand"; (2) a standing ball with wings flapping up; Allen: "Flappy wings down by its side make it more
   subtle"; then, with a photo of two bigger plushes (a gold one and a pink one), "Kind of the arm like those two, and make
-  the pink one on the right also". Now: a 40 mm ball cut flat at 48 degrees, hood from one level line up, white face 1.4 mm
-  deep, domed eyes and beak, orange cheeks, feet on the floor, a round ring on top (4.5 mm hole, 2.5 mm wall), two oval
+  the pink one on the right also"; (3) both as 40 mm balls with round arms; Allen: "Should it be more of a short capsule
+  shape than a sphere? The forehead area doesn't seem right?" He was right: on the photos the plushes are 1.0-1.1 times as
+  tall as wide (the ball was 0.87), and the head's color comes down between the eyes as wide as the beak (it was a thin
+  wedge). Now: a short capsule 38 mm wide, 39 mm tall, cut flat at 48 degrees, hood from one level line up, two white domes
+  round the eyes 1.4 mm deep joined under the beak, domed eyes and beak, orange cheeks, feet on the floor, a round ring on top (4.5 mm hole, 2.5 mm wall), two oval
   mitts 2.3 mm proud on the front of the belly. Business: gray, blue tie. Pink: pale pink body, pink hood, coral scarf 0.7 mm
-  proud, knotted at the viewer's right with its long end over the arm, white snowflake (0.8 mm strokes) on the other side
-  of the head. 40-41 x 41 x 41.5 mm. Checked: one solid, no islands, nothing past 55 degrees but the 2.5 mm roof of the
-  ring's hole; the gray one's first ball balanced 13 mm inside its base. PrusaSlicer 52 min and 14.5 g each for the printing
-  alone, plus 166 (business) or 193 (pink) color changes (about 5 and 6 h, a guess). Five colors each; with 4 slots, the
-  business tie and cheeks can share a slot with a pause (not tried), the pink one's scarf and cheeks can be the head's
-  pink. The gold plush was not asked for. The characters belong to their maker: gifts only, not for MakerWorld. Not
-  printed.
+  proud, knotted at the viewer's right with its long end over the arm, white snowflake (0.9 mm strokes) on the other side
+  of the head. 38-39 x 39 x 46 mm with the ring. Checked: one solid, no islands, nothing past 55 degrees but the 2.5 mm
+  roof of the ring's hole; stands until tipped 35 degrees. PrusaSlicer 55 min and 15 g each for the printing alone, plus
+  163 (business) or 190 (pink) color changes (about 5 and 6 h, a guess). Five colors each; with 4 slots, the business tie
+  and cheeks can share a slot with a pause (not tried), the pink one's scarf and cheeks can be the head's pink. The gold
+  plush was not asked for. The characters belong to their maker: gifts only, not for MakerWorld. Not printed.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:

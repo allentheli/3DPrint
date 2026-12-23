@@ -1,18 +1,18 @@
 """Penguin keychains after a friend's plushes (Allen, 2026-12-23: "I want to make a 3d key chain of that business
 penguin for him"; "no brief case or badge ... make it into a sphere with a flatter bottom so it can stand"; then, with a
 photo of two more plushes, wings down by its side and more subtle, "kind of the arm like those two, and make the pink one
-on the right also").
+on the right also"; "Should it be more of a short capsule shape than a sphere? The forehead area doesn't seem right?").
 
-Two of them share one body: a ball of a penguin chick with a flat bottom, two soft round arms resting on its front, feet
-on the floor and a round key ring loop on top. `business` is gray with a tie; `pink` is pink with a scarf tied at the
+Two of them share one body: a penguin chick like a short capsule (measured on the plushes: about as tall as it is wide,
+a dome on straight sides) with a flat bottom, two soft round arms resting on its front, feet on the floor and a round key ring loop on top. `business` is gray with a tie; `pink` is pink with a scarf tied at the
 side and a snowflake on its head. Modelled by hand from Allen's photos (never in git). The characters belong to their
 maker: gifts for a friend, not for MakerWorld.
 
-Our model: x right, y up, z toward the viewer, the ball's middle at the origin. It prints standing, as it stands on a
-desk: the flat bottom is where the ball's underside reaches 48 degrees from upright, and what sticks out leans back into
-the ball underneath, so there are no supports. One solid piece; every color is its own part in the 3MF.
+Our model: x right, y up, z toward the viewer, the face line near the origin. It prints standing, as it stands on a
+desk: the flat bottom is where its underside reaches 48 degrees from upright, and what sticks out leans back into
+the body underneath, so there are no supports. One solid piece; every color is its own part in the 3MF.
 
-    python -I tools/business_penguin.py [--who business|pink] [--size 40] [--template <his X2D project .3mf>]
+    python -I tools/business_penguin.py [--who business|pink] [--size 38] [--template <his X2D project .3mf>]
 
 writes output/business-penguin/ and output/pink-penguin/: the .3mf, mockup.glb, one-color.obj, PRINT_NOTES.md.
 """
@@ -33,8 +33,10 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 M, CS = m3d.Manifold, m3d.CrossSection
 ROUND = m3d.JoinType.Round
 
-R = 20.0                         # the ball; everything below is drawn for this size
-FLOOR = -R * math.sin(math.radians(48))
+R = 20.0                         # half its width; everything below is drawn for this size, then scaled to --size
+SIZE = 38.0                      # its width in mm
+TOP, LOW = 2.0, -4.5             # the body is a capsule: straight sides between these heights, a dome above, one below
+FLOOR = LOW - R * math.sin(math.radians(48))
 HOOD = 2.6                       # the belly ends and the dark hood starts at this height: one level line all round
 SKIN = 1.4                       # how deep the face's white goes
 LAYER = 0.16
@@ -62,8 +64,23 @@ COLORS = {"lightgray": "#8E9096", "darkgray": "#2C2D30", "beakgray": "#454A50", 
 
 # ---------------------------------------------------------------- shapes
 
-def ball(d: float = 0.0) -> M:
-    return M.sphere(R + d, 224)
+def chick(d: float = 0.0) -> M:
+    """The body's shape, `d` mm bigger all round (not yet cut flat at the bottom)."""
+    dome = M.sphere(R + d, 224)
+    return M.batch_hull([dome.translate([0, TOP, 0]), dome.translate([0, LOW, 0])])
+
+
+def outward(x: float, y: float) -> np.ndarray:
+    """Which way the body's skin faces at (x, y) seen from the front."""
+    up = y - min(max(y, LOW), TOP)
+    return np.array([x, up, math.sqrt(R * R - x * x - up * up)]) / R
+
+
+def on_skin(x: float, y: float) -> tuple[list[float], float, float]:
+    """The skin's point at (x, y) seen from the front, and the pitch and yaw that turn z to face straight out there."""
+    n = outward(x, y)
+    at = n * (R - 0.02) + [0, min(max(y, LOW), TOP), 0]
+    return list(at), -math.degrees(math.asin(n[1])), math.degrees(math.atan2(n[0], n[2]))
 
 
 def ellipse(cx, cy, rx, ry, turn=0.0) -> CS:
@@ -90,40 +107,40 @@ def clean(m: M, least: float = 0.02) -> M:
 
 
 def front(cs: CS) -> M:
-    """`cs` seen from the front, pushed through the front half of the ball."""
+    """`cs` seen from the front, pushed through the front half of the body."""
     return cs.extrude(60.0)
 
 
 def raised(cs: CS, height: float, depth: float, slope: float = 1.0, n: int = 10, azimuth: float = 0.0,
            skin=None) -> M:
-    """`cs` laid on the ball: `depth` mm into it, `height` mm proud, its edges sloping in (1: at 45 degrees). `azimuth`
-    turns it round the ball from the front; `skin(d)` is another surface to lie on, `d` mm out."""
-    skin = skin or ball
+    """`cs` laid on the body: `depth` mm into it, `height` mm proud, its edges sloping in (1: at 45 degrees). `azimuth`
+    turns it round the body from the front; `skin(d)` is another surface to lie on, `d` mm out."""
+    skin = skin or chick
     under = skin(-depth)
     layer = lambda i: front(cs.offset(-slope * height * i / n, ROUND)).rotate([0, azimuth, 0])
     return union([(layer(i) ^ skin(height * (i + 1) / n)) - under for i in range(n)])
 
 
 def cap(x: float, y: float, rx: float, ry: float, height: float, lean: float = 0.0) -> M:
-    """A dome on the ball's skin at (x, y) seen from the front, rx by ry across and `height` proud: part of an egg set
-    into the ball, so its edge meets the skin at an angle and no ledge prints over air."""
-    n = np.array([x, y, math.sqrt(R * R - x * x - y * y)]) / R
+    """A dome on the body's skin at (x, y) seen from the front, rx by ry across and `height` proud: part of an egg set
+    into the body, so its edge meets the skin at an angle and no ledge prints over air."""
+    at, pitch, yaw = on_skin(x, y)
     rs = (1 + height * height / (ry * ry)) / (2 * height / ry)      # sphere radius for a cap 1 wide, height/ry tall
     egg = M.sphere(rs, 72).translate([0, 0, height / ry - rs]).scale([rx, ry, ry])
-    yaw, pitch = math.degrees(math.atan2(n[0], n[2])), -math.degrees(math.asin(n[1]))
-    return egg.rotate([0, 0, lean]).rotate([pitch, yaw, 0]).translate(list(n * (R - 0.02)))
+    return egg.rotate([0, 0, lean]).rotate([pitch, yaw, 0]).translate(at)
 
 
 # ---------------------------------------------------------------- the penguin
 
+EYE, EYES_AT, BEAK_AT = 7.9, HOOD + 4.4, HOOD + 4.2          # how far apart (half), and how high
+
+
 def face_shape() -> CS:
-    """Two white lobes, the dark hood dipping between them to the beak."""
-    y = HOOD
-    lobes = ellipse(-6.6, y + 3.4, 7.6, 6.2, 24) + ellipse(6.6, y + 3.4, 7.6, 6.2, -24)
-    lobes += CS.square([14, 6], True).translate([0, y + 0.8])
-    dip = poly([(-4.2, y + 11.5), (4.2, y + 11.5), (1.5, y + 3.6), (-1.5, y + 3.6)])
-    soft = (lobes - dip).offset(-2.0, ROUND, circular_segments=48).offset(2.6, ROUND, circular_segments=48)
-    return soft.offset(-0.6, ROUND, circular_segments=48)
+    """Two white domes round the eyes, joined by a strip under the beak. Between them the head's color comes down to the
+    beak as wide as the beak, as on the plushes."""
+    dome = lambda s: CS.batch_hull([ellipse(s * 9.1, HOOD + 3.9, 5.6, 5.6), CS.square([11.0, 1.0], True).translate([s * 9.1, HOOD - 0.4])])
+    strip = CS.square([12, 6], True).translate([0, HOOD - 0.1])
+    return (dome(-1) + dome(1) + strip).offset(1.5, ROUND, circular_segments=48).offset(-1.5, ROUND, circular_segments=48)
 
 
 def foot(side: int, height: float = 3.2, n: int = 20) -> M:
@@ -138,7 +155,7 @@ def foot(side: int, height: float = 3.2, n: int = 20) -> M:
 def arm(side: int, who: str = "business", grow: float = 0.0) -> M:
     """A soft round mitt resting on the front of the belly, leaning in a little: just under the face, or coming out from
     under the scarf."""
-    y, tall = (-3.4, 4.9) if who == "business" else (-4.7, 4.4)
+    y, tall = (-4.0, 4.9) if who == "business" else (-5.5, 4.5)
     return cap(side * 13.4, y, 4.1 + grow, tall + grow, 2.3 + grow, side * -14.0)
 
 
@@ -148,17 +165,17 @@ def ring_loop(scale: float) -> M:
     whole print is the roof of its hole, about 2.5 mm across."""
     k = 1 / scale
     tube = CS.circle(1.0, 48).scale([HOLE_WALL / 2 * k, 1.8 * k]).translate([(HOLE + HOLE_WALL) / 2 * k, 0])
-    return tube.revolve(96).translate([0, R + 1.9 * k, 0])        # revolved around y, which revolve() lays along z
+    return tube.revolve(96).translate([0, TOP + R + 1.9 * k, 0])        # revolved around y, which revolve() lays along z
 
 
 def tie() -> M:
     y = HOOD - 1.3
     knot = rounded([(-2.8, y), (2.8, y), (1.8, y - 2.9), (-1.8, y - 2.9)], 0.3)
-    blade = rounded([(-1.6, y - 2.4), (1.6, y - 2.4), (3.1, y - 8.6), (0, y - 11.2), (-3.1, y - 8.6)], 0.3)
+    blade = rounded([(-1.6, y - 2.4), (1.6, y - 2.4), (3.2, y - 9.4), (0, y - 12.2), (-3.2, y - 9.4)], 0.3)
     return union([raised(blade, 0.6, 0.9), raised(knot, 1.0, 0.9, 0.55)])
 
 
-SCARF = (-2.0, HOOD)             # its bottom and top; the ball is scarf-colored all through there (fewer color changes)
+SCARF = (-2.3, HOOD)             # its bottom and top; the body is scarf-colored all through there (fewer color changes)
 KNOT = 41.0                      # degrees round from the front, toward the viewer's right
 
 
@@ -167,46 +184,45 @@ def scarf() -> M:
     over the arm, its end cut in a zigzag."""
     lo, hi = SCARF
     out, n = 0.7, 14
-    # Its outside bulges a little, leaning back into the ball at the bottom.
+    # Its outside bulges a little, leaning back into the body at the bottom.
     bulge = [(R + out * math.sin(math.pi * k / n) ** 0.6 - 0.1, lo + (hi - lo) * k / n) for k in range(n + 1)]
     band = poly([(0, lo)] + bulge + [(0, hi)]).revolve(256).rotate([-90, 0, 0])
     fan = poly([(0.4, 1.1), (6.4, 2.9), (5.9, 1.2), (6.6, 0.2), (6.0, -1.5), (0.4, -0.5)])
-    fan = raised(fan.offset(0.2, ROUND), 0.8, 0.8, 1.0, azimuth=KNOT, skin=lambda d: ball(out + d))
+    fan = raised(fan.offset(0.2, ROUND), 0.8, 0.8, 1.0, azimuth=KNOT, skin=lambda d: chick(out + d))
     tail = poly([(-1.2, 0.6), (1.5, 0.6), (4.6, -6.3), (3.2, -6.0), (2.5, -7.6), (1.4, -6.5), (0.2, -7.4)])
-    tail = raised(tail.offset(0.2, ROUND), 0.8, 0.8, 1.0, azimuth=KNOT, skin=lambda d: ball(d) + arm(1, "pink", d))
+    tail = raised(tail.offset(0.2, ROUND), 0.8, 0.8, 1.0, azimuth=KNOT, skin=lambda d: chick(d) + arm(1, "pink", d))
     knot = M.sphere(1.0, 64).scale([1.5, 1.9, 1.5]).translate([0, 0.3, R + out - 0.1]).rotate([0, KNOT, 0])
     return union([band, fan, tail, knot])
 
 
 def snowflake() -> M:
-    """Six arms with two pairs of twigs each, 0.8 mm strokes, on the side of the head."""
-    bar = lambda a, b: CS.batch_hull([CS.circle(0.4, 24).translate(list(p)) for p in (a, b)])
-    ray = [bar((0, 0), (0, 5.4))]
-    for y, l in ((2.3, 1.5), (3.9, 1.5)):
+    """Six arms with two pairs of twigs each, 0.9 mm strokes, on the side of the head."""
+    bar = lambda a, b: CS.batch_hull([CS.circle(0.46, 24).translate(list(p)) for p in (a, b)])
+    ray = [bar((0, 0), (0, 5.6))]
+    for y, l in ((2.4, 1.5), (4.1, 1.5)):
         ray += [bar((0, y), (s * l * 0.82, y + l * 0.72)) for s in (-1, 1)]
     ray = CS.batch_boolean(ray, m3d.OpType.Add)
     flake = CS.batch_boolean([ray.rotate(60 * k + 12) for k in range(6)], m3d.OpType.Add)
-    x, y = -12.6, 13.3
-    pitch, yaw = -math.degrees(math.asin(y / R)), math.degrees(math.atan2(x, math.sqrt(R * R - x * x - y * y)))
+    _, pitch, yaw = on_skin(-13.2, 15.0)
     lay = lambda d: front(flake.offset(-0.35 * d, ROUND)).rotate([pitch, yaw, 0])
-    return union([(lay(d) ^ ball(0.3 + d * 0.5)) - ball(-0.8) for d in (0.0, 0.3, 0.6)])
+    return union([(lay(d) ^ chick(0.3 + d * 0.5)) - chick(-0.8) for d in (0.0, 0.3, 0.6)])
 
 
-def build(who: str = "business", size: float = 2 * R) -> tuple[dict[str, M], M]:
+def build(who: str = "business", size: float = SIZE) -> tuple[dict[str, M], M]:
     """Every color's part (they share faces and never overlap), and the whole penguin joined before it is colored."""
     scale = size / (2 * R)
-    base = ball().trim_by_plane([0, 1, 0], FLOOR)
-    # The ball is split, never rebuilt, so the colors meet on one clean line.
+    base = chick().trim_by_plane([0, 1, 0], FLOOR)
+    # The body is split, never rebuilt, so the colors meet on one clean line.
     head, belly = base.split_by_plane([0, 1, 0], HOOD)
-    face, head = head.split(front(face_shape()) - ball(-SKIN))
-    cheeks, face = face.split(union([front(ellipse(s * 10.3, HOOD + 1.75, 1.8, 1.15, -s * 8)) for s in (-1, 1)]) - ball(-1.0))
+    face, head = head.split(front(face_shape()) - chick(-SKIN))
+    cheeks, face = face.split(union([front(ellipse(s * 11.3, HOOD + 1.75, 1.8, 1.15, -s * 8)) for s in (-1, 1)]) - chick(-1.0))
     arms = union([arm(-1, who), arm(1, who)])
     if who == "pink":                                               # they come out from under the scarf
         arms = arms.trim_by_plane([0, -1, 0], -(SCARF[0] + 0.7))
     # What is in front wins. The arms and the loop are one piece with the color they grow from.
     order = [("body", belly + arms), ("hood", head + ring_loop(scale)), ("face", face), ("cheeks", cheeks),
-             ("beak", cap(0, HOOD + 4.6, 3.1, 2.15, 1.45)),
-             ("eyes", union([cap(s * 7.0, HOOD + 4.3, 1.4, 1.45, 0.65) for s in (-1, 1)])),
+             ("beak", cap(0, BEAK_AT, 3.3, 2.35, 1.6)),
+             ("eyes", union([cap(s * EYE, EYES_AT, 1.4, 1.5, 0.65) for s in (-1, 1)])),
              ("feet", union([foot(-1), foot(1)]))]
     order += [("tie", tie())] if who == "business" else [("snowflake", snowflake()), ("scarf", scarf())]
     out = {}
@@ -339,7 +355,7 @@ def make(who: str, a) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--who", choices=list(WHO), help="one penguin (default: both)")
-    ap.add_argument("--size", type=float, default=2 * R, help="the ball's width in mm (the ring hole keeps its size)")
+    ap.add_argument("--size", type=float, default=SIZE, help="its width in mm (the ring hole keeps its size)")
     ap.add_argument("--template", type=Path, help="a project Allen saved in Bambu Studio (his X2D settings and filaments)")
     ap.add_argument("--out", type=Path, default=ROOT / "output")
     ap.add_argument("--minutes", type=float, help="print time from a slicer, for the notes")
