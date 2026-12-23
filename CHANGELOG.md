@@ -1,8 +1,8 @@
 # Changelog
 
-## Business penguin keychain (2026-12-23)
+## Penguin keychains (2026-12-23)
 
-- A 3D keychain of a friend's plush penguin (`tools/business_penguin.py`): a 40 mm ball with a flat bottom so it stands, gray belly, dark hood, white face, rosy cheeks, blue tie, two small wings flapping up, a round ring loop on top. Prints standing, no supports, five colors, each its own part.
+- 3D keychains of a friend's plush penguins (`tools/business_penguin.py`): a 40 mm ball with a flat bottom so it stands, two soft round arms resting on its front, feet, a round ring loop on top. The business one is gray with a blue tie; the pink one has a coral scarf tied at the side and a snowflake on its head. Each prints standing, no supports, five colors, each its own part.
 - `requirements.txt` keeps `manifold3d` below 4: version 4.0 renamed an option that ten of the model tools use, so they stopped working in a fresh session.
 
 ## Housekeeping: shorter notes, picture helpers saved (2026-12-08)
