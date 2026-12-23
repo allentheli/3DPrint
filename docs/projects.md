@@ -765,6 +765,7 @@ per model and points here. Read a model's entry before changing it, and add to i
   (39 x 35 mm) sharpened as in the file (1 mark) and more (1.6, 0.7 mm; 2 marks), about 1 h 10 min, optional; a three-piece
   plate with an unsharpened one was 2 h 21 in PrusaSlicer, and he has the unsharpened print. `<out>_glow.png` simulates
   the lit print (spread 0.2 x thickness, a guess); `photo-sharper.png` shows before and after. Not printed; also asked
-  him to judge it lit from behind in a dim room (unlit lithophanes always look soft).
+  him to judge it lit from behind in a dim room (unlit lithophanes always look soft). Allen: "Blurry even when lit", so
+  the blur is real; next is his test plate (1 mark or 2 marks), then plate 1 of `knit-photos.3mf`.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.

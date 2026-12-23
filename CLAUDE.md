@@ -159,7 +159,7 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     the pen holder smooth inside the hole (skein4, `skein_solid.py yarn=1 hole=0`) at 0.16 mm; not printed. 2026-12-21: his X2D
     warned "Multiple motion step loss detected" on the knit tray and stand, so the photos (own file now, `knit-photos.3mf`) and the
     pen holder (about 6 h) move more gently (`bambu_project.gentle_moves`: project-wide, so the stand file keeps its settings). 2026-12-23: the tram
-    photo printed blurry; the photos are now sharpened first (`litho.py sharpen=1.0`) and print with 5 walls (no infill
+    photo printed blurry (even lit from behind); the photos are now sharpened first (`litho.py sharpen=1.0`) and print with 5 walls (no infill
     inside), same fit; an optional 1-hour test plate (`photo-sharpness-test.3mf`); not printed. Tray printed in beige
     (2026-12-20): "turned out well"; the stand goes beige too, the photos stay white. The 40-min knit swatch
     (`print_files.py stage=swatch`) is optional.
