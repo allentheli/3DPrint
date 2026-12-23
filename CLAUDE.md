@@ -159,8 +159,8 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     the pen holder smooth inside the hole (skein4, `skein_solid.py yarn=1 hole=0`) at 0.16 mm; not printed. 2026-12-21: his X2D
     warned "Multiple motion step loss detected" on the knit tray and stand, so the photos (own file now, `knit-photos.3mf`) and the
     pen holder (about 6 h) move more gently (`bambu_project.gentle_moves`: project-wide, so the stand file keeps its settings). 2026-12-23: the tram
-    photo printed blurry (even lit from behind); the photos are now sharpened first (`litho.py sharpen=1.0`) and print with 5 walls (no infill
-    inside), same fit; an optional 1-hour test plate (`photo-sharpness-test.3mf`); not printed. Tray printed in beige
+    photo printed blurry (even lit from behind); the photos are now sharpened first (`litho.py sharpen=1.3`, his "best guess", no test), thinner
+    (0.6-2.4 mm, frame kept at 3 mm: same fit) and print with 5 walls (no infill inside); not printed. Tray printed in beige
     (2026-12-20): "turned out well"; the stand goes beige too, the photos stay white. The 40-min knit swatch
     (`print_files.py stage=swatch`) is optional.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
@@ -182,8 +182,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   - Knit, yarn and lithophane prints are thousands of sharp turns; the X2D warned "Multiple motion step loss detected" on
     the knit tray and stand (2026-12-21; the tray came out fine). Such files get gentler moves (`bambu_project.gentle_moves`),
     which are project-wide, so only in a file whose every piece wants them. Whether that stops the warning is untested.
-  - Lithophanes: enough walls that no infill is left (5 at 3 mm thick), and sharpen the photo before turning it into
-    thickness (`litho.py sharpen=`): light spreads sideways about as far as the plastic is thick (tram photo, 2026-12-23).
+  - Lithophanes: enough walls that no infill is left (5 at 3 mm thick), sharpen the photo before turning it into
+    thickness (`litho.py sharpen=`), keep the picture thin (0.6-2.4 mm): light spreads sideways about as far as the
+    plastic is thick (tram photo, 2026-12-23). Small faces stay soft: crop to the faces where the photo allows.
   - Long prints of textured pieces: a knit surface is millions of tiny moves, so acceleration, not top speed, sets the
     time; faster speeds save almost nothing (knit stand: 0.2 h of 37). Infill combination on the object saves time with
     no visible or strength cost (16%); Allen puts quality before speed (2026-12-13).

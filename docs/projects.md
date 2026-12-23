@@ -766,6 +766,15 @@ per model and points here. Read a model's entry before changing it, and add to i
   plate with an unsharpened one was 2 h 21 in PrusaSlicer, and he has the unsharpened print. `<out>_glow.png` simulates
   the lit print (spread 0.2 x thickness, a guess); `photo-sharper.png` shows before and after. Not printed; also asked
   him to judge it lit from behind in a dim room (unlit lithophanes always look soft). Allen: "Blurry even when lit", so
-  the blur is real; next is his test plate (1 mark or 2 marks), then plate 1 of `knit-photos.3mf`.
+  the blur is real. Then: "I dont have time to test use your best guess / I want there to be enough detail, but thin
+  enough that light can come through / use 3d build if it helps u". Not 3D Builds: it would put the family photo on the
+  artifact server. A thinner photo (0.6-2.4 mm, frame kept at 3 mm for the fit: `litho.py frame_t`; about 40% more light
+  through in the simulation, darks less dark) was built; Allen: "do we need to thin it? dont do it if we dont think we
+  need to". Not needed (0.8-3 mm is the usual range; it was blurry, not dark), so dropped: sharpen 1.3 (crisper than
+  1.0, no bright rims as at 1.6), 0.8-3.0 mm, 5 walls. Then, looking at `photo-sharper.png`: "the new one still looks
+  blurry in the simulated photo, anyway to make it even better?" Thinner is the one lever left (less sideways spread),
+  so the final photos are 0.6-2.4 mm, sharpen 1.3, frame 3 mm (identical to the printed one, checked); tram 4 h 49 min in
+  PrusaSlicer (about 3 h 45 min). Told him the simulation is zoomed 2-3 times and a guess, and that the faces (about 18
+  mm, people filling the width) set the limit. No test plate. Not printed.
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.

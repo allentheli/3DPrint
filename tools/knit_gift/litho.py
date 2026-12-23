@@ -9,6 +9,10 @@ after the spread it comes back closer to the photo; lithophane makers do the sam
 picture's top-left) builds only that piece of the picture, toned and sharpened exactly as in the whole one, for a small
 test plate; notches=N cuts N small marks in its top edge to tell the pieces apart. <out>_glow.png: a simulation of the
 lit print with light spreading 0.2 x the local thickness (a guess, not measured).
+frame_t=<mm> keeps the frame (outside the picture) at that thickness when t_min/t_max change, so the photo still fits
+its seat. The tram photo and spares (2026-12-23): t_min=0.6 t_max=2.4 frame_t=3.0 sharpen=1.3 sharp_r=0.8 (Allen,
+after the simulation of 0.8-3.0 still looked blurry: "anyway to make it even better?"); about 40% more light through
+than 0.8-3.0 and less sideways spread, darks a little less dark.
     python litho.py photo=<image> out=litho1      (no photo: the placeholder landscape)"""
 import sys, json, numpy as np, os
 from PIL import Image, ImageOps
@@ -18,7 +22,7 @@ from manifold3d import Manifold as M
 W = os.environ.get('KNIT_WORK', 'output/knit-gift/work').rstrip('/') + '/'
 opt = dict(photo='', out='litho1', w=152.0, h=102.0, r=9.7, iw=146.0, ih=96.0, t_min=0.8, t_max=3.0, front=0.5,
            RC=250.0, grid=0.25, press='press_U1h.json', crop='', clahe=0.0, sharpen=0.0, sharp_r=0.8, part='',
-           notches=0, glow=0.2)
+           notches=0, glow=0.2, frame_t=0.0)
 for a in sys.argv[1:]:
     k, v = a.split('=', 1); opt[k] = type(opt[k])(v)
 
@@ -106,7 +110,7 @@ def build():
     g = map_coordinates(pic, [rows, cols], order=1, mode='nearest')
     t = thickness(g)
     inside = (np.abs(X) < o['iw'] / 2) & (np.abs(T) < o['ih'] / 2)
-    t = np.where(inside, t, o['t_max'])
+    t = np.where(inside, t, o['frame_t'] or o['t_max'])     # the frame: frame_t, else t_max
     nf = o['front'] - X ** 2 / (2 * o['RC'])                 # front face in the plate frame (out of the photo = +n)
     # print frame: x across, y = -n (front faces -y), z = t + h/2 (standing on its bottom edge)
     outer = np.stack([X, -nf, T + o['h'] / 2], -1)

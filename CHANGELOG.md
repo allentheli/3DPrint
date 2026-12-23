@@ -7,6 +7,8 @@
   `notches=` build a marked piece of the picture for a test, and every run writes a lit simulation (`<out>_glow.png`).
   The photos print with 5 walls (no zig-zag infill inside). `knit-photos.3mf` rebuilt sharpened (same size, frame and
   bumps); `photo-sharpness-test.3mf` (`print_files.py stage=photo_test`): the two middle faces two ways, about 1 h 10 min.
+- No time to test: the photos are sharpened 1.3 (best guess) and thinner, 0.6-2.4 mm (Allen wanted them even sharper);
+  `litho.py frame_t=` keeps the 3 mm frame, so the fit is the same.
 
 ## Knit gift: gentler moves for the photos and the pen holder (2026-12-21)
 

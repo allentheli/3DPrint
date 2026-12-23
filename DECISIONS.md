@@ -439,3 +439,7 @@ Allen asked whether to run each drawing through an AI "redraw as a clean sticker
   0.8 mm; mild, so no bright halos in the simulation) and 5 walls (no infill seams). The thickness range (0.8-3 mm) and
   the crop stay, so the photo still fits the stand and shows the whole scene. The test plate has 2 pieces, not 3: Allen
   already has the unsharpened print to compare with, and 3 pieces took 2.4 h in PrusaSlicer.
+- 2026-12-23, no time to test (Allen: "use your best guess"): sharpen 1.3, the middle of the test's 1.0 and 1.6 (the
+  simulation shows bright rims at 1.6). Thinner (0.6-2.4 mm) was first dropped at his "dont do it if we dont think we
+  need to", then used when he asked for it even sharper: it is the only lever left against the light's sideways spread
+  (sharpening past 1.3 adds rims, a tighter crop cuts people off); the frame stays 3 mm for the fit.
