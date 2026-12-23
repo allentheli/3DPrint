@@ -1,5 +1,10 @@
 # Changelog
 
+## Business penguin keychain (2026-12-23)
+
+- A 3D keychain of a friend's plush penguin (`tools/business_penguin.py`): a 40 mm ball with a flat bottom so it stands, gray belly, dark hood, white face, rosy cheeks, blue tie, two small wings flapping up, a round ring loop on top. Prints standing, no supports, five colors, each its own part.
+- `requirements.txt` keeps `manifold3d` below 4: version 4.0 renamed an option that ten of the model tools use, so they stopped working in a fresh session.
+
 ## Housekeeping: shorter notes, picture helpers saved (2026-12-08)
 
 - `CLAUDE.md` is down from 96 KB to about 40 KB: the long histories of the models that are not cards moved word for word to `docs/projects.md`; `CLAUDE.md` keeps a one-line status for each, the shared lamp numbers and the lessons from the printed models.

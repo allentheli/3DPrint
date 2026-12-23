@@ -540,6 +540,19 @@ per model and points here. Read a model's entry before changing it, and add to i
   their picture beside ours (same / changed / left out, the Chinese labels kept), at
   https://claude.ai/artifact/X7ETVNHaFATUJugxftX8BA (Allen shares it; its source is not in git: read it with the Artifact
   tool to change it). Not a copy of TuTu's file: same common idea, different sizes, wells, lock and grip; nothing taken.
+- **Business penguin keychain (2026-12-23, Allen, with a photo of a friend's plush penguin hanging on an OFFICE sign:
+  "This is from my friend, I want to make a 3d key chain of that business penguin for him"):** `python -I
+  tools/business_penguin.py [--size 40] [--template <his X2D .3mf>]` writes `output/business-penguin/`
+  (`business-penguin.3mf`, `PRINT_NOTES.md`, `mockup.glb`, `one-color.obj` for slicing here). First version: lying on its
+  back, with the plush's business card and briefcase and a slanted ring tab. Allen: "The key chain hole tab is weird, no
+  brief case or badge, just make two small flappy wings and make it into a sphere with a flatter bottom so it can stand".
+  Now a 40 mm ball cut flat at 48 degrees, printed standing: gray belly, dark hood from one level line up, white face
+  1.4 mm deep, domed eyes and beak, orange cheeks, blue tie 0.6-1.0 mm proud, feet on the floor, wings flapping up, a
+  round ring on top (4.5 mm hole, 2.5 mm wall). 52 x 41 x 41.5 mm. Checked: one solid, no islands, nothing past 55 degrees
+  but the 2.5 mm roof of the ring's hole; it balances (weight 13 mm inside the base's edge). PrusaSlicer 53 min and
+  14.6 g for the printing alone, plus about 166 color changes (about 5 h, a guess). Five colors; the tie ends at layer 101
+  before the cheeks start, so with 4 slots a pause and a spool swap does both (not tried). The character belongs to its
+  maker: a gift only, not for MakerWorld. Not printed.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
