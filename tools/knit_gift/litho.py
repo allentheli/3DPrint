@@ -2,6 +2,13 @@
 corners r 9.7, smooth front, relief on the back (0.8 mm where bright, 3.0 where dark, darks lifted g**0.75 as on the
 Mount Hood lamp), a 3 mm border at full thickness (it rests on the stand's ledge; the light only reaches the middle
 146 x 96). Printed standing (102 tall), 100% infill.
+Sharper (Allen, 2026-12-23, the printed tram photo: "it looks blurry, like it seems out of focus"): light spreads
+sideways in the plastic over about the plate's thickness, so detail under 1-2 mm (eyes, smiles on 14-22 mm faces)
+washes out. sharpen=<amount> sharp_r=<mm> sharpens the photo first (unsharp mask: detail at that size is boosted, so
+after the spread it comes back closer to the photo; lithophane makers do the same). part=x0,y0,x1,y1 (mm from the
+picture's top-left) builds only that piece of the picture, toned and sharpened exactly as in the whole one, for a small
+test plate; notches=N cuts N small marks in its top edge to tell the pieces apart. <out>_glow.png: a simulation of the
+lit print with light spreading 0.2 x the local thickness (a guess, not measured).
     python litho.py photo=<image> out=litho1      (no photo: the placeholder landscape)"""
 import sys, json, numpy as np, os
 from PIL import Image, ImageOps
@@ -10,7 +17,8 @@ import manifold3d as m3d
 from manifold3d import Manifold as M
 W = os.environ.get('KNIT_WORK', 'output/knit-gift/work').rstrip('/') + '/'
 opt = dict(photo='', out='litho1', w=152.0, h=102.0, r=9.7, iw=146.0, ih=96.0, t_min=0.8, t_max=3.0, front=0.5,
-           RC=250.0, grid=0.25, press='press_U1h.json', crop='', clahe=0.0)
+           RC=250.0, grid=0.25, press='press_U1h.json', crop='', clahe=0.0, sharpen=0.0, sharp_r=0.8, part='',
+           notches=0, glow=0.2)
 for a in sys.argv[1:]:
     k, v = a.split('=', 1); opt[k] = type(opt[k])(v)
 
@@ -33,7 +41,25 @@ def picture():
     if opt['clahe'] > 0:                                     # local contrast (faces in shade), blended in by clahe
         from skimage import exposure
         g = (1 - opt['clahe']) * g + opt['clahe'] * exposure.equalize_adapthist(g, clip_limit=0.012).astype(np.float32)
+    if opt['sharpen'] > 0:                                   # unsharp mask, radius in mm on the print
+        ppm = g.shape[1] / opt['iw']
+        g = np.clip(g + opt['sharpen'] * (g - gaussian_filter(g, opt['sharp_r'] * ppm)), 0, 1).astype(np.float32)
     return g
+
+
+def glow(g, t_of):
+    """the lit print, simulated: transmission exp(-1.1 t), spread sideways by glow x the local thickness (a guess),
+    then 0.2 mm for the nozzle; g on the picture's own pixels"""
+    ppm = g.shape[1] / opt['iw']
+    t = t_of(g); T = np.exp(-1.1 * (t - opt['t_min']))
+    ts = np.linspace(opt['t_min'], opt['t_max'], 6)
+    stack = np.stack([gaussian_filter(T, max(opt['glow'] * tt, 0.05) * ppm) for tt in ts])
+    k = np.clip((gaussian_filter(t, ppm) - ts[0]) / (ts[-1] - ts[0]) * (len(ts) - 1), 0, len(ts) - 1 - 1e-6)
+    i = k.astype(int); f = k - i
+    I = np.take_along_axis(stack, i[None], 0)[0] * (1 - f) + np.take_along_axis(stack, i[None] + 1, 0)[0] * f
+    I = gaussian_filter(I, 0.2 * ppm); I = I / I.max()
+    warm = np.array([255, 196, 128]) / 255.0
+    return (np.clip((I[..., None] * warm) ** 0.9, 0, 1) * 255).astype(np.uint8)
 
 
 def thickness(g):
@@ -68,6 +94,12 @@ def build():
     xs = -o['w'] / 2 + o['w'] * np.arange(nx + 1) / nx
     ts = -o['h'] / 2 + o['h'] * np.arange(nt + 1) / nt
     pic = gaussian_filter(picture(), 0.6)
+    if o['part']:                                            # a piece of the picture, toned as the whole one
+        ppm = pic.shape[1] / o['iw']
+        px0, py0, px1, py1 = map(float, o['part'].split(','))
+        pic = pic[int(round(py0 * ppm)):int(round(py1 * ppm)), int(round(px0 * ppm)):int(round(px1 * ppm))]
+        o['iw'], o['ih'] = pic.shape[1] / ppm, pic.shape[0] / ppm
+    Image.fromarray(glow(pic, thickness)).save(W + f"{o['out']}_glow.png")
     Hi, Wi = pic.shape
     X, T = np.meshgrid(xs, ts, indexing='ij')
     cols = (X + o['iw'] / 2) / o['iw'] * (Wi - 1); rows = (o['ih'] / 2 - T) / o['ih'] * (Hi - 1)
@@ -83,6 +115,9 @@ def build():
     cs = m3d.CrossSection.square([o['w'] - 2 * o['r'], o['h'] - 2 * o['r']], center=True).offset(o['r'], m3d.JoinType.Round, 0.2, 48)
     cut = cs.extrude(60).rotate([90, 0, 0]).translate([0, 30, o['h'] / 2])   # rounded corners (prism along y)
     s = s ^ cut
+    for i in range(o['notches']):                            # marks in the top edge: 1, 2, 3 ...
+        x = (i - (o['notches'] - 1) / 2) * 3.0
+        s = s - M.cube([1.2, 80, 1.5]).translate([x - 0.6, -40, o['h'] - 1.5])
     trans = np.exp(-1.1 * (t - o['t_min']))
     warm = np.array([255, 196, 128]) / 255.0
     prev = (np.clip((trans[..., None] * warm) ** 0.9, 0, 1) * 255).astype(np.uint8)

@@ -575,12 +575,38 @@ KNIT_WORK=<work dir>/ KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I 
 python -I tools/makerworld_pack.py --model skein
 ```
 
+## A sharper photo (2026-12-23)
+
+Allen: the printed tram photo "looks blurry, like it seems out of focus". Light spreads sideways in white PLA over
+about the local thickness, so detail under 1-2 mm washes out, and the photos had 2 walls: everything thicker than about
+1.7 mm was zig-zag infill whose seams scatter light. `litho.py sharpen=1.0 sharp_r=0.8` (unsharp mask in `picture()`,
+radius in mm on the print; default 0, so old commands build the same mesh, checked) and `PHOTO` `wall_loops` 5 in
+`print_files.py` (PrusaSlicer: 4 Arachne walls leave no infill). `litho.py part=x0,y0,x1,y1 notches=N` builds a piece of
+the picture (mm from its top-left, toned and sharpened as in the whole one) with N marks in the top edge;
+`print_files.py stage=photo_test test_strips=litho_test1,litho_test2` puts them on `photo-sharpness-test.3mf`.
+Every run writes `<out>_glow.png`: the lit print simulated with light spreading `glow` (0.2) x the local thickness,
+a guess. PrusaSlicer: sharpened tram 5 h 13 min (4 h 40 unsharpened, both 5 walls), test plate 1 h 34.
+
+```bash
+L="photo=output/knit-gift/photo/family3.jpg crop=240,715,1460,1517 clahe=0.45 w=129.2 h=86.7 r=8.2 iw=123.2 ih=80.7 RC=212.5 press=press_U1h_s85.json"
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/litho.py $L sharpen=1.0 sharp_r=0.8 out=litho_fam3_s85_sh
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/litho.py $L part=38.9,21.7,72.3,50.5 w=39.4 h=34.8 r=3 notches=1 sharpen=1.0 sharp_r=0.8 out=litho_test1
+KNIT_WORK=<work dir>/ /tmp/bl/bin/python -I tools/knit_gift/litho.py $L part=38.9,21.7,72.3,50.5 w=39.4 h=34.8 r=3 notches=2 sharpen=1.6 sharp_r=0.7 out=litho_test2
+KNIT_WORK=<work dir>/ KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I tools/knit_gift/print_files.py tag=stand16 template=output/knit-gift/template/taipei101-lamp-2-plates.3mf out=output/knit-gift/print stage=photo_test
+KNIT_WORK=<work dir>/ KNIT_TOOLS=/home/user/3DPrint/tools /tmp/bl/bin/python -I tools/knit_gift/print_files.py tag=stand16 photos=litho_fam3_s85_sh,litho_fam1_s85_sh,litho_fam2_s85_sh template=output/knit-gift/template/taipei101-lamp-2-plates.3mf out=output/knit-gift/print stage=stand
+```
+
+(the spares: `family.jpg crop=400,766,1080,1213 out=litho_fam1_s85_sh`, `family2.jpg crop=415,495,1055,916
+out=litho_fam2_s85_sh`, both with `sharpen=1.0 sharp_r=0.8`.)
+
 ## What I learned (so the next session does not repeat it)
 
 - PrusaSlicer variants for a Bambu file: start from the file's own accelerations. The pen holder's "quick" times were
   sliced with the stand's rejected 10000-acceleration idea still in the variant, and ran about 15% low.
 - Bambu Studio: accelerations, Avoid crossing walls and the nozzle lift are project-wide; speeds, walls, shells and
   infill are per object. A setting for some pieces only means a file of their own (the photos, 2026-12-21).
+- Lithophanes: give them enough walls that no infill is left (5 at 3 mm), and sharpen the photo before mapping it to
+  thickness; light spreads about as far sideways as the plastic is thick (the tram photo printed blurry, 2026-12-23).
 
 - A deep knit on a surface that leans out (the stand's back, 35 degrees) makes thousands of tiny overhangs past 60
   degrees: every stitch's underside. The slicer grows supports to all of them. Fill the undersides

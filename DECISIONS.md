@@ -435,3 +435,7 @@ Allen asked whether to run each drawing through an AI "redraw as a clean sticker
   profiles (4000 / 2000 / 10000). They are project-wide in Bambu Studio, so the photos got their own file
   (`knit-photos.3mf`) instead of changing the stand being printed; the photo keeps the 0.4 mm lift (no bumps to clear,
   26 min saved). The tray (printed, came out well) and the stand keep their settings.
+- 2026-12-23, the printed tram photo looked blurry: photos sharpened before the thickness mapping (unsharp mask 1.0,
+  0.8 mm; mild, so no bright halos in the simulation) and 5 walls (no infill seams). The thickness range (0.8-3 mm) and
+  the crop stay, so the photo still fits the stand and shows the whole scene. The test plate has 2 pieces, not 3: Allen
+  already has the unsharpened print to compare with, and 3 pieces took 2.4 h in PrusaSlicer.

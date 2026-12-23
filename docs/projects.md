@@ -753,5 +753,18 @@ per model and points here. Read a model's entry before changing it, and add to i
   Found on the way: the pen holder's "quick" times of 2026-12-20 (4.9 h + 1.5 h, "about 5 h") were sliced at 10000
   acceleration, not the file's 4000; with the file's settings it was 6.8 h (about 5.2 h in Bambu Studio), so "about 5
   h" held. Now about 6 h (my guess). MakerWorld text and pack redone. Not printed; whether the warning stops is untested.
+  2026-12-23, Allen: "The picture printed but it looks blurry, like it seems out of focus, can u fix that?" (the tram
+  photo, printed from `knit-photos.3mf`). Not the model: its grid is 0.25 mm and the photo crop about 10 px/mm. Two
+  causes: light spreads sideways in the plastic over about the local thickness (0.8-3 mm), so detail under 1-2 mm
+  smears (the faces are 14-22 mm wide, eyes about 2 mm); and the photos had the template's 2 walls, so everything
+  thicker than about 1.7 mm was solid zig-zag infill (PrusaSlicer: 44 m of it) whose seams scatter light. Fixes: the
+  photo is sharpened first (`litho.py sharpen=1.0 sharp_r=0.8`: unsharp mask, radius 0.8 mm on the print), and the
+  photos get 5 walls (4 already leave no infill; 4 h 59 -> 4 h 42 with the old photo). Sharpened tram 5 h 13 min
+  (PrusaSlicer; about 4 h). Outside the picture the mesh is identical (frame, bumps, size). A test plate
+  (`photo-sharpness-test.3mf`, `print_files.py stage=photo_test`; `litho.py part=... notches=N`): the two middle faces
+  (39 x 35 mm) sharpened as in the file (1 mark) and more (1.6, 0.7 mm; 2 marks), about 1 h 10 min, optional; a three-piece
+  plate with an unsharpened one was 2 h 21 in PrusaSlicer, and he has the unsharpened print. `<out>_glow.png` simulates
+  the lit print (spread 0.2 x thickness, a guess); `photo-sharper.png` shows before and after. Not printed; also asked
+  him to judge it lit from behind in a dim room (unlit lithophanes always look soft).
   Open: his fit-test verdict (plug and photo: tight, right or loose), whether PETG's extra time is worth it, the back
   curl (stand9), a "Handmade by Allen" tag. Not printed.

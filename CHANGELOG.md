@@ -1,5 +1,13 @@
 # Changelog
 
+## Knit gift: sharper photos (2026-12-23)
+
+- Allen: the printed tram photo "looks blurry, like it seems out of focus". `litho.py sharpen= sharp_r=` sharpens the
+  photo before it becomes thickness (unsharp mask; off by default, old commands build the same mesh), `part=` and
+  `notches=` build a marked piece of the picture for a test, and every run writes a lit simulation (`<out>_glow.png`).
+  The photos print with 5 walls (no zig-zag infill inside). `knit-photos.3mf` rebuilt sharpened (same size, frame and
+  bumps); `photo-sharpness-test.3mf` (`print_files.py stage=photo_test`): the two middle faces two ways, about 1 h 10 min.
+
 ## Knit gift: gentler moves for the photos and the pen holder (2026-12-21)
 
 - Allen's X2D warned "Multiple motion step loss detected" (0300-800C) on the knit tray and stand. Allen: "Update the

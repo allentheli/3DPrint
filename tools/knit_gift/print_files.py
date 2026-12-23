@@ -12,7 +12,10 @@ photo_file=0 puts the photos back on plates 2 and 3 of the stand's file, with th
 the bed the way they print.
     python print_files.py tag=stand7 template=<his .3mf> out=output/knit-gift/print
 A knit swatch (stage=swatch, `knit-swatch.3mf`): a block cut out of the stand beside the photo window, at the stand's
-own tilt and turn and with its settings, to see the knit print before the long print."""
+own tilt and turn and with its settings, to see the knit print before the long print.
+A photo sharpness test (stage=photo_test, `photo-sharpness-test.3mf`): the pieces in test_strips (litho.py part=...
+notches=N: the same faces, toned as in the whole photo, 1 or 2 marks in the top edge) side by side on one plate,
+with the photos' settings and gentle moves; Allen holds them beside his printed (blurry) photo."""
 import sys, os, json, numpy as np, trimesh
 import manifold3d as m3d
 from shapely.geometry import Point, Polygon, box as sbox
@@ -25,7 +28,8 @@ M, CS = m3d.Manifold, m3d.CrossSection
 opt = dict(tag='stand10', template='', out='output/knit-gift/print', photos='litho_fam3,litho_fam1,litho_fam2',
            names='tram,rose-garden,kitchen', ring_len=14.0, test_plug=10.0, stage='all',
            interface='Bambu PETG Basic @BBL X2D 0.4 nozzle', interface_slot=9, interface_colour='#000000',
-           inside='quick', sw_x='-100,-77', sw_z='70,110', photo_file=1)
+           inside='quick', sw_x='-100,-77', sw_z='70,110', photo_file=1,
+           test_strips='litho_test1,litho_test2')
 for a in sys.argv[1:]:
     k, v = a.split('='); opt[k] = type(opt[k])(v) if k in opt else v
 OUT = opt['out'].rstrip('/') + '/'
@@ -77,7 +81,10 @@ INSIDE = {'hq': {}, 'combine': {"infill_combination": "1"}, 'quick': QUICK,
 STAND_BODY.update(INSIDE[opt['inside']])
 COUPON = {**STAND, "brim_type": "outer_only", "brim_width": "8"}
 PHOTO = {"layer_height": "0.12", "sparse_infill_density": "100%", "wall_generator": "arachne", "brim_type": "outer_only",
-         "brim_width": "8"}
+         "brim_width": "8", "wall_loops": "5"}
+# 5 walls (Allen, 2026-12-23: the printed photo "looks blurry"): with 2, every spot thicker than about 1.7 mm was filled
+# with short zig-zag infill whose air gaps scatter the light; 4 Arachne walls a side already fill 3 mm solid (PrusaSlicer:
+# no infill left, 4 h 42 min instead of 4 h 59, 15% fewer sharp turns), 5 for margin
 # the full photos stand 102 mm tall on 4 cm2 (Allen, 2026-12-13: "it seems very dangerous printing it straight up"):
 # PrusaSlicer flags "Low bed adhesion" with an 8 mm brim and not with 15 (2.5 min, 0.6 g more); the 35 mm fit-test corner
 # keeps 8
@@ -427,17 +434,42 @@ META = dict(stand={"Title": "Knit phone stand with photo light (personal print)"
                         "are in knit-photos.3mf."},
             photos={"Title": "Knit phone stand: photos (personal print)", "ProfileTitle": "Photos, gentle moves",
                     "ProfileDescription": "Plate 1 the photo for the stand, plate 2 the two spare photos (white, 0.12 mm, "
-                    "100%, standing, 15 mm brim). Gentler head moves for this file: acceleration 2500 (outer wall and "
-                    "top 1500, travel 5000) and Avoid crossing walls on."},
+                    "100%, 5 walls, standing, 15 mm brim; the photos sharpened). Gentler head moves for this file: "
+                    "acceleration 2500 (outer wall and top 1500, travel 5000) and Avoid crossing walls on."},
             fit={"Title": "Knit phone stand: fit test (personal print)", "ProfileTitle": "Fit test",
                  "ProfileDescription": "Plate 1 the light's tunnel ring, a test plug and the photo seat's corner (gray); "
                  "plate 2 the photo's corner (white)."},
+            photo_test={"Title": "Knit phone stand: photo sharpness test (personal print)",
+                        "ProfileTitle": "Photo sharpness test",
+                        "ProfileDescription": "The same two faces two ways, standing (white, 0.12 mm, 5 walls, gentle "
+                        "moves). Marks in the top edge: 1 sharpened as in the new photos file, 2 sharpened more."},
             swatch={"Title": "Knit phone stand: knit swatch (personal print)", "ProfileTitle": "Knit swatch",
                     "ProfileDescription": "A piece of the stand's back at the stand's own tilt, with the stand's settings."})
 
 
+def gentle_photos(cfg):
+    for k, (a, b) in BP.gentle_moves(cfg, lift=None).items():
+        print(f'photos: {k} {a} -> {b}')
+
+
 if __name__ == '__main__':
     tpl = opt['template'] or None
+    if opt['stage'] == 'photo_test':                     # three small pieces of the photo, side by side
+        tags = opt['test_strips'].split(',')
+        strips = [photo(t) for t in tags]
+        widths = [s_.bounding_box()[3] - s_.bounding_box()[0] for s_ in strips]
+        gap = 22.0                                       # 8 mm brims and room between them
+        x = 128 - (sum(widths) + gap * (len(widths) - 1)) / 2
+        objs = []
+        for i, (t, s_, w_) in enumerate(zip(tags, strips, widths)):
+            report(f'test piece {i + 1}', s_)
+            objs.append(dict(name=f'photo-test-{i + 1}', plate=1, settings=PHOTO,
+                             parts=[(f'photo-test-{i + 1}', on_bed(s_, x + w_ / 2, 128), WHITE)]))
+            x += w_ + gap
+        p = BP.write_project(objs, ['photo test (white)'], OUT + 'photo-sharpness-test.3mf', tpl,
+                             project_edit=gentle_photos, meta=META['photo_test'] if tpl else None)
+        print('wrote', p)
+        sys.exit()
     rep = {}
     body, plug = stand_pieces()
     rep['body'] = report('stand body', body)
@@ -529,9 +561,6 @@ if __name__ == '__main__':
         # are project-wide, so the photos get a file of their own and the stand keeps its settings. The lift stays 0.4:
         # a standing photo has no bumps to clear, and 0.8 on its 30,000 travels cost 26 min in PrusaSlicer (tram photo:
         # 4 h 26 min as it was, 4 h 59 min gentle).
-        def gentle(cfg):
-            for k, (a, b) in BP.gentle_moves(cfg, lift=None).items():
-                print(f'photos: {k} {a} -> {b}')
-        p = BP.write_project(pobjs, pplates, OUT + 'knit-photos.3mf', tpl, project_edit=gentle,
+        p = BP.write_project(pobjs, pplates, OUT + 'knit-photos.3mf', tpl, project_edit=gentle_photos,
                              meta=META['photos'] if tpl else None)
         print('wrote', p, pplates)
