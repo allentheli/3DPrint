@@ -132,8 +132,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   - Trimmer tip drying stand (`tools/trimmer_stand.py`): not printed.
   - Paint palette for a friend (`tools/paint_palette.py`, twist-lock lid): not printed.
   - Penguin keychains for a friend (`tools/business_penguin.py`, from photos of the friend's plushes; `--who business`, gray with a
-    tie, or `pink`, with a scarf and a snowflake): not printed. His own file with his colors (both on
-    one plate, 2026-12-24): `tools/penguins_allen_file.py <his file>` puts the current shapes in it, all PLA.
+    tie, or `pink`, with a scarf and a snowflake): first try stopped 2026-12-24 (By object, no prime tower: bad tie). His
+    own file with his colors: `tools/penguins_allen_file.py <his file>` puts the current shapes in it, all PLA, a plate
+    per penguin with the tower; not reprinted.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
   (tested on the Taipei stand). His LED tea lights: 35.7 mm across, 33.3 mm tall to the flame tip. His remote: 84.4 x
