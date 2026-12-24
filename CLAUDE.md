@@ -151,6 +151,8 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   - Small colored pieces on a round body: a plug 2.5 mm deep that is wider inside than on the surface (`root` in
     `business_penguin.py`), with as many walls as the plug is deep. In a file Allen sends back, check every part's spool:
     PETG does not stick to PLA.
+  - Many colors need the prime tower, and Bambu Studio leaves it out (box still ticked) when **Print sequence** is **By
+    object** (Allen's penguins, 2026-12-24). For fewer color changes, tell him a plate per piece, By layer, never By object.
   - Hollow lamp shells: ceilings at 45 degrees, 8 walls so no infill shows in the ledges, windows to a 0.45 mm skin in
     white PLA, the floor open in the middle.
   - My print-time guesses run low (Cathedral tower: I guessed 8-10 h, Bambu Studio said 22 h). Slice with PrusaSlicer

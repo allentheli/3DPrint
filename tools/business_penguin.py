@@ -327,6 +327,8 @@ standing. No supports.
 3. Check these in the object's settings: **Layer height** {LAYER} mm, **Wall loops** {WALLS}, **Wall generator** Arachne,
    **Sparse infill density** 15%, **Enable support** off.
 4. Every spool must be **PLA**. PETG does not stick to PLA: a PETG eye or tie would come off. Plate: textured PEI.
+   Keep **Prime tower** on and **Print sequence** on **By layer** (both in the **Others** tab): By object leaves the tower
+   out even with its box ticked. For one penguin at a time, give each its own plate.
 5. Time: {time}about {ck['changes']} color changes at
    maybe 1.5 minutes each: roughly {total:.0f} h in all (my guess; Bambu Studio's number after slicing is the real one).
    A second one of the same penguin on the plate adds no color changes, only its own printing time.

@@ -569,7 +569,8 @@ per model and points here. Read a model's entry before changing it, and add to i
   the pink one had also lost its print settings (2 walls, Classic). `python -I tools/penguins_allen_file.py <his file>`
   puts the current shapes in his file and does both fixes (`output/penguins-allen-colors.3mf`). Sliced here with every
   part its own color: the small parts print 94-100% solid. Now 58 min and 18 g each, and with his colors 217 (business)
-  and 204 (pink) color changes one at a time, 517 when both print together on one plate.
+  and 204 (pink) color changes one at a time, 517 when both print together on one plate. Allen started a print that day
+  with Print sequence on By object, which left the prime tower out; how it came out is not known yet.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
