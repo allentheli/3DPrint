@@ -11,7 +11,7 @@ printer settings stay, and fixes two things:
   tie came out "all messed up"). One penguin at a time also needs about 100 fewer color changes. `--one-plate` keeps
   his layout.
 
-    python -I tools/penguins_allen_file.py <his .3mf> [--one-plate] [--out output/penguins-2-plates.3mf]
+    python -I tools/penguins_allen_file.py <his .3mf> [--one-plate] [--out output/penguins-smooth-top.3mf]
 """
 
 from __future__ import annotations
@@ -93,6 +93,21 @@ def splice(files: dict[str, bytes]) -> tuple[dict[str, bytes], list[str]]:
     return files, log
 
 
+# The dome's top in thinner layers, only above the last small color, so it adds no color changes (Allen, 2026-12-24:
+# "make the top smoother since its a dome?"): Bambu Studio's Height range Modifier, in mm from the plate.
+SMOOTH = {"business": (31, 40), "pink": (36, 40)}
+SMOOTH_LAYER = 0.08
+RANGES = "Metadata/layer_config_ranges.xml"
+
+
+def smooth_top(files: dict[str, bytes]) -> dict[str, bytes]:
+    names = re.findall(r'<object id="\d+">\s*<metadata key="name" value="(\w+)-penguin"/>', files["Metadata/model_settings.config"].decode())
+    rows = "".join(f'  <object id="{i + 1}">\n   <range min_z="{SMOOTH[w][0]}" max_z="{SMOOTH[w][1]}">\n'
+                   f'    <option opt_key="extruder">0</option>\n    <option opt_key="layer_height">{SMOOTH_LAYER}</option>\n'
+                   "   </range>\n  </object>\n" for i, w in enumerate(names))
+    return {**files, RANGES: f'<?xml version="1.0" encoding="utf-8"?>\n<objects>\n{rows}</objects>\n'.encode()}
+
+
 SPOT = (150.0, 115.0)            # the penguin's middle on its plate: in front of his prime tower (125-184 x 163-221)
 
 
@@ -170,10 +185,10 @@ def main() -> None:
     ap.add_argument("--one-plate", action="store_true", help="keep his layout, both penguins on one plate")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args()
-    a.out = a.out or ROOT / "output" / ("penguins-allen-colors.3mf" if a.one_plate else "penguins-2-plates.3mf")
+    a.out = a.out or ROOT / "output" / ("penguins-allen-colors.3mf" if a.one_plate else "penguins-smooth-top.3mf")
     files, log = splice(read_zip(a.project))
     if not a.one_plate:
-        files = two_plates(files)
+        files = smooth_top(two_plates(files))
     a.out.parent.mkdir(parents=True, exist_ok=True)
     write_zip(files, a.out)
     check(a.out, 1 if a.one_plate else 2)

@@ -572,8 +572,11 @@ per model and points here. Read a model's entry before changing it, and add to i
   and 204 (pink) color changes one at a time, 517 when both print together on one plate. Allen started a print that day
   with Print sequence on By object, which left the prime tower out; he stopped it: "the print was bad ... the tie is all
   messed up" (not known which file, or whether its tie was PETG). A layer of the tie needs only about 2.5 mm3 of black,
-  his profile primes 30 mm3 after each change. `penguins_allen_file.py` now writes `output/penguins-2-plates.3mf`: a plate
-  per penguin, By layer, tower on (`--one-plate` keeps his layout). Not printed yet.
+  his profile primes 30 mm3 after each change. `penguins_allen_file.py` now writes `output/penguins-smooth-top.3mf`: a plate
+  per penguin, By layer, tower on (`--one-plate` keeps his layout), and the dome's top in 0.08 mm layers (Allen: "should we
+  do adaptive layer? make the top smoother since its a dome?") through a height range: 31-40 mm business, 36-40 mm pink,
+  above the last small color, so no more color changes (+9 and +4 min). Adaptive layers change the tie and face too, and
+  0.08 mm everywhere would double the color changes. Not printed yet.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
