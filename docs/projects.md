@@ -560,6 +560,16 @@ per model and points here. Read a model's entry before changing it, and add to i
   163 (business) or 190 (pink) color changes (about 5 and 6 h, a guess). Five colors each; with 4 slots, the business tie
   and cheeks can share a slot with a pause (not tried), the pink one's scarf and cheeks can be the head's pink. The gold
   plush was not asked for. The characters belong to their maker: gifts only, not for MakerWorld. Not printed.
+  (4) 2026-12-24, Allen sent the file back with his colors (`business-penguin.3mf`, both penguins on one plate): "I am
+  concerned that the snow flag, eyes, cheek, face etc.. those r not deep enough into the print that they may fall off", and
+  "it should all be PLA". The snowflake was 0.8 mm deep, tie and cheeks 0.9, face 1.3 (eyes and beak 3.3). Now each is a
+  plug 2.5 mm deep and 0.4-0.7 mm wider all round from 1.1 mm down, so the color around it holds it in; the feet have a
+  hidden heel 5.8 mm in; 6 walls (2.5 mm) instead of 4. The outside did not change. In his file the business tie and the
+  pink eyes and feet were on black PETG (filament 4), which does not stick to PLA: moved to his black PLA (filament 8);
+  the pink one had also lost its print settings (2 walls, Classic). `python -I tools/penguins_allen_file.py <his file>`
+  puts the current shapes in his file and does both fixes (`output/penguins-allen-colors.3mf`). Sliced here with every
+  part its own color: the small parts print 94-100% solid. Now 58 min and 18 g each, and with his colors 217 (business)
+  and 204 (pink) color changes one at a time, 517 when both print together on one plate.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:

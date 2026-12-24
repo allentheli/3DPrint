@@ -132,7 +132,8 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   - Trimmer tip drying stand (`tools/trimmer_stand.py`): not printed.
   - Paint palette for a friend (`tools/paint_palette.py`, twist-lock lid): not printed.
   - Penguin keychains for a friend (`tools/business_penguin.py`, from photos of the friend's plushes; `--who business`, gray with a
-    tie, or `pink`, with a scarf and a snowflake): not printed.
+    tie, or `pink`, with a scarf and a snowflake): not printed. His own file with his colors (both on
+    one plate, 2026-12-24): `tools/penguins_allen_file.py <his file>` puts the current shapes in it, all PLA.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
   (tested on the Taipei stand). His LED tea lights: 35.7 mm across, 33.3 mm tall to the flame tip. His remote: 84.4 x
@@ -147,6 +148,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   - Words and pictures in a second color: build them in, inlaid flush (letters 6 mm deep on stands, 0.6 mm in lids
     printed face down); raised letters on a piece printed upside down start in the air and tear off. Arachne walls
     for anything thin.
+  - Small colored pieces on a round body: a plug 2.5 mm deep that is wider inside than on the surface (`root` in
+    `business_penguin.py`), with as many walls as the plug is deep. In a file Allen sends back, check every part's spool:
+    PETG does not stick to PLA.
   - Hollow lamp shells: ceilings at 45 degrees, 8 walls so no infill shows in the ledges, windows to a 0.45 mm skin in
     white PLA, the floor open in the middle.
   - My print-time guesses run low (Cathedral tower: I guessed 8-10 h, Bambu Studio said 22 h). Slice with PrusaSlicer

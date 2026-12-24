@@ -38,8 +38,13 @@ SIZE = 38.0                      # its width in mm
 TOP, LOW = 2.0, -4.5             # the body is a capsule: straight sides between these heights, a dome above, one below
 FLOOR = LOW - R * math.sin(math.radians(48))
 HOOD = 2.6                       # the belly ends and the dark hood starts at this height: one level line all round
-SKIN = 1.4                       # how deep the face's white goes
+# Allen, 2026-12-24: "those r not deep enough into the print that they may fall off". Every small color is a plug: as
+# drawn on the skin, then from COVER below it wider all round, down to DEEP, so the color around it holds it in.
+COVER, DEEP = 1.15, 2.65
+WALLS = 6                        # 2.5 mm of solid walls: as deep as the plugs, so nothing starts over the infill
 LAYER = 0.16
+SETTINGS = {"layer_height": str(LAYER), "wall_loops": str(WALLS), "wall_generator": "arachne",
+            "sparse_infill_density": "15%", "enable_support": "0"}
 HOLE, HOLE_WALL = 4.5, 2.5       # config.yaml: keyring_hole_diameter (tested 2026-11-11), keyring_hole_min_wall
 
 # For each penguin: part -> (mock-up color, filament number), and what each filament is.
@@ -111,14 +116,21 @@ def front(cs: CS) -> M:
     return cs.extrude(60.0)
 
 
-def raised(cs: CS, height: float, depth: float, slope: float = 1.0, n: int = 10, azimuth: float = 0.0,
-           skin=None) -> M:
-    """`cs` laid on the body: `depth` mm into it, `height` mm proud, its edges sloping in (1: at 45 degrees). `azimuth`
-    turns it round the body from the front; `skin(d)` is another surface to lie on, `d` mm out."""
+def root(cs: CS, wider: float = 0.7, turn=(0.0, 0.0, 0.0), skin=None, cover: float = COVER, deep: float = DEEP) -> M:
+    """The hidden part of `cs`: `wider` all round than what shows, from `cover` to `deep` mm under the skin."""
     skin = skin or chick
-    under = skin(-depth)
+    return (front(cs.offset(wider, ROUND)).rotate(list(turn)) ^ skin(-cover)) - skin(-deep)
+
+
+def raised(cs: CS, height: float, slope: float = 1.0, n: int = 10, azimuth: float = 0.0, skin=None,
+           cover: float = COVER, deep: float = DEEP) -> M:
+    """`cs` laid on the body: `height` mm proud, its edges sloping in (1: at 45 degrees), rooted `deep` mm into it.
+    `azimuth` turns it round the body from the front; `skin(d)` is another surface to lie on, `d` mm out."""
+    skin = skin or chick
+    under = skin(-deep)
     layer = lambda i: front(cs.offset(-slope * height * i / n, ROUND)).rotate([0, azimuth, 0])
-    return union([(layer(i) ^ skin(height * (i + 1) / n)) - under for i in range(n)])
+    return union([(layer(i) ^ skin(height * (i + 1) / n)) - under for i in range(n)]
+                 + [root(cs, 0.7, (0, azimuth, 0), skin, cover, deep)])
 
 
 def cap(x: float, y: float, rx: float, ry: float, height: float, lean: float = 0.0) -> M:
@@ -144,12 +156,15 @@ def face_shape() -> CS:
 
 
 def foot(side: int, height: float = 3.2, n: int = 20) -> M:
-    """A flat little foot on the floor, three toes forward, its top rounded over."""
+    """A flat little foot on the floor, three toes forward, its top rounded over. Inside the body it has a wider heel
+    that does not show, under the skin and off the floor."""
     toes = [ellipse(dx, dz, 1.6, 1.8) for dx, dz in ((-2.6, 3.2), (0.0, 4.0), (2.6, 3.2))]
     s = CS.batch_boolean([ellipse(0, 0, 4.1, 4.2)] + toes, m3d.OpType.Add).offset(-0.3, ROUND).offset(0.3, ROUND)
     s = s.rotate(-side * 12.0).translate([side * 6.9, 14.0]).mirror([0, 1])
     steps = [(2.2 * (1 - math.sqrt(1 - (i / n) ** 2)), height * (i + 1) / n) for i in range(n)]
-    return union([s.offset(-inset, ROUND).extrude(h) for inset, h in steps]).rotate([-90, 0, 0]).translate([0, FLOOR, 0])
+    stand = lambda m: m.rotate([-90, 0, 0]).translate([0, FLOOR, 0])
+    heel = stand(ellipse(side * 6.6, -9.6, 4.9, 3.0).extrude(2.6).translate([0, 0, 1.0])) ^ chick(-COVER)
+    return union([stand(s.offset(-inset, ROUND).extrude(h)) for inset, h in steps] + [heel])
 
 
 def arm(side: int, who: str = "business", grow: float = 0.0) -> M:
@@ -172,7 +187,7 @@ def tie() -> M:
     y = HOOD - 1.3
     knot = rounded([(-2.8, y), (2.8, y), (1.8, y - 2.9), (-1.8, y - 2.9)], 0.3)
     blade = rounded([(-1.6, y - 2.4), (1.6, y - 2.4), (3.2, y - 9.4), (0, y - 12.2), (-3.2, y - 9.4)], 0.3)
-    return union([raised(blade, 0.6, 0.9), raised(knot, 1.0, 0.9, 0.55)])
+    return union([raised(blade, 0.6), raised(knot, 1.0, 0.55)])
 
 
 SCARF = (-2.3, HOOD)             # its bottom and top; the body is scarf-colored all through there (fewer color changes)
@@ -188,9 +203,10 @@ def scarf() -> M:
     bulge = [(R + out * math.sin(math.pi * k / n) ** 0.6 - 0.1, lo + (hi - lo) * k / n) for k in range(n + 1)]
     band = poly([(0, lo)] + bulge + [(0, hi)]).revolve(256).rotate([-90, 0, 0])
     fan = poly([(0.4, 1.1), (6.4, 2.9), (5.9, 1.2), (6.6, 0.2), (6.0, -1.5), (0.4, -0.5)])
-    fan = raised(fan.offset(0.2, ROUND), 0.8, 0.8, 1.0, azimuth=KNOT, skin=lambda d: chick(out + d))
+    fan = raised(fan.offset(0.2, ROUND), 0.8, azimuth=KNOT, skin=lambda d: chick(out + d))
     tail = poly([(-1.2, 0.6), (1.5, 0.6), (4.6, -6.3), (3.2, -6.0), (2.5, -7.6), (1.4, -6.5), (0.2, -7.4)])
-    tail = raised(tail.offset(0.2, ROUND), 0.8, 0.8, 1.0, azimuth=KNOT, skin=lambda d: chick(d) + arm(1, "pink", d))
+    tail = raised(tail.offset(0.2, ROUND), 0.8, azimuth=KNOT, skin=lambda d: chick(d) + arm(1, "pink", d),
+                  cover=0.9, deep=1.9)                              # the arm under it is only 2.3 thick
     knot = M.sphere(1.0, 64).scale([1.5, 1.9, 1.5]).translate([0, 0.3, R + out - 0.1]).rotate([0, KNOT, 0])
     return union([band, fan, tail, knot])
 
@@ -205,7 +221,8 @@ def snowflake() -> M:
     flake = CS.batch_boolean([ray.rotate(60 * k + 12) for k in range(6)], m3d.OpType.Add)
     _, pitch, yaw = on_skin(-13.2, 15.0)
     lay = lambda d: front(flake.offset(-0.35 * d, ROUND)).rotate([pitch, yaw, 0])
-    return union([(lay(d) ^ chick(0.3 + d * 0.5)) - chick(-0.8) for d in (0.0, 0.3, 0.6)])
+    return union([(lay(d) ^ chick(0.3 + d * 0.5)) - chick(-DEEP) for d in (0.0, 0.3, 0.6)]
+                 + [root(flake, 0.6, (pitch, yaw, 0))])
 
 
 def build(who: str = "business", size: float = SIZE) -> tuple[dict[str, M], M]:
@@ -214,14 +231,15 @@ def build(who: str = "business", size: float = SIZE) -> tuple[dict[str, M], M]:
     base = chick().trim_by_plane([0, 1, 0], FLOOR)
     # The body is split, never rebuilt, so the colors meet on one clean line.
     head, belly = base.split_by_plane([0, 1, 0], HOOD)
-    face, head = head.split(front(face_shape()) - chick(-SKIN))
-    cheeks, face = face.split(union([front(ellipse(s * 11.3, HOOD + 1.75, 1.8, 1.15, -s * 8)) for s in (-1, 1)]) - chick(-1.0))
+    plug = lambda cs, wider: (front(cs) - chick(-DEEP)) + root(cs, wider)
+    face, head = head.split(plug(face_shape(), 0.7))
+    cheeks, face = face.split(union([plug(ellipse(s * 11.3, HOOD + 1.75, 1.8, 1.15, -s * 8), 0.4) for s in (-1, 1)]))
     arms = union([arm(-1, who), arm(1, who)])
     if who == "pink":                                               # they come out from under the scarf
         arms = arms.trim_by_plane([0, -1, 0], -(SCARF[0] + 0.7))
     # What is in front wins. The arms and the loop are one piece with the color they grow from.
     order = [("body", belly + arms), ("hood", head + ring_loop(scale)), ("face", face), ("cheeks", cheeks),
-             ("beak", cap(0, BEAK_AT, 3.3, 2.35, 1.6)),
+             ("beak", cap(0, BEAK_AT, 3.3, 2.35, 1.6) + root(ellipse(0, BEAK_AT, 3.3, 2.35), 0.7)),
              ("eyes", union([cap(s * EYE, EYES_AT, 1.4, 1.5, 0.65) for s in (-1, 1)])),
              ("feet", union([foot(-1), foot(1)]))]
     order += [("tie", tie())] if who == "business" else [("snowflake", snowflake()), ("scarf", scarf())]
@@ -306,9 +324,9 @@ standing. No supports.
 | --- | --- | --- |
 {rows}
 
-3. Check these in the object's settings: **Layer height** {LAYER} mm, **Wall loops** 4, **Wall generator** Arachne,
+3. Check these in the object's settings: **Layer height** {LAYER} mm, **Wall loops** {WALLS}, **Wall generator** Arachne,
    **Sparse infill density** 15%, **Enable support** off.
-4. Plate: textured PEI, as usual for PLA.
+4. Every spool must be **PLA**. PETG does not stick to PLA: a PETG eye or tie would come off. Plate: textured PEI.
 5. Time: {time}about {ck['changes']} color changes at
    maybe 1.5 minutes each: roughly {total:.0f} h in all (my guess; Bambu Studio's number after slicing is the real one).
    A second one of the same penguin on the plate adds no color changes, only its own printing time.
@@ -338,10 +356,8 @@ def make(who: str, a) -> None:
     import bambu_project as BP
     b = whole.bounding_box()
     shift = [BP.BED / 2 - (b[0] + b[3]) / 2, BP.BED / 2 - (b[1] + b[4]) / 2, 0]
-    settings = {"layer_height": str(LAYER), "wall_loops": "4", "wall_generator": "arachne", "sparse_infill_density": "15%",
-                "enable_support": "0"}
     placed = {k: p.translate(shift) for k, p in printed.items()}
-    path = BP.write_project([dict(name=f"{who}-penguin", plate=1, settings=settings,
+    path = BP.write_project([dict(name=f"{who}-penguin", plate=1, settings=SETTINGS,
                                   parts=[(k, p, fil[k]) for k, p in placed.items()])],
                             [f"{who} penguin"], out / f"{who}-penguin.3mf", a.template)
     import taipei101_allen_file as A
