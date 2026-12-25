@@ -336,7 +336,7 @@ standing. No supports.
 
 **Only 4 AMS slots free?** {FOUR_SLOTS[who].format(pause=ck['last_layer'][4] + 1)}
 
-Not printed yet. The character belongs to its maker: fine as a gift, not for MakerWorld.
+Both penguins printed well (2026-12-25). The character belongs to its maker: fine as a gift, not for MakerWorld.
 """)
 
 

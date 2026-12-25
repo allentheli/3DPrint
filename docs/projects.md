@@ -576,7 +576,10 @@ per model and points here. Read a model's entry before changing it, and add to i
   per penguin, By layer, tower on (`--one-plate` keeps his layout), and the dome's top in 0.08 mm layers (Allen: "should we
   do adaptive layer? make the top smoother since its a dome?") through a height range: 31-40 mm business, 36-40 mm pink,
   above the last small color, so no more color changes (+9 and +4 min). Adaptive layers change the tie and face too, and
-  0.08 mm everywhere would double the color changes. Not printed yet.
+  0.08 mm everywhere would double the color changes. 2026-12-25, Allen: "they both printed well, I want to publish both of
+  them separately, give me the associated files". Not packed for publishing: the plush is almost surely Koupen-chan (by the
+  illustrator Rurutea; the card in its hand says HANAMARU), sold as licensed goods, and MakerWorld takes down copies of
+  other people's characters. Offered instead: two penguins of our own design on the same body, plugs and settings.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
