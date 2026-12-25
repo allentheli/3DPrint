@@ -579,7 +579,7 @@ per model and points here. Read a model's entry before changing it, and add to i
   0.08 mm everywhere would double the color changes. 2026-12-25, Allen: "they both printed well, I want to publish both of
   them separately, give me the associated files". Not packed for publishing: the plush is almost surely Koupen-chan (by the
   illustrator Rurutea; the card in its hand says HANAMARU), sold as licensed goods, and MakerWorld takes down copies of
-  other people's characters. Offered instead: two penguins of our own design on the same body, plugs and settings.
+  other people's characters. Offered instead: two penguins of our own design on the same body, plugs and settings; Allen: "nvm then". Done.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
