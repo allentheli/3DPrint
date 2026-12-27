@@ -63,6 +63,14 @@ def load(path: Path) -> tuple[M, str, float, float]:
     return solid(v + [0, 0, lift], t), name, scale, lift
 
 
+def one_solid(s: M, name: str) -> M:
+    """The piece without the crumbs of no volume that version 3 of manifold3d leaves on a cut; anything bigger stops."""
+    parts = sorted(s.decompose(), key=lambda p: p.volume(), reverse=True)
+    if sum(abs(p.volume()) for p in parts[1:]) > 0.001:
+        raise SystemExit(f"{name} is in {len(parts)} pieces")
+    return parts[0]
+
+
 def upright_disc(r: float, y0: float, y1: float) -> M:
     return M.cylinder(y1 - y0, r, r, 256).rotate([-90, 0, 0]).translate([DISC[0], y0, DISC[1]])
 
@@ -143,14 +151,11 @@ def main() -> None:
     import bambu_project as BP
 
     goat, mesh_name, scale, lift = load(a.goat)
-    fixed = fix_character(goat)
+    fixed = one_solid(fix_character(goat), "goat")
     with ThreadPoolExecutor(2) as pool:             # 0.01 mm: invisible, and half the triangles for Bambu Studio
-        hs = dict(zip(("front", "back"), pool.map(lambda h: h.simplify(0.01), halves(fixed).values())))
+        hs = dict(zip(("front", "back"), pool.map(lambda h: one_solid(h.simplify(0.01), "half"), halves(fixed).values())))
     for name, s in dict(hs, one_piece=fixed).items():
-        n = len(s.decompose())
-        print(f"{name}: {n} solid, {s.volume() / 1000:.1f} cm3, {s.num_tri()} triangles")
-        if n != 1:
-            raise SystemExit(f"{name} is in {n} pieces")
+        print(f"{name}: one solid, {s.volume() / 1000:.1f} cm3, {s.num_tri()} triangles")
     objects = []
     for name, cx in (("front", 76.0), ("back", 180.0)):
         b = hs[name].bounding_box()
