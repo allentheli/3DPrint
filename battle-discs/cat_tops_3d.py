@@ -289,7 +289,7 @@ def cs_of(mask: np.ndarray, grow: float = 0.0) -> CS:
         loops.append(np.c_[(ct[:, 0] - c) / px, (c - ct[:, 1]) / px])
     if not loops:
         return CS()
-    cs = CS.even_odd(loops)
+    cs = CS.even_odd(loops) if hasattr(CS, "even_odd") else CS(loops, m3d.FillRule.EvenOdd)   # manifold3d 4 / 3
     # the contour runs through the edge pixels' centres: half a pixel out to the pixels' edge, then `grow`
     return cs.offset(0.5 / px + grow, m3d.JoinType.Round)
 

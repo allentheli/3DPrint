@@ -354,7 +354,8 @@ def _flatten(path: MplPath, steps: int = 16) -> list[np.ndarray]:
 def id_shape(text: str) -> m3d.CrossSection:
     """The ID as a flat shape ID_HEIGHT tall, centred on the origin, reading left to right seen from above."""
     tp = TextPath((0, 0), text, size=10, prop=font_manager.FontProperties(fname=_font_file()))
-    cs = m3d.CrossSection.even_odd(_flatten(tp))
+    loops, CS = _flatten(tp), m3d.CrossSection       # manifold3d 4 has even_odd, 3 has FillRule
+    cs = CS.even_odd(loops) if hasattr(CS, "even_odd") else CS(loops, m3d.FillRule.EvenOdd)
     x0, y0, x1, y1 = cs.bounds()
     k = ID_HEIGHT / (y1 - y0)
     return cs.translate((-(x0 + x1) / 2, -(y0 + y1) / 2)).scale((k, k))

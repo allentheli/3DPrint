@@ -683,6 +683,9 @@ of the prime tower. Lid 66 g, art 1.2 g, box 91 g at full density (the slicer's 
 Note for later sessions: this container has manifold3d 4.0, which dropped `m3d.FillRule` (now `CrossSection.even_odd`
 and friends); `taipei101_gift_box.text_cs` and several lamp and landmark tools still use `FillRule`, so they fail here.
 `box_lid.py` has its own copy of `text_cs` that works with both.
+2026-12-27: the project now holds `manifold3d` below 4 (`requirements.txt`), so the two `even_odd` calls here also work
+on version 3. On version 3 every test passes except two old test sets that do not rebuild cleanly (job 2: the ramp piece's
+measuring stops; job 3: C5b comes out in slivers); both are printed already, and both build on 4.0.
 
 ## 2026-12-14: the MakerWorld file and the game manual
 
