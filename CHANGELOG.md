@@ -1,5 +1,9 @@
 # Changelog
 
+## Lucky goat: the character reads right on both sides, no supports (2026-12-27)
+
+- `tools/lucky_goat.py` turns Allen's downloaded goat into two halves that print flat with no supports, with 福 the right way round on the back too, and also writes the designer's one-piece file with only the character changed.
+
 ## Housekeeping: shorter notes, picture helpers saved (2026-12-08)
 
 - `CLAUDE.md` is down from 96 KB to about 40 KB: the long histories of the models that are not cards moved word for word to `docs/projects.md`; `CLAUDE.md` keeps a one-line status for each, the shared lamp numbers and the lessons from the printed models.

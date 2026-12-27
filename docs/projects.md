@@ -545,3 +545,16 @@ per model and points here. Read a model's entry before changing it, and add to i
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
   11 mm), a raised heart in the middle, a raised border; raised parts are separate parts (one color change). A cone
   mount (tree tips 9-26 mm) prints standing beside it; the star's tab is glued into its slot. Not printed yet.
+- **Lucky goat (2026-12-27, Allen's MakerWorld download 福气大羊 by Angus162, Standard Digital File License, never in git):**
+  Allen: "the chinese character fortune is backwards on one side, I want to change that so it reads right from both side
+  ... support is hard to remove, can u modify it so it would be easier?" `python -I tools/lucky_goat.py <goat .3mf>
+  [--template <his X2D .3mf>]` writes `output/lucky-goat/`. 83 x 43 x 100 mm. The back was the front's mirror image: the
+  front's round floor and 福 (31.3 mm across) are turned round and set into the back; nothing outside that disc changed.
+  `goat-two-halves.3mf`: cut down the middle, both halves flat on the cut face, picture up, no supports (standing, about 15
+  spots start in the air, six inside the 12 mm deep openings). A web hidden between the two ears carries the ear over the
+  gap behind the head; five 2.1 mm holes, 3.5 deep, take 6 mm pieces of 1.75 mm filament to line the halves up (untested);
+  then super glue. 0.16 mm, 2 walls, 15% infill, 5 mm brim. PrusaSlicer: 3 h 45 min, 49 g, no supports; the original
+  4 h 13 min, 58 g, 19 g of it supports. `goat-one-piece.3mf`: his file with only the character changed, the designer's
+  settings and supports. First try left a sliver of the old character at the disc's edge (one stroke reaches 15.59 mm of
+  the 16 mm floor): the swapped disc is now 15.65. The file carries the designer's A1 printer settings (no X2D template in
+  that session), so he picks his printer after opening. Not opened in Bambu Studio here; not printed.
