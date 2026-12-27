@@ -1,5 +1,9 @@
 # Changelog
 
+## Lucky goat: the character reads right on both sides, no supports (2026-12-27)
+
+- `tools/lucky_goat.py` turns Allen's downloaded goat into two halves that print flat with no supports, with 福 the right way round on the back too, and also writes the designer's one-piece file with only the character changed.
+
 ## Pop lids: a soda lid that goes on a real cup (2026-12-09)
 
 - New design `soda-cup` in `tools/pop_lid.py` (`--cup <mm across the top> --cup-rim <mm rolled edge>`): the soda lid with a channel under its raised rim that the cup's rim snaps into, six small bumps holding it on. A fit ring (`pop-cup-ring.3mf`, only the lid's edge) to try on the cup first, and `on-a-cup.png`. Sized for a 90 mm cup until Allen measures his. Not printed.
