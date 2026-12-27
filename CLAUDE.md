@@ -131,6 +131,13 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     (`docs/makerworld/`), to publish after his print.
   - Trimmer tip drying stand (`tools/trimmer_stand.py`): not printed.
   - Paint palette for a friend (`tools/paint_palette.py`, twist-lock lid): not printed.
+  - Pop lids (`tools/pop_lid.py`): cup-lid fidget toys whose buttons click down and stay (the click of the bubble
+    toy he uploaded); five designs shown to him 2026-12-08 (soda, smiley, ladybug, cookie, clock) and a two-button
+    test piece handed over; waiting on his pick and on how the test piece clicks. Not printed. 2026-12-09: `soda-cup`,
+    the soda lid that snaps onto a real cup (`--cup <mm across the top> --cup-rim <mm rolled edge>`), shown for a 90 mm
+    cup with a fit ring; waiting on his cup's two measurements (90 and 3 mm are my guess, not his cup).
+  - Lucky goat (`tools/lucky_goat.py`, from a download): the back's 福 now reads the right way; two halves that print flat
+    with no supports and are glued, plus the one-piece file; not printed.
   - Penguin keychains for a friend (`tools/business_penguin.py`, from photos of the friend's plushes; `--who business`, gray with a
     tie, or `pink`, with a scarf and a snowflake): both printed well (2026-12-25; the first try, By object with no
     prime tower, had a bad tie). His own file with his colors: `tools/penguins_allen_file.py <his file>`. Almost surely
