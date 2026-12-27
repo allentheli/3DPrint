@@ -21,6 +21,11 @@ the taipei 101"): its 2-plate project as is, with the page title and print profi
 (`docs/makerworld/cathedral-of-learning-lamp.txt`) and the assembly pictures, into `output/makerworld-cathedral/`:
 
     python -I tools/makerworld_pack.py --model cathedral
+
+Flick Clash 彈指之鬥 the same way, from `battle-discs/makerworld_set.py`'s 4-plate file and pictures (text
+`docs/makerworld/flick-clash.txt`), into `output/makerworld-flick-clash/`:
+
+    python -I tools/makerworld_pack.py --model flick-clash
 """
 
 from __future__ import annotations
@@ -38,6 +43,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import bambu_project  # noqa: E402
 CATHEDRAL = ROOT / "output/cathedral-of-learning-lamp"
+FLICK = ROOT / "output/battle-discs/makerworld"
 MODELS = {
     "taipei101": dict(
         text=ROOT / "docs/makerworld/taipei101-lamp.txt",
@@ -57,6 +63,19 @@ MODELS = {
         extras=[CATHEDRAL / n for n in ("how-it-goes-together.png", "side-wings-how-they-fit.png",
                                         "cathedral-lamp-mockup.png")],
         out=ROOT / "output/makerworld-cathedral",
+        old=()),
+    # Flick Clash (Allen, 2026-12-14: "publish it on makerworld. Organize it into 4 plates"): battle-discs/makerworld_set.py
+    # writes the 4-plate file and the pictures.
+    "flick-clash": dict(
+        text=ROOT / "docs/makerworld/flick-clash.txt",
+        sources=[FLICK / "flick-clash.3mf"],
+        plates=None,
+        profile_file="flick-clash.3mf",
+        extras=[FLICK / n for n in ("teams.png", "which-base.png", "box.png")]
+        + [ROOT / "output/battle-discs/manual/flick-clash-manual.pdf"],          # battle-discs/manual.py
+        # From Allen's own photo (not in git): copied when present (battle-discs/as_printed_photo.py).
+        optional=[FLICK / n for n in ("printed-then-coloured.png", "teams-as-printed.jpg", "flick-clash-play.gif")],
+        out=ROOT / "output/makerworld-flick-clash",
         old=()),
 }
 
@@ -119,6 +138,11 @@ def main() -> None:
     print(f"{name}: profile '{p['Name']}'" + (f"; plates {', '.join(m['plates'])}" if m["plates"] else ""))
     for src in m["extras"]:
         shutil.copy2(src, out / src.name)
+    for src in m.get("optional", ()):
+        if src.exists():
+            shutil.copy2(src, out / src.name)
+        else:
+            print(f"not included (made from Allen's photo; see CLAUDE.md): {src.name}")
     shutil.copy2(m["text"], out / "makerworld-description.txt")
     print(f"wrote {out}")
 

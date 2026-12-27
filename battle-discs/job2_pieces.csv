@@ -1,0 +1,27 @@
+part,label,kind,thickness_mm,plate_edge,band,extras,id_faces,dot,plate,print,expected_mass_g,tests
+B1,B1,band,2.8,0.6x0.6,1.2x5,,both,yes,1,solid,3.7-3.9,Band grid
+B2,B2,band,2.8,0.6x0.6,1.2x8,,both,yes,1,solid,3.7-3.9,Band grid
+B3,B3,band,3.4,0.6x0.6,1.8x5,,both,yes,1,solid,4.0-4.6,Band grid
+B4,B4,band,3.4,0.6x0.6,1.8x8,,both,yes,1,solid,4.0-4.6,Band grid
+B5,B5,band,3.4,0.6x0.6,1.8x11,,both,yes,1,solid,4.0-4.6,Band grid
+B6,B6,band,4.2,0.6x0.6,2.6x5,,both,yes,1,solid,4.7-5.6,Band grid
+B7,B7,band,4.2,0.6x0.6,2.6x8,,both,yes,1,solid,4.7-5.6,Band grid
+B8,B8,band,4.2,0.6x0.6,2.6x11,,both,yes,1,solid,4.7-5.6,Band grid
+B9,B9,band,3.4,0.6x0.6,arc 1.8x8,,both,yes,1,solid,,"B4 with the band as a circular arc, leaving the face smoothly"
+B10,B10,band,3.4,0.6x0.6,1.8x8,pocket 18x2.2,plate,yes,1,solid,3.6,B4 with a weight-cutting pocket in the upper face
+B11,B11,band,4.2,0.6x0.6,2.6x8,pocket 18x3.0,plate,yes,1,solid,4.2,B7 with a weight-cutting pocket in the upper face
+B12,B12,ramp,3.4,0.6x0.6,ramp 1.8x10,arrow,both,yes,1,solid,,"Tail ramp: 0.6x0.6 edge both faces, then one flat ramp at the tail (+x); arrows point away from the tail"
+B13,B13,saucer,1.4,,,flat 17.5; rim-lift 2.5,both,yes,1,solid,,"Thin saucer: shell, flat centre down, rises at 45 degrees to the rim"
+S1,S1,band,3.4,0.6x0.6,1.8x8,hole 12.0,plate,yes,1,solid,3.8,Socketed base: B4 with a hexagon hole for the tops' plugs
+TP1,8,tile,1.2,square,,size 20; plug 11.8,plate,no,1,solid,,Fit tile: plug 11.8 across the flats
+TP2,7,tile,1.2,square,,size 20; plug 11.7,plate,no,1,solid,,Fit tile: plug 11.7 across the flats
+TP3,6,tile,1.2,square,,size 20; plug 11.6,plate,no,1,solid,,Fit tile: plug 11.6 across the flats
+TP4,5,tile,1.2,square,,size 20; plug 11.5,plate,no,1,solid,,Fit tile: plug 11.5 across the flats
+C1,C1,top,2.0,,,cap 34; plug 11.7,top,no,2,supports,,"Top: flat with a ledge"
+C2,C2,top,1.2,,,cap 40; dome 4.0; plug 11.7,top,no,2,supports,,"Top: dome to the edge (1.2 at the edge, 4.0 at the centre)"
+C3,C3,top,2.0,,,cap 40; wall 2.5x5.0x120; plug 11.7,top,no,2,supports,,"Top: shield wall, a third of the way round"
+C4,C4,top,2.0,,,cap 34; arms 24; plug 11.7,top,no,2,supports,,"Top: one arm, 4 mm past the base"
+C5,C5,top,2.0,,,cap 34; arms 28; plug 11.7,top,no,2,supports,,"Top: one arm, 8 mm past the base"
+C6,C6,top,2.0,,,cap 34; arms 34; plug 11.7,top,no,2,supports,,"Top: one arm, 14 mm past the base"
+C7,C7,top,2.0,,,cap 34; arms 28 28; plug 11.7,top,no,2,supports,,"Top: wings, two arms on opposite sides, 8 mm past the base"
+B14,B14,band,3.4,0.6x0.6,1.8x8,upside-down,plate,yes,2,supports,4.0-4.6,"B4 the other way up: band face down, printed on supports"

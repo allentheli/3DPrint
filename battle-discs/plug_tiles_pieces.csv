@@ -1,0 +1,5 @@
+part,label,kind,thickness_mm,plate_edge,band,extras,id_faces,dot,plate,print,expected_mass_g,tests
+TP5,85,tile,1.2,square,,size 20; plug 11.85,plate,no,1,solid,,Fit tile: plug 11.85 across the flats
+TP6,90,tile,1.2,square,,size 20; plug 11.90,plate,no,1,solid,,Fit tile: plug 11.90 across the flats
+TP7,95,tile,1.2,square,,size 20; plug 11.95,plate,no,1,solid,,Fit tile: plug 11.95 across the flats
+TP8,12,tile,1.2,square,,size 20; plug 12.00,plate,no,1,solid,,Fit tile: plug 12.00 across the flats (the hole's own size)
