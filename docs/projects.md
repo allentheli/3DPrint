@@ -540,6 +540,46 @@ per model and points here. Read a model's entry before changing it, and add to i
   their picture beside ours (same / changed / left out, the Chinese labels kept), at
   https://claude.ai/artifact/X7ETVNHaFATUJugxftX8BA (Allen shares it; its source is not in git: read it with the Artifact
   tool to change it). Not a copy of TuTu's file: same common idea, different sizes, wells, lock and grip; nothing taken.
+- **Penguin keychains (2026-12-23, Allen, with a photo of a friend's plush penguin hanging on an OFFICE sign: "This is
+  from my friend, I want to make a 3d key chain of that business penguin for him"):** `python -I tools/business_penguin.py
+  [--who business|pink] [--size 38] [--template <his X2D .3mf>]` writes `output/business-penguin/` and
+  `output/pink-penguin/` (`<who>-penguin.3mf`, `PRINT_NOTES.md`, `mockup.glb`, `one-color.obj` for slicing here). How it got
+  here: (1) lying on its back, with the plush's business card and briefcase and a slanted ring tab; Allen: "The key chain
+  hole tab is weird, no brief case or badge, just make two small flappy wings and make it into a sphere with a flatter
+  bottom so it can stand"; (2) a standing ball with wings flapping up; Allen: "Flappy wings down by its side make it more
+  subtle"; then, with a photo of two bigger plushes (a gold one and a pink one), "Kind of the arm like those two, and make
+  the pink one on the right also"; (3) both as 40 mm balls with round arms; Allen: "Should it be more of a short capsule
+  shape than a sphere? The forehead area doesn't seem right?" He was right: on the photos the plushes are 1.0-1.1 times as
+  tall as wide (the ball was 0.87), and the head's color comes down between the eyes as wide as the beak (it was a thin
+  wedge). Now: a short capsule 38 mm wide, 39 mm tall, cut flat at 48 degrees, hood from one level line up, two white domes
+  round the eyes 1.4 mm deep joined under the beak, domed eyes and beak, orange cheeks, feet on the floor, a round ring on top (4.5 mm hole, 2.5 mm wall), two oval
+  mitts 2.3 mm proud on the front of the belly. Business: gray, blue tie. Pink: pale pink body, pink hood, coral scarf 0.7 mm
+  proud, knotted at the viewer's right with its long end over the arm, white snowflake (0.9 mm strokes) on the other side
+  of the head. 38-39 x 39 x 46 mm with the ring. Checked: one solid, no islands, nothing past 55 degrees but the 2.5 mm
+  roof of the ring's hole; stands until tipped 35 degrees. PrusaSlicer 55 min and 15 g each for the printing alone, plus
+  163 (business) or 190 (pink) color changes (about 5 and 6 h, a guess). Five colors each; with 4 slots, the business tie
+  and cheeks can share a slot with a pause (not tried), the pink one's scarf and cheeks can be the head's pink. The gold
+  plush was not asked for. The characters belong to their maker: gifts only, not for MakerWorld. Not printed.
+  (4) 2026-12-24, Allen sent the file back with his colors (`business-penguin.3mf`, both penguins on one plate): "I am
+  concerned that the snow flag, eyes, cheek, face etc.. those r not deep enough into the print that they may fall off", and
+  "it should all be PLA". The snowflake was 0.8 mm deep, tie and cheeks 0.9, face 1.3 (eyes and beak 3.3). Now each is a
+  plug 2.5 mm deep and 0.4-0.7 mm wider all round from 1.1 mm down, so the color around it holds it in; the feet have a
+  hidden heel 5.8 mm in; 6 walls (2.5 mm) instead of 4. The outside did not change. In his file the business tie and the
+  pink eyes and feet were on black PETG (filament 4), which does not stick to PLA: moved to his black PLA (filament 8);
+  the pink one had also lost its print settings (2 walls, Classic). `python -I tools/penguins_allen_file.py <his file>`
+  puts the current shapes in his file and does both fixes (`output/penguins-allen-colors.3mf`). Sliced here with every
+  part its own color: the small parts print 94-100% solid. Now 58 min and 18 g each, and with his colors 217 (business)
+  and 204 (pink) color changes one at a time, 517 when both print together on one plate. Allen started a print that day
+  with Print sequence on By object, which left the prime tower out; he stopped it: "the print was bad ... the tie is all
+  messed up" (not known which file, or whether its tie was PETG). A layer of the tie needs only about 2.5 mm3 of black,
+  his profile primes 30 mm3 after each change. `penguins_allen_file.py` now writes `output/penguins-smooth-top.3mf`: a plate
+  per penguin, By layer, tower on (`--one-plate` keeps his layout), and the dome's top in 0.08 mm layers (Allen: "should we
+  do adaptive layer? make the top smoother since its a dome?") through a height range: 31-40 mm business, 36-40 mm pink,
+  above the last small color, so no more color changes (+9 and +4 min). Adaptive layers change the tie and face too, and
+  0.08 mm everywhere would double the color changes. 2026-12-25, Allen: "they both printed well, I want to publish both of
+  them separately, give me the associated files". Not packed for publishing: the plush is almost surely Koupen-chan (by the
+  illustrator Rurutea; the card in its hand says HANAMARU), sold as licensed goods, and MakerWorld takes down copies of
+  other people's characters. Offered instead: two penguins of our own design on the same body, plugs and settings; Allen: "nvm then". Done.
 - **Star tree topper (2026-11-22, Allen: "Give me a star with names"):** `python tools/star_topper.py Allen Emma
   Madison Alison [--size 176]` writes `output/star-topper/`: a chunky gold star, face-up, one name raised on each
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:

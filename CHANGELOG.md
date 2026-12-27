@@ -1,5 +1,11 @@
 # Changelog
 
+## Penguin keychains (2026-12-23)
+
+- 3D keychains of a friend's plush penguins (`tools/business_penguin.py`): a short capsule 38 mm wide and 39 mm tall (plus the ring) with a flat bottom so it stands, two soft round arms resting on its front, feet, a round ring loop on top. The business one is gray with a blue tie; the pink one has a coral scarf tied at the side and a snowflake on its head. Each prints standing, no supports, five colors, each its own part.
+- The small colors (snowflake, face, cheeks, tie, beak, feet) now go 2.5 mm or more into the body and are wider inside than on the surface, so they cannot fall out (2026-12-24); 6 walls. `tools/penguins_allen_file.py` puts the current shapes into Allen's own file with his colors, everything in PLA, one penguin per plate with the prime tower. Both printed well (2026-12-25).
+- `requirements.txt` keeps `manifold3d` below 4: version 4.0 renamed an option that ten of the model tools use, so they stopped working in a fresh session.
+
 ## Lucky goat: the character reads right on both sides, no supports (2026-12-27)
 
 - `tools/lucky_goat.py` turns Allen's downloaded goat into two halves that print flat with no supports, with 福 the right way round on the back too, and also writes the designer's one-piece file with only the character changed.
