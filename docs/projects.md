@@ -555,3 +555,9 @@ per model and points here. Read a model's entry before changing it, and add to i
   untouched. PrusaSlicer: about 7 h (was 3 h 45 min), 54 g. Finer lines, not none. Offered, not built: the sleeve in two
   halves printed face down and glued (cut near y -4.35, where the back's rounded edge ends; no ceilings, no supports).
   Not printed.
+  Allen (same day): try the 0.08 file first; "make sure they fit well". Fit measured from the models, nothing changed: tray
+  47.0 mm in a 47.6 mm slot (0.3 each side), 0.5 mm up and down, handle meets the rim with 0.6 mm left at the bottom;
+  click bumps stand out 1.0 mm past the slot walls on 1.6 mm spring arms 26 mm long (about 0.4% bend, 1.6 mm of room behind) and
+  sit in the closed pockets with no squeeze; a second pocket pair catches the tray 101.5 mm out. Port in its pocket: 0.2 mm
+  at the tightest (back curve, neck), 0.4-0.6 mm at the plate end, so first-layer bulge is clear; port top to sleeve 0.44 mm,
+  0.19 with the tray pushed up. The port's 0.2 mm is the one to watch. Not tried on real prints.
