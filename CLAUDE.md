@@ -131,6 +131,8 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     (`docs/makerworld/`), to publish after his print.
   - Trimmer tip drying stand (`tools/trimmer_stand.py`): not printed.
   - Paint palette for a friend (`tools/paint_palette.py`, twist-lock lid): not printed.
+  - Chemo port teaching model (Allen's own files): his sleeve reset to 0.08 mm layers; not printed. Two glued halves
+    printed face down offered, not built.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
   (tested on the Taipei stand). His LED tea lights: 35.7 mm across, 33.3 mm tall to the flame tip. His remote: 84.4 x
@@ -149,6 +151,8 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     white PLA, the floor open in the middle.
   - My print-time guesses run low (Cathedral tower: I guessed 8-10 h, Bambu Studio said 22 h). Slice with PrusaSlicer
     here (`apt install prusa-slicer`, Bambu-like speeds) or say "my guess" and let Bambu Studio give the real number.
+  - Layer height that will not change in Bambu Studio: look for a height range in the 3MF
+    (`Metadata/layer_config_ranges.xml`); it wins over the object and the side panel.
   - Downloaded models keep their license (MakerWorld's Standard license is personal printing only), never in git.
     School logos are fine for gifts, not for MakerWorld.
 - **Mock-up pictures:** `node tools/render3d/render.mjs <mockup.glb> <out.png> [az] [el] [w] [h] [focus]` renders a

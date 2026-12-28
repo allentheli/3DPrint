@@ -545,3 +545,13 @@ per model and points here. Read a model's entry before changing it, and add to i
   side arm (top left, top right, bottom left, bottom right, in the order given; Inter Bold, one size, as big as fits:
   11 mm), a raised heart in the middle, a raised border; raised parts are separate parts (one color change). A cone
   mount (tree tips 9-26 mm) prints standing beside it; the star's tab is glued into its slot. Not printed yet.
+- **Chemo port teaching model (2026-12-28, Allen's own design: port 0.08 mm, tray 0.12 mm, sleeve 0.16 mm; "the sleeve
+  came out not very smooth, the layer lines are very obvious"):** the sleeve (52.8 x 18.7 x 130.5 mm, 2.4 mm walls) prints
+  standing, so its big faces are plain vertical walls. Its walls slice solid and even (PrusaSlicer 2.7, about 1% over), so the
+  lines are the 0.16 mm layers themselves. All three files carry a height range (`Metadata/layer_config_ranges.xml`, z 0 to
+  past the top) that fixes the layer height: a PrusaSlicer test asked for 0.08 mm and got 0.16 with the range, 0.08
+  without. `output/chemo-port-sleeve/Chemo port sleeve - smooth.3mf` is his project with the range removed and, on the
+  object, 0.08 mm layers, Arachne, inner lines 0.41 mm (six even lines fill the 2.4 mm wall), 8 bottom layers; mesh
+  untouched. PrusaSlicer: about 7 h (was 3 h 45 min), 54 g. Finer lines, not none. Offered, not built: the sleeve in two
+  halves printed face down and glued (cut near y -4.35, where the back's rounded edge ends; no ceilings, no supports).
+  Not printed.
