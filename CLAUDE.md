@@ -154,7 +154,8 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     prime tower, had a bad tie). His own file with his colors: `tools/penguins_allen_file.py <his file>`. Almost surely
     Koupen-chan, a licensed character: gifts only; for MakerWorld, our own penguin design (offered 2026-12-25, he said never mind).
   - Two trophies with name plaques (`tools/trophy_print_files.py <his .3mf>`; designed in another chat): settings only, two
-    files (trophies, plaques), handed over 2026-12-31; not printed.
+    files (trophies, plaques), handed over 2026-12-31; Bambu Studio then asked for supports (the heart's tip started in
+    the air), so a small slope went under the tips; not printed.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
   (tested on the Taipei stand). His LED tea lights: 35.7 mm across, 33.3 mm tall to the flame tip. His remote: 84.4 x
@@ -163,7 +164,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
 - **Lessons from the printed models (apply to new ones):**
   - Check every piece before handing it over: one closed solid, no islands, no thin starts
     (`taipei101_gift_box.thin_starts`: a slope that starts as a knife edge on the plate is left out by the slicer, so
-    the layer above starts in the air), nothing past about 60 degrees without support.
+    the layer above starts in the air), nothing past about 60 degrees without support. Raised emblems on a wall too: a
+    1.4 mm heart tip starting in the air made Bambu Studio ask for supports on a 146 mm trophy. Its rule (`PrintObject.cpp`
+    `is_support_necessary`): any spot with nothing under it, or a reach over 6 mm. Run that before handing over.
   - Big flat pieces and tall thin ones get an 8 mm outer brim set on the object (the Taipei tray warped; the treasure
     box lid came loose; the Cathedral base's first layer was thin strips).
   - Words and pictures in a second color: build them in, inlaid flush (letters 6 mm deep on stands, 0.6 mm in lids

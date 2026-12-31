@@ -2,7 +2,7 @@
 
 ## Trophies with plaques: print settings for the X2D (2026-12-31)
 
-- `tools/trophy_print_files.py` splits Allen's trophy file into a trophies file and a plaques file with better settings: finer layers on the cups in the same time, 32 g less filament. The shapes are unchanged.
+- `tools/trophy_print_files.py` splits Allen's trophy file into a trophies file and a plaques file with better settings: finer layers on the cups in the same time, 32 g less filament. A small slope under the tips of the heart and the star keeps them from starting in the air, so no supports are needed; the rest of the shapes is unchanged.
 
 ## Penguin keychains (2026-12-23)
 

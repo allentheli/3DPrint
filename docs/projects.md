@@ -688,3 +688,9 @@ per model and points here. Read a model's entry before changing it, and add to i
   about 13 min. Test slices: PrusaSlicer splits an object made of components and drops each part on the bed, so join the
   meshes first, and it reads height ranges only from `Metadata/Prusa_Slicer_layer_config_ranges.xml`. No template that
   session, so he picks printer, preset and spools. Not opened in Bambu Studio here; not printed.
+  **Supports message (2026-12-31, Allen: "it wants support for the big one"):** the heart on the big cup is raised 1.1 mm, so its
+  tip (1.4 mm wide, 113.4 mm up) started in the air; the star's two lower tips on the small cup did too, smaller. Now a slope
+  under each tip, steeper than 45 degrees, back into the bowl (`slope_under_tips`; 1.6 and 1.0 mm3 added, nothing removed;
+  `--as-drawn` leaves them out), sent as `1-trophies-v2.3mf`. Bambu Studio's rule, run here on every layer of both cups:
+  nothing starts in the air. Same time and filament (4 h 14 min, 170 g); supports would have added about 1 h 20 min and 21 g
+  and touched the bowl's front. The ring under the big bowl reaches out up to 1.9 mm in one layer (left as he drew it).
