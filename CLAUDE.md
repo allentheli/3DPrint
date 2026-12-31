@@ -153,6 +153,11 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     tie, or `pink`, with a scarf and a snowflake): both printed well (2026-12-25; the first try, By object with no
     prime tower, had a bad tie). His own file with his colors: `tools/penguins_allen_file.py <his file>`. Almost surely
     Koupen-chan, a licensed character: gifts only; for MakerWorld, our own penguin design (offered 2026-12-25, he said never mind).
+  - Two trophies with name plaques (`tools/trophy_print_files.py <his .3mf>`; designed in another chat): settings only, two
+    files (trophies, plaques), handed over 2026-12-31; Bambu Studio then asked for supports (the heart's tip started in
+    the air), so a small slope went under the tips; `--name <name> --font <Poppins 700>`
+    puts a name on top of both plaques (his ask, handed over 2026-12-31); `--awards "A|B|C" ...` makes more small trophies
+    with their plaques as bullet lists (four of them, one plate of trophies, one of all six plaques); not printed.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
   (tested on the Taipei stand). His LED tea lights: 35.7 mm across, 33.3 mm tall to the flame tip. His remote: 84.4 x
@@ -161,7 +166,9 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
 - **Lessons from the printed models (apply to new ones):**
   - Check every piece before handing it over: one closed solid, no islands, no thin starts
     (`taipei101_gift_box.thin_starts`: a slope that starts as a knife edge on the plate is left out by the slicer, so
-    the layer above starts in the air), nothing past about 60 degrees without support.
+    the layer above starts in the air), nothing past about 60 degrees without support. Raised emblems on a wall too: a
+    1.4 mm heart tip starting in the air made Bambu Studio ask for supports on a 146 mm trophy. Its rule (`PrintObject.cpp`
+    `is_support_necessary`): any spot with nothing under it, or a reach over 6 mm. Run that before handing over.
   - Big flat pieces and tall thin ones get an 8 mm outer brim set on the object (the Taipei tray warped; the treasure
     box lid came loose; the Cathedral base's first layer was thin strips).
   - Words and pictures in a second color: build them in, inlaid flush (letters 6 mm deep on stands, 0.6 mm in lids
@@ -176,6 +183,12 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     white PLA, the floor open in the middle.
   - Two plates in one 3MF need his template: without its project settings Bambu Studio opened everything on one
     plate (battle discs job 2, 2026-12-12). No template: one file per plate.
+  - Without a template, settings on the pieces survive **File > Open Project** but not an import as geometry only (read in
+    Bambu Studio's `Plater.cpp`, 2026-12-31). Tell him which preset to pick at the top.
+  - X2D speed: the **Main** nozzle prints 200 mm/s outer walls, the **Auxiliary** one 50 mm/s with a tenth of the
+    acceleration (Bambu's 0.20 Standard preset). A trophy cup: 2 h 50 min on Main, 5 h 10 min on Auxiliary. For few color
+    changes, have him put every color on Main (**Custom Mode** in the filament grouping), since the filament-saving mode may split them.
+  - 100% infill is rarely worth it: 4 walls already fill a wall up to about 3 mm thick; put the time into thinner layers.
   - My print-time guesses run low (Cathedral tower: I guessed 8-10 h, Bambu Studio said 22 h). Slice with PrusaSlicer
     here (`apt install prusa-slicer`, Bambu-like speeds) or say "my guess" and let Bambu Studio give the real number.
   - Downloaded models keep their license (MakerWorld's Standard license is personal printing only), never in git.

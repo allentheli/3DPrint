@@ -675,3 +675,39 @@ per model and points here. Read a model's entry before changing it, and add to i
   settings and supports. First try left a sliver of the old character at the disc's edge (one stroke reaches 15.59 mm of
   the 16 mm floor): the swapped disc is now 15.65. The file carries the designer's A1 printer settings (no X2D template in
   that session), so he picks his printer after opening. Not opened in Bambu Studio here; not printed.
+- **Two trophies with name plaques (2026-12-31, Allen's own file from another chat, `4_Trophies_2.3mf`: "make sure the
+  print setting is good for my printer and balance between speed and quality"):** `python -I tools/trophy_print_files.py
+  <his .3mf>` writes `output/trophies/1-trophies.3mf` and `2-plaques.3mf`; shapes untouched (checked vertex by vertex). Big
+  trophy 146 mm tall, small 99 mm, each a plinth (filament 1) and a cup (filament 2) from 39 mm up; plaques 63.4 x 31.3 and
+  48.4 x 33.4 x 2.6 mm, face down, letters 0.6 mm deep (filaments 1 to 3), sliding into slots with 0.2 mm a side. His file
+  had no printer settings, the plaques on the trophies' plate (color changes on the first 13 layers), and height ranges
+  locking 0.2 mm layers with 100% fill in the cups. Now: plinths 0.2 mm, 3 walls, 15%; cups 0.16 mm, 4 walls, 20% (the
+  bowl walls come out 99-100% solid at 99-140 mm, stem and handles nearly so); Arachne, seam at the back, 5 mm outer brim;
+  plaques 0.2 mm (three layers for the letters), no brim. PrusaSlicer with the 0.20 Standard X2D speeds, before color
+  changes and the prime tower: 4 h 14 min, 170 g (his settings 4 h 16 min, 202 g; 0.2 mm everywhere 3 h 47 min); plaques
+  about 13 min. Test slices: PrusaSlicer splits an object made of components and drops each part on the bed, so join the
+  meshes first, and it reads height ranges only from `Metadata/Prusa_Slicer_layer_config_ranges.xml`. No template that
+  session, so he picks printer, preset and spools. Not opened in Bambu Studio here; not printed.
+  **Supports message (2026-12-31, Allen: "it wants support for the big one"):** the heart on the big cup is raised 1.1 mm, so its
+  tip (1.4 mm wide, 113.4 mm up) started in the air; the star's two lower tips on the small cup did too, smaller. Now a slope
+  under each tip, steeper than 45 degrees, back into the bowl (`slope_under_tips`; 1.6 and 1.0 mm3 added, nothing removed;
+  `--as-drawn` leaves them out), sent as `1-trophies-v2.3mf`. Bambu Studio's rule, run here on every layer of both cups:
+  nothing starts in the air. Same time and filament (4 h 14 min, 170 g); supports would have added about 1 h 20 min and 21 g
+  and touched the bowl's front. The ring under the big bowl reaches out up to 1.9 mm in one layer (left as he drew it).
+  Then Allen: "on the plagque add his name [...] on the top". He said "the plaque" and there are two, so both got it:
+  `--name <name> --font <poppins-latin-700-normal.woff2>` also writes `2-plaques-<name>.3mf` (the no-name file stays). The
+  plaques' font is Poppins Bold (matched letter by letter, 99.8%; OFL, from `npm pack @fontsource/poppins`, not in git). The
+  plaque's outside is untouched, since it slides into the plinth's slot, so his lines shrink (`NAME_ROWS`) and move down; his
+  own letter shapes are scaled, only the name is new. Test slice: same 13 min and 9.2 g before color changes, first layer
+  covers 95% of the letters (97% in his). Not opened in Bambu Studio, not printed.
+  Then Allen: "I want to print 4 more small trophies: make 2 plates, one of 4 small trophies, the other 4 new plaques plus the
+  two old ones", three awards on each new plaque, and, on seeing it coming: "do it like bullet points for each, so it's not
+  reading like it's one thing". `--awards "BOOK PRINCESS|BEST IDEAS|MOST ORIGINAL/JOKES" ...` (`|` next award, `/` new line)
+  writes `3-small-trophies.3mf` (2 x 2, 14 mm apart, the back of the plate free for the prime tower, the sloped tips so no
+  supports) and `4-plaques.3mf` (the new ones plus the two old ones, named when `--name` is given; it replaces the file
+  above). The bullets are his red star, 3.7 mm; letters 3.4 to 3.9 mm, one size per plaque, in Poppins Bold with its own
+  letter spacing (`uharfbuzz`). After seeing them he
+  had the last one reordered (MVP, monkey seeker, most amazing) and FRAME made FRAMES (three short lines), sent as
+  `4-plaques-v2.3mf`. Test slices
+  with the 0.20 Standard X2D speeds, before color changes and the prime tower: trophies 5 h 36 min, 224 g; plaques 36 min,
+  26 g; nothing starts in the air. Two files, since there is no template here. Not opened in Bambu Studio, not printed.
