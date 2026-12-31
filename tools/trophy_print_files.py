@@ -4,7 +4,13 @@
 
 Writes `1-trophies.3mf` (both trophies) and `2-plaques.3mf`. The shapes are his; the settings on the pieces and the
 plates change, and a small slope goes under the tips of the heart and the star, which started in the air about 1 mm
-out from the bowl (Bambu Studio then asked for supports, 2026-12-31). `--as-drawn` leaves the slopes out. One file per plate: without his project file as a template, Bambu Studio opens every
+out from the bowl (Bambu Studio then asked for supports, 2026-12-31). `--as-drawn` leaves the slopes out.
+
+    ... <his .3mf> --name "<name>" --font <Poppins 700 .woff2>
+
+also writes `2-plaques-<name>.3mf`: the name as a new top line on both plaques, in the plaques' own font (Poppins Bold,
+OFL: `npm pack @fontsource/poppins`; needs `pip install fonttools brotli`). The plaque keeps its size and its slot fit, so
+the other lines shrink a little (`NAME_ROWS`) and move down; the letters are his own shapes, scaled. One file per plate: without his project file as a template, Bambu Studio opens every
 plate on one. Open with File > Open Project (importing as geometry only drops the settings on the pieces).
 """
 from __future__ import annotations
@@ -27,6 +33,11 @@ CUP_LAYER = 0.16
 # The plaques' letters are 0.6 mm deep: three 0.2 mm layers exactly.
 PLAQUE = {"layer_height": "0.2", "wall_generator": "arachne", "enable_support": "0", "brim_type": "no_brim",
           "wall_loops": "3", "sparse_infill_density": "30%"}
+
+
+# With a name on top: letter height of each line from the top (mm; the name first), and the bare edge above and below.
+NAME_ROWS = {"Big": ((6.4, 5.6, 6.2, 5.2), 1.9), "Small": ((5.4, 4.4, 6.4, 4.4, 4.0), 1.6)}
+LETTER_DEPTH = 0.6
 
 
 def meta(d: dict) -> str:
@@ -82,7 +93,101 @@ def ease_cups(model: str) -> str:
     return re.sub(r'(<object id="\d+" name="([^"]* cup)"[^>]*>)(<mesh>.*?</mesh>)', one, model, flags=re.S)
 
 
-def build(src: Path, out: Path, names: list[str], ranges: bool, ease: bool = False) -> None:
+def text_line(text: str, font_path: Path) -> m3d.CrossSection:
+    """`text` in a font file, letters one unit tall (the height of an H), left edge and baseline at 0."""
+    from fontTools.pens.basePen import BasePen
+    from fontTools.ttLib import TTFont
+
+    class Flat(BasePen):
+        def __init__(self, glyphs):
+            super().__init__(glyphs)
+            self.loops = []
+
+        def _moveTo(self, p):
+            self.loops.append([p])
+
+        def _lineTo(self, p):
+            self.loops[-1].append(p)
+
+        def _curveToOne(self, a, b, c):
+            p, a, b, c = (np.array(q, float) for q in (self._getCurrentPoint(), a, b, c))
+            self.loops[-1] += [tuple((1 - t) ** 3 * p + 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t * t * b + t ** 3 * c)
+                               for t in np.linspace(0, 1, 13)[1:]]
+
+    font = TTFont(font_path)
+    glyphs, names, x, out = font.getGlyphSet(), font.getBestCmap(), 0.0, m3d.CrossSection()
+    for ch in text:
+        g = glyphs[names[ord(ch)]]
+        pen = Flat(glyphs)
+        g.draw(pen)
+        loops = [np.array(c, float) for c in pen.loops]
+        turn = sum((np.roll(c[:, 0], 1) * c[:, 1] - c[:, 0] * np.roll(c[:, 1], 1)).sum() for c in loops)
+        if loops:
+            out = out + m3d.CrossSection([c[::-1] if turn < 0 else c for c in loops]).translate((x, 0))
+        x += g.width
+    cap = 1 / font["OS/2"].sCapHeight
+    return out.translate((-out.bounds()[0], 0)).scale((cap, cap))
+
+
+def rows(cs: m3d.CrossSection) -> list[m3d.CrossSection]:
+    """The letters of a plaque grouped into its lines, first line first (the plaque lies face down, top at low y)."""
+    parts = sorted(((c.bounds()[1] + c.bounds()[3]) / 2, i, c) for i, c in enumerate(cs.decompose()))
+    out, last = [], None
+    for y, _, c in parts:
+        if last is None or y - last > 2.5:
+            out.append(c)
+        else:
+            out[-1] = out[-1] + c
+        last = y
+    return out
+
+
+def name_on_plaque(size: str, meshes: list[m3d.Manifold], name: str, font: Path) -> list[m3d.Manifold]:
+    """[plate, blue letters, red marks] of one plaque with `name` as a new top line."""
+    plate, blue, red = meshes
+    full = plate + blue + red
+    x0, y0, _, x1, y1, _ = full.bounding_box()
+    heights, edge = NAME_ROWS[size]
+    old, marks = rows(blue.slice(LETTER_DEPTH / 2)), red.slice(LETTER_DEPTH / 2)
+    assert len(old) == len(heights) - 1, (size, len(old))
+    gap = (y1 - y0 - 2 * edge - sum(heights)) / (len(heights) - 1)
+    y, mid = y0 + edge, (x0 + x1) / 2
+    top = text_line(name, font).scale((heights[0], -heights[0]))
+    b = top.bounds()
+    new = top.translate((mid - (b[0] + b[2]) / 2, y + heights[0]))  # capitals fill the line's height
+    new_marks = m3d.CrossSection()
+    mark_y = (marks.bounds()[1] + marks.bounds()[3]) / 2
+    y += heights[0] + gap
+    for line, h in zip(old, heights[1:]):
+        b = line.bounds()
+        tall = b[3] - b[1]
+        s = h / tall
+        at = lambda c: c.translate((-mid, -b[1])).scale((s, s)).translate((mid, y))
+        new = new + at(line)
+        if b[1] < mark_y < b[3]:
+            new_marks = at(marks)
+        y += h + gap
+    cut = lambda c: c.extrude(LETTER_DEPTH)
+    pocket = (new + new_marks).extrude(LETTER_DEPTH + 1).translate((0, 0, -1))
+    return [full - pocket, cut(new), cut(new_marks)]
+
+
+def named_plaques(model: str, name: str, font: Path) -> str:
+    pat = r'(<object id="\d+" name="%s"[^>]*>)<mesh>(.*?)</mesh>'
+    for size in NAME_ROWS:
+        keys = [f"{size} plaque", f"{size} plaque blue", f"{size} plaque red"]
+        found = [re.search(pat % k, model, re.S) for k in keys]
+        meshes = [m3d.Manifold(m3d.Mesh(
+            np.array(re.findall(r'<vertex x="([^"]+)" y="([^"]+)" z="([^"]+)"', f.group(2)), np.float32),
+            np.array(re.findall(r'<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"', f.group(2)), np.uint32))) for f in found]
+        for k, m in zip(keys, name_on_plaque(size, meshes, name, font)):
+            xml = mesh_xml(m)
+            model = re.sub(pat % k, lambda f: f.group(1) + xml, model, count=1, flags=re.S)
+    return model
+
+
+def build(src: Path, out: Path, names: list[str], ranges: bool, ease: bool = False,
+          new_name: str = "", font: Path | None = None) -> None:
     with zipfile.ZipFile(src) as z:
         model = z.read("3D/3dmodel.model").decode()
         cfg = z.read("Metadata/model_settings.config").decode()
@@ -109,6 +214,8 @@ def build(src: Path, out: Path, names: list[str], ranges: bool, ease: bool = Fal
     model = re.sub(r'<item objectid="(\d+)"[^>]*/>', lambda m: m.group(0) if m.group(1) in tops else "", model)
     if ease:
         model = ease_cups(model)
+    if new_name:
+        model = named_plaques(model, new_name, font)
     files = {**rest, "3D/3dmodel.model": model,
              "Metadata/model_settings.config": f'<?xml version="1.0" encoding="UTF-8"?><config>{"".join(objs)}</config>'}
     if ranges:
@@ -129,7 +236,13 @@ if __name__ == "__main__":
     ap.add_argument("source", type=Path)
     ap.add_argument("--out", type=Path, default=Path("output/trophies"))
     ap.add_argument("--as-drawn", action="store_true", help="no slopes under the emblems' tips")
+    ap.add_argument("--name", default="", help="also write the plaques with this name as a new top line")
+    ap.add_argument("--font", type=Path, help="the plaques' font, Poppins 700 (.woff2 or .ttf)")
     a = ap.parse_args()
     build(a.source, a.out / "1-trophies.3mf", ["Big plinth", "Small plinth"], True, not a.as_drawn)
     build(a.source, a.out / "2-plaques.3mf", ["Small plaque", "Big plaque"], False)
     print("wrote", a.out / "1-trophies.3mf", "and", a.out / "2-plaques.3mf")
+    if a.name:
+        named = a.out / f"2-plaques-{a.name.lower()}.3mf"
+        build(a.source, named, ["Small plaque", "Big plaque"], False, new_name=a.name.upper(), font=a.font)
+        print("wrote", named)

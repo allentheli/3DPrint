@@ -694,3 +694,9 @@ per model and points here. Read a model's entry before changing it, and add to i
   `--as-drawn` leaves them out), sent as `1-trophies-v2.3mf`. Bambu Studio's rule, run here on every layer of both cups:
   nothing starts in the air. Same time and filament (4 h 14 min, 170 g); supports would have added about 1 h 20 min and 21 g
   and touched the bowl's front. The ring under the big bowl reaches out up to 1.9 mm in one layer (left as he drew it).
+  Then Allen: "on the plagque add his name [...] on the top". He said "the plaque" and there are two, so both got it:
+  `--name <name> --font <poppins-latin-700-normal.woff2>` also writes `2-plaques-<name>.3mf` (the no-name file stays). The
+  plaques' font is Poppins Bold (matched letter by letter, 99.8%; OFL, from `npm pack @fontsource/poppins`, not in git). The
+  plaque's outside is untouched, since it slides into the plinth's slot, so his lines shrink (`NAME_ROWS`) and move down; his
+  own letter shapes are scaled, only the name is new. Test slice: same 13 min and 9.2 g before color changes, first layer
+  covers 95% of the letters (97% in his). Not opened in Bambu Studio, not printed.
