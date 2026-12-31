@@ -706,6 +706,8 @@ per model and points here. Read a model's entry before changing it, and add to i
   writes `3-small-trophies.3mf` (2 x 2, 14 mm apart, the back of the plate free for the prime tower, the sloped tips so no
   supports) and `4-plaques.3mf` (the new ones plus the two old ones, named when `--name` is given; it replaces the file
   above). The bullets are his red star, 3.7 mm; letters 3.4 to 3.9 mm, one size per plaque, in Poppins Bold with its own
-  letter spacing (`uharfbuzz`). His words are kept as typed ("MOST DOOR FRAME CLIMBED": asked him about FRAMES). Test slices
+  letter spacing (`uharfbuzz`). After seeing them he
+  had the last one reordered (MVP, monkey seeker, most amazing) and FRAME made FRAMES (three short lines), sent as
+  `4-plaques-v2.3mf`. Test slices
   with the 0.20 Standard X2D speeds, before color changes and the prime tower: trophies 5 h 36 min, 224 g; plaques 36 min,
   26 g; nothing starts in the air. Two files, since there is no template here. Not opened in Bambu Studio, not printed.

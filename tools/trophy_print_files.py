@@ -230,7 +230,7 @@ def kerned_line(text: str, font_path: Path) -> m3d.CrossSection:
 # New plaques: a list, one of his red stars as the bullet of each award (Allen: "like bullet points for each, so it's not
 # reading like it's one thing"). Star size, space after it, widest star + words, tallest and smallest letters, edge (mm).
 BULLET, BULLET_SPACE, LIST_WIDTH, LETTERS_MAX, LETTERS_MIN, AWARD_EDGE = 3.7, 1.1, 42.4, 3.9, 3.3, 2.1
-LINE_GAP, AWARD_GAP = 1.05, 2.0  # mm at least: between the lines of one award, and between two awards
+LINE_GAP, AWARD_GAP = 1.05, 2.6  # mm at least: between the lines of one award, and between two awards
 
 
 def award_plaque(meshes: list[m3d.Manifold], text: str, font: Path) -> list[m3d.Manifold]:
@@ -251,7 +251,7 @@ def award_plaque(meshes: list[m3d.Manifold], text: str, font: Path) -> list[m3d.
     spare = room - sum(gaps) - h * len(lines)             # what is left goes mostly between the awards
     awards = lines[-1][0]
     inner = min(spare * 0.2 / max(1, len(gaps) - awards), 0.5) if len(gaps) > awards else 0.0
-    outer = min((spare - inner * (len(gaps) - awards)) / awards, 2.6)
+    outer = min((spare - inner * (len(gaps) - awards)) / awards, 2.0)
     gaps = [g + (outer if g == AWARD_GAP else inner) for g in gaps]
     y = (y0 + y1 - h * len(lines) - sum(gaps)) / 2
     left = (x0 + x1 - BULLET - BULLET_SPACE - widest * h) / 2
