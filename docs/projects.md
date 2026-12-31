@@ -675,3 +675,16 @@ per model and points here. Read a model's entry before changing it, and add to i
   settings and supports. First try left a sliver of the old character at the disc's edge (one stroke reaches 15.59 mm of
   the 16 mm floor): the swapped disc is now 15.65. The file carries the designer's A1 printer settings (no X2D template in
   that session), so he picks his printer after opening. Not opened in Bambu Studio here; not printed.
+- **Two trophies with name plaques (2026-12-31, Allen's own file from another chat, `4_Trophies_2.3mf`: "make sure the
+  print setting is good for my printer and balance between speed and quality"):** `python -I tools/trophy_print_files.py
+  <his .3mf>` writes `output/trophies/1-trophies.3mf` and `2-plaques.3mf`; shapes untouched (checked vertex by vertex). Big
+  trophy 146 mm tall, small 99 mm, each a plinth (filament 1) and a cup (filament 2) from 39 mm up; plaques 63.4 x 31.3 and
+  48.4 x 33.4 x 2.6 mm, face down, letters 0.6 mm deep (filaments 1 to 3), sliding into slots with 0.2 mm a side. His file
+  had no printer settings, the plaques on the trophies' plate (color changes on the first 13 layers), and height ranges
+  locking 0.2 mm layers with 100% fill in the cups. Now: plinths 0.2 mm, 3 walls, 15%; cups 0.16 mm, 4 walls, 20% (the
+  bowl walls come out 99-100% solid at 99-140 mm, stem and handles nearly so); Arachne, seam at the back, 5 mm outer brim;
+  plaques 0.2 mm (three layers for the letters), no brim. PrusaSlicer with the 0.20 Standard X2D speeds, before color
+  changes and the prime tower: 4 h 14 min, 170 g (his settings 4 h 16 min, 202 g; 0.2 mm everywhere 3 h 47 min); plaques
+  about 13 min. Test slices: PrusaSlicer splits an object made of components and drops each part on the bed, so join the
+  meshes first, and it reads height ranges only from `Metadata/Prusa_Slicer_layer_config_ranges.xml`. No template that
+  session, so he picks printer, preset and spools. Not opened in Bambu Studio here; not printed.
