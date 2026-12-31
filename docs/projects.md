@@ -700,3 +700,12 @@ per model and points here. Read a model's entry before changing it, and add to i
   plaque's outside is untouched, since it slides into the plinth's slot, so his lines shrink (`NAME_ROWS`) and move down; his
   own letter shapes are scaled, only the name is new. Test slice: same 13 min and 9.2 g before color changes, first layer
   covers 95% of the letters (97% in his). Not opened in Bambu Studio, not printed.
+  Then Allen: "I want to print 4 more small trophies: make 2 plates, one of 4 small trophies, the other 4 new plaques plus the
+  two old ones", three awards on each new plaque, and, on seeing it coming: "do it like bullet points for each, so it's not
+  reading like it's one thing". `--awards "BOOK PRINCESS|BEST IDEAS|MOST ORIGINAL/JOKES" ...` (`|` next award, `/` new line)
+  writes `3-small-trophies.3mf` (2 x 2, 14 mm apart, the back of the plate free for the prime tower, the sloped tips so no
+  supports) and `4-plaques.3mf` (the new ones plus the two old ones, named when `--name` is given; it replaces the file
+  above). The bullets are his red star, 3.7 mm; letters 3.4 to 3.9 mm, one size per plaque, in Poppins Bold with its own
+  letter spacing (`uharfbuzz`). His words are kept as typed ("MOST DOOR FRAME CLIMBED": asked him about FRAMES). Test slices
+  with the 0.20 Standard X2D speeds, before color changes and the prime tower: trophies 5 h 36 min, 224 g; plaques 36 min,
+  26 g; nothing starts in the air. Two files, since there is no template here. Not opened in Bambu Studio, not printed.

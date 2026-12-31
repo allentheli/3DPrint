@@ -156,7 +156,8 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
   - Two trophies with name plaques (`tools/trophy_print_files.py <his .3mf>`; designed in another chat): settings only, two
     files (trophies, plaques), handed over 2026-12-31; Bambu Studio then asked for supports (the heart's tip started in
     the air), so a small slope went under the tips; `--name <name> --font <Poppins 700>`
-    puts a name on top of both plaques (his ask, handed over 2026-12-31); not printed.
+    puts a name on top of both plaques (his ask, handed over 2026-12-31); `--awards "A|B|C" ...` makes more small trophies
+    with their plaques as bullet lists (four of them, one plate of trophies, one of all six plaques); not printed.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
   (tested on the Taipei stand). His LED tea lights: 35.7 mm across, 33.3 mm tall to the flame tip. His remote: 84.4 x

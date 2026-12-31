@@ -10,8 +10,16 @@ out from the bowl (Bambu Studio then asked for supports, 2026-12-31). `--as-draw
 
 also writes `2-plaques-<name>.3mf`: the name as a new top line on both plaques, in the plaques' own font (Poppins Bold,
 OFL: `npm pack @fontsource/poppins`; needs `pip install fonttools brotli`). The plaque keeps its size and its slot fit, so
-the other lines shrink a little (`NAME_ROWS`) and move down; the letters are his own shapes, scaled. One file per plate: without his project file as a template, Bambu Studio opens every
-plate on one. Open with File > Open Project (importing as geometry only drops the settings on the pieces).
+the other lines shrink a little (`NAME_ROWS`) and move down; the letters are his own shapes, scaled.
+
+    ... --name "<name>" --font <...> --awards "BOOK PRINCESS|BEST IDEAS|MOST ORIGINAL/JOKES" "..."
+
+makes more small trophies (Allen, 2026-12-31: "4 more small trophies"), one per award text: `3-small-trophies.3mf` with
+the trophies, and `4-plaques.3mf` with their new plaques plus the two old ones (named if `--name` is given). Each
+plaque is a list with a red star as the bullet: `|` starts the next award, `/` breaks a line (needs `pip install uharfbuzz`).
+
+One file per plate: without his project file as a template, Bambu Studio opens every plate on one. Open with File > Open
+Project (importing as geometry only drops the settings on the pieces).
 """
 from __future__ import annotations
 
@@ -186,6 +194,148 @@ def named_plaques(model: str, name: str, font: Path) -> str:
     return model
 
 
+def read_mesh(model: str, name: str) -> m3d.Manifold:
+    body = re.search(r'<object id="\d+" name="%s"[^>]*><mesh>(.*?)</mesh>' % name, model, re.S).group(1)
+    return m3d.Manifold(m3d.Mesh(
+        np.array(re.findall(r'<vertex x="([^"]+)" y="([^"]+)" z="([^"]+)"', body), np.float32),
+        np.array(re.findall(r'<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"', body), np.uint32)))
+
+
+def kerned_line(text: str, font_path: Path) -> m3d.CrossSection:
+    """`text_line` with the font's own spacing between letter pairs (AT, VP, MA): letters one unit tall."""
+    import io
+
+    import uharfbuzz as hb
+    from fontTools.ttLib import TTFont
+
+    font = TTFont(font_path)
+    font.flavor = None
+    raw = io.BytesIO()
+    font.save(raw)
+    shaper = hb.Font(hb.Face(raw.getvalue()))
+    buf = hb.Buffer()
+    buf.add_str(text)
+    buf.guess_segment_properties()
+    hb.shape(shaper, buf, {"kern": True})
+    cap, x, out = font["OS/2"].sCapHeight, 0.0, m3d.CrossSection()
+    for ch, pos in zip(text, buf.glyph_positions):
+        if ch != " ":
+            left = font["hmtx"][font.getBestCmap()[ord(ch)]][1]
+            g = text_line(ch, font_path)
+            out = out + g.translate(((x + pos.x_offset + left) / cap, 0))
+        x += pos.x_advance
+    return out.translate((-out.bounds()[0], 0))
+
+
+# New plaques: a list, one of his red stars as the bullet of each award (Allen: "like bullet points for each, so it's not
+# reading like it's one thing"). Star size, space after it, widest star + words, tallest and smallest letters, edge (mm).
+BULLET, BULLET_SPACE, LIST_WIDTH, LETTERS_MAX, LETTERS_MIN, AWARD_EDGE = 3.7, 1.1, 42.4, 3.9, 3.3, 2.1
+LINE_GAP, AWARD_GAP = 1.05, 2.0  # mm at least: between the lines of one award, and between two awards
+
+
+def award_plaque(meshes: list[m3d.Manifold], text: str, font: Path) -> list[m3d.Manifold]:
+    """[plate, blue letters, red stars] of a small plaque with a list of awards, all letters the same size."""
+    plate, blue, red = meshes
+    full = plate + blue + red
+    x0, y0, _, x1, y1, _ = full.bounding_box()
+    star = red.slice(LETTER_DEPTH / 2).decompose()[0]
+    sb = star.bounds()
+    star = star.translate((-(sb[0] + sb[2]) / 2, -(sb[1] + sb[3]) / 2)).scale((BULLET / (sb[3] - sb[1]),) * 2)
+    lines = [(i, k == 0, kerned_line(w.strip(), font))
+             for i, award in enumerate(text.split("|")) for k, w in enumerate(award.split("/"))]
+    widest = max(cs.bounds()[2] for *_, cs in lines)
+    gaps = [AWARD_GAP if a[0] != b[0] else LINE_GAP for a, b in zip(lines, lines[1:])]
+    room = y1 - y0 - 2 * AWARD_EDGE
+    h = min(LETTERS_MAX, (LIST_WIDTH - BULLET - BULLET_SPACE) / widest, (room - sum(gaps)) / len(lines))
+    assert h >= LETTERS_MIN, (text, h)
+    spare = room - sum(gaps) - h * len(lines)             # what is left goes mostly between the awards
+    awards = lines[-1][0]
+    inner = min(spare * 0.2 / max(1, len(gaps) - awards), 0.5) if len(gaps) > awards else 0.0
+    outer = min((spare - inner * (len(gaps) - awards)) / awards, 2.6)
+    gaps = [g + (outer if g == AWARD_GAP else inner) for g in gaps]
+    y = (y0 + y1 - h * len(lines) - sum(gaps)) / 2
+    left = (x0 + x1 - BULLET - BULLET_SPACE - widest * h) / 2
+    new, stars = m3d.CrossSection(), m3d.CrossSection()
+    for (_, first, cs), gap in zip(lines, gaps + [0]):
+        new = new + cs.scale((h, -h)).translate((left + BULLET + BULLET_SPACE, y + h))
+        if first:
+            stars = stars + star.translate((left + BULLET / 2, y + h / 2))
+        y += h + gap
+    print(text, "letters %.1f mm, gaps" % h, [round(g, 1) for g in gaps])
+    cut = lambda c: c.extrude(LETTER_DEPTH)
+    pocket = (new + stars).extrude(LETTER_DEPTH + 1).translate((0, 0, -1))
+    return [full - pocket, cut(new), cut(stars)]
+
+
+def ranges_xml(count: int) -> str:
+    """The same layer heights on every object of the plate: the prime tower needs that."""
+    def rng(a, b, h):
+        return (f'<range min_z="{a:g}" max_z="{b:g}"><option opt_key="extruder">0</option>'
+                f'<option opt_key="layer_height">{h:g}</option></range>')
+    body = "".join(f'<object id="{i + 1}">{rng(0, SPLIT, 0.2)}{rng(SPLIT, 201, CUP_LAYER)}</object>' for i in range(count))
+    return f'<?xml version="1.0" encoding="UTF-8"?><objects>{body}</objects>'
+
+
+def place(parts: list[m3d.Manifold], x: float, y: float) -> list[m3d.Manifold]:
+    """The parts of one piece moved together, so its middle is at x, y."""
+    b = np.array([p.bounding_box() for p in parts])
+    cx, cy = (b[:, 0].min() + b[:, 3].max()) / 2, (b[:, 1].min() + b[:, 4].max()) / 2
+    return [p.translate((x - cx, y - cy, 0)) for p in parts]
+
+
+def write_plate(out: Path, rest: dict, pieces: list[tuple], settings: dict, ranges: bool) -> None:
+    """One plate. Every piece: (name, [(part name, filament, settings, shape)]); each piece has its own shapes."""
+    objs, tops, items, cfg, n = "", "", "", "", 1
+    for name, parts in pieces:
+        comps, pcfg = "", ""
+        for pname, ext, extra, shape in parts:
+            objs += f'<object id="{n}" name="{pname}" type="model">{mesh_xml(shape)}</object>'
+            comps += f'<component objectid="{n}"/>'
+            pcfg += f'<part id="{n}" subtype="normal_part">{meta({"name": pname, "extruder": ext, **extra})}</part>'
+            n += 1
+        objs += f'<object id="{n}" name="{name}" type="model"><components>{comps}</components></object>'
+        items += f'<item objectid="{n}"/>'
+        cfg += f'<object id="{n}">{meta({"name": name, "extruder": parts[0][1], **settings})}{pcfg}</object>'
+        n += 1
+    files = {**rest, "3D/3dmodel.model": '<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" '
+             'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources>'
+             f'{objs}</resources><build>{items}</build></model>',
+             "Metadata/model_settings.config": f'<?xml version="1.0" encoding="UTF-8"?><config>{cfg}</config>'}
+    if ranges:
+        files["Metadata/layer_config_ranges.xml"] = ranges_xml(len(pieces))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for f, b in files.items():
+            z.writestr(f, b)
+
+
+def more_small_trophies(src: Path, out: Path, awards: list[str], name: str, font: Path) -> list[Path]:
+    with zipfile.ZipFile(src) as z:
+        model = z.read("3D/3dmodel.model").decode()
+        rest = {n: z.read(n) for n in ("[Content_Types].xml", "_rels/.rels")}
+    model = re.sub(r"<metadatagroup>.*?</metadatagroup>", "", model, flags=re.S)
+    plinth = read_mesh(model, "Small plinth")
+    cup, spots = slope_under_tips(read_mesh(model, "Small cup"), SPLIT + 20)
+    print("Small cup slopes under", spots)
+    # Two across, in the middle of the 256 mm plate with the back left free for the prime tower.
+    trophies = []
+    for i in range(len(awards)):
+        a, b = place([plinth, cup], 128 + (-46, 46)[i % 2], 82 + 66 * (i // 2))
+        trophies.append((f"Small trophy {i + 1}", [("Small plinth", "1", PLINTH, a), ("Small cup", "2", CUP, b)]))
+    paths = [out / "3-small-trophies.3mf", out / "4-plaques.3mf"]
+    write_plate(paths[0], rest, trophies, TROPHY, True)
+    old = {s: [read_mesh(model, f"{s} plaque{c}") for c in ("", " blue", " red")] for s in ("Small", "Big")}
+    todo = [(f"Plaque {i + 1}", award_plaque(old["Small"], t.upper(), font)) for i, t in enumerate(awards)]
+    for s in ("Small", "Big"):
+        todo.append((f"{s} plaque{' ' + name if name else ''}", name_on_plaque(s, old[s], name.upper(), font) if name else old[s]))
+    plaques = []
+    for i, (label, (p, b, r)) in enumerate(todo):
+        p, b, r = place([p, b, r], 128 + (-60, 0, 66)[i % 3], 85 + 42 * (i // 3))
+        plaques.append((label, [(label, "2", {}, p), (label + " blue", "1", {}, b), (label + " red", "3", {}, r)]))
+    write_plate(paths[1], rest, plaques, PLAQUE, False)
+    return paths
+
+
 def build(src: Path, out: Path, names: list[str], ranges: bool, ease: bool = False,
           new_name: str = "", font: Path | None = None) -> None:
     with zipfile.ZipFile(src) as z:
@@ -219,12 +369,7 @@ def build(src: Path, out: Path, names: list[str], ranges: bool, ease: bool = Fal
     files = {**rest, "3D/3dmodel.model": model,
              "Metadata/model_settings.config": f'<?xml version="1.0" encoding="UTF-8"?><config>{"".join(objs)}</config>'}
     if ranges:
-        def rng(a, b, h):
-            return (f'<range min_z="{a:g}" max_z="{b:g}"><option opt_key="extruder">0</option>'
-                    f'<option opt_key="layer_height">{h:g}</option></range>')
-        # The same ranges on both trophies: the prime tower needs every object on the plate to share its layer heights.
-        both = "".join(f'<object id="{i}">{rng(0, SPLIT, 0.2)}{rng(SPLIT, 201, CUP_LAYER)}</object>' for i in (1, 2))
-        files["Metadata/layer_config_ranges.xml"] = f'<?xml version="1.0" encoding="UTF-8"?><objects>{both}</objects>'
+        files["Metadata/layer_config_ranges.xml"] = ranges_xml(len(names))
     out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for n, b in files.items():
@@ -238,6 +383,7 @@ if __name__ == "__main__":
     ap.add_argument("--as-drawn", action="store_true", help="no slopes under the emblems' tips")
     ap.add_argument("--name", default="", help="also write the plaques with this name as a new top line")
     ap.add_argument("--font", type=Path, help="the plaques' font, Poppins 700 (.woff2 or .ttf)")
+    ap.add_argument("--awards", nargs="+", default=[], help="more small trophies, one per award text")
     a = ap.parse_args()
     build(a.source, a.out / "1-trophies.3mf", ["Big plinth", "Small plinth"], True, not a.as_drawn)
     build(a.source, a.out / "2-plaques.3mf", ["Small plaque", "Big plaque"], False)
@@ -246,3 +392,5 @@ if __name__ == "__main__":
         named = a.out / f"2-plaques-{a.name.lower()}.3mf"
         build(a.source, named, ["Small plaque", "Big plaque"], False, new_name=a.name.upper(), font=a.font)
         print("wrote", named)
+    if a.awards:
+        print("wrote", *more_small_trophies(a.source, a.out, a.awards, a.name, a.font))
