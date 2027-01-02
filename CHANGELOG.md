@@ -1,5 +1,9 @@
 # Changelog
 
+## Railing hooks (2027-01-02)
+
+- `tools/railing_hooks.py`: clip-on hooks for Allen's stair railing, sized from his caliper photos. Two kinds with the same clip: short (hangs just in front of the bars) and long (reaches 20 mm past the white ledge, to hang down over the wall). A test plate with three fits and one long hook, then a set of 9 short and 6 long. Not printed yet.
+
 ## Penguin keychains (2026-12-23)
 
 - 3D keychains of a friend's plush penguins (`tools/business_penguin.py`): a short capsule 38 mm wide and 39 mm tall (plus the ring) with a flat bottom so it stands, two soft round arms resting on its front, feet, a round ring loop on top. The business one is gray with a blue tie; the pink one has a coral scarf tied at the side and a snowflake on its head. Each prints standing, no supports, five colors, each its own part.

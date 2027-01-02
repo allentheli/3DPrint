@@ -153,6 +153,8 @@ Every product builds; nothing is printed and measured yet. Waiting on Allen:
     tie, or `pink`, with a scarf and a snowflake): both printed well (2026-12-25; the first try, By object with no
     prime tower, had a bad tie). His own file with his colors: `tools/penguins_allen_file.py <his file>`. Almost surely
     Koupen-chan, a licensed character: gifts only; for MakerWorld, our own penguin design (offered 2026-12-25, he said never mind).
+  - Railing hooks (`tools/railing_hooks.py`): clip-on hooks for his stair railing, short and long (past the white ledge);
+    test plate handed over 2027-01-02, waiting on which fits (1, 2 or 3 ridges), then `--size N` for the set.
 - **Shared numbers for lamps (measured or printed):** Allen's LED puck light (LED Lamp Kit 001, 3DZWMAN, RGB) is 59.0 mm
   across, 7.9 mm thick, cable out of the back at the edge; a pocket 0.4 mm bigger all round and 0.6 mm deeper fits it
   (tested on the Taipei stand). His LED tea lights: 35.7 mm across, 33.3 mm tall to the flame tip. His remote: 84.4 x
