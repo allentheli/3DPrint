@@ -675,3 +675,20 @@ per model and points here. Read a model's entry before changing it, and add to i
   settings and supports. First try left a sliver of the old character at the disc's edge (one stroke reaches 15.59 mm of
   the 16 mm floor): the swapped disc is now 15.65. The file carries the designer's A1 printer settings (no X2D template in
   that session), so he picks his printer after opening. Not opened in Bambu Studio here; not printed.
+- **Railing hooks (2027-01-02, Allen: "something that I can place on the staircase railing/fence so I can hang Chinese
+  new year decorations or decorations in general on it"):** `python -I tools/railing_hooks.py [--size 2] [--short 9]
+  [--long 6] [--template <his X2D .3mf>]` writes `output/railing-hooks/` (`1-railing-hooks-test.3mf`,
+  `2-railing-hooks-set-size-2.3mf`, or one 2-plate `railing-hooks.3mf` with his template; `PRINT_NOTES.md`,
+  `mockup-railing.glb`, `mockup-close.glb`, STLs; `side-view.png` is made by a scratchpad script). His calipers: bars
+  25.7 mm deep (25.6-25.7), 12.9 mm tall (12.8-12.9), 96.0 mm open gap above one; edges rounded about 2 mm by eye. The
+  post comes out about 38 mm wide from his photo. A clip goes over the bar from above; its back leg springs over the
+  lower back edge, a 45-degree face there pulls it snug, a tab at the back lets go. Mid-build he sent 75.8 mm and "It's
+  gotta clear the floor too so it can hang lower. Or does it?": that is the bar's room-side face to the white ledge's
+  outer edge (not the stair side: checked against the post's width in the photo). So two hooks: **short** (string 8 mm
+  in front of the bars, for anything ending above the ledge) and **long** (string 96 mm out, 20 mm past the ledge, to
+  hang down over the wall). Printed on their sides, one filament, 0.2 mm, 5 walls, no supports. Three sizes, ridges on
+  top of the test hooks: 1 snug (0.10 mm room a side, catch pressed in 0.50), 2 medium (0.20 / 0.35), 3 easy (0.35 /
+  0.20). Checked: one solid each, no islands, no overhangs, the catch is the only overlap with the bar for edge
+  roundings of 1-3 mm. Worked out with a 2D stress model (scratchpad; PLA 2600 MPa): 1 kg on the long hook's end dips
+  it 1.3 mm, peak 15 MPa; pushing on about 2-3 kg. PrusaSlicer: test plate (3 short, 1 long) 55 min, 27 g; the set (9
+  short, 6 long) 3 h 30 min, 120 g. Fit untested, not printed: waiting on his number (1, 2 or 3).
